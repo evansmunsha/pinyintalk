@@ -6,6 +6,7 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { HintCards } from "@/components/HintCards";
 import { Pinyin } from "@/components/Pinyin";
 import { PlayButton } from "@/components/PlayButton";
+import { ReportMistake } from "@/components/ReportMistake";
 import { normalizePinyin } from "@/lib/pinyin";
 import type { PhraseDTO } from "@/lib/types";
 import { T } from "@/lib/ui-text";
@@ -62,6 +63,9 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-xl font-semibold text-stone-900"><Pinyin text={p.pinyin} /></p>
                   <p className="text-sm text-stone-600">{p.meaning}</p>
+                  <div className="mt-1">
+                    <ReportMistake exactText={`${p.pinyin}\n${p.meaning}`} />
+                  </div>
                 </div>
               </div>
               <HintCards pinyin={p.pinyin} />
