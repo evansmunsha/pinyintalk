@@ -32,7 +32,7 @@ export function LessonVocab({ lessonId, vocabulary }: { lessonId: string; vocabu
           <div className="flex items-start gap-3">
             <PlayButton text={v.speech} label={`Play ${v.pinyin}`} />
             <div className="min-w-0 flex-1">
-              <p className="break-words text-xl font-semibold"><Pinyin text={v.pinyin} /></p>
+              <p className="break-words text-xl font-semibold"><Pinyin text={v.pinyin} reportable={false} /></p>
               <p className="text-sm text-stone-600">{v.meaning}</p>
               <ReportMistake exactText={`${v.pinyin}\n${v.meaning}`} />
             </div>

@@ -151,7 +151,7 @@ export function MeiChat({
             <div key={i} className="ml-auto max-w-[85%] break-words rounded-2xl bg-teal-100 px-4 py-3 text-lg text-stone-900"><Pinyin text={m.text} /></div>
           ) : (
             <div key={i} className="max-w-[90%] space-y-2 rounded-2xl bg-white p-4 shadow-sm">
-              <p className="break-words text-2xl font-semibold"><Pinyin text={m.reply?.pinyin ?? ""} /></p>
+              <p className="break-words text-2xl font-semibold"><Pinyin text={m.reply?.pinyin ?? ""} reportable={false} /></p>
               <p className="text-sm text-stone-600">{m.reply?.english}</p>
               <ReportMistake exactText={[
                 m.reply?.pinyin,
@@ -168,7 +168,7 @@ export function MeiChat({
               {m.reply?.newPhrase && (
                 <div className="rounded-lg bg-teal-50 p-2">
                   <p className="text-sm text-teal-800"><Bi label={T.newPhrase} align="start" /></p>
-                  <p className="text-lg font-semibold"><Pinyin text={m.reply.newPhrase.pinyin} /></p>
+                  <p className="text-lg font-semibold"><Pinyin text={m.reply.newPhrase.pinyin} reportable={false} /></p>
                   <p className="text-sm text-stone-600">{m.reply.newPhrase.meaning}</p>
                 </div>
               )}

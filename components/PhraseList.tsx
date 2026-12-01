@@ -61,7 +61,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
               <div className="flex items-start gap-3">
                 <PlayButton text={p.speechText ?? p.pinyin} label={`Play ${p.pinyin}`} />
                 <div className="min-w-0 flex-1">
-                  <p className="break-words text-xl font-semibold text-stone-900"><Pinyin text={p.pinyin} /></p>
+                  <p className="break-words text-xl font-semibold text-stone-900"><Pinyin text={p.pinyin} reportable={false} /></p>
                   <p className="text-sm text-stone-600">{p.meaning}</p>
                   <div className="mt-1">
                     <ReportMistake exactText={`${p.pinyin}\n${p.meaning}`} />

@@ -57,7 +57,7 @@ export function ReportMistake({ exactText }: { exactText: string }) {
         title={REPORT_LABEL}
         onClick={showForm}
         onKeyDown={handleKeyDown}
-        className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-stone-500 hover:bg-amber-50 hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700"
+        className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-stone-500 hover:bg-amber-50 hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700"
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M3 14V2m1 1h8l-2 2 2 2H4" strokeLinecap="round" strokeLinejoin="round" />
@@ -65,7 +65,7 @@ export function ReportMistake({ exactText }: { exactText: string }) {
       </span>
       {reported && (
         <span role="status" className="mt-1 flex flex-col text-xs text-emerald-800">
-          <span><Pinyin text="xièxie nǐ de fǎnkuì." /></span>
+          <span><Pinyin text="xièxie nǐ de fǎnkuì." reportable={false} /></span>
           <span>Thank you for helping us improve.</span>
         </span>
       )}
@@ -74,32 +74,32 @@ export function ReportMistake({ exactText }: { exactText: string }) {
           <section role="dialog" aria-modal="true" aria-labelledby="mistake-report-title" className="max-h-[90dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <h2 id="mistake-report-title" className="text-lg font-semibold">
-                <span className="block"><Pinyin text="bàogào cuòwù" /></span>
+                <span className="block"><Pinyin text="bàogào cuòwù" reportable={false} /></span>
                 <span className="text-sm font-normal text-stone-600">Report a mistake</span>
               </h2>
               <button type="button" aria-label="Close report form" onClick={() => setOpen(false)} className="min-h-11 min-w-11 rounded-full border border-stone-300 text-xl">×</button>
             </div>
             <form onSubmit={submit} className="space-y-3">
               <label className="block space-y-1">
-                <span className="block text-sm font-medium"><Pinyin text="nǎ yí duàn wénzì yǒu cuò?" /> <span className="font-normal text-stone-600">Which text was wrong?</span></span>
+                <span className="block text-sm font-medium"><Pinyin text="nǎ yí duàn wénzì yǒu cuò?" reportable={false} /> <span className="font-normal text-stone-600">Which text was wrong?</span></span>
                 <textarea required maxLength={1000} value={text} onChange={(event) => setText(event.target.value)} rows={3} className="w-full rounded-xl border border-stone-300 p-3" />
               </label>
               <label className="block space-y-1">
-                <span className="block text-sm font-medium"><Pinyin text="qǐng jiǎnduǎn shuōmíng wèntí." /> <span className="font-normal text-stone-600">What is wrong, or what should it say?</span></span>
+                <span className="block text-sm font-medium"><Pinyin text="qǐng jiǎnduǎn shuōmíng wèntí." reportable={false} /> <span className="font-normal text-stone-600">What is wrong, or what should it say?</span></span>
                 <textarea required minLength={3} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} rows={3} className="w-full rounded-xl border border-stone-300 p-3" />
               </label>
               {error && (
                 <p role="alert" className="text-sm text-red-800">
-                  <span className="block"><Pinyin text={error.py} /></span>
+                  <span className="block"><Pinyin text={error.py} reportable={false} /></span>
                   <span>{error.en}</span>
                 </p>
               )}
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" disabled={pending} onClick={() => setOpen(false)} className="min-h-12 rounded-xl border border-stone-300">
-                  <span className="block text-sm"><Pinyin text="qǔxiāo" /></span><span className="text-xs">Cancel</span>
+                  <span className="block text-sm"><Pinyin text="qǔxiāo" reportable={false} /></span><span className="text-xs">Cancel</span>
                 </button>
                 <button type="submit" disabled={pending} className="min-h-12 rounded-xl bg-teal-700 text-white disabled:opacity-60">
-                  <span className="block text-sm"><Pinyin text={pending ? "zhèngzài fāsòng" : "fāsòng"} /></span>
+                  <span className="block text-sm"><Pinyin text={pending ? "zhèngzài fāsòng" : "fāsòng"} reportable={false} /></span>
                   <span className="text-xs">{pending ? "Sending…" : "Send"}</span>
                 </button>
               </div>

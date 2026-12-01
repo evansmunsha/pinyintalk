@@ -52,7 +52,7 @@ export function Thread({ turns, onDeleteTurn }: { turns: TurnDTO[]; onDeleteTurn
 
           <div className="w-[90%] max-w-sm space-y-2 rounded-2xl bg-white p-3 shadow-sm">
             <p className="text-sm text-teal-700"><Bi label={T.mei} align="start" /></p>
-            <p className="break-words text-2xl font-semibold"><Pinyin text={t.replyPinyin} /></p>
+            <p className="break-words text-2xl font-semibold"><Pinyin text={t.replyPinyin} reportable={false} /></p>
             <p className="break-words text-sm text-stone-600">{t.replyEnglish}</p>
             <ReportMistake exactText={`${t.replyPinyin}\n${t.replyEnglish}`} />
             {(t.hasZh || t.hasEn) && (
