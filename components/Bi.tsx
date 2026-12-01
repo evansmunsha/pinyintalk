@@ -13,6 +13,7 @@ export function Bi({
 }) {
   return (
     <span
+    
       className={`flex flex-col leading-snug ${align === "center" ? "items-center text-center" : "items-start text-left"} ${className}`}
     >
       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
