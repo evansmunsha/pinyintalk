@@ -75,6 +75,23 @@ button:disabled {
   opacity: 0.55;
 }
 
+a,
+button,
+summary,
+label,
+[role="button"],
+[role="tab"],
+[role="link"],
+.cursor-pointer {
+  cursor: pointer;
+}
+
+button:disabled,
+button[aria-disabled="true"],
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 .bg-stone-50,
 .bg-stone-100 {
   background-color: var(--pt-page) !important;
