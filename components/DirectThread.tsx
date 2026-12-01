@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { sendMessageAction } from "@/app/actions/social";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
+import { AudioClip } from "@/components/AudioClip";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { UserAvatar } from "@/components/UserAvatar";
 import { T } from "@/lib/ui-text";
@@ -18,6 +19,7 @@ export type DirectMessageDTO = {
   senderImageUrl: string | null;
   senderRole: string;
   senderNativeSpeaker: boolean;
+  hasVoiceNote: boolean;
 };
 
 export function DirectThread({ recipientId, messages, canSend }: { recipientId: string; messages: DirectMessageDTO[]; canSend: boolean }) {
@@ -61,6 +63,13 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
               <CommunityRoleBadge role={m.senderRole} nativeSpeaker={m.senderNativeSpeaker} />
             </div>
             <Pinyin text={m.text} />
+            {m.hasVoiceNote && (
+              <AudioClip
+                src={`/api/community/messages/${m.id}/audio`}
+                label={{ py: "lùyīn xiāoxi", en: "Voice message" }}
+                dark={m.mine}
+              />
+            )}
             <time dateTime={m.createdAt} suppressHydrationWarning className={`mt-1 block text-xs ${m.mine ? "text-teal-100" : "text-stone-400"}`}>
               {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </time>

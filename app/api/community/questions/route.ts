@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/lib/auth";
-import { communityAudioPath, communityAudioUrl, validateCommunityWav } from "@/lib/community-audio";
+import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { communityVoiceQuestionSchema } from "@/lib/community-schemas";
 import prisma from "@/lib/prisma";
 import { deleteAudio, saveAudio } from "@/lib/storage";
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     await saveAudio(audioPath, Buffer.from(await audio.arrayBuffer()));
     await prisma.communityQuestion.update({
       where: { id: question.question.id },
-      data: { voiceNoteUrl: communityAudioUrl("question", question.question.id) },
+      data: { voiceNoteUrl: audioPath },
     });
 
     revalidatePath("/community");

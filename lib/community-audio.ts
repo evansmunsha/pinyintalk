@@ -7,10 +7,6 @@ export function communityAudioPath(kind: CommunityAudioKind, id: string) {
   return `community/${folder}/${id}.wav`;
 }
 
-export function communityAudioUrl(kind: CommunityAudioKind, id: string) {
-  return `/api/community/audio/${kind}/${id}`;
-}
-
 export async function validateCommunityWav(
   value: FormDataEntryValue | null
 ): Promise<{ ok: true; file: File | null } | { ok: false; error: string }> {

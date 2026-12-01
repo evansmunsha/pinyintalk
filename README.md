@@ -24,8 +24,8 @@ Open http://localhost:3000. Smoke-test Gemini at `/test-ai`.
 | `NEXTAUTH_URL` | App URL for the current environment. Local is `http://localhost:3000`; Vercel uses your production domain |
 | `NEXT_PUBLIC_SITE_URL` | Public site URL used for canonical links and metadata. Set it yourself for each environment |
 | `GEMINI_API_KEY` | Google Gemini key used on the server for chat, speech recognition, and voice output |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for profile images and persistent audio. Connect a Blob store to the Vercel project. |
-| `AUDIO_STORAGE_PROVIDER` | Optional local setting: set to `vercel-blob` to use Blob storage outside Vercel; otherwise local development audio stays on disk. |
+| `PROFILE_BLOB_READ_WRITE_TOKEN` | Public Vercel Blob store token used only for profile pictures. |
+| `AUDIO_BLOB_READ_WRITE_TOKEN` | Private Vercel Blob store token used for voice recordings, Mei clips, community voice notes, and private message audio. |
 
 ## Production database for Vercel
 
@@ -38,7 +38,8 @@ Typical Vercel environment values:
 - `NEXTAUTH_URL`: `https://your-domain.com`
 - `NEXT_PUBLIC_SITE_URL`: `https://your-domain.com`
 - `GEMINI_API_KEY`: your Gemini API key
-- `BLOB_READ_WRITE_TOKEN`: your Vercel Blob read/write token
+- `PROFILE_BLOB_READ_WRITE_TOKEN`: your public profile-image Blob store token
+- `AUDIO_BLOB_READ_WRITE_TOKEN`: your private audio Blob store token
 
 ## Deploy to Vercel
 

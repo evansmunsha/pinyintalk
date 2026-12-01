@@ -68,8 +68,11 @@ export async function POST(request: Request) {
   }
 
   try {
+    const profileToken = process.env.PROFILE_BLOB_READ_WRITE_TOKEN;
+    if (!profileToken) throw new Error("PROFILE_BLOB_READ_WRITE_TOKEN is not configured");
     const blob = await put(`profile-images/${userId}/${randomUUID()}.webp`, processed, {
       access: "public",
+      token: profileToken,
       addRandomSuffix: false,
       contentType: "image/webp",
       cacheControlMaxAge: 31_536_000,
@@ -81,7 +84,7 @@ export async function POST(request: Request) {
 
     if (previous.profileImageUrl) {
       try {
-        await del(previous.profileImageUrl);
+        await del(previous.profileImageUrl, { token: profileToken });
       } catch (error) {
         console.error("[profile-image] previous image could not be removed:", error);
       }

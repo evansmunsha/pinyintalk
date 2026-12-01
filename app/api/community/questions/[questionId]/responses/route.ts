@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { communityAudioPath, communityAudioUrl, validateCommunityWav } from "@/lib/community-audio";
+import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { teacherResponseSchema } from "@/lib/community-schemas";
 import prisma from "@/lib/prisma";
 import { deleteAudio, saveAudio } from "@/lib/storage";
@@ -62,7 +62,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
       await prisma.$transaction([
         prisma.teacherResponse.update({
           where: { id: response.id },
-          data: { voiceNoteUrl: communityAudioUrl("response", response.id) },
+          data: { voiceNoteUrl: audioPath },
         }),
         prisma.communityQuestion.update({ where: { id: questionId }, data: { status: "answered" } }),
       ]);

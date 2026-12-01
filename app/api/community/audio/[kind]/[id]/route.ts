@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-import { communityAudioPath, communityAudioUrl } from "@/lib/community-audio";
+import { communityAudioPath } from "@/lib/community-audio";
 import prisma from "@/lib/prisma";
 import { readAudio } from "@/lib/storage";
 
@@ -15,18 +15,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   if (!parsed.success) return NextResponse.json({ error: "Not found." }, { status: 404 });
   const { kind, id } = parsed.data;
 
-  let audioUrl: string | null | undefined;
+  let storedPath: string | null | undefined;
   let groupId: string | null | undefined;
   if (kind === "question") {
     const question = await prisma.communityQuestion.findUnique({ where: { id }, select: { voiceNoteUrl: true, groupId: true } });
-    audioUrl = question?.voiceNoteUrl;
+    storedPath = question?.voiceNoteUrl;
     groupId = question?.groupId;
   } else {
     const response = await prisma.teacherResponse.findUnique({ where: { id }, select: { voiceNoteUrl: true, question: { select: { groupId: true } } } });
-    audioUrl = response?.voiceNoteUrl;
+    storedPath = response?.voiceNoteUrl;
     groupId = response?.question.groupId;
   }
-  if (audioUrl !== communityAudioUrl(kind, id)) {
+  if (!storedPath || storedPath !== communityAudioPath(kind, id)) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
   if (groupId) {

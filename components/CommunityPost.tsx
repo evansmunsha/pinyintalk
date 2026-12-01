@@ -69,7 +69,7 @@ export function CommunityPost({
         <p className="break-words text-xl font-semibold"><Pinyin text={question.text} /></p>
         {question.meaning && <p className="mt-1 break-words text-sm text-stone-600">{question.meaning}</p>}
       </div>
-      {question.voiceNoteUrl && <AudioClip src={question.voiceNoteUrl} label={{ py: "xuéshēng lùyīn", en: "Learner voice note" }} />}
+      {question.voiceNoteUrl && <AudioClip src={`/api/community/audio/question/${question.id}`} label={{ py: "xuéshēng lùyīn", en: "Learner voice note" }} />}
       {question.voiceNoteUrl && <CommunityVoiceFeedback questionId={question.id} votes={question.voiceFeedback} currentUserId={currentUserId} />}
       <CommunityQuestionReport questionId={question.id} />
       {question.responses.length === 0 ? (
@@ -86,7 +86,7 @@ export function CommunityPost({
             <p className="text-teal-800"><Bi label={{ py: "lǎoshī huífù", en: "Teacher reply" }} align="start" /></p>
             <p className="break-words">{response.text}</p>
             {response.examplePinyin && <p className="break-words text-xl font-semibold"><Pinyin text={response.examplePinyin} /></p>}
-            {response.voiceNoteUrl && <AudioClip src={response.voiceNoteUrl} label={{ py: "lǎoshī lùyīn", en: "Teacher voice note" }} />}
+            {response.voiceNoteUrl && <AudioClip src={`/api/community/audio/response/${response.id}`} label={{ py: "lǎoshī lùyīn", en: "Teacher voice note" }} />}
           </div>
         ))
       )}

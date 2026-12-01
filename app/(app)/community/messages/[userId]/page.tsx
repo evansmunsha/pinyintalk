@@ -60,7 +60,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
       <DirectThread
         recipientId={other.id}
         canSend={!!follows || !!acceptedInvite}
-        messages={messages.map((m) => ({ id: m.id, mine: m.senderId === me, text: m.text, createdAt: m.createdAt.toISOString(), senderName: m.sender.name, senderImageUrl: m.sender.profileImageUrl, senderRole: m.sender.role, senderNativeSpeaker: m.sender.nativeSpeaker }))}
+        messages={messages.map((m) => ({ id: m.id, mine: m.senderId === me, text: m.text, createdAt: m.createdAt.toISOString(), senderName: m.sender.name, senderImageUrl: m.sender.profileImageUrl, senderRole: m.sender.role, senderNativeSpeaker: m.sender.nativeSpeaker, hasVoiceNote: !!m.voiceNoteUrl }))}
       />
     </div>
   );
