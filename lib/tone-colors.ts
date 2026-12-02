@@ -6,6 +6,22 @@ export const TONE_COLORS = {
   neutral: "#6b7280",
 } as const;
 
+export const TONE_COLORS_LIGHT = {
+  first: "#1d4ed8",
+  second: "#15803d",
+  third: "#7e22ce",
+  fourth: "#b91c1c",
+  neutral: "#4b5563",
+} as const;
+
+export const TONE_COLORS_DARK = {
+  first: "#60a5fa",
+  second: "#4ade80",
+  third: "#c084fc",
+  fourth: "#f87171",
+  neutral: "#9ca3af",
+} as const;
+
 export const TONE_EXAMPLES = [
   { tone: 1, name: "First tone", pinyin: "mā" },
   { tone: 2, name: "Second tone", pinyin: "má" },

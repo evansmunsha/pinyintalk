@@ -13,6 +13,11 @@
   --pt-accent: #0f766e;
   --pt-accent-border: #115e59;
   --pt-focus: #2563eb;
+  --tone-first: #1d4ed8;
+  --tone-second: #15803d;
+  --tone-third: #7e22ce;
+  --tone-fourth: #b91c1c;
+  --tone-neutral: #4b5563;
 }
 
 body {
