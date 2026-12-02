@@ -8,7 +8,7 @@ export const TONE_COLORS = {
 
 export const TONE_COLORS_LIGHT = {
   first: "#1d4ed8",
-  second: "#15803d",
+  second: "#166534",
   third: "#7e22ce",
   fourth: "#b91c1c",
   neutral: "#4b5563",

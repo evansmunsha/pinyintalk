@@ -5,6 +5,7 @@ import { EnglishAfterToggle } from "@/components/EnglishAfterToggle";
 import { CommunityProfileForm } from "@/components/CommunityProfileForm";
 import { PrivateChatSettingsToggle } from "@/components/PrivateChatSettingsToggle";
 import { ProfileImageUpload } from "@/components/ProfileImageUpload";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -29,6 +30,7 @@ export default async function MePage() {
       </div>
       <section className="space-y-3">
         <h2 className="text-lg"><Bi label={T.settings} align="start" /></h2>
+        <ThemeToggle />
         <EnglishAfterToggle initial={user?.englishAfterChinese ?? true} />
         {user && <CommunityProfileForm role={user.role} nativeSpeaker={user.nativeSpeaker} />}
         {user && <PrivateChatSettingsToggle initial={user.chatInvitesEnabled} />}
