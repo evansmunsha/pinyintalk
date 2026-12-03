@@ -9,6 +9,10 @@ import { UserAvatar } from "@/components/UserAvatar";
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+function formatFileSize(bytes: number) {
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 export function ProfileImageUpload({
   name,
   initialImageUrl,
@@ -75,8 +79,10 @@ export function ProfileImageUpload({
 
   async function shrinkSelectedImage() {
     if (!selectedFile) return;
+    const originalSize = selectedFile.size;
     setShrinking(true);
     setError("");
+    setSuccess("");
     try {
       const bitmap = await createImageBitmap(selectedFile);
       try {
@@ -108,7 +114,8 @@ export function ProfileImageUpload({
             setSelectedFile(compressedFile);
             setPreviewUrl(URL.createObjectURL(compressedFile));
             setTooLarge(false);
-            setSuccess("Image resized and ready to upload.");
+            const savedPercent = Math.round((1 - compressedFile.size / originalSize) * 100);
+            setSuccess(`Optimized from ${formatFileSize(originalSize)} to ${formatFileSize(compressedFile.size)} (${savedPercent}% smaller). Ready to upload.`);
             return;
           }
           scale *= 0.78;
@@ -217,7 +224,7 @@ export function ProfileImageUpload({
         {selectedFile && previewUrl ? (
           <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-300 bg-white p-3">
             <Image src={previewUrl} alt="Selected profile picture preview" width={64} height={64} unoptimized className="h-16 w-16 shrink-0 rounded-full object-cover" />
-            <button type="button" disabled={pending} onClick={() => inputRef.current?.click()} className="min-h-11 px-3">
+            <button type="button" disabled={pending || shrinking} onClick={() => inputRef.current?.click()} className="min-h-11 px-3 disabled:opacity-60">
               Change
             </button>
           </div>
@@ -232,6 +239,12 @@ export function ProfileImageUpload({
             <button type="button" disabled={shrinking || pending} onClick={shrinkSelectedImage} className="min-h-11 px-4 disabled:opacity-60">
               {shrinking ? "Shrinking image…" : "Shrink image"}
             </button>
+            {shrinking && (
+              <div role="status" className="space-y-1">
+                <progress aria-label="Optimizing profile picture" className="h-2 w-full" />
+                <p className="text-sm">Optimizing your picture in this browser…</p>
+              </div>
+            )}
           </div>
         )}
         {selectedFile && (
@@ -239,7 +252,7 @@ export function ProfileImageUpload({
             <button type="submit" disabled={pending || tooLarge || shrinking} className="min-h-11 px-5 disabled:opacity-60">
               <Bi label={{ py: pending ? "zhèngzài shàngchuán" : "shàngchuán zhàopiàn", en: pending ? `Uploading ${progress}%` : "Upload picture" }} />
             </button>
-            <button type="button" disabled={pending} onClick={cancelChoice} className="min-h-11 px-4 disabled:opacity-60">
+            <button type="button" disabled={pending || shrinking} onClick={cancelChoice} className="min-h-11 px-4 disabled:opacity-60">
               Cancel
             </button>
           </div>
