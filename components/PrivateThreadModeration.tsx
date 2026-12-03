@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useId, useState, useTransition, type FormEvent } from "react";
 import { blockUserAction, reportPrivateThreadAction } from "@/app/actions/social";
 import { Bi } from "@/components/Bi";
+import { ToneTextInput } from "@/components/ToneTextInput";
 
 export function PrivateThreadModeration({ targetUserId }: { targetUserId: string }) {
   const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
+  const noteInputId = useId();
 
   function handleBlock() {
     start(async () => {
@@ -54,16 +56,21 @@ export function PrivateThreadModeration({ targetUserId }: { targetUserId: string
 
       {open && (
         <form onSubmit={submitReport} className="space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-3">
-          <label className="block text-sm font-medium text-stone-700">
+          <label htmlFor={noteInputId} className="block text-sm font-medium text-stone-700">
             <Bi label={{ py: "bàogào míngxiàn", en: "What is the problem?" }} align="start" />
           </label>
-          <textarea
+          <ToneTextInput
+            as="textarea"
             value={note}
-            onChange={(event) => setNote(event.target.value)}
-            rows={3}
-            maxLength={500}
-            placeholder="Describe the issue in pinyin or English…"
-            className="min-h-24 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+            onChange={setNote}
+            defaultOpen={false}
+            inputProps={{
+              id: noteInputId,
+              rows: 3,
+              maxLength: 500,
+              placeholder: "Describe the issue in pinyin or English…",
+              className: "min-h-24 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm",
+            }}
           />
           <button
             type="submit"

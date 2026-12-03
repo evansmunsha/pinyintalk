@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { VoiceNoteInput } from "@/components/VoiceNoteInput";
+import { ToneTextInput } from "@/components/ToneTextInput";
 
 export function TeacherReplyForm({ questionId }: { questionId: string }) {
   const router = useRouter();
@@ -13,6 +14,8 @@ export function TeacherReplyForm({ questionId }: { questionId: string }) {
   const [voiceInputKey, setVoiceInputKey] = useState(0);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  const replyInputId = useId();
+  const exampleInputId = useId();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,16 +43,25 @@ export function TeacherReplyForm({ questionId }: { questionId: string }) {
   return (
     <form onSubmit={submit} className="space-y-3 rounded-xl border border-teal-200 bg-white p-3">
       <h3 className="font-semibold"><Bi label={{ py: "lǎoshī huífù", en: "Teacher reply" }} align="start" /></h3>
-      <label className="block">
-        <span className="mb-1 block text-sm text-stone-700">Reply in English</span>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={1000} required
-          className="w-full rounded-xl border border-stone-300 p-3" />
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-sm text-stone-700">Optional pinyin example</span>
-        <input value={examplePinyin} onChange={(e) => setExamplePinyin(e.target.value)} maxLength={240}
-          className="w-full rounded-xl border border-stone-300 p-3" />
-      </label>
+      <div className="block">
+        <label htmlFor={replyInputId} className="mb-1 block text-sm text-stone-700">Reply in English</label>
+        <ToneTextInput
+          as="textarea"
+          value={text}
+          onChange={setText}
+          defaultOpen={false}
+          inputProps={{ id: replyInputId, rows: 3, maxLength: 1000, required: true, className: "w-full rounded-xl border border-stone-300 p-3" }}
+        />
+      </div>
+      <div className="block">
+        <label htmlFor={exampleInputId} className="mb-1 block text-sm text-stone-700">Optional pinyin example</label>
+        <ToneTextInput
+          value={examplePinyin}
+          onChange={setExamplePinyin}
+          defaultOpen={false}
+          inputProps={{ id: exampleInputId, maxLength: 240, className: "w-full rounded-xl border border-stone-300 p-3" }}
+        />
+      </div>
       <VoiceNoteInput key={voiceInputKey} onChange={setVoiceNote} />
       <ErrorBox message={error} />
       <button disabled={pending} className="min-h-11 w-full rounded-xl bg-teal-700 px-4 text-white disabled:opacity-60">

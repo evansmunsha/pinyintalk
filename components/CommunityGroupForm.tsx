@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createCommunityGroupAction } from "@/app/actions/community-groups";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { ToneTextInput } from "@/components/ToneTextInput";
 
 export function CommunityGroupForm() {
   const router = useRouter();
@@ -11,6 +12,8 @@ export function CommunityGroupForm() {
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  const nameInputId = useId();
+  const descriptionInputId = useId();
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -25,16 +28,29 @@ export function CommunityGroupForm() {
   return (
     <form onSubmit={submit} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
       <h2 className="text-lg font-semibold"><Bi label={{ py: "chuàngjiàn xuéxí xiǎozǔ", en: "Create a group" }} align="start" /></h2>
-      <label className="block">
-        <Bi label={{ py: "xiǎozǔ míngchēng", en: "Group name" }} align="start" className="mb-1" />
-        <input required minLength={2} maxLength={80} value={name} onChange={(event) => setName(event.target.value)}
-          className="min-h-12 w-full rounded-xl border border-stone-300 px-3" />
-      </label>
-      <label className="block">
-        <Bi label={{ py: "jièshào", en: "Description" }} align="start" className="mb-1" />
-        <textarea required minLength={10} maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} rows={3}
-          className="w-full rounded-xl border border-stone-300 p-3" />
-      </label>
+      <div className="block">
+        <label htmlFor={nameInputId}>
+          <Bi label={{ py: "xiǎozǔ míngchēng", en: "Group name" }} align="start" className="mb-1" />
+        </label>
+        <ToneTextInput
+          value={name}
+          onChange={setName}
+          defaultOpen={false}
+          inputProps={{ id: nameInputId, required: true, minLength: 2, maxLength: 80, className: "min-h-12 w-full rounded-xl border border-stone-300 px-3" }}
+        />
+      </div>
+      <div className="block">
+        <label htmlFor={descriptionInputId}>
+          <Bi label={{ py: "jièshào", en: "Description" }} align="start" className="mb-1" />
+        </label>
+        <ToneTextInput
+          as="textarea"
+          value={description}
+          onChange={setDescription}
+          defaultOpen={false}
+          inputProps={{ id: descriptionInputId, required: true, minLength: 10, maxLength: 500, rows: 3, className: "w-full rounded-xl border border-stone-300 p-3" }}
+        />
+      </div>
       <ErrorBox message={error} />
       <button disabled={pending} className="min-h-12 w-full rounded-xl bg-teal-700 text-white disabled:opacity-60">
         <Bi label={{ py: pending ? "zhèngzài chuàngjiàn" : "chuàngjiàn", en: pending ? "Creating…" : "Create group" }} />

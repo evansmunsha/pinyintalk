@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { reportCommunityQuestionAction } from "@/app/actions/community-feedback";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { ToneTextInput } from "@/components/ToneTextInput";
 
 export function CommunityQuestionReport({ questionId }: { questionId: string }) {
   const [open, setOpen] = useState(false);
@@ -10,6 +11,7 @@ export function CommunityQuestionReport({ questionId }: { questionId: string }) 
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, start] = useTransition();
+  const noteInputId = useId();
   return (
     <div className="space-y-2">
       {!sent && (
@@ -29,11 +31,18 @@ export function CommunityQuestionReport({ questionId }: { questionId: string }) 
             } else setMessage(result.error);
           });
         }} className="space-y-2 rounded-lg bg-amber-50 p-3">
-          <label className="block">
-            <Bi label={{ py: "kě xuǎn: shuōmíng wèntí", en: "Optional: add a note" }} align="start" className="mb-1 text-sm" />
-            <textarea maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} rows={2}
-              className="w-full rounded-lg border border-stone-300 bg-white p-2" />
-          </label>
+          <div className="block">
+            <label htmlFor={noteInputId}>
+              <Bi label={{ py: "kě xuǎn: shuōmíng wèntí", en: "Optional: add a note" }} align="start" className="mb-1 text-sm" />
+            </label>
+            <ToneTextInput
+              as="textarea"
+              value={note}
+              onChange={setNote}
+              defaultOpen={false}
+              inputProps={{ id: noteInputId, maxLength: 500, rows: 2, className: "w-full rounded-lg border border-stone-300 bg-white p-2" }}
+            />
+          </div>
           <ErrorBox message={message} />
           <button disabled={pending} className="min-h-10 rounded-lg bg-amber-800 px-4 text-white">
             <Bi label={{ py: pending ? "zhèngzài fāsòng" : "fāsòng bàogào", en: pending ? "Sending…" : "Send report" }} />

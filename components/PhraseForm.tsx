@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ToneTextInput } from "@/components/ToneTextInput";
@@ -14,6 +14,8 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const [added, setAdded] = useState<string[]>([]);
+  const pinyinInputId = useId();
+  const meaningInputId = useId();
   const have = new Set([...existing, ...added].map((p) => p.toLowerCase()));
 
   function submit(e: React.FormEvent) {
@@ -42,20 +44,27 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
     <div className="space-y-6">
       <form onSubmit={submit} className="space-y-3">
         <div className="block">
-          <label htmlFor="phrase-pinyin">
+          <label htmlFor={pinyinInputId}>
             <Bi label={T.phraseInPinyin} align="start" className="mb-1" />
           </label>
           <ToneTextInput
             value={pinyin}
             onChange={setPinyin}
             defaultOpen
-            inputProps={{ id: "phrase-pinyin", className: input, placeholder: "Pinyin phrase", autoCapitalize: "none" }}
+            inputProps={{ id: pinyinInputId, className: input, placeholder: "Pinyin phrase", autoCapitalize: "none" }}
           />
         </div>
-        <label className="block">
-          <Bi label={T.meaning} align="start" className="mb-1" />
-          <input className={input} value={meaning} onChange={(e) => setMeaning(e.target.value)} placeholder="hello" />
-        </label>
+        <div className="block">
+          <label htmlFor={meaningInputId}>
+            <Bi label={T.meaning} align="start" className="mb-1" />
+          </label>
+          <ToneTextInput
+            value={meaning}
+            onChange={setMeaning}
+            defaultOpen={false}
+            inputProps={{ id: meaningInputId, className: input, placeholder: "hello" }}
+          />
+        </div>
         <ErrorBox message={error} />
         <button disabled={pending} className="min-h-12 w-full rounded-xl bg-teal-600 text-lg text-white disabled:opacity-60">
           <Bi label={T.add} />

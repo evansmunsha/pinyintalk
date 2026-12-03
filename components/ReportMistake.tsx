@@ -2,9 +2,10 @@
 
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { useState, useTransition, type KeyboardEvent, type MouseEvent } from "react";
+import { useId, useState, useTransition, type KeyboardEvent, type MouseEvent } from "react";
 import { submitMistakeReport } from "@/app/actions/mistake-reports";
 import { Pinyin } from "@/components/Pinyin";
+import { ToneTextInput } from "@/components/ToneTextInput";
 
 const REPORT_LABEL = "Bàogào cuòwù";
 
@@ -16,6 +17,7 @@ export function ReportMistake({ exactText }: { exactText: string }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState<{ py: string; en: string } | null>(null);
   const [pending, start] = useTransition();
+  const fieldId = useId();
 
   function showForm(event: MouseEvent<HTMLSpanElement>) {
     event.preventDefault();
@@ -80,14 +82,26 @@ export function ReportMistake({ exactText }: { exactText: string }) {
               <button type="button" aria-label="Close report form" onClick={() => setOpen(false)} className="min-h-11 min-w-11 rounded-full border border-stone-300 text-xl">×</button>
             </div>
             <form onSubmit={submit} className="space-y-3">
-              <label className="block space-y-1">
-                <span className="block text-sm font-medium"><Pinyin text="nǎ yí duàn wénzì yǒu cuò?" reportable={false} /> <span className="font-normal text-stone-600">Which text was wrong?</span></span>
-                <textarea required maxLength={1000} value={text} onChange={(event) => setText(event.target.value)} rows={3} className="w-full rounded-xl border border-stone-300 p-3" />
-              </label>
-              <label className="block space-y-1">
-                <span className="block text-sm font-medium"><Pinyin text="qǐng jiǎnduǎn shuōmíng wèntí." reportable={false} /> <span className="font-normal text-stone-600">What is wrong, or what should it say?</span></span>
-                <textarea required minLength={3} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} rows={3} className="w-full rounded-xl border border-stone-300 p-3" />
-              </label>
+              <div className="space-y-1">
+                <label htmlFor={`${fieldId}-text`} className="block text-sm font-medium"><Pinyin text="nǎ yí duàn wénzì yǒu cuò?" reportable={false} /> <span className="font-normal text-stone-600">Which text was wrong?</span></label>
+                <ToneTextInput
+                  as="textarea"
+                  value={text}
+                  onChange={setText}
+                  defaultOpen={false}
+                  inputProps={{ id: `${fieldId}-text`, required: true, maxLength: 1000, rows: 3, className: "w-full rounded-xl border border-stone-300 p-3" }}
+                />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor={`${fieldId}-note`} className="block text-sm font-medium"><Pinyin text="qǐng jiǎnduǎn shuōmíng wèntí." reportable={false} /> <span className="font-normal text-stone-600">What is wrong, or what should it say?</span></label>
+                <ToneTextInput
+                  as="textarea"
+                  value={note}
+                  onChange={setNote}
+                  defaultOpen={false}
+                  inputProps={{ id: `${fieldId}-note`, required: true, minLength: 3, maxLength: 500, rows: 3, className: "w-full rounded-xl border border-stone-300 p-3" }}
+                />
+              </div>
               {error && (
                 <p role="alert" className="text-sm text-red-800">
                   <span className="block"><Pinyin text={error.py} reportable={false} /></span>

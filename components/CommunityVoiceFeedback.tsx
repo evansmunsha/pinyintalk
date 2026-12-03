@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { submitCommunityVoiceFeedbackAction } from "@/app/actions/community-feedback";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { UserAvatar } from "@/components/UserAvatar";
+import { ToneTextInput } from "@/components/ToneTextInput";
 
 type Vote = {
   id: string;
@@ -32,6 +33,7 @@ export function CommunityVoiceFeedback({
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, start] = useTransition();
+  const commentInputId = useId();
   const alreadyVoted = votes.some((vote) => vote.user.id === currentUserId);
 
   function vote(rating: (typeof RATINGS)[number]["value"]) {
@@ -61,11 +63,17 @@ export function CommunityVoiceFeedback({
         })}
       </div>
       {!alreadyVoted && (
-        <label className="block">
-          <Bi label={{ py: "nǎ yí gè cí huò shēngdiào xūyào xiūzhèng?", en: "Optional: which word or tone should improve?" }} align="start" className="mb-1 text-sm" />
-          <input value={comment} onChange={(event) => setComment(event.target.value)} maxLength={300}
-            className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3" />
-        </label>
+        <div className="block">
+          <label htmlFor={commentInputId}>
+            <Bi label={{ py: "nǎ yí gè cí huò shēngdiào xūyào xiūzhèng?", en: "Optional: which word or tone should improve?" }} align="start" className="mb-1 text-sm" />
+          </label>
+          <ToneTextInput
+            value={comment}
+            onChange={setComment}
+            defaultOpen={false}
+            inputProps={{ id: commentInputId, maxLength: 300, className: "min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3" }}
+          />
+        </div>
       )}
       {votes.length > 0 && (
         <ul className="space-y-2">

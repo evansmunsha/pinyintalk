@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { VoiceNoteInput } from "@/components/VoiceNoteInput";
 import { postQuestionAction } from "@/app/actions/community";
 import { T } from "@/lib/ui-text";
+import { ToneTextInput } from "@/components/ToneTextInput";
 
 const LEVELS = [
   { value: "beginner", label: T.beginner },
@@ -22,6 +23,8 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
   const [voiceNote, setVoiceNote] = useState<Blob | null>(null);
   const [voiceInputKey, setVoiceInputKey] = useState(0);
   const [pending, start] = useTransition();
+  const questionInputId = useId();
+  const meaningInputId = useId();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,18 +65,32 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
         <p><Bi label={{ py: "xiě shàng nà jù huà hé nǐ de wèntí. Lìzi: “Nǐ hǎo ma? Zhèlǐ de ma shì shénme yìsi?”", en: "Include the phrase and your question. Example: “Ni hao ma? What does ma mean here?”" }} align="start" /></p>
         <p><Bi label={{ py: "yě kěyǐ lù yī duàn duǎn yǔyīn. Qǐng bùyào tiánxiě hànzì huò gèrén xìnxī.", en: "You can also record a short voice note. Please do not include Chinese characters or personal information." }} align="start" /></p>
       </div>
-      <label className="block">
-        <Bi label={{ py: voiceNote ? "nǐ shuō de huà" : "wèn tí", en: voiceNote ? "What you tried to say (pinyin)" : "Your question (pinyin or English)" }} align="start" className="mb-1" />
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={500}
-          placeholder="Write the phrase and what you want to know…" className="w-full rounded-xl border border-stone-300 p-3 text-lg" />
-      </label>
+      <div className="block">
+        <label htmlFor={questionInputId}>
+          <Bi label={{ py: voiceNote ? "nǐ shuō de huà" : "wèn tí", en: voiceNote ? "What you tried to say (pinyin)" : "Your question (pinyin or English)" }} align="start" className="mb-1" />
+        </label>
+        <ToneTextInput
+          as="textarea"
+          value={text}
+          onChange={setText}
+          defaultOpen={false}
+          inputProps={{ id: questionInputId, rows: 3, maxLength: 500, placeholder: "Write the phrase and what you want to know…", className: "w-full rounded-xl border border-stone-300 p-3 text-lg" }}
+        />
+      </div>
       <VoiceNoteInput key={voiceInputKey} onChange={setVoiceNote} />
       {voiceNote && (
-        <label className="block">
-          <Bi label={{ py: "yīngwén yìsi", en: "Meaning in English" }} align="start" className="mb-1" />
-          <textarea required value={meaning} onChange={(e) => setMeaning(e.target.value)} rows={2} maxLength={300}
-            className="w-full rounded-xl border border-stone-300 p-3" />
-        </label>
+        <div className="block">
+          <label htmlFor={meaningInputId}>
+            <Bi label={{ py: "yīngwén yìsi", en: "Meaning in English" }} align="start" className="mb-1" />
+          </label>
+          <ToneTextInput
+            as="textarea"
+            value={meaning}
+            onChange={setMeaning}
+            defaultOpen={false}
+            inputProps={{ id: meaningInputId, required: true, rows: 2, maxLength: 300, className: "w-full rounded-xl border border-stone-300 p-3" }}
+          />
+        </div>
       )}
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Level">
         {LEVELS.map((l) => (

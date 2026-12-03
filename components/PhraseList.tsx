@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { deletePhraseAction, updatePhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { HintCards } from "@/components/HintCards";
 import { Pinyin } from "@/components/Pinyin";
 import { PlayButton } from "@/components/PlayButton";
 import { ReportMistake } from "@/components/ReportMistake";
+import { ToneTextInput } from "@/components/ToneTextInput";
 import { normalizePinyin } from "@/lib/pinyin";
 import type { PhraseDTO } from "@/lib/types";
 import { T } from "@/lib/ui-text";
@@ -18,6 +19,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
   const [meaning, setMeaning] = useState("");
   const [error, setError] = useState("");
   const [, start] = useTransition();
+  const searchInputId = useId();
 
   const q = normalizePinyin(query);
   const shown = phrases.filter(
@@ -34,22 +36,39 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
 
   return (
     <div className="space-y-3">
-      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search pinyin or meaning"
-        aria-label="Search pinyin or meaning" className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 text-lg" />
+      <ToneTextInput
+        value={query}
+        onChange={setQuery}
+        defaultOpen={false}
+        inputProps={{
+          id: searchInputId,
+          placeholder: "Search pinyin or meaning",
+          "aria-label": "Search pinyin or meaning",
+          className: "min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 text-lg",
+        }}
+      />
       {shown.map((p) => (
         <article key={p.id} className="rounded-2xl bg-white p-4 shadow-sm">
           {editing === p.id ? (
             <div className="space-y-2">
-              <label className="block">
-                <Bi label={T.phraseInPinyin} align="start" />
-                <input value={pinyin} onChange={(e) => setPinyin(e.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-stone-300 px-3 text-lg" />
-              </label>
-              <label className="block">
-                <Bi label={T.meaning} align="start" />
-                <input value={meaning} onChange={(e) => setMeaning(e.target.value)}
-                  className="min-h-11 w-full rounded-lg border border-stone-300 px-3" />
-              </label>
+              <div className="block">
+                <label htmlFor={`phrase-pinyin-${p.id}`}><Bi label={T.phraseInPinyin} align="start" /></label>
+                <ToneTextInput
+                  value={pinyin}
+                  onChange={setPinyin}
+                  defaultOpen={false}
+                  inputProps={{ id: `phrase-pinyin-${p.id}`, className: "min-h-11 w-full rounded-lg border border-stone-300 px-3 text-lg" }}
+                />
+              </div>
+              <div className="block">
+                <label htmlFor={`phrase-meaning-${p.id}`}><Bi label={T.meaning} align="start" /></label>
+                <ToneTextInput
+                  value={meaning}
+                  onChange={setMeaning}
+                  defaultOpen={false}
+                  inputProps={{ id: `phrase-meaning-${p.id}`, className: "min-h-11 w-full rounded-lg border border-stone-300 px-3" }}
+                />
+              </div>
               <ErrorBox message={error} />
               <div className="flex gap-2">
                 <button onClick={() => save(p.id)} className="min-h-11 flex-1 rounded-lg bg-teal-600 text-white"><Bi label={T.save} /></button>

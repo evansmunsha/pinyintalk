@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { sendMessageAction } from "@/app/actions/social";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { AudioClip } from "@/components/AudioClip";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { UserAvatar } from "@/components/UserAvatar";
+import { ToneTextInput } from "@/components/ToneTextInput";
 import { T } from "@/lib/ui-text";
 
 export type DirectMessageDTO = {
@@ -28,6 +29,7 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const endRef = useRef<HTMLDivElement>(null);
+  const messageInputId = useId();
 
   // New messages appear without leaving the page.
   useEffect(() => {
@@ -80,10 +82,21 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
       {canSend && (
         <form onSubmit={submit} className="sticky bottom-16 mt-3 space-y-2 bg-stone-50 py-2 md:bottom-0">
           <ErrorBox message={error} />
-          <div className="flex gap-2">
-            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="Pinyin or English…" aria-label="Message"
-              className="min-h-12 min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 text-lg" />
-            <button disabled={pending || !text.trim()} className="min-h-12 rounded-xl bg-teal-600 px-5 text-white disabled:opacity-60"><Bi label={T.send} /></button>
+          <div className="flex items-start gap-2">
+            <ToneTextInput
+              value={text}
+              onChange={setText}
+              defaultOpen={false}
+              wrapperClassName="min-w-0 flex-1"
+              inputProps={{
+                id: messageInputId,
+                maxLength: 1000,
+                placeholder: "Pinyin or English…",
+                "aria-label": "Message",
+                className: "min-h-12 w-full min-w-0 rounded-xl border border-stone-300 bg-white px-3 text-lg",
+              }}
+            />
+            <button disabled={pending || !text.trim()} className="min-h-12 self-start rounded-xl bg-teal-600 px-5 text-white disabled:opacity-60"><Bi label={T.send} /></button>
           </div>
         </form>
       )}

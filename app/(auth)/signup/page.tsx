@@ -2,9 +2,10 @@
 
 import { signUpAction } from "@/app/actions/auth";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { ToneTextInput } from "@/components/ToneTextInput";
 import { T } from "@/lib/ui-text";
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const input =
@@ -13,6 +14,8 @@ const input =
 export default function SignUpPage() {
   const [state, formAction, pending] = useActionState(signUpAction, null);
   const router = useRouter();
+  const [name, setName] = useState("");
+  const nameInputId = useId();
 
   useEffect(() => {
     if (state?.success) router.push("/onboarding");
@@ -27,10 +30,15 @@ export default function SignUpPage() {
 
       <form action={formAction} className="space-y-4">
         <ErrorBox message={state?.error ?? ""} />
-        <label className="block text-stone-700">
-          <Bi label={T.name} align="start" />
-          <input name="name" type="text" required disabled={pending} autoComplete="name" className={input} />
-        </label>
+        <div className="block text-stone-700">
+          <label htmlFor={nameInputId}><Bi label={T.name} align="start" /></label>
+          <ToneTextInput
+            value={name}
+            onChange={setName}
+            defaultOpen={false}
+            inputProps={{ id: nameInputId, name: "name", required: true, disabled: pending, autoComplete: "name", className: input }}
+          />
+        </div>
         <label className="block text-stone-700">
           <Bi label={T.email} align="start" />
           <input name="email" type="email" required disabled={pending} autoComplete="email" className={input} />
