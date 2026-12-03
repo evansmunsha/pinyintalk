@@ -14,6 +14,7 @@ export function ProfileImageUpload({
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [imageUrl, setImageUrl] = useState(initialImageUrl);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -30,6 +31,10 @@ export function ProfileImageUpload({
       setError("The image must be no larger than 2 MB.");
       return;
     }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("This file type is not supported. Choose a JPG, PNG, or WebP image.");
+      return;
+    }
 
     const formData = new FormData();
     formData.set("file", file);
@@ -38,7 +43,7 @@ export function ProfileImageUpload({
       const response = await fetch("/api/profile/image", { method: "POST", body: formData });
       const result = await response.json() as { profileImageUrl?: string; error?: string };
       if (!response.ok || !result.profileImageUrl) {
-        setError(result.error ?? "Your image could not be saved.");
+        setError(result.error ?? `The upload failed (HTTP ${response.status}). Retry the upload.`);
         return;
       }
       setImageUrl(result.profileImageUrl);
@@ -46,7 +51,7 @@ export function ProfileImageUpload({
       router.refresh();
     } catch (uploadError) {
       console.error("[profile-image] upload request failed:", uploadError);
-      setError("Your image could not be saved. Check your connection and try again.");
+      setError("Could not reach the upload service. Check your connection and retry.");
     } finally {
       setPending(false);
     }
@@ -63,7 +68,7 @@ export function ProfileImageUpload({
           <Bi label={{ py: "shàngchuán JPG, PNG huò WebP, zuìdà 2 MB.", en: "Upload JPG, PNG, or WebP, up to 2 MB." }} align="start" />
         </p>
       </div>
-      <form onSubmit={upload} className="space-y-3">
+      <form ref={formRef} onSubmit={upload} className="space-y-3">
         <input
           ref={inputRef}
           type="file"
@@ -75,7 +80,19 @@ export function ProfileImageUpload({
           <Bi label={{ py: pending ? "zhèngzài shàngchuán" : "shàngchuán zhàopiàn", en: pending ? "Uploading…" : "Upload picture" }} />
         </button>
       </form>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && (
+        <div role="alert" className="space-y-2 text-sm text-red-700">
+          <p>{error}</p>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => formRef.current?.requestSubmit()}
+            className="min-h-11 rounded-xl border border-stone-400 px-4 disabled:opacity-60"
+          >
+            Retry upload
+          </button>
+        </div>
+      )}
     </section>
   );
 }
