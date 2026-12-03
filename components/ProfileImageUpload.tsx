@@ -132,12 +132,8 @@ export function ProfileImageUpload({
           className="sr-only"
         />
         {selectedFile && previewUrl ? (
-          <div className="flex items-center gap-3 rounded-xl border border-stone-300 bg-white p-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-300 bg-white p-3">
             <Image src={previewUrl} alt="Selected profile picture preview" width={64} height={64} unoptimized className="h-16 w-16 shrink-0 rounded-full object-cover" />
-            <div className="min-w-0 flex-1">
-              <p className="break-all text-sm font-medium">{selectedFile.name}</p>
-              <p className="text-xs text-stone-600">{(selectedFile.size / (1024 * 1024)).toFixed(2)} MB</p>
-            </div>
             <button type="button" disabled={pending} onClick={() => inputRef.current?.click()} className="min-h-11 px-3">
               Change
             </button>
