@@ -1,4 +1,4 @@
-const CACHE_NAME = "pinyin-talk-shell-v2";
+const CACHE_NAME = "pinyin-talk-shell-v20";
 const APP_SHELL = ["/", "/offline.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

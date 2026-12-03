@@ -148,10 +148,10 @@ export function MeiChat({
         )}
         {msgs.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} className="ml-auto max-w-[85%] break-words rounded-2xl bg-teal-100 px-4 py-3 text-lg text-stone-900"><Pinyin text={m.text} /></div>
+            <div key={i} className="ml-auto max-w-[85%] wrap-break-word rounded-2xl bg-teal-100 px-4 py-3 text-lg text-stone-900"><Pinyin text={m.text} /></div>
           ) : (
             <div key={i} className="max-w-[90%] space-y-2 rounded-2xl bg-white p-4 shadow-sm">
-              <p className="break-words text-2xl font-semibold"><Pinyin text={m.reply?.pinyin ?? ""} reportable={false} /></p>
+              <p className="wrap-break-word text-2xl font-semibold"><Pinyin text={m.reply?.pinyin ?? ""} reportable={false} /></p>
               <p className="text-sm text-stone-600">{m.reply?.english}</p>
               <ReportMistake exactText={[
                 m.reply?.pinyin,
