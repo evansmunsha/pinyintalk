@@ -125,5 +125,6 @@ export async function POST(request: Request) {
     }
   }
 
+  console.info("[profile-image] upload complete: public Blob saved and profile URL updated");
   return Response.json({ profileImageUrl: blob.url });
 }

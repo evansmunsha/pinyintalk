@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { Bi } from "@/components/Bi";
 import { UserAvatar } from "@/components/UserAvatar";
 
+const MAX_FILE_SIZE = 2 * 1024 * 1024;
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
 export function ProfileImageUpload({
   name,
   initialImageUrl,
@@ -23,6 +26,9 @@ export function ProfileImageUpload({
   const [pending, setPending] = useState(false);
   const [progress, setProgress] = useState(0);
   const [success, setSuccess] = useState("");
+  const [tooLarge, setTooLarge] = useState(false);
+  const [shrinking, setShrinking] = useState(false);
+  const [retryable, setRetryable] = useState(false);
 
   useEffect(() => {
     if (!previewUrl) return;
@@ -33,10 +39,28 @@ export function ProfileImageUpload({
     const file = event.currentTarget.files?.[0] ?? null;
     event.currentTarget.value = "";
     if (!file) return;
-    setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
     setError("");
     setSuccess("");
+    setRetryable(false);
+    setTooLarge(false);
+    if (!ACCEPTED_TYPES.includes(file.type)) {
+      setSelectedFile(null);
+      setPreviewUrl(null);
+      setError("This file type is not supported. Choose a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size === 0) {
+      setSelectedFile(null);
+      setPreviewUrl(null);
+      setError("The selected image is empty. Choose another file.");
+      return;
+    }
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    setTooLarge(file.size > MAX_FILE_SIZE);
+    if (file.size > MAX_FILE_SIZE) {
+      setError("");
+    }
   }
 
   function cancelChoice() {
@@ -45,22 +69,78 @@ export function ProfileImageUpload({
     setError("");
     setSuccess("");
     setProgress(0);
+    setTooLarge(false);
+    setRetryable(false);
+  }
+
+  async function shrinkSelectedImage() {
+    if (!selectedFile) return;
+    setShrinking(true);
+    setError("");
+    try {
+      const bitmap = await createImageBitmap(selectedFile);
+      try {
+        const canvas = document.createElement("canvas");
+        const initialScale = Math.min(1, 1600 / bitmap.width, 1600 / bitmap.height);
+        let scale = initialScale;
+        let quality = 0.86;
+
+        for (let attempt = 0; attempt < 8; attempt++) {
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Image canvas is unavailable");
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+          const compressed = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob(
+              (blob) => blob ? resolve(blob) : reject(new Error("Image compression failed")),
+              "image/webp",
+              quality
+            );
+          });
+          if (compressed.size <= MAX_FILE_SIZE) {
+            const baseName = selectedFile.name.replace(/\.[^.]+$/, "") || "profile-image";
+            const compressedFile = new File([compressed], `${baseName}.webp`, {
+              type: "image/webp",
+              lastModified: Date.now(),
+            });
+            setSelectedFile(compressedFile);
+            setPreviewUrl(URL.createObjectURL(compressedFile));
+            setTooLarge(false);
+            setSuccess("Image resized and ready to upload.");
+            return;
+          }
+          scale *= 0.78;
+          quality = Math.max(0.5, quality - 0.05);
+        }
+        setError("This image could not be reduced below 2 MB. Choose a smaller image.");
+      } finally {
+        bitmap.close();
+      }
+    } catch (shrinkError) {
+      console.error("[profile-image] browser image resize failed:", shrinkError);
+      setError("This image could not be resized in your browser. Choose a smaller image.");
+    } finally {
+      setShrinking(false);
+    }
   }
 
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setSuccess("");
+    setRetryable(false);
     const file = selectedFile;
     if (!file) {
       setError("Choose an image first.");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
+    if (file.size > MAX_FILE_SIZE) {
       setError("The image must be no larger than 2 MB.");
       return;
     }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    if (!ACCEPTED_TYPES.includes(file.type)) {
       setError("This file type is not supported. Choose a JPG, PNG, or WebP image.");
       return;
     }
@@ -87,6 +167,7 @@ export function ProfileImageUpload({
           }
           if (request.status < 200 || request.status >= 300 || !body.profileImageUrl) {
             setError(body.error ?? `The upload failed (HTTP ${request.status}). Retry the upload.`);
+            setRetryable(true);
             resolve({});
             return;
           }
@@ -102,10 +183,12 @@ export function ProfileImageUpload({
       setSelectedFile(null);
       setPreviewUrl(null);
       setSuccess("Profile picture uploaded successfully.");
+      setRetryable(false);
       router.refresh();
     } catch (uploadError) {
       console.error("[profile-image] upload request failed:", uploadError);
       setError("Could not reach the upload service. Check your connection and retry.");
+      setRetryable(true);
     } finally {
       setPending(false);
     }
@@ -143,9 +226,17 @@ export function ProfileImageUpload({
             Choose picture
           </button>
         )}
+        {tooLarge && selectedFile && (
+          <div className="space-y-2" role="status">
+            <p className="text-sm">This image is over 2 MB. Shrink it in your browser before uploading.</p>
+            <button type="button" disabled={shrinking || pending} onClick={shrinkSelectedImage} className="min-h-11 px-4 disabled:opacity-60">
+              {shrinking ? "Shrinking image…" : "Shrink image"}
+            </button>
+          </div>
+        )}
         {selectedFile && (
           <div className="flex gap-2">
-            <button type="submit" disabled={pending} className="min-h-11 px-5 disabled:opacity-60">
+            <button type="submit" disabled={pending || tooLarge || shrinking} className="min-h-11 px-5 disabled:opacity-60">
               <Bi label={{ py: pending ? "zhèngzài shàngchuán" : "shàngchuán zhàopiàn", en: pending ? `Uploading ${progress}%` : "Upload picture" }} />
             </button>
             <button type="button" disabled={pending} onClick={cancelChoice} className="min-h-11 px-4 disabled:opacity-60">
@@ -167,14 +258,14 @@ export function ProfileImageUpload({
       {error && (
         <div role="alert" className="space-y-2 text-sm text-red-700">
           <p>{error}</p>
-          <button
+          {retryable && <button
             type="button"
             disabled={pending}
             onClick={() => formRef.current?.requestSubmit()}
             className="min-h-11 rounded-xl border border-stone-400 px-4 disabled:opacity-60"
           >
             Retry upload
-          </button>
+          </button>}
         </div>
       )}
     </section>
