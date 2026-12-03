@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Bi } from "@/components/Bi";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -16,13 +17,41 @@ export function ProfileImageUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [imageUrl, setImageUrl] = useState(initialImageUrl);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  function chooseFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0] ?? null;
+    event.currentTarget.value = "";
+    if (!file) return;
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    setError("");
+    setSuccess("");
+  }
+
+  function cancelChoice() {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setError("");
+    setSuccess("");
+    setProgress(0);
+  }
 
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    const file = inputRef.current?.files?.[0];
+    setSuccess("");
+    const file = selectedFile;
     if (!file) {
       setError("Choose an image first.");
       return;
@@ -39,15 +68,40 @@ export function ProfileImageUpload({
     const formData = new FormData();
     formData.set("file", file);
     setPending(true);
+    setProgress(0);
     try {
-      const response = await fetch("/api/profile/image", { method: "POST", body: formData });
-      const result = await response.json() as { profileImageUrl?: string; error?: string };
-      if (!response.ok || !result.profileImageUrl) {
-        setError(result.error ?? `The upload failed (HTTP ${response.status}). Retry the upload.`);
-        return;
-      }
+      const result = await new Promise<{ profileImageUrl?: string; error?: string }>((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open("POST", "/api/profile/image");
+        request.upload.onprogress = (progressEvent) => {
+          if (progressEvent.lengthComputable) {
+            setProgress(Math.round((progressEvent.loaded / progressEvent.total) * 100));
+          }
+        };
+        request.onload = () => {
+          let body: { profileImageUrl?: string; error?: string };
+          try {
+            body = JSON.parse(request.responseText) as { profileImageUrl?: string; error?: string };
+          } catch {
+            body = {};
+          }
+          if (request.status < 200 || request.status >= 300 || !body.profileImageUrl) {
+            setError(body.error ?? `The upload failed (HTTP ${request.status}). Retry the upload.`);
+            resolve({});
+            return;
+          }
+          resolve(body);
+        };
+        request.onerror = () => reject(new Error("Network error while uploading profile image"));
+        request.onabort = () => reject(new Error("Profile image upload was aborted"));
+        request.send(formData);
+      });
+      if (!result.profileImageUrl) return;
+      setProgress(100);
       setImageUrl(result.profileImageUrl);
-      if (inputRef.current) inputRef.current.value = "";
+      setSelectedFile(null);
+      setPreviewUrl(null);
+      setSuccess("Profile picture uploaded successfully.");
       router.refresh();
     } catch (uploadError) {
       console.error("[profile-image] upload request failed:", uploadError);
@@ -74,11 +128,45 @@ export function ProfileImageUpload({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           aria-label="Choose a profile picture"
-          className="block min-h-11 w-full text-sm file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-teal-700 file:px-4 file:text-white"
+          onChange={chooseFile}
+          className="sr-only"
         />
-        <button type="submit" disabled={pending} className="min-h-11 rounded-xl bg-teal-700 px-5 text-white disabled:opacity-60">
-          <Bi label={{ py: pending ? "zhèngzài shàngchuán" : "shàngchuán zhàopiàn", en: pending ? "Uploading…" : "Upload picture" }} />
-        </button>
+        {selectedFile && previewUrl ? (
+          <div className="flex items-center gap-3 rounded-xl border border-stone-300 bg-white p-3">
+            <Image src={previewUrl} alt="Selected profile picture preview" width={64} height={64} unoptimized className="h-16 w-16 shrink-0 rounded-full object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="break-all text-sm font-medium">{selectedFile.name}</p>
+              <p className="text-xs text-stone-600">{(selectedFile.size / (1024 * 1024)).toFixed(2)} MB</p>
+            </div>
+            <button type="button" disabled={pending} onClick={() => inputRef.current?.click()} className="min-h-11 px-3">
+              Change
+            </button>
+          </div>
+        ) : (
+          <button type="button" disabled={pending} onClick={() => inputRef.current?.click()} className="min-h-11 px-4">
+            Choose picture
+          </button>
+        )}
+        {selectedFile && (
+          <div className="flex gap-2">
+            <button type="submit" disabled={pending} className="min-h-11 px-5 disabled:opacity-60">
+              <Bi label={{ py: pending ? "zhèngzài shàngchuán" : "shàngchuán zhàopiàn", en: pending ? `Uploading ${progress}%` : "Upload picture" }} />
+            </button>
+            <button type="button" disabled={pending} onClick={cancelChoice} className="min-h-11 px-4 disabled:opacity-60">
+              Cancel
+            </button>
+          </div>
+        )}
+        {pending && (
+          <div>
+            <progress aria-label="Profile picture upload progress" value={progress} max={100} className="h-2 w-full" />
+            <p role="status" className="text-sm">{progress}% uploaded</p>
+          </div>
+        )}
+        {success && <p role="status" className="text-sm text-green-700">{success}</p>}
+        {!selectedFile && !success && (
+          <span className="sr-only">Choose a picture first to enable upload.</span>
+        )}
       </form>
       {error && (
         <div role="alert" className="space-y-2 text-sm text-red-700">
