@@ -6,12 +6,11 @@ import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { ReportMistake } from "@/components/ReportMistake";
-import { ToneKeyboard } from "@/components/ToneKeyboard";
+import { ToneTextInput } from "@/components/ToneTextInput";
 import type { TurnDTO } from "@/components/Thread";
 import { useMeiVoice, type Part } from "@/lib/useMeiVoice";
 import type { MeiReply } from "@/lib/types";
 import { T, messagesLeft } from "@/lib/ui-text";
-import { insertToneAtCursor } from "@/lib/pinyin";
 
 type Msg = { role: "user" | "model"; text: string; reply?: MeiReply; turnId?: string; added?: boolean; help?: boolean };
 type MeiResponse = { reply: MeiReply; remaining: number; conversationId: string; turnId: string };
@@ -58,27 +57,6 @@ export function MeiChat({
   const [remaining, setRemaining] = useState(remainingStart);
   const voice = useMeiVoice();
   const endRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  function insertAtCursor(inserted: string) {
-    const inputElement = inputRef.current;
-    const start = inputElement?.selectionStart ?? input.length;
-    const end = inputElement?.selectionEnd ?? start;
-    const insertion = insertToneAtCursor(input, start, end, inserted);
-    setInput(insertion.text);
-    requestAnimationFrame(() => inputElement?.setSelectionRange(insertion.cursor, insertion.cursor));
-  }
-
-  function backspaceAtCursor() {
-    const inputElement = inputRef.current;
-    const start = inputElement?.selectionStart ?? input.length;
-    const end = inputElement?.selectionEnd ?? start;
-    if (start === 0 && end === 0) return;
-    const from = start === end ? start - 1 : start;
-    const next = `${input.slice(0, from)}${input.slice(end)}`;
-    setInput(next);
-    requestAnimationFrame(() => inputElement?.setSelectionRange(from, from));
-  }
 
   async function send(text: string) {
     if (!text.trim() || loading) return;
@@ -208,12 +186,21 @@ export function MeiChat({
         <div ref={endRef} />
       </div>
       <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="sticky bottom-16 mt-3 flex flex-col gap-2 bg-stone-50 py-2 md:bottom-0">
-        <div className="flex gap-2">
-          <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} maxLength={500} placeholder="Pinyin or English…"
-            aria-label="Message Mei" className="min-h-12 min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 text-lg" />
-          <button disabled={loading || remaining <= 0} className="min-h-12 rounded-xl bg-teal-600 px-5 text-white disabled:opacity-60"><Bi label={T.send} /></button>
+        <div className="flex items-start gap-2">
+          <ToneTextInput
+            value={input}
+            onChange={setInput}
+            defaultOpen
+            wrapperClassName="min-w-0 flex-1"
+            inputProps={{
+              maxLength: 500,
+              placeholder: "Pinyin or English…",
+              "aria-label": "Message Mei",
+              className: "min-h-12 w-full min-w-0 rounded-xl border border-stone-300 bg-white px-3 text-lg",
+            }}
+          />
+          <button disabled={loading || remaining <= 0} className="min-h-12 self-start rounded-xl bg-teal-600 px-5 text-white disabled:opacity-60"><Bi label={T.send} /></button>
         </div>
-        <ToneKeyboard onInsert={insertAtCursor} onBackspace={backspaceAtCursor} />
       </form>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { ToneTextInput } from "@/components/ToneTextInput";
 import { STARTER_PHRASES } from "@/lib/data/starterPhrases";
 import { T } from "@/lib/ui-text";
 
@@ -40,11 +41,17 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
   return (
     <div className="space-y-6">
       <form onSubmit={submit} className="space-y-3">
-        <label className="block">
-          <Bi label={T.phraseInPinyin} align="start" className="mb-1" />
-          <input className={input} value={pinyin} onChange={(e) => setPinyin(e.target.value)}
-            placeholder="Pinyin phrase" autoCapitalize="none" />
-        </label>
+        <div className="block">
+          <label htmlFor="phrase-pinyin">
+            <Bi label={T.phraseInPinyin} align="start" className="mb-1" />
+          </label>
+          <ToneTextInput
+            value={pinyin}
+            onChange={setPinyin}
+            defaultOpen
+            inputProps={{ id: "phrase-pinyin", className: input, placeholder: "Pinyin phrase", autoCapitalize: "none" }}
+          />
+        </div>
         <label className="block">
           <Bi label={T.meaning} align="start" className="mb-1" />
           <input className={input} value={meaning} onChange={(e) => setMeaning(e.target.value)} placeholder="hello" />
