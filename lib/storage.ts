@@ -5,7 +5,7 @@ import path from "node:path";
 
 const ROOT = path.join(process.cwd(), "storage", "audio");
 const USE_BLOB_STORAGE = process.env.VERCEL === "1";
-const AUDIO_TOKEN = process.env.AUDIO_BLOB_READ_WRITE_TOKEN;
+const AUDIO_TOKEN = process.env.AUDIO_READ_WRITE_TOKEN ?? process.env.AUDIO_BLOB_READ_WRITE_TOKEN;
 
 function isMissingFile(error: unknown) {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
@@ -28,7 +28,7 @@ function normalizeAudioPath(relPath: string) {
 
 export async function saveAudio(relPath: string, data: Buffer): Promise<string> {
   if (USE_BLOB_STORAGE) {
-    if (!AUDIO_TOKEN) throw new Error("AUDIO_BLOB_READ_WRITE_TOKEN is not configured");
+    if (!AUDIO_TOKEN) throw new Error("AUDIO_READ_WRITE_TOKEN is not configured");
     const blob = await put(normalizeAudioPath(relPath), data, {
       access: "private",
       token: AUDIO_TOKEN,
@@ -48,7 +48,7 @@ export async function saveAudio(relPath: string, data: Buffer): Promise<string> 
 
 export async function readAudio(relPath: string): Promise<Buffer | null> {
   if (USE_BLOB_STORAGE) {
-    if (!AUDIO_TOKEN) throw new Error("AUDIO_BLOB_READ_WRITE_TOKEN is not configured");
+    if (!AUDIO_TOKEN) throw new Error("AUDIO_READ_WRITE_TOKEN is not configured");
     const blob = await get(normalizeAudioPath(relPath), { access: "private", token: AUDIO_TOKEN });
     if (!blob || blob.statusCode !== 200 || !blob.stream) return null;
     return Buffer.from(await new Response(blob.stream).arrayBuffer());
@@ -64,7 +64,7 @@ export async function readAudio(relPath: string): Promise<Buffer | null> {
 
 export async function audioExists(relPath: string): Promise<boolean> {
   if (USE_BLOB_STORAGE) {
-    if (!AUDIO_TOKEN) throw new Error("AUDIO_BLOB_READ_WRITE_TOKEN is not configured");
+    if (!AUDIO_TOKEN) throw new Error("AUDIO_READ_WRITE_TOKEN is not configured");
     return (await get(normalizeAudioPath(relPath), { access: "private", token: AUDIO_TOKEN }))?.statusCode === 200;
   }
 
@@ -79,7 +79,7 @@ export async function audioExists(relPath: string): Promise<boolean> {
 export async function deleteAudio(relPath: string | null | undefined) {
   if (!relPath) return;
   if (USE_BLOB_STORAGE) {
-    if (!AUDIO_TOKEN) throw new Error("AUDIO_BLOB_READ_WRITE_TOKEN is not configured");
+    if (!AUDIO_TOKEN) throw new Error("AUDIO_READ_WRITE_TOKEN is not configured");
     await del(normalizeAudioPath(relPath), { token: AUDIO_TOKEN });
     return;
   }

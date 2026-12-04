@@ -26,7 +26,9 @@ Open http://localhost:3000. Smoke-test Gemini at `/test-ai`.
 | `GEMINI_API_KEY` | Google Gemini key used on the server for chat, speech recognition, and voice output |
 | `PROFILE_READ_WRITE_TOKEN` | Vercel-generated token name when the public profile Blob store is connected with the `PROFILE` prefix. Used only for profile pictures. |
 | `PROFILE_BLOB_READ_WRITE_TOKEN` | Optional compatibility alias for the public profile Blob token if configured manually. |
-| `AUDIO_BLOB_READ_WRITE_TOKEN` | Private Vercel Blob store token used for voice recordings, Mei clips, community voice notes, and private message audio. |
+| `AUDIO_READ_WRITE_TOKEN` | Vercel-generated private audio Blob store token used for voice recordings, Mei clips, community voice notes, and private message audio. |
+| `AUDIO_STORE_ID` | Identifier for the private audio Blob store. The app passes the read-write token directly to Blob SDK calls, so the store ID is informational for this authentication mode. |
+| `AUDIO_BLOB_READ_WRITE_TOKEN` | Legacy compatibility alias for `AUDIO_READ_WRITE_TOKEN`. |
 
 ## Production database for Vercel
 
@@ -40,7 +42,8 @@ Typical Vercel environment values:
 - `NEXT_PUBLIC_SITE_URL`: `https://your-domain.com`
 - `GEMINI_API_KEY`: your Gemini API key
 - `PROFILE_READ_WRITE_TOKEN`: Vercel-generated public profile-image Blob token (with the `PROFILE` prefix)
-- `AUDIO_BLOB_READ_WRITE_TOKEN`: your private audio Blob store token
+- `AUDIO_READ_WRITE_TOKEN`: your private audio Blob store token
+- `AUDIO_STORE_ID`: the identifier of your private audio Blob store
 
 ## Deploy to Vercel
 
