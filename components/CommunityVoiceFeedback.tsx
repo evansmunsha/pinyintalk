@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { submitCommunityVoiceFeedbackAction } from "@/app/actions/community-feedback";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
@@ -24,23 +25,34 @@ export function CommunityVoiceFeedback({
   questionId,
   votes,
   currentUserId,
+  isOwner,
 }: {
   questionId: string;
   votes: Vote[];
   currentUserId: string;
+  isOwner: boolean;
 }) {
+  const router = useRouter();
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, start] = useTransition();
+  const [rating, setRating] = useState<(typeof RATINGS)[number]["value"] | null>(null);
   const commentInputId = useId();
   const alreadyVoted = votes.some((vote) => vote.user.id === currentUserId);
 
-  function vote(rating: (typeof RATINGS)[number]["value"]) {
+  function submitFeedback() {
+    if (!rating) {
+      setError("Choose a rating before sending feedback.");
+      return;
+    }
     setError("");
     start(async () => {
       const result = await submitCommunityVoiceFeedbackAction({ questionId, rating, comment });
-      if (result.ok) setSent(true);
+      if (result.ok) {
+        setSent(true);
+        router.refresh();
+      }
       else setError(result.error);
     });
   }
@@ -48,31 +60,51 @@ export function CommunityVoiceFeedback({
   return (
     <section className="space-y-2 rounded-xl bg-indigo-50 p-3">
       <h3 className="font-semibold"><Bi label={{ py: "tīng yīnyǔ yǐhòu de fǎnkuì", en: "Voice feedback" }} align="start" /></h3>
-      <div className="grid gap-2 sm:grid-cols-3">
-        {RATINGS.map((rating) => {
-          const points = votes.filter((vote) => vote.rating === rating.value)
-            .reduce((sum, vote) => sum + (vote.user.role === "teacher" ? 2 : 1), 0);
-          return (
-            <button key={rating.value} type="button" disabled={pending || alreadyVoted}
-              onClick={() => vote(rating.value)}
-              className="min-h-12 rounded-lg border border-indigo-200 bg-white px-2 py-1 text-sm disabled:opacity-60">
-              <Bi label={{ py: rating.py, en: rating.en }} />
-              <span className="text-xs text-stone-500">{points} {points === 1 ? "vote" : "votes"}</span>
-            </button>
-          );
-        })}
-      </div>
-      {!alreadyVoted && (
-        <div className="block">
-          <label htmlFor={commentInputId}>
-            <Bi label={{ py: "nǎ yí gè cí huò shēngdiào xūyào xiūzhèng?", en: "Optional: which word or tone should improve?" }} align="start" className="mb-1 text-sm" />
-          </label>
-          <ToneTextInput
-            value={comment}
-            onChange={setComment}
-            defaultOpen={false}
-            inputProps={{ id: commentInputId, maxLength: 300, className: "min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3" }}
-          />
+      {isOwner ? (
+        <p className="text-sm text-stone-600">You can listen to your recording, but you can’t rate your own voice.</p>
+      ) : alreadyVoted ? (
+        <p className="text-sm text-stone-600">Thank you. You’ve already sent feedback on this recording.</p>
+      ) : sent ? (
+        <p role="status" className="text-sm text-emerald-800"><Bi label={{ py: "xièxie nǐ de fǎnkuì.", en: "Thank you for your feedback." }} align="start" /></p>
+      ) : (
+        <div className="space-y-3">
+          <fieldset disabled={pending} className="space-y-2">
+            <legend className="text-sm text-stone-600">Choose one rating. You can add an optional note below.</legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {RATINGS.map((option) => {
+                const points = votes.filter((vote) => vote.rating === option.value)
+                  .reduce((sum, vote) => sum + (vote.user.role === "teacher" ? 2 : 1), 0);
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={rating === option.value}
+                    onClick={() => { setRating(option.value); setError(""); }}
+                    className={`min-h-12 rounded-lg border bg-white px-2 py-1 text-sm ${rating === option.value ? "border-indigo-700 ring-2 ring-indigo-300" : "border-indigo-200"}`}
+                  >
+                    <Bi label={{ py: option.py, en: option.en }} />
+                    <span className="text-xs text-stone-500">{points} {points === 1 ? "vote" : "votes"}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+          <div className="block">
+            <label htmlFor={commentInputId}>
+              <Bi label={{ py: "kě xuǎn: nǎ yí gè cí huò shēngdiào xūyào xiūzhèng?", en: "Optional note to include with your rating" }} align="start" className="mb-1 text-sm" />
+            </label>
+            <ToneTextInput
+              as="textarea"
+              value={comment}
+              onChange={setComment}
+              defaultOpen={false}
+              inputProps={{ id: commentInputId, maxLength: 300, rows: 2, placeholder: "Add a short note…", className: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2" }}
+            />
+          </div>
+          <button type="button" disabled={pending || !rating} onClick={submitFeedback}
+            className="min-h-11 w-full rounded-lg bg-teal-700 px-4 text-white disabled:cursor-not-allowed disabled:opacity-60">
+            <Bi label={{ py: pending ? "zhèngzài fāsòng" : "fāsòng fǎnkuì", en: pending ? "Sending…" : "Send feedback" }} />
+          </button>
         </div>
       )}
       {votes.length > 0 && (
@@ -83,15 +115,14 @@ export function CommunityVoiceFeedback({
                 <UserAvatar name={vote.user.name} imageUrl={vote.user.profileImageUrl} size={32} />
                 <span className="font-medium">{vote.user.name}</span>
                 <CommunityRoleBadge role={vote.user.role} nativeSpeaker={vote.user.nativeSpeaker} />
-                <Bi label={{ py: RATINGS.find((rating) => rating.value === vote.rating)?.py ?? "fǎnkuì", en: RATINGS.find((rating) => rating.value === vote.rating)?.en ?? "Feedback" }} />
+                <Bi label={{ py: RATINGS.find((ratingOption) => ratingOption.value === vote.rating)?.py ?? "fǎnkuì", en: RATINGS.find((ratingOption) => ratingOption.value === vote.rating)?.en ?? "Feedback" }} />
               </div>
               {vote.comment && <p className="mt-1">{vote.comment}</p>}
             </li>
           ))}
         </ul>
       )}
-      {sent && <p role="status" className="text-sm text-emerald-800"><Bi label={{ py: "xièxie nǐ de fǎnkuì.", en: "Thank you for your feedback." }} align="start" /></p>}
-      <ErrorBox message={error} />
+      {error && <ErrorBox message={error} />}
     </section>
   );
 }

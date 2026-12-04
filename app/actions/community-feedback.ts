@@ -23,7 +23,8 @@ export async function submitCommunityVoiceFeedbackAction(input: unknown): Promis
     where: { id: parsed.data.questionId },
     select: { id: true, userId: true, voiceNoteUrl: true, groupId: true },
   });
-  if (!question?.voiceNoteUrl || question.userId === userId) return { ok: false, error: "This recording cannot receive your feedback." };
+  if (!question?.voiceNoteUrl) return { ok: false, error: "This recording is no longer available for feedback." };
+  if (question.userId === userId) return { ok: false, error: "You cannot give feedback on your own recording." };
   if (question.groupId) {
     const membership = await prisma.communityGroupMember.findUnique({
       where: { groupId_userId: { groupId: question.groupId, userId } },

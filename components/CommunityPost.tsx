@@ -70,7 +70,14 @@ export function CommunityPost({
         {question.meaning && <p className="mt-1 break-words text-sm text-stone-600">{question.meaning}</p>}
       </div>
       {question.voiceNoteUrl && <AudioClip src={`/api/community/audio/question/${question.id}`} label={{ py: "xuéshēng lùyīn", en: "Learner voice note" }} />}
-      {question.voiceNoteUrl && <CommunityVoiceFeedback questionId={question.id} votes={question.voiceFeedback} currentUserId={currentUserId} />}
+      {question.voiceNoteUrl && (
+        <CommunityVoiceFeedback
+          questionId={question.id}
+          votes={question.voiceFeedback}
+          currentUserId={currentUserId}
+          isOwner={question.userId === currentUserId}
+        />
+      )}
       <CommunityQuestionReport questionId={question.id} />
       {question.responses.length === 0 ? (
         <p className="text-stone-500"><Bi label={{ py: "děngdài lǎoshī huídá", en: "Waiting for a teacher reply" }} align="start" /></p>
