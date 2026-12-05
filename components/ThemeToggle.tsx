@@ -58,12 +58,19 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      aria-label="Toggle dark mode"
-      aria-pressed={theme === "dark"}
+      role="switch"
+      aria-label="Dark mode"
+      aria-checked={theme === "dark"}
       onClick={toggleTheme}
-      className="flex min-h-11 items-center justify-center px-3"
+      className="flex min-h-11 items-center justify-center gap-2 px-3"
     >
       <Bi label={{ py: "hēisè", en: "Dark" }} />
+      <span className="flex shrink-0 items-center gap-2" aria-hidden="true">
+        <span className="min-w-8 text-right text-xs font-bold">{theme === "dark" ? "ON" : "OFF"}</span>
+        <span className="pt-switch-track" data-state={theme === "dark" ? "on" : "off"}>
+          <span className="pt-switch-thumb" />
+        </span>
+      </span>
     </button>
   );
 }

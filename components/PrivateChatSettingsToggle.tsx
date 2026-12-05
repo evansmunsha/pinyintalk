@@ -21,8 +21,11 @@ export function PrivateChatSettingsToggle({ initial }: { initial: boolean }) {
     <button role="switch" aria-checked={on} onClick={toggle} disabled={pending}
       className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl bg-white p-4 text-left shadow-sm">
       <Bi label={{ py: "sīxiàng yāoqǐng", en: "Private-chat invitations" }} align="start" />
-      <span className={`flex h-8 w-14 shrink-0 items-center rounded-full p-1 ${on ? "bg-teal-600" : "bg-stone-300"}`}>
-        <span className={`h-6 w-6 rounded-full bg-white transition-transform ${on ? "translate-x-6" : ""}`} />
+      <span className="flex shrink-0 items-center gap-2" aria-hidden="true">
+        <span className="min-w-8 text-right text-xs font-bold">{on ? "ON" : "OFF"}</span>
+        <span className="pt-switch-track" data-state={on ? "on" : "off"}>
+          <span className="pt-switch-thumb" />
+        </span>
       </span>
     </button>
   );

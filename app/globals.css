@@ -14,6 +14,9 @@
   --pt-accent: #0f766e;
   --pt-accent-border: #115e59;
   --pt-focus: #2563eb;
+  --pt-switch-on: #0f766e;
+  --pt-switch-off: #6b7280;
+  --pt-switch-thumb: #ffffff;
   --tone-first: #1d4ed8;
   --tone-second: #166534;
   --tone-third: #7e22ce;
@@ -35,6 +38,9 @@
   --pt-accent: #5eead4;
   --pt-accent-border: #99f6e4;
   --pt-focus: #93c5fd;
+  --pt-switch-on: #14b8a6;
+  --pt-switch-off: #6b7280;
+  --pt-switch-thumb: #f9fafb;
   --tone-first: #60a5fa;
   --tone-second: #4ade80;
   --tone-third: #c084fc;
@@ -120,6 +126,37 @@ button:disabled,
 button[aria-disabled="true"],
 [aria-disabled="true"] {
   cursor: not-allowed;
+}
+
+.pt-switch-track {
+  display: flex;
+  height: 1.75rem;
+  width: 3.25rem;
+  align-items: center;
+  border: 2px solid var(--pt-switch-off);
+  border-radius: 9999px;
+  padding: 0.125rem;
+  background-color: var(--pt-switch-off);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.pt-switch-track[data-state="on"] {
+  border-color: var(--pt-switch-on);
+  background-color: var(--pt-switch-on);
+}
+
+.pt-switch-thumb {
+  height: 1.25rem;
+  width: 1.25rem;
+  flex: none;
+  border-radius: 9999px;
+  background-color: var(--pt-switch-thumb);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  transition: transform 150ms ease;
+}
+
+.pt-switch-track[data-state="on"] .pt-switch-thumb {
+  transform: translateX(1.5rem);
 }
 
 .bg-stone-50,
