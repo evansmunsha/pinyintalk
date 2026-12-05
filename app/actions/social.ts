@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
+import { hasBlockBetweenUsers } from "@/lib/community-access";
 
 const idSchema = z.string().min(1).max(60);
 type Result = { ok: true } | { ok: false; error: string };
@@ -21,7 +22,12 @@ export async function toggleFollowAction(targetId: string): Promise<Result & { f
     select: { id: true },
   });
   if (existing) await prisma.follow.delete({ where: { id: existing.id } });
-  else await prisma.follow.create({ data: { followerId: userId, followingId: target.id } });
+  else {
+    if (await hasBlockBetweenUsers(userId, target.id)) {
+      return { ok: false, error: "You cannot follow this learner because one of you has blocked the other." };
+    }
+    await prisma.follow.create({ data: { followerId: userId, followingId: target.id } });
+  }
 
   revalidatePath("/community/people");
   revalidatePath(`/community/messages/${target.id}`);
@@ -44,7 +50,26 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
     select: { id: true, chatInvitesEnabled: true },
   });
   if (!recipient) return { ok: false, error: "This learner could not be found." };
+  if (await hasBlockBetweenUsers(userId, recipient.id)) {
+    return { ok: false, error: "You cannot invite this learner because one of you has blocked the other." };
+  }
+  const follows = await prisma.follow.findUnique({
+    where: { followerId_followingId: { followerId: userId, followingId: recipient.id } },
+    select: { id: true },
+  });
+  if (!follows) return { ok: false, error: "Follow this learner before sending a private-chat invitation." };
   if (!recipient.chatInvitesEnabled) return { ok: false, error: "This learner is not accepting invitations right now." };
+
+  const accepted = await prisma.directMessageInvitation.findFirst({
+    where: {
+      OR: [
+        { senderId: userId, recipientId: recipient.id, status: "accepted" },
+        { senderId: recipient.id, recipientId: userId, status: "accepted" },
+      ],
+    },
+    select: { id: true },
+  });
+  if (accepted) return { ok: false, error: "You already have an accepted private chat with this learner." };
 
   const existing = await prisma.directMessageInvitation.findFirst({
     where: {
@@ -66,14 +91,25 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
 
   if (sentToday >= 5) return { ok: false, error: "You can send 5 new invitations a day. Please try again tomorrow." };
 
-  await prisma.directMessageInvitation.create({
-    data: {
-      senderId: userId,
-      recipientId: recipient.id,
-      message: parsed.data.message,
-      status: "pending",
-    },
+  const declinedInvite = await prisma.directMessageInvitation.findFirst({
+    where: { senderId: userId, recipientId: recipient.id, status: "declined" },
+    select: { id: true },
   });
+  if (declinedInvite) {
+    await prisma.directMessageInvitation.update({
+      where: { id: declinedInvite.id },
+      data: { message: parsed.data.message, status: "pending", createdAt: new Date() },
+    });
+  } else {
+    await prisma.directMessageInvitation.create({
+      data: {
+        senderId: userId,
+        recipientId: recipient.id,
+        message: parsed.data.message,
+        status: "pending",
+      },
+    });
+  }
 
   revalidatePath("/community");
   revalidatePath("/community/inbox");
@@ -94,6 +130,9 @@ export async function respondToPrivateChatInviteAction(input: unknown): Promise<
     include: { sender: { select: { id: true, name: true } }, recipient: { select: { id: true, name: true } } },
   });
   if (!invitation) return { ok: false, error: "This invitation is no longer pending." };
+  if (parsed.data.accept && await hasBlockBetweenUsers(invitation.senderId, invitation.recipientId)) {
+    return { ok: false, error: "This invitation cannot be accepted because one of you has blocked the other." };
+  }
 
   await prisma.directMessageInvitation.update({
     where: { id: invitation.id },
@@ -176,10 +215,10 @@ export async function sendMessageAction(input: unknown): Promise<Result> {
     return { ok: false, error: parsed.success ? "Invalid input" : (parsed.error.issues[0]?.message ?? "Invalid input") };
   }
 
-  const follows = await prisma.follow.findUnique({
-    where: { followerId_followingId: { followerId: userId, followingId: parsed.data.recipientId } },
-    select: { id: true },
-  });
+  if (await hasBlockBetweenUsers(userId, parsed.data.recipientId)) {
+    return { ok: false, error: "You cannot message this learner because one of you has blocked the other." };
+  }
+
   const acceptedInvite = await prisma.directMessageInvitation.findFirst({
     where: {
       OR: [
@@ -189,7 +228,7 @@ export async function sendMessageAction(input: unknown): Promise<Result> {
     },
     select: { id: true },
   });
-  if (!follows && !acceptedInvite) return { ok: false, error: "Follow this learner first or accept an invitation." };
+  if (!acceptedInvite) return { ok: false, error: "A private-chat invitation must be accepted before you can send messages." };
 
   await prisma.directMessage.create({ data: { senderId: userId, recipientId: parsed.data.recipientId, text: parsed.data.text } });
   revalidatePath(`/community/messages/${parsed.data.recipientId}`);

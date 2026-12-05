@@ -9,9 +9,27 @@ import { T } from "@/lib/ui-text";
 
 export default async function MessagesPage() {
   const me = await requireUserId();
-  // Only messages you sent or received.
-  const recent = await prisma.directMessage.findMany({
-    where: { OR: [{ senderId: me }, { recipientId: me }] },
+  const [acceptedInvites, blocks] = await Promise.all([
+    prisma.directMessageInvitation.findMany({
+      where: { OR: [{ senderId: me, status: "accepted" }, { recipientId: me, status: "accepted" }] },
+      select: { senderId: true, recipientId: true },
+    }),
+    prisma.userBlock.findMany({
+      where: { OR: [{ blockerId: me }, { blockedId: me }] },
+      select: { blockerId: true, blockedId: true },
+    }),
+  ]);
+  const blockedIds = new Set(blocks.map((block) => block.blockerId === me ? block.blockedId : block.blockerId));
+  const chatPartnerIds = [...new Set(acceptedInvites
+    .map((invite) => invite.senderId === me ? invite.recipientId : invite.senderId)
+    .filter((id) => !blockedIds.has(id)))];
+  const recent = chatPartnerIds.length === 0 ? [] : await prisma.directMessage.findMany({
+    where: {
+      OR: [
+        { senderId: me, recipientId: { in: chatPartnerIds } },
+        { recipientId: me, senderId: { in: chatPartnerIds } },
+      ],
+    },
     orderBy: { createdAt: "desc" },
     take: 200,
     include: {

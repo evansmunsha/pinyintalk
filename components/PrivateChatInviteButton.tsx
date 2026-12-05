@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { inviteToPrivateChatAction } from "@/app/actions/social";
 import { Bi } from "@/components/Bi";
 import { ToneTextInput } from "@/components/ToneTextInput";
+import type { PrivateChatStatus } from "@/lib/community-access";
+import { T } from "@/lib/ui-text";
 
-export function PrivateChatInviteButton({ userId, label }: { userId: string; label?: { py: string; en: string } }) {
-  const [sent, setSent] = useState(false);
+export function PrivateChatInviteButton({ userId, label, initialStatus = null }: { userId: string; label?: { py: string; en: string }; initialStatus?: PrivateChatStatus | null }) {
+  const [chatStatus, setChatStatus] = useState<PrivateChatStatus | null>(initialStatus);
   const [composing, setComposing] = useState(false);
   const [message, setMessage] = useState("Hi! Can we chat privately?");
   const [error, setError] = useState("");
@@ -19,7 +22,7 @@ export function PrivateChatInviteButton({ userId, label }: { userId: string; lab
     start(async () => {
       const result = await inviteToPrivateChatAction({ recipientId: userId, message });
       if (result.ok) {
-        setSent(true);
+        setChatStatus("pending");
         setComposing(false);
       }
       else setError(result.error);
@@ -28,12 +31,17 @@ export function PrivateChatInviteButton({ userId, label }: { userId: string; lab
 
   return (
     <div className="space-y-1">
-      {!sent && !composing && (
+      {chatStatus && (
+        <Link href={`/community/messages/${userId}`} className="flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-4">
+          <Bi label={T.message} />
+        </Link>
+      )}
+      {!chatStatus && !composing && (
         <button type="button" onClick={() => setComposing(true)} className="min-h-11 rounded-full border border-teal-600 bg-white px-4 text-sm text-teal-800">
           <Bi label={label ?? { py: "sīxiàng liáotiān", en: "Chat privately" }} />
         </button>
       )}
-      {composing && !sent && (
+      {composing && !chatStatus && (
         <form onSubmit={invite} className="space-y-2 rounded-xl border border-stone-200 bg-white p-3">
           <label htmlFor={messageInputId}>
             <Bi label={{ py: "yāoqǐng xiāoxi", en: "Invitation message" }} align="start" />
@@ -55,7 +63,6 @@ export function PrivateChatInviteButton({ userId, label }: { userId: string; lab
           </div>
         </form>
       )}
-      {sent && <p className="text-xs text-emerald-700"><Bi label={{ py: "yǐ fā chū yāoqǐng", en: "Invitation sent" }} align="start" /></p>}
       {error && <p className="text-xs text-red-700">{error}</p>}
     </div>
   );

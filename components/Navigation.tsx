@@ -15,7 +15,7 @@ const TABS = [
 ];
 
 // Bottom tab bar on phones, left sidebar on desktop.
-export default function Navigation() {
+export default function Navigation({ pendingInvitationCount }: { pendingInvitationCount: number }) {
   const pathname = usePathname();
   return (
     <nav
@@ -30,12 +30,17 @@ export default function Navigation() {
             key={t.href}
             href={t.href}
             aria-current={active ? "page" : undefined}
-            className={`pt-nav-link flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-sm md:min-h-12 md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-3 md:text-base ${
+            className={`pt-nav-link relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-sm md:min-h-12 md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-3 md:text-base ${
               active ? "pt-nav-link-active text-teal-700 md:bg-teal-50" : "text-stone-500"
             }`}
           >
             <span className="text-xl" aria-hidden>{t.icon}</span>
             <Bi label={t.label} className="md:items-start md:text-left" />
+            {t.href === "/community" && pendingInvitationCount > 0 && (
+              <span className="absolute right-2 top-1 rounded-full bg-teal-600 px-2 py-0.5 text-xs text-white md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${pendingInvitationCount} pending invitations`}>
+                {pendingInvitationCount}
+              </span>
+            )}
           </Link>
         );
       })}

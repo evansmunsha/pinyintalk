@@ -1,11 +1,13 @@
 "use client";
 
 import { useId, useState, useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { blockUserAction, reportPrivateThreadAction } from "@/app/actions/social";
 import { Bi } from "@/components/Bi";
 import { ToneTextInput } from "@/components/ToneTextInput";
 
 export function PrivateThreadModeration({ targetUserId }: { targetUserId: string }) {
+  const router = useRouter();
   const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -16,6 +18,7 @@ export function PrivateThreadModeration({ targetUserId }: { targetUserId: string
     start(async () => {
       const result = await blockUserAction(targetUserId);
       setMessage(result.ok ? "User blocked." : result.error);
+      if (result.ok) router.refresh();
     });
   }
 

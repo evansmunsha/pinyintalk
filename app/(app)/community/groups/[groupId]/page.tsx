@@ -5,6 +5,7 @@ import { Bi } from "@/components/Bi";
 import { CommunityPost } from "@/components/CommunityPost";
 import { JoinGroupButton } from "@/components/JoinGroupButton";
 import { UserAvatar } from "@/components/UserAvatar";
+import { getPrivateChatStatuses } from "@/lib/community-access";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
@@ -34,6 +35,10 @@ export default async function CommunityGroupPage({ params }: { params: Promise<{
       voiceFeedback: { orderBy: { createdAt: "asc" }, include: { user: { select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } } } },
     },
   }) : [];
+  const chatStatuses = await getPrivateChatStatuses(userId, posts.flatMap((question) => [
+    question.userId,
+    ...question.responses.flatMap((response) => response.teacherId ? [response.teacherId] : []),
+  ]));
 
   return (
     <div className="space-y-4">
@@ -50,7 +55,7 @@ export default async function CommunityGroupPage({ params }: { params: Promise<{
       {isMember && <AskQuestion groupId={group.id} />}
       {!isMember && <p className="rounded-xl bg-amber-50 p-3"><Bi label={{ py: "jiārù xiǎozǔ hòu kěyǐ kànjiàn hé fābiǎo tiězi.", en: "Join the group to see and post in its feed." }} align="start" /></p>}
       {isMember && posts.length === 0 && <p className="rounded-xl bg-white p-4"><Bi label={{ py: "zhèlǐ hái méiyǒu tiězi.", en: "No posts in this group yet." }} align="start" /></p>}
-      {posts.map((question) => <CommunityPost key={question.id} question={question} currentUserId={userId} canReply={user?.role === "teacher"} />)}
+      {posts.map((question) => <CommunityPost key={question.id} question={question} currentUserId={userId} canReply={user?.role === "teacher"} chatStatuses={chatStatuses} />)}
     </div>
   );
 }

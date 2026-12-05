@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { readAudio } from "@/lib/storage";
+import { hasBlockBetweenUsers } from "@/lib/community-access";
 
 const paramsSchema = z.object({ messageId: z.string().min(1) });
 
@@ -19,9 +20,23 @@ export async function GET(request: Request, { params }: { params: Promise<{ mess
       id: parsed.data.messageId,
       OR: [{ senderId: userId }, { recipientId: userId }],
     },
-    select: { voiceNoteUrl: true },
+    select: { voiceNoteUrl: true, senderId: true, recipientId: true },
   });
   if (!message?.voiceNoteUrl) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  if (await hasBlockBetweenUsers(message.senderId, message.recipientId)) {
+    return NextResponse.json({ error: "Not found." }, { status: 404 });
+  }
+  const acceptedInvite = await prisma.directMessageInvitation.findFirst({
+    where: {
+      status: "accepted",
+      OR: [
+        { senderId: message.senderId, recipientId: message.recipientId },
+        { senderId: message.recipientId, recipientId: message.senderId },
+      ],
+    },
+    select: { id: true },
+  });
+  if (!acceptedInvite) return NextResponse.json({ error: "Not found." }, { status: 404 });
 
   const data = await readAudio(message.voiceNoteUrl);
   if (!data) return NextResponse.json({ error: "Not found." }, { status: 404 });
