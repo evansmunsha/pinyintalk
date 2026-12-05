@@ -14,6 +14,7 @@ Review the pinyin, tone marks, and English meanings with a Mandarin speaker befo
 | Fěnsī | Followers |
 | Yǐ guānzhù | Following |
 | `Zuìjìn {count} gè` | `{count} most recent` |
+| `Zuìjìn {count} gè` | `{count} most recent` |
 | Shuǐpíng | Level |
 | Chūjí | Beginner |
 | Zhōngjí | Intermediate |

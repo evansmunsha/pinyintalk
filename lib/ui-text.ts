@@ -199,6 +199,7 @@ export const PROFILE = {
   profileTabs: L("Gèrén zīliào", "Profile sections"),
   followers: L("Fěnsī", "Followers"),
   following: L("Yǐ guānzhù", "Following"),
+  recentConnections: (count: number): Label => L(`Zuìjìn ${count} gè`, `${count} most recent`),
   memberSince: L("Jiārù shíjiān", "Member since"),
   level: L("Shuǐpíng", "Level"),
   learnedPhrases: L("Yǐ xué duǎnyǔ", "Learned phrases"),
