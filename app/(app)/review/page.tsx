@@ -17,7 +17,7 @@ export default async function ReviewPage() {
 
   if (!due.length) {
     return (
-      <div className="space-y-4 py-10 text-center">
+      <div className="pt-review-page space-y-4 py-10 text-center">
         <p className="text-5xl">{all.length ? "✅" : "📒"}</p>
         <h1 className="text-2xl"><Bi label={all.length ? T.nothingDue : T.noPhrasesYet} /></h1>
         <p className="text-stone-600"><Bi label={all.length ? T.comeBack : T.addPhrasesFirst} /></p>
@@ -27,5 +27,5 @@ export default async function ReviewPage() {
       </div>
     );
   }
-  return <ReviewGame due={due} all={all} />;
+  return <div className="pt-review-page"><ReviewGame due={due} all={all} /></div>;
 }

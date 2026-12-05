@@ -15,8 +15,8 @@ export default async function PhrasesPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl"><Bi label={T.myPhrases} align="start" /></h1>
+    <div className="pt-phrases-page space-y-6">
+      <h1 className="pt-page-title text-2xl"><Bi label={T.myPhrases} align="start" /></h1>
       {phrases.length === 0 ? (
         <Link href="/onboarding" className="block rounded-2xl bg-white p-6 text-center text-lg shadow-sm">
           <Bi label={T.emptyPhrases} />

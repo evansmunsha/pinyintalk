@@ -16,7 +16,7 @@ export default async function DrillPage({ params }: { params: Promise<{ id: stri
   if (!drill) notFound();
 
   return (
-    <div className="space-y-5">
+    <div className="pt-drill-page space-y-5">
       <Link href="/learn/drills" className="flex min-h-11 items-center text-teal-700">← <Bi label={T.drills} className="ml-2" /></Link>
       <h1 className="text-3xl"><Bi label={{ py: drill.title, en: drill.titleEnglish ?? "" }} align="start" /></h1>
       {/* The correct answers and the pinyin transcript are only sent after the answers are submitted. */}

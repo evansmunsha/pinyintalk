@@ -20,15 +20,15 @@ export default async function MePage() {
   const isAdmin = await isMistakeReportAdmin(userId);
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl"><Bi label={T.me} align="start" /></h1>
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+    <div className="pt-settings-page space-y-5">
+      <h1 className="pt-page-title text-2xl"><Bi label={T.me} align="start" /></h1>
+      <div className="pt-settings-account rounded-2xl bg-white p-4 shadow-sm">
         <p className="text-sm text-teal-700"><Bi label={T.account} align="start" /></p>
         {user && <ProfileImageUpload name={user.name} initialImageUrl={user.profileImageUrl} />}
         <p className="mt-1 text-xl font-semibold">{user?.name}</p>
         <p className="break-all text-stone-600">{user?.email}</p>
       </div>
-      <section className="space-y-3">
+      <section className="pt-settings-controls space-y-3">
         <h2 className="text-lg"><Bi label={T.settings} align="start" /></h2>
         <ThemeToggle />
         <EnglishAfterToggle initial={user?.englishAfterChinese ?? true} />

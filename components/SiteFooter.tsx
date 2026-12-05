@@ -3,7 +3,7 @@ import { Bi } from "@/components/Bi";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-stone-200 bg-white/80">
+    <footer className="pt-site-footer border-t border-stone-200 bg-white/80">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 py-4 text-center text-sm text-stone-600">
         <Link href="/about" className="min-h-10 rounded-md px-2 py-1 hover:text-teal-700">
           <Bi label={{ py: "guànyú wǒmen", en: "About" }} />

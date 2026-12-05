@@ -26,9 +26,9 @@ export default async function CommunityPage() {
   ]);
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl"><Bi label={T.community} align="start" /></h1>
-      <div className="grid grid-cols-2 gap-2">
+    <div className="pt-community-page space-y-5">
+      <h1 className="pt-page-title text-2xl"><Bi label={T.community} align="start" /></h1>
+      <div className="pt-community-links grid grid-cols-2 gap-2">
         <Link href="/community/people" className="flex min-h-12 items-center justify-center rounded-xl bg-white shadow-sm"><Bi label={T.people} /></Link>
         <Link href="/community/messages" className="relative flex min-h-12 items-center justify-center rounded-xl bg-white shadow-sm"><Bi label={T.messages} />{pendingInvites > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-teal-600 px-2 py-0.5 text-xs text-white">{pendingInvites}</span>}</Link>
         <Link href="/community/inbox" className="col-span-2 flex min-h-12 items-center justify-center rounded-xl bg-white shadow-sm"><Bi label={{ py: "xìnxiǎn", en: "Inbox" }} /></Link>

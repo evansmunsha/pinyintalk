@@ -11,11 +11,11 @@ export default async function LessonsPage() {
   const lessons = await prisma.lesson.findMany({ where: { isActive: true }, orderBy: { order: "asc" } });
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl"><Bi label={T.lessons} align="start" /></h1>
+    <div className="pt-catalog-page space-y-4">
+      <h1 className="pt-page-title text-2xl"><Bi label={T.lessons} align="start" /></h1>
       {lessons.length === 0 && <p className="rounded-2xl bg-white p-6 text-center shadow-sm"><Bi label={T.noLessons} /></p>}
       {lessons.map((l) => (
-        <Link key={l.id} href={`/learn/lessons/${l.id}`} className="block rounded-2xl bg-white p-4 shadow-sm">
+        <Link key={l.id} href={`/learn/lessons/${l.id}`} className="pt-catalog-card block rounded-2xl bg-white p-4 shadow-sm">
           <span className="block text-2xl"><Bi label={{ py: l.title, en: l.titleEnglish ?? "" }} align="start" /></span>
         </Link>
       ))}

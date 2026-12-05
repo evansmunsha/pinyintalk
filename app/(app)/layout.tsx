@@ -16,15 +16,17 @@ export const metadata: Metadata = {
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   await requireUserId();
   return (
-    <div className="min-h-dvh bg-stone-50">
+    <div className="pt-app-shell min-h-dvh bg-stone-50">
       <Navigation />
-      <main className="mx-auto w-full max-w-2xl px-4 pb-28 pt-6 md:ml-56 md:max-w-none md:px-8 md:pb-10 md:[&>*]:mx-auto md:[&>*]:max-w-2xl">
-        <div className="mb-2 flex items-center justify-end gap-3">
-          <ThemeToggle />
-          <PwaInstallButton />
-          <ToneLegend />
+      <main className="pt-main mx-auto w-full px-4 pb-28 pt-6 md:ml-56 md:w-auto md:max-w-none md:px-8 md:pb-10">
+        <div className="pt-main-inner">
+          <div className="pt-topbar mb-5 flex items-center justify-end gap-3">
+            <ThemeToggle />
+            <PwaInstallButton />
+            <ToneLegend />
+          </div>
+          <div className="pt-page-content">{children}</div>
         </div>
-        {children}
       </main>
       <SiteFooter />
     </div>

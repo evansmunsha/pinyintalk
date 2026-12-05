@@ -59,7 +59,7 @@ export function ReportMistake({ exactText }: { exactText: string }) {
         title={REPORT_LABEL}
         onClick={showForm}
         onKeyDown={handleKeyDown}
-        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-stone-400 bg-[var(--pt-button)] text-stone-700 hover:bg-[var(--pt-button-hover)] hover:border-teal-800 focus-visible:outline focus-visible:outline-3 focus-visible:outline-blue-600"
+        className="pt-report-control inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-stone-400 bg-[var(--pt-button)] text-stone-700 hover:bg-[var(--pt-button-hover)] hover:border-teal-800 focus-visible:outline focus-visible:outline-3 focus-visible:outline-blue-600"
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M3 14V2m1 1h8l-2 2 2 2H4" strokeLinecap="round" strokeLinejoin="round" />

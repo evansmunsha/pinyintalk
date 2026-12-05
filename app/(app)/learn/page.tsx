@@ -11,10 +11,10 @@ export default function LearnPage() {
     { href: "/phrases", icon: "📒", title: T.myPhrases, help: T.phrasesHelp },
   ];
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl"><Bi label={T.learn} align="start" /></h1>
+    <div className="pt-learn-page space-y-4">
+      <h1 className="pt-page-title text-2xl"><Bi label={T.learn} align="start" /></h1>
       {cards.map((c) => (
-        <Link key={c.href} href={c.href} className="flex min-h-20 items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
+        <Link key={c.href} href={c.href} className="pt-learn-card flex min-h-20 items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
           <span className="text-4xl" aria-hidden>{c.icon}</span>
           <span className="space-y-1">
             <span className="block text-xl"><Bi label={c.title} align="start" /></span>

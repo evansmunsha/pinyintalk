@@ -35,16 +35,17 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="pt-phrase-grid space-y-3">
       <ToneTextInput
         value={query}
         onChange={setQuery}
         defaultOpen={false}
+        wrapperClassName="pt-phrase-search-area"
         inputProps={{
           id: searchInputId,
           placeholder: "Search pinyin or meaning",
           "aria-label": "Search pinyin or meaning",
-          className: "min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 text-lg",
+          className: "pt-phrase-search min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 text-lg",
         }}
       />
       {shown.map((p) => (

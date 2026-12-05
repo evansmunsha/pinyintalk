@@ -17,7 +17,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   if (!lesson) notFound();
 
   return (
-    <div className="space-y-5">
+    <div className="pt-lesson-page space-y-5">
       <Link href="/learn/lessons" className="flex min-h-11 items-center text-teal-700">← <Bi label={T.lessons} className="ml-2" /></Link>
       <h1 className="text-3xl"><Bi label={{ py: lesson.title, en: lesson.titleEnglish ?? "" }} align="start" /></h1>
       <p className="text-stone-700">{lesson.description}</p>

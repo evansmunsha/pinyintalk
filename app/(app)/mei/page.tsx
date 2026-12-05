@@ -29,7 +29,7 @@ export default async function MeiPage({ searchParams }: { searchParams: Promise<
   const typeHref = conversation ? `/mei?mode=type&c=${conversation.id}` : "/mei?mode=type";
 
   return (
-    <>
+    <section className="pt-mei-page">
       <div className="mb-3 flex gap-1 rounded-full bg-stone-200 p-1 text-lg" role="tablist">
         <Link href={talkHref} role="tab" aria-selected={!typing} className={tab(!typing)}><Bi label={T.talkMode} /></Link>
         <Link href={typeHref} role="tab" aria-selected={typing} className={tab(typing)}><Bi label={T.typeMode} /></Link>
@@ -51,6 +51,6 @@ export default async function MeiPage({ searchParams }: { searchParams: Promise<
           englishAfter={englishAfter}
         />
       )}
-    </>
+    </section>
   );
 }

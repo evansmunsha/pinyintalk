@@ -19,8 +19,8 @@ export default async function HistoryPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl"><Bi label={T.history} align="start" /></h1>
+    <div className="pt-history-page space-y-4">
+      <h1 className="pt-page-title text-2xl"><Bi label={T.history} align="start" /></h1>
       {conversations.length === 0 ? (
         <Link href="/mei" className="block rounded-2xl bg-white p-6 text-center text-lg shadow-sm">
           <Bi label={T.noConversations} />
@@ -28,7 +28,7 @@ export default async function HistoryPage() {
         </Link>
       ) : (
         conversations.map((c) => (
-          <Link key={c.id} href={`/history/${c.id}`} className="block space-y-1 rounded-2xl bg-white p-4 shadow-sm">
+          <Link key={c.id} href={`/history/${c.id}`} className="pt-history-card block space-y-1 rounded-2xl bg-white p-4 shadow-sm">
             <p className="flex items-center justify-between gap-2 text-sm text-stone-500">
               <time dateTime={c.updatedAt.toISOString()} suppressHydrationWarning>
                 {c.updatedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}

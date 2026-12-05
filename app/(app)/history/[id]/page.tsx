@@ -61,7 +61,7 @@ export default async function HistoryDetailPage({ params }: { params: Promise<{ 
   if (!conversation) notFound();
 
   return (
-    <div className="space-y-4">
+    <div className="pt-history-detail space-y-4">
       <Link href="/history" className="flex min-h-11 items-center text-teal-700">← <Bi label={T.history} className="ml-2" /></Link>
       <p className="text-sm text-stone-500">
         <time dateTime={conversation.createdAt.toISOString()} suppressHydrationWarning>
