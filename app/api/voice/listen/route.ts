@@ -41,7 +41,12 @@ export async function POST(request: Request) {
 
   try {
     const audio = Buffer.from(await file.arrayBuffer());
-    const result = await talk(audio.toString("base64"), history.data);
+    const user = userId
+      ? await prisma.user.findUnique({ where: { id: userId }, select: { name: true } })
+      : null;
+    if (userId && !user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+    const learnerName = user?.name.trim().split(/\s+/)[0] || "learner";
+    const result = await talk(audio.toString("base64"), history.data, learnerName);
     console.log(`[timing] /api/voice/listen total: ${Date.now() - started}ms`);
     if (!result) {
       return NextResponse.json(

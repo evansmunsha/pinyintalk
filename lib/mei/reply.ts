@@ -3,6 +3,7 @@ import { z } from "zod";
 import { GEMINI_MODEL } from "@/lib/ai/config";
 import { MEI_REPLY_SCHEMA } from "@/lib/ai/schemas";
 import { generateJson } from "@/lib/gemini";
+import { nameResponse } from "@/lib/mei/name-response";
 import { buildMeiSystemPrompt } from "@/lib/mei/prompt";
 import { correctBuToneSandhi, stripHanzi, toneNumbersToMarks } from "@/lib/pinyin";
 
@@ -24,11 +25,12 @@ export async function askMei(
   learnerName = "friend"
 ) {
   const lastMessage = messages.at(-1)?.text ?? "";
-  if (/\b(?:what(?:'s| is)|tell me|do you know)\s+(?:my|the learner'?s)\s+name\b/i.test(lastMessage)) {
+  const personalNameResponse = nameResponse(lastMessage, learnerName);
+  if (personalNameResponse) {
     return {
-      pinyin: correctBuToneSandhi(`nǐ jiào ${learnerName}`),
-      speech: `你叫${learnerName}`,
-      english: `I said, your name is ${learnerName}.`,
+      pinyin: correctBuToneSandhi(personalNameResponse.pinyin),
+      speech: personalNameResponse.speech,
+      english: personalNameResponse.english,
       note: `"Nǐ jiào" means "your name is".`,
       newPhrase: null,
     };

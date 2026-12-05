@@ -56,10 +56,11 @@ export function Thread({ turns, onDeleteTurn }: { turns: TurnDTO[]; onDeleteTurn
             <p className="break-words text-sm text-stone-600">{t.replyEnglish}</p>
             <ReportMistake exactText={`${t.replyPinyin}\n${t.replyEnglish}`} />
             {(t.hasZh || t.hasEn) && (
-              <div className="grid grid-cols-2 gap-2">
-                {t.hasZh && <AudioClip src={clipUrl(t.id, "zh")} label={T.chineseClip} />}
-                {t.hasEn && <AudioClip src={clipUrl(t.id, "en")} label={T.englishClip} />}
-              </div>
+              <AudioClip
+                src={t.hasZh ? clipUrl(t.id, "zh") : t.hasEn ? clipUrl(t.id, "en") : null}
+                nextSrc={t.hasZh && t.hasEn ? clipUrl(t.id, "en") : null}
+                label={T.replay}
+              />
             )}
             {onDeleteTurn && (
               <button onClick={() => onDeleteTurn(t.id)} className="min-h-11 text-sm text-red-700 underline">

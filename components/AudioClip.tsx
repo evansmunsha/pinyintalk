@@ -8,11 +8,33 @@ import type { Label } from "@/lib/ui-text";
 let current: HTMLAudioElement | null = null;
 
 // Plays a saved audio file (never calls Gemini) with a progress bar.
-export function AudioClip({ src, label, dark = false }: { src: string | null; label: Label; dark?: boolean }) {
+export function AudioClip({
+  src,
+  nextSrc,
+  label,
+  dark = false,
+}: {
+  src: string | null;
+  nextSrc?: string | null;
+  label: Label;
+  dark?: boolean;
+}) {
   const el = useRef<HTMLAudioElement | null>(null);
+  const sources = useRef<string[]>([src, nextSrc].filter((source): source is string => !!source));
+  const sourceIndex = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    sources.current = [src, nextSrc].filter((source): source is string => !!source);
+    sourceIndex.current = 0;
+    if (el.current) {
+      el.current.pause();
+      if (src) el.current.src = src;
+      else el.current.removeAttribute("src");
+    }
+  }, [src, nextSrc]);
 
   useEffect(() => {
     return () => {
@@ -29,8 +51,17 @@ export function AudioClip({ src, label, dark = false }: { src: string | null; la
       audio.onplay = () => setPlaying(true);
       audio.onpause = () => setPlaying(false);
       audio.onended = () => {
-        setPlaying(false);
-        setProgress(0);
+        const nextIndex = sourceIndex.current + 1;
+        if (nextIndex < sources.current.length) {
+          sourceIndex.current = nextIndex;
+          setProgress(0);
+          audio.src = sources.current[nextIndex];
+          audio.play().catch(() => setFailed(true));
+        } else {
+          sourceIndex.current = 0;
+          setPlaying(false);
+          setProgress(0);
+        }
       };
       audio.ontimeupdate = () => setProgress(audio.duration ? audio.currentTime / audio.duration : 0);
       audio.onerror = () => setFailed(true);
@@ -39,6 +70,10 @@ export function AudioClip({ src, label, dark = false }: { src: string | null; la
     if (el.current.paused) {
       if (current && current !== el.current) current.pause();
       current = el.current;
+      if (el.current.ended) {
+        sourceIndex.current = 0;
+        el.current.src = sources.current[0];
+      }
       el.current.play().catch(() => setFailed(true));
     } else {
       el.current.pause();
