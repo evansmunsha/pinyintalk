@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { Pinyin } from "@/components/Pinyin";
-import { UserAvatar } from "@/components/UserAvatar";
+import { UserProfileLink } from "@/components/UserProfileLink";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T } from "@/lib/ui-text";
@@ -65,15 +65,19 @@ export default async function MessagesPage() {
         </Link>
       )}
       {[...threads.values()].map((t) => (
-        <Link key={t.id} href={`/community/messages/${t.id}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
-          <UserAvatar name={t.name} imageUrl={t.profileImageUrl} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-xl font-semibold">{t.name}</span>
-            <span className="block"><CommunityRoleBadge role={t.role} nativeSpeaker={t.nativeSpeaker} /></span>
-            <span className="block truncate text-stone-600"><Pinyin text={t.last} /></span>
-          </span>
-          {t.unread > 0 && <span className="shrink-0 rounded-full bg-teal-600 px-3 py-1 text-sm text-white"><Bi label={T.newBadge} /></span>}
-        </Link>
+        <article key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
+          <div className="min-w-0 flex-1">
+            <UserProfileLink userId={t.id} name={t.name} imageUrl={t.profileImageUrl} nameClassName="text-xl" />
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <CommunityRoleBadge role={t.role} nativeSpeaker={t.nativeSpeaker} />
+              {t.unread > 0 && <span className="shrink-0 rounded-full bg-teal-600 px-3 py-1 text-sm text-white"><Bi label={T.newBadge} /></span>}
+            </div>
+            <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last} /></p>
+          </div>
+          <Link href={`/community/messages/${t.id}`} className="flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-4">
+            <Bi label={T.message} reportable={false} />
+          </Link>
+        </article>
       ))}
     </div>
   );

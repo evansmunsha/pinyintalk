@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { reportCommunityQuestionAction } from "@/app/actions/community-feedback";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ToneTextInput } from "@/components/ToneTextInput";
+import { PROFILE } from "@/lib/ui-text";
 
 export function CommunityQuestionReport({ questionId }: { questionId: string }) {
   const [open, setOpen] = useState(false);
@@ -16,7 +17,7 @@ export function CommunityQuestionReport({ questionId }: { questionId: string }) 
     <div className="space-y-2">
       {!sent && (
         <button type="button" onClick={() => setOpen(!open)} className="min-h-9 rounded-lg px-2 text-xs text-stone-600 hover:bg-amber-50">
-          <Bi label={{ py: "bàogào tiězi", en: "Report post" }} />
+          <Bi label={PROFILE.reportPost} reportable={false} />
         </button>
       )}
       {open && !sent && (
@@ -33,7 +34,7 @@ export function CommunityQuestionReport({ questionId }: { questionId: string }) 
         }} className="space-y-2 rounded-lg bg-amber-50 p-3">
           <div className="block">
             <label htmlFor={noteInputId}>
-              <Bi label={{ py: "kě xuǎn: shuōmíng wèntí", en: "Optional: add a note" }} align="start" className="mb-1 text-sm" />
+              <Bi label={PROFILE.reportNote} align="start" className="mb-1 text-sm" />
             </label>
             <ToneTextInput
               as="textarea"
@@ -45,11 +46,11 @@ export function CommunityQuestionReport({ questionId }: { questionId: string }) 
           </div>
           <ErrorBox message={message} />
           <button disabled={pending} className="min-h-10 rounded-lg bg-amber-800 px-4 text-white">
-            <Bi label={{ py: pending ? "zhèngzài fāsòng" : "fāsòng bàogào", en: pending ? "Sending…" : "Send report" }} />
+            <Bi label={pending ? PROFILE.sending : PROFILE.sendReport} reportable={false} />
           </button>
         </form>
       )}
-      {sent && <p role="status" className="text-xs text-emerald-800"><Bi label={{ py: "bàogào yǐ fāsòng.", en: "Report sent." }} align="start" /></p>}
+      {sent && <p role="status" className="text-xs text-emerald-800"><Bi label={PROFILE.reportSent} align="start" /></p>}
     </div>
   );
 }

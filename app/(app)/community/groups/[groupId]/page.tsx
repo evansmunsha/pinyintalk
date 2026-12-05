@@ -4,8 +4,9 @@ import { AskQuestion } from "@/components/AskQuestion";
 import { Bi } from "@/components/Bi";
 import { CommunityPost } from "@/components/CommunityPost";
 import { JoinGroupButton } from "@/components/JoinGroupButton";
-import { UserAvatar } from "@/components/UserAvatar";
+import { UserProfileLink } from "@/components/UserProfileLink";
 import { getPrivateChatStatuses } from "@/lib/community-access";
+import { PROFILE } from "@/lib/ui-text";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
@@ -16,7 +17,7 @@ export default async function CommunityGroupPage({ params }: { params: Promise<{
     prisma.communityGroup.findUnique({
       where: { id: groupId },
       include: {
-        owner: { select: { name: true, profileImageUrl: true } },
+        owner: { select: { id: true, name: true, profileImageUrl: true } },
         members: { where: { userId }, select: { id: true } },
       },
     }),
@@ -46,9 +47,9 @@ export default async function CommunityGroupPage({ params }: { params: Promise<{
       <section className="space-y-2 rounded-2xl bg-white p-4 shadow-sm">
         <h1 className="text-2xl font-semibold">{group.name}</h1>
         <p>{group.description}</p>
-        <div className="flex items-center gap-2 text-sm text-stone-500">
-          <UserAvatar name={group.owner.name} imageUrl={group.owner.profileImageUrl} size={28} />
-          <Bi label={{ py: `chuàngjiàn zhě ${group.owner.name}`, en: "Group teacher" }} align="start" />
+        <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
+          <UserProfileLink userId={group.owner.id} name={group.owner.name} imageUrl={group.owner.profileImageUrl} size={28} />
+          <Bi label={PROFILE.groupTeacher} align="start" />
         </div>
         <JoinGroupButton groupId={group.id} isMember={isMember} />
       </section>

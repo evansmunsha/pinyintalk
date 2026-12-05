@@ -6,7 +6,7 @@ import { inviteToPrivateChatAction } from "@/app/actions/social";
 import { Bi } from "@/components/Bi";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import type { PrivateChatStatus } from "@/lib/community-access";
-import { T } from "@/lib/ui-text";
+import { PROFILE, T } from "@/lib/ui-text";
 
 export function PrivateChatInviteButton({ userId, label, initialStatus = null }: { userId: string; label?: { py: string; en: string }; initialStatus?: PrivateChatStatus | null }) {
   const [chatStatus, setChatStatus] = useState<PrivateChatStatus | null>(initialStatus);
@@ -33,12 +33,12 @@ export function PrivateChatInviteButton({ userId, label, initialStatus = null }:
     <div className="space-y-1">
       {chatStatus && (
         <Link href={`/community/messages/${userId}`} className="flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-4">
-          <Bi label={T.message} />
+          <Bi label={T.message} reportable={false} />
         </Link>
       )}
       {!chatStatus && !composing && (
         <button type="button" onClick={() => setComposing(true)} className="min-h-11 rounded-full border border-teal-600 bg-white px-4 text-sm text-teal-800">
-          <Bi label={label ?? { py: "sīxiàng liáotiān", en: "Chat privately" }} />
+          <Bi label={label ?? PROFILE.chatPrivately} reportable={false} />
         </button>
       )}
       {composing && !chatStatus && (
@@ -55,10 +55,10 @@ export function PrivateChatInviteButton({ userId, label, initialStatus = null }:
           />
           <div className="flex gap-2">
             <button type="button" disabled={pending} onClick={() => setComposing(false)} className="min-h-11 flex-1 rounded-xl border border-stone-300 disabled:opacity-60">
-              <Bi label={{ py: "qǔxiāo", en: "Cancel" }} />
+              <Bi label={{ py: "qǔxiāo", en: "Cancel" }} reportable={false} />
             </button>
             <button type="submit" disabled={pending || !message.trim()} className="min-h-11 flex-1 rounded-xl bg-teal-700 text-white disabled:opacity-60">
-              <Bi label={{ py: pending ? "zhèngzài fāsòng" : "fāsòng yāoqǐng", en: pending ? "Sending…" : "Send invite" }} />
+              <Bi label={{ py: pending ? "zhèngzài fāsòng" : "fāsòng yāoqǐng", en: pending ? "Sending…" : "Send invite" }} reportable={false} />
             </button>
           </div>
         </form>

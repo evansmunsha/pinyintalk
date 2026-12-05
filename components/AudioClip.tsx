@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bi } from "@/components/Bi";
-import type { Label } from "@/lib/ui-text";
+import { PROFILE, type Label } from "@/lib/ui-text";
 
 // Only one clip plays at a time.
 let current: HTMLAudioElement | null = null;
@@ -12,11 +12,15 @@ export function AudioClip({
   src,
   nextSrc,
   label,
+  pauseLabel,
+  showDuration = false,
   dark = false,
 }: {
   src: string | null;
   nextSrc?: string | null;
   label: Label;
+  pauseLabel?: Label;
+  showDuration?: boolean;
   dark?: boolean;
 }) {
   const el = useRef<HTMLAudioElement | null>(null);
@@ -24,6 +28,7 @@ export function AudioClip({
   const sourceIndex = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [durationInfo, setDurationInfo] = useState<{ src: string; seconds: number } | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -63,6 +68,12 @@ export function AudioClip({
           setProgress(0);
         }
       };
+      audio.onloadedmetadata = () => {
+        const activeSource = sources.current[sourceIndex.current];
+        if (activeSource && Number.isFinite(audio.duration)) {
+          setDurationInfo({ src: activeSource, seconds: audio.duration });
+        }
+      };
       audio.ontimeupdate = () => setProgress(audio.duration ? audio.currentTime / audio.duration : 0);
       audio.onerror = () => setFailed(true);
       el.current = audio;
@@ -83,6 +94,7 @@ export function AudioClip({
   const base = dark ? "border-white/40 bg-white/15 text-white" : "border-stone-300 bg-white text-stone-800";
   const track = dark ? "bg-white/30" : "bg-stone-200";
   const bar = dark ? "bg-white" : "bg-teal-600";
+  const duration = durationInfo?.src === src ? durationInfo.seconds : null;
 
   return (
     <button
@@ -94,11 +106,22 @@ export function AudioClip({
     >
       <span className="flex items-center gap-2">
         <span aria-hidden>{playing ? "⏸" : "▶"}</span>
-        <Bi label={label} align="start" />
+        <Bi label={playing ? pauseLabel ?? label : label} align="start" reportable={false} />
+        {showDuration && duration !== null && (
+          <span className="ml-auto text-xs opacity-75" aria-label={`${PROFILE.duration.py} — ${PROFILE.duration.en} ${formatDuration(duration)}`}>
+            {formatDuration(duration)}
+          </span>
+        )}
       </span>
       <span className={`block h-1.5 w-full overflow-hidden rounded-full ${track}`} aria-hidden>
         <span className={`block h-full rounded-full ${bar}`} style={{ width: `${Math.round(progress * 100)}%` }} />
       </span>
     </button>
   );
+}
+
+function formatDuration(seconds: number): string {
+  const totalSeconds = Math.round(seconds);
+  const minutes = Math.floor(totalSeconds / 60);
+  return `${minutes}:${String(totalSeconds % 60).padStart(2, "0")}`;
 }

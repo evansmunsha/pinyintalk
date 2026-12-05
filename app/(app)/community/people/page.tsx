@@ -3,7 +3,7 @@ import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowButton } from "@/components/FollowButton";
 import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
-import { UserAvatar } from "@/components/UserAvatar";
+import { UserProfileLink } from "@/components/UserProfileLink";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T, followerCounts } from "@/lib/ui-text";
@@ -36,9 +36,8 @@ export default async function PeoplePage() {
       {people.map((p) => (
         <div key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
           <div className="flex min-w-0 items-center gap-3">
-            <UserAvatar name={p.name} imageUrl={p.profileImageUrl} />
             <div className="min-w-0">
-            <p className="truncate text-xl font-semibold">{p.name}</p>
+            <UserProfileLink userId={p.id} name={p.name} imageUrl={p.profileImageUrl} nameClassName="text-xl" />
             <CommunityRoleBadge role={p.role} nativeSpeaker={p.nativeSpeaker} />
             <p className="text-sm text-stone-500"><Bi label={followerCounts(p._count.followers, p._count.following)} align="start" /></p>
             </div>

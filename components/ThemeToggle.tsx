@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useState } from "react";
 import { Bi } from "@/components/Bi";
+import { PROFILE } from "@/lib/ui-text";
 
 const STORAGE_KEY = "pinyin-talk-theme";
 
@@ -59,12 +60,12 @@ export function ThemeToggle() {
     <button
       type="button"
       role="switch"
-      aria-label="Dark mode"
+      aria-label={`${PROFILE.darkMode.py} — ${PROFILE.darkMode.en}`}
       aria-checked={theme === "dark"}
       onClick={toggleTheme}
       className="flex min-h-11 items-center justify-center gap-2 px-3"
     >
-      <Bi label={{ py: "hēisè", en: "Dark" }} />
+      <Bi label={PROFILE.darkMode} reportable={false} />
       <span className="flex shrink-0 items-center gap-2" aria-hidden="true">
         <span className="min-w-8 text-right text-xs font-bold">{theme === "dark" ? "ON" : "OFF"}</span>
         <span className="pt-switch-track" data-state={theme === "dark" ? "on" : "off"}>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { submitCommunityVoiceFeedbackAction } from "@/app/actions/community-feedback";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
-import { UserAvatar } from "@/components/UserAvatar";
+import { UserProfileLink } from "@/components/UserProfileLink";
 import { ToneTextInput } from "@/components/ToneTextInput";
 
 type Vote = {
@@ -112,8 +112,7 @@ export function CommunityVoiceFeedback({
           {votes.map((vote) => (
             <li key={vote.id} className="rounded-lg bg-white p-2 text-sm">
               <div className="flex flex-wrap items-center gap-2">
-                <UserAvatar name={vote.user.name} imageUrl={vote.user.profileImageUrl} size={32} />
-                <span className="font-medium">{vote.user.name}</span>
+                <UserProfileLink userId={vote.user.id} name={vote.user.name} imageUrl={vote.user.profileImageUrl} size={32} />
                 <CommunityRoleBadge role={vote.user.role} nativeSpeaker={vote.user.nativeSpeaker} />
                 <Bi label={{ py: RATINGS.find((ratingOption) => ratingOption.value === vote.rating)?.py ?? "fǎnkuì", en: RATINGS.find((ratingOption) => ratingOption.value === vote.rating)?.en ?? "Feedback" }} />
               </div>

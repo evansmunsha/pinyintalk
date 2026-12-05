@@ -181,6 +181,7 @@ export const T = {
   messages: L("Sīxìn", "Messages"),
   follow: L("Guānzhù", "Follow"),
   following: L("Yǐ guānzhù", "Following"),
+  recentConnections: (count: number): Label => L(`Zuìjìn ${count} gè`, `${count} most recent`),
   message: L("Fā xiāoxi", "Message"),
   noPeople: L("Hái méiyǒu qítā xuéxízhě", "No other learners yet"),
   noMessages: L("Hái méiyǒu sīxìn", "No messages yet"),
@@ -188,6 +189,71 @@ export const T = {
   newBadge: L("Xīn", "New"),
   back: L("Fǎnhuí", "Back"),
 } as const;
+
+export const PROFILE = {
+  profile: L("Gèrén zīliào", "Public profile"),
+  about: L("Guānyú", "About"),
+  posts: L("Tiězi", "Posts"),
+  voice: L("Yǔyīn", "Voice"),
+  learningGroups: L("Xuéxí xiǎozǔ", "Learning groups"),
+  profileTabs: L("Gèrén zīliào", "Profile sections"),
+  followers: L("Fěnsī", "Followers"),
+  following: L("Yǐ guānzhù", "Following"),
+  memberSince: L("Jiārù shíjiān", "Member since"),
+  level: L("Shuǐpíng", "Level"),
+  learnedPhrases: L("Yǐ xué duǎnyǔ", "Learned phrases"),
+  postDate: L("Fābiǎo shíjiān", "Posted"),
+  replies: (count: number): Label => L(`${count} tiáo huífù`, `${count} ${count === 1 ? "reply" : "replies"}`),
+  feedback: (count: number): Label => L(`${count} tiáo fǎnkuì`, `${count} ${count === 1 ? "rating" : "ratings"}`),
+  ownedGroup: L("Jǔbàn", "Runs"),
+  memberGroup: L("Cānjiā", "Member"),
+  viewGroup: L("Kàn", "View group"),
+  groupTeacher: L("Xiǎozǔ lǎoshī", "Group teacher"),
+  teacherReplies: L("Lǎoshī huífù", "Teacher replies"),
+  groupsRun: L("Jǔbàn de xiǎozǔ", "Groups run"),
+  groupStats: (members: number, posts: number): Label =>
+    L(`${members} gè chéngyuán · ${posts} tiězi`, `${members} ${members === 1 ? "member" : "members"} · ${posts} ${posts === 1 ? "post" : "posts"}`),
+  reportPost: L("Bàogào tiězi", "Report post"),
+  reportNote: L("Kě xuǎn: shuōmíng wèntí", "Optional: add a note"),
+  sendReport: L("Fāsòng bàogào", "Send report"),
+  reportSent: L("Bàogào yǐ fāsòng", "Report sent"),
+  sending: L("Zhèngzài fāsòng", "Sending…"),
+  noPosts: L("Zhèlǐ hái méiyǒu tiězi", "Nothing here yet"),
+  noVoice: L("Zhèlǐ hái méiyǒu yǔyīn", "Nothing here yet"),
+  noGroups: L("Zhèlǐ hái méiyǒu xiǎozǔ", "Nothing here yet"),
+  otherLevel: L("Qítā", "Other"),
+  playVoice: L("Bōfàng lùyīn", "Play recording"),
+  profileNotFound: L("Zhǎo bú dào zhège gèrén zīliào", "Profile not found"),
+  profileLoadError: L("Gèrén zīliào xiànzài wúfǎ jiāzài", "This profile could not be loaded"),
+  backToCommunity: L("Fǎnhuí shèqū", "Back to community"),
+  loading: L("Zhèngzài jiāzài gèrén zīliào", "Loading profile"),
+  tryAgain: L("Zài shì yī cì", "Try again"),
+  openChat: L("Dǎkāi liáotiān", "Open chat"),
+  chatPrivately: L("Sīxiàng liáotiān", "Chat privately"),
+  pauseVoice: L("Zàntíng lùyīn", "Pause recording"),
+  duration: L("Shícháng", "Duration"),
+  darkMode: L("Shēnsè mòshì", "Dark mode"),
+} as const;
+
+export const PROFILE_LEVELS: Record<string, Label> = {
+  beginner: L("Chūjí", "Beginner"),
+  intermediate: L("Zhōngjí", "Intermediate"),
+  advanced: L("Gāojí", "Advanced"),
+};
+
+export const COMMUNITY_LEVEL_LABELS: Record<string, Label> = {
+  beginner: L("Chūjí", "Beginner"),
+  tones: L("Shēngdiào", "Tones"),
+  travel: L("Lǚxíng", "Travel"),
+};
+
+export const COMMUNITY_ROLE_LABELS: Record<string, Label> = {
+  beginner: L("Chūjí", "Beginner"),
+  learner: L("Xuéxí zhě", "Learner"),
+  advanced: L("Jìnjí", "Advanced"),
+  teacher: L("Lǎoshī", "Teacher"),
+  nativeSpeaker: L("Mǔyǔ zhě", "Native speaker"),
+};
 
 // Counts and names are built here so the pinyin and English stay together.
 export const hello = (name: string): Label => L(`Nǐ hǎo, ${name}!`, `Hello, ${name}!`);

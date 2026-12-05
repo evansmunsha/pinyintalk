@@ -5,7 +5,7 @@ import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { DirectThread } from "@/components/DirectThread";
 import { FollowButton } from "@/components/FollowButton";
 import { PrivateThreadModeration } from "@/components/PrivateThreadModeration";
-import { UserAvatar } from "@/components/UserAvatar";
+import { UserProfileLink } from "@/components/UserProfileLink";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T } from "@/lib/ui-text";
@@ -56,9 +56,8 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
       <Link href="/community/messages" className="flex min-h-11 items-center text-teal-700">← <Bi label={T.messages} className="ml-2" /></Link>
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <UserAvatar name={other.name} imageUrl={other.profileImageUrl} size={48} />
+          <UserProfileLink userId={other.id} name={other.name} imageUrl={other.profileImageUrl} size={48} nameClassName="text-2xl" />
           <div className="min-w-0">
-          <h1 className="truncate text-2xl font-semibold">{other.name}</h1>
           <p className="mt-1"><span className="sr-only">{other.name} </span><span className="inline-block"><CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} /></span></p>
           </div>
         </div>
@@ -74,7 +73,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
         <DirectThread
           recipientId={other.id}
           canSend
-          messages={messages.map((m) => ({ id: m.id, mine: m.senderId === me, text: m.text, createdAt: m.createdAt.toISOString(), senderName: m.sender.name, senderImageUrl: m.sender.profileImageUrl, senderRole: m.sender.role, senderNativeSpeaker: m.sender.nativeSpeaker, hasVoiceNote: !!m.voiceNoteUrl }))}
+          messages={messages.map((m) => ({ id: m.id, senderId: m.senderId, mine: m.senderId === me, text: m.text, createdAt: m.createdAt.toISOString(), senderName: m.sender.name, senderImageUrl: m.sender.profileImageUrl, senderRole: m.sender.role, senderNativeSpeaker: m.sender.nativeSpeaker, hasVoiceNote: !!m.voiceNoteUrl }))}
         />
       ) : pendingInvite ? (
         <p role="status" className="rounded-xl bg-amber-50 p-3 text-amber-900"><Bi label={{ py: "yāoqǐng hái zài děngdài jiēshòu.", en: "This invitation is waiting for acceptance. The private chat will open after it is accepted." }} align="start" /></p>

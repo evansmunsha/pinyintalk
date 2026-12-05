@@ -6,8 +6,9 @@ import { CommunityVoiceFeedback } from "@/components/CommunityVoiceFeedback";
 import { Pinyin } from "@/components/Pinyin";
 import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
 import { TeacherReplyForm } from "@/components/TeacherReplyForm";
-import { UserAvatar } from "@/components/UserAvatar";
+import { UserProfileLink } from "@/components/UserProfileLink";
 import type { PrivateChatStatus } from "@/lib/community-access";
+import { COMMUNITY_LEVEL_LABELS } from "@/lib/ui-text";
 
 type CommunityPostData = {
   id: string;
@@ -37,12 +38,6 @@ type CommunityPostData = {
   }>;
 };
 
-const LEVEL_LABEL: Record<string, { py: string; en: string }> = {
-  beginner: { py: "chūjí", en: "Beginner" },
-  tones: { py: "shēngdiào", en: "Tones" },
-  travel: { py: "lǚxíng", en: "Travel" },
-};
-
 export function CommunityPost({
   question,
   currentUserId,
@@ -58,14 +53,13 @@ export function CommunityPost({
     <article className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-stone-600">
         <div className="flex flex-wrap items-center gap-2">
-          <UserAvatar name={question.user.name} imageUrl={question.user.profileImageUrl} size={36} />
-          <span className="font-medium text-stone-800">{question.user.name}</span>
+          <UserProfileLink userId={question.userId} name={question.user.name} imageUrl={question.user.profileImageUrl} size={36} nameClassName="text-stone-800" />
           <CommunityRoleBadge role={question.user.role} nativeSpeaker={question.user.nativeSpeaker} />
           {question.userId !== currentUserId && <PrivateChatInviteButton userId={question.userId} initialStatus={chatStatuses[question.userId] ?? null} />}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {question.group && <span className="rounded-full bg-teal-50 px-3 py-1"><Bi label={{ py: question.group.name, en: "Group post" }} /></span>}
-          <span className="rounded-full bg-stone-100 px-3 py-1"><Bi label={LEVEL_LABEL[question.level] ?? LEVEL_LABEL.beginner} /></span>
+          <span className="rounded-full bg-stone-100 px-3 py-1"><Bi label={COMMUNITY_LEVEL_LABELS[question.level] ?? COMMUNITY_LEVEL_LABELS.beginner} /></span>
         </div>
       </div>
       <div>
@@ -88,8 +82,21 @@ export function CommunityPost({
         question.responses.map((response) => (
           <div key={response.id} className="space-y-2 rounded-xl bg-teal-50 p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <UserAvatar name={response.teacher?.name ?? response.teacherName} imageUrl={response.teacher?.profileImageUrl ?? null} size={36} />
-              <span className="font-medium">{response.teacher?.name ?? response.teacherName}</span>
+              {response.teacherId ? (
+                <UserProfileLink
+                  userId={response.teacherId}
+                  name={response.teacher?.name ?? response.teacherName}
+                  imageUrl={response.teacher?.profileImageUrl ?? null}
+                  size={36}
+                />
+              ) : (
+                <span className="flex items-center gap-2">
+                  <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-teal-100 font-semibold text-teal-800" aria-hidden>
+                    {(response.teacher?.name ?? response.teacherName).trim().charAt(0).toUpperCase() || "?"}
+                  </span>
+                  <span className="font-medium">{response.teacher?.name ?? response.teacherName}</span>
+                </span>
+              )}
               <CommunityRoleBadge role={response.teacher?.role ?? "teacher"} nativeSpeaker={response.teacher?.nativeSpeaker ?? false} />
               {response.teacherId && response.teacherId !== currentUserId && <PrivateChatInviteButton userId={response.teacherId} initialStatus={chatStatuses[response.teacherId] ?? null} />}
             </div>
