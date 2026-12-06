@@ -6,7 +6,7 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { PROFILE } from "@/lib/ui-text";
 
-export function CommunityQuestionReport({ questionId }: { questionId: string }) {
+export function CommunityQuestionReport({ questionId, compact = false }: { questionId: string; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [message, setMessage] = useState("");
@@ -14,10 +14,20 @@ export function CommunityQuestionReport({ questionId }: { questionId: string }) 
   const [pending, start] = useTransition();
   const noteInputId = useId();
   return (
-    <div className="space-y-2">
+    <div className={`space-y-2 ${compact ? "profile-report" : ""}`}>
       {!sent && (
-        <button type="button" onClick={() => setOpen(!open)} className="min-h-9 rounded-lg px-2 text-xs text-stone-600 hover:bg-amber-50">
-          <Bi label={PROFILE.reportPost} reportable={false} />
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-label={compact ? `${PROFILE.reportPost.py} — ${PROFILE.reportPost.en}` : undefined}
+          title={compact ? `${PROFILE.reportPost.py} — ${PROFILE.reportPost.en}` : undefined}
+          className={`${compact ? "profile-report-trigger" : "min-h-9 rounded-lg px-2 text-xs text-stone-600 hover:bg-amber-50"}`}
+        >
+          {compact ? (
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 14V2m1 1h8l-2 2 2 2H4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          ) : <Bi label={PROFILE.reportPost} reportable={false} />}
         </button>
       )}
       {open && !sent && (

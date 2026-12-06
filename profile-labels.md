@@ -1,55 +1,122 @@
-# Public profile label review
+# Pinyin Talk public profile — complete labels for Mandarin review
 
-Review the pinyin, tone marks, and English meanings with a Mandarin speaker before release. These are the visible labels and accessibility names introduced or reused by the public profile. User names, group names, and user-authored post text remain unmodified.
+This is the single review list for all public-profile interface wording, including states, accessibility text and design-preview controls. Entries are proposed wording, not a claim of linguistic approval. Names, biographies, messages and post text written by users are user content, not interface labels. Numbers and dates below are examples; use actual values in the app. The final production implementation should add any further labels it needs to this same file for review.
+
+## Core profile labels
 
 | Pinyin | English |
 | --- | --- |
-| Gèrén zīliào | Public profile |
-| Gèrén zīliào | Profile sections (accessible tab-list name) |
-| Fǎnhuí shèqū | Back to community |
-| Guānyú | About |
-| Tiězi | Posts |
+| Guānzhù | Follow / Following (count) |
+| Yǐ guānzhù | Following |
+| Fěnsī | Followers |
+| Tìzi | Posts |
 | Yǔyīn | Voice |
 | Xuéxí xiǎozǔ | Learning groups |
-| Fěnsī | Followers |
-| Yǐ guānzhù | Following |
-| `Zuìjìn {count} gè` | `{count} most recent` |
-| `Zuìjìn {count} gè` | `{count} most recent` |
-| Shuǐpíng | Level |
-| Chūjí | Beginner |
-| Zhōngjí | Intermediate |
-| Gāojí | Advanced |
-| Jiārù shíjiān | Member since |
-| Yǐ xué duǎnyǔ | Learned phrases |
-| Fābiǎo shíjiān | Posted |
-| `{count} tiáo huífù` | `{count} replies` |
-| `{count} tiáo fǎnkuì` | `{count} ratings` |
-| Jǔbàn | Runs |
-| Cānjiā | Member |
-| Kàn | View group |
-| Xiǎozǔ lǎoshī | Group teacher |
-| Lǎoshī huífù | Teacher replies |
-| Jǔbàn de xiǎozǔ | Groups run |
-| Zhèlǐ hái méiyǒu tiězi | Nothing here yet (Posts) |
-| Zhèlǐ hái méiyǒu yǔyīn | Nothing here yet (Voice) |
-| Zhèlǐ hái méiyǒu xiǎozǔ | Nothing here yet (Learning groups) |
-| Qítā | Other (unknown post level) |
-| Bōfàng lùyīn | Play recording |
-| Zàntíng lùyīn | Pause recording |
-| Shícháng | Duration |
-| Zhǎo bú dào zhège gèrén zīliào | Profile not found |
-| Gèrén zīliào xiànzài wúfǎ jiāzài | This profile could not be loaded |
-| Zhèngzài jiāzài gèrén zīliào | Loading profile |
-| Zài shì yī cì | Try again |
-| Dǎkāi liáotiān | Open chat |
-| Sīxiàng liáotiān | Chat privately (existing community action; use in Part 2) |
-| Shēnsè mòshì | Dark mode |
-| `{members} gè chéngyuán · {posts} tiězi` | `{members} members · {posts} posts` |
-| Chūjí | Beginner (community post level) |
-| Shēngdiào | Tones |
-| Lǚxíng | Travel |
+| Sīxiàng liáotiān | Chat privately |
+| Xiāoxi | Message |
+| Yǐ fāchū yāoqǐng | Invitation sent |
+| Qǔxiāo yāoqǐng | Cancel invitation |
+| Jiēshòu | Accept |
+| Jùjué | Decline |
+| Biānjí zīliào | Edit profile |
+| Fēnxiǎng liànjiē | Share link |
+| Lāhēi | Block |
+| Jǔbào | Report |
+| Jiěchú lāhēi | Unblock |
+| Fǎnhuí | Back |
+| Fǎnhuí shèqū | Back to community |
 | Lǎoshī | Teacher |
 | Mǔyǔ zhě | Native speaker |
+| Chūjí | Beginner |
 | Xuéxí zhě | Learner |
-| Jìnjí | Advanced |
-Use the corrected forms `liáotiān`, `xiǎozǔ`, `hái méiyǒu`, and `Shēnsè mòshì`. In particular, keep `Sīxiàng liáotiān` for “Chat privately,” `Xuéxí xiǎozǔ` for “Learning groups,” and `Zhèlǐ hái méiyǒu` for “Nothing here yet.” “Chat privately” remains an existing community action and is not shown as a profile relationship control in Part 1.
+| Gāojí | Advanced |
+| Jiārù shíjiān | Member since |
+| Zài shì yī cì | Try again |
+| Zhèlǐ hái méiyǒu | Nothing here yet |
+| Guānyú | About |
+| Huì shuō | Speaks |
+| Yīngwén | English |
+| Xuéxí zhōng | Learning |
+| Zhōngwén | Mandarin |
+| Jiàoshòu | Teaches |
+| Liánxù xuéxí | Current streak |
+| Yǐ xué duǎnyǔ | Phrases learned |
+| Wàibù kèchéng | External lessons |
+| Wánshàn zīliào | Complete your profile |
+| Tiānjiā zhàopiàn | Add a picture |
+| Tiānjiā pīnyīn míngzi | Add your pinyin name |
+| Xiě jiǎnduǎn jièshào | Write a short bio |
+| Yǐnsī shèzhì | Privacy settings |
+| Yuèdú gèng duō | Read more |
+| Shōuqǐ | Show less |
+| Huífù hé xiǎozǔ | Replies and groups |
+| Tīng qǐlái hěn zìrán | Sounds native |
+| Chà yìdiǎn | Almost there |
+| Xūyào liànxí | Needs practice |
+
+## Profile messages and example values
+
+| Pinyin | English |
+| --- | --- |
+| Guānzhù hòu kěyǐ liáotiān. | Follow to chat with this person. |
+| Nǐ shōudào le yāoqǐng. | You received an invitation. |
+| Sān yuè shí’èr rì hòu kě zài yāoqǐng. | You can invite again after 12 March. |
+| Nǐ yǐ lāhēi cǐ rén. | You blocked this person. |
+| Nǐ zhèngzài chákàn zìjǐ de gōngkāi zīliào. | You are viewing your public profile. |
+| Sān yuè shí’èr rì hòu kě shēnqǐng gēnggǎi jíbié. | You can ask to change your level after 12 March. |
+| Zhǎo bú dào zhège rén. | This person could not be found. |
+| Chū cuò le, qǐng zài shì yī cì. | Something went wrong. Please try again. |
+| Fùfèi zài Pinyin Talk zhīwài jìnxíng. | Payment happens outside Pinyin Talk. |
+| Shēngdiào, lǚxíng Zhōngwén | Tones, travel Mandarin |
+| Chūjí · Sān yuè shèdìng | Beginner · set in March |
+| Èr líng èr sì nián | 2024 |
+| Qī tiān | 7 days |
+| Bā shí sì | 84 |
+| Shí bā miǎo | 18 seconds |
+| Èr shí sì wèi chéngyuán | 24 members |
+| Liǎng tiān qián | 2 days ago |
+| Yī zhōu qián | 1 week ago |
+| Sān gè huífù | 3 replies |
+| Liǎng gè huífù | 2 replies |
+| Yì bǎi èr shí gè huífù, liǎng gè xiǎozǔ | 120 replies · 2 groups run |
+
+## Accessible names
+
+| Pinyin | English |
+| --- | --- |
+| Bōfàng yǔyīn | Play voice |
+| Bōfàng míngzi | Play name |
+| Tóuxiàng | Profile picture |
+| Zīliào fēnlèi | Profile sections |
+| Gèng duō cāozuò | More options |
+
+## Design-preview controls only
+
+These controls are for examining the prototype, not requested production features.
+
+| Pinyin | English |
+| --- | --- |
+| Shèjì yùlǎn | Design preview controls |
+| Shìjiǎo | View |
+| Fǎngkè | Visitor |
+| Zìjǐ | Owner |
+| Móshì | Theme |
+| Shēnsè mòshì | Dark mode |
+| Qiǎnsè | Light |
+| Yèmiàn zhuàngtài | Page state |
+| Zhèngcháng | Normal |
+| Jiāzài zhōng | Loading |
+| Kōng | Empty |
+| Wèi zhǎodào | Not found |
+| Cuòwù | Error |
+| Cháng zīliào | Long name and bio |
+| Guānxì | Relationship |
+| Wèi guānzhù | Not following |
+| Yǐ fāchū | Invitation sent |
+| Shōudào | Invitation received |
+| Yǒu liáotiān | Chat exists |
+| Yǐ jùjué | Declined |
+| Yǐ lāhēi | Blocked |
+| Shèjì shìyì | Design prototype |
+
+Prototype-only text explaining that an action is not connected to live data is an English explanation for reviewers, not production wording. User-written examples such as the group name, invitation message, name, bio and post text are not labels. A Mandarin speaker should review all wording, including the supplied standard labels and the examples, before production.

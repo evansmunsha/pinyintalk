@@ -11,6 +11,7 @@ import { COMMUNITY_LEVEL_LABELS, PROFILE } from "@/lib/ui-text";
 
 type PublicPost = {
   id: string;
+  authorName: string;
   text: string;
   meaning: string | null;
   level: string | null;
@@ -108,7 +109,7 @@ export function PublicProfileTabs({
                     <h2 className={styles.groupName}>{group.name}</h2>
                     <p className={styles.groupDescription}>{group.description}</p>
                   </div>
-                  <Bi label={group.role === "owner" ? PROFILE.ownedGroup : PROFILE.memberGroup} align="start" />
+                  <Bi label={group.role === "owner" ? PROFILE.ownedGroup : PROFILE.memberGroup} align="start" reportable={false} />
                   <Link href={`/community/groups/${encodeURIComponent(group.id)}`} className={styles.groupLink}>
                     <Bi label={PROFILE.viewGroup} reportable={false} />
                   </Link>
@@ -126,9 +127,11 @@ function PostCard({ post, voice = false }: { post: PublicPost; voice?: boolean }
   return (
     <article className={`${styles.card} ${styles.postCard}`}>
       <div className={styles.postMeta}>
-        <Bi label={PROFILE.postDate} align="start" />
-        <time dateTime={post.createdAt}>{post.dateLabel}</time>
-        {post.level && <span className={styles.levelLabel}><Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} /></span>}
+        <div className={styles.postAuthor}>
+          <span className={styles.postAuthorName}>{post.authorName}</span>
+          {post.level && <span className={styles.levelLabel}><Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} reportable={false} /></span>}
+        </div>
+        <time className={styles.postTime} dateTime={post.createdAt}>{post.dateLabel}</time>
       </div>
       {post.text && <p className={styles.postText}><Pinyin text={post.text} reportable={false} /></p>}
       {post.meaning && <p className={styles.postMeaning}>{post.meaning}</p>}
@@ -137,13 +140,14 @@ function PostCard({ post, voice = false }: { post: PublicPost; voice?: boolean }
           src={post.audioSrc}
           label={PROFILE.playVoice}
           pauseLabel={PROFILE.pauseVoice}
-          showDuration={voice}
+          showDuration
+          compact
         />
       )}
       <div className={styles.postFooter}>
-        {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" />}
-        {voice && post.feedbackCount !== null && <Bi label={PROFILE.feedback(post.feedbackCount)} align="start" />}
-        {post.reportQuestionId && <CommunityQuestionReport questionId={post.reportQuestionId} />}
+        {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" reportable={false} />}
+        {voice && post.feedbackCount !== null && <Bi label={PROFILE.feedback(post.feedbackCount)} align="start" reportable={false} />}
+        {post.reportQuestionId && <CommunityQuestionReport questionId={post.reportQuestionId} compact />}
       </div>
     </article>
   );

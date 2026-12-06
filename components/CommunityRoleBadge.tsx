@@ -10,16 +10,24 @@ const ROLE_COLORS: Record<Role, string> = {
   teacher: "bg-amber-100 text-amber-950",
 };
 
-export function CommunityRoleBadge({ role, nativeSpeaker = false }: { role: string; nativeSpeaker: boolean }) {
+export function CommunityRoleBadge({
+  role,
+  nativeSpeaker = false,
+  reportable = true,
+}: {
+  role: string;
+  nativeSpeaker: boolean;
+  reportable?: boolean;
+}) {
   const resolvedRole = isRole(role) ? role : "beginner";
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${ROLE_COLORS[resolvedRole]}`}>
-        <Bi label={COMMUNITY_ROLE_LABELS[resolvedRole]} />
+        <Bi label={COMMUNITY_ROLE_LABELS[resolvedRole]} reportable={reportable} />
       </span>
       {nativeSpeaker && (
         <span className="inline-flex rounded-full bg-indigo-100 px-2 py-1 text-xs font-medium text-indigo-900">
-          <Bi label={COMMUNITY_ROLE_LABELS.nativeSpeaker} />
+          <Bi label={COMMUNITY_ROLE_LABELS.nativeSpeaker} reportable={reportable} />
         </span>
       )}
     </span>

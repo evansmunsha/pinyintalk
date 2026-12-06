@@ -98,6 +98,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   ].filter((group, index, all) => all.findIndex((candidate) => candidate.id === group.id) === index);
   const formatPost = (post: (typeof posts)[number]) => ({
     id: post.id,
+    authorName: profile.name,
     text: post.text,
     meaning: post.meaning,
     level: post.level,
@@ -114,6 +115,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   });
   const formatVoiceResponse = (response: (typeof voiceResponses)[number]) => ({
     id: response.id,
+    authorName: profile.name,
     text: response.examplePinyin ?? response.text,
     meaning: null,
     level: null,
@@ -141,13 +143,13 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <UserAvatar name={profile.name} imageUrl={profile.profileImageUrl} size={94} />
             <h1 className={styles.profileName}>{profile.name}</h1>
             <div className={styles.badges}>
-              <CommunityRoleBadge role={profile.role} nativeSpeaker={profile.nativeSpeaker} />
+              <CommunityRoleBadge role={profile.role} nativeSpeaker={profile.nativeSpeaker} reportable={false} />
             </div>
             {level && (
               <div className={styles.profileMeta}>
                 <div className={styles.metaItem}>
-                  <Bi label={PROFILE.level} />
-                  <Bi label={level} />
+                  <Bi label={PROFILE.level} reportable={false} />
+                  <Bi label={level} reportable={false} />
                 </div>
               </div>
             )}
@@ -172,16 +174,16 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           </section>
 
           <section className={`${styles.card} ${styles.aboutCard}`}>
-            <h2 className={styles.sectionTitle}><Bi label={PROFILE.about} align="start" /></h2>
+            <h2 className={styles.sectionTitle}><Bi label={PROFILE.about} align="start" reportable={false} /></h2>
             <div className={styles.aboutRow}>
-              <Bi label={PROFILE.memberSince} align="start" />
+              <Bi label={PROFILE.memberSince} align="start" reportable={false} />
               <time dateTime={profile.createdAt.toISOString()}>
                 {profile.createdAt.toLocaleDateString("en", { year: "numeric", month: "long" })}
               </time>
             </div>
             {profile._count.phrases > 0 && (
               <div className={styles.aboutRow}>
-                <Bi label={PROFILE.learnedPhrases} align="start" />
+                <Bi label={PROFILE.learnedPhrases} align="start" reportable={false} />
                 <span>{profile._count.phrases}</span>
               </div>
             )}
@@ -193,11 +195,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <section className={`${styles.card} ${styles.teacherSummary}`}>
               <div className={styles.teacherMetric}>
                 <span className={styles.statValue}>{publicTeacherReplyCount}</span>
-                <Bi label={PROFILE.teacherReplies} />
+                <Bi label={PROFILE.teacherReplies} reportable={false} />
               </div>
               <div className={styles.teacherMetric}>
                 <span className={styles.statValue}>{profile.ownedGroups.length}</span>
-                <Bi label={PROFILE.groupsRun} />
+                <Bi label={PROFILE.groupsRun} reportable={false} />
               </div>
             </section>
           )}
@@ -243,7 +245,7 @@ function ConnectionStat({
             className={styles.connectionLink}
           />
         ))}
-        {count > people.length && <Bi label={PROFILE.recentConnections(people.length)} align="start" />}
+        {count > people.length && <Bi label={PROFILE.recentConnections(people.length)} align="start" reportable={false} />}
       </div>
     </details>
   );

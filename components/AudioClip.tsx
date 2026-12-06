@@ -14,6 +14,7 @@ export function AudioClip({
   label,
   pauseLabel,
   showDuration = false,
+  compact = false,
   dark = false,
 }: {
   src: string | null;
@@ -21,6 +22,7 @@ export function AudioClip({
   label: Label;
   pauseLabel?: Label;
   showDuration?: boolean;
+  compact?: boolean;
   dark?: boolean;
 }) {
   const el = useRef<HTMLAudioElement | null>(null);
@@ -102,20 +104,25 @@ export function AudioClip({
       onClick={toggle}
       disabled={!src || failed}
       aria-pressed={playing}
-      className={`flex min-h-11 w-full flex-col justify-center gap-1 rounded-xl border px-3 py-1.5 text-left disabled:opacity-50 ${base}`}
+      className={`flex min-h-11 w-full ${compact ? "profile-audio-compact" : "flex-col justify-center gap-1 rounded-xl border px-3 py-1.5"} text-left disabled:opacity-50 ${base}`}
     >
-      <span className="flex items-center gap-2">
+      <span className={`flex items-center gap-2 ${compact ? "profile-audio-controls" : ""}`}>
         <span aria-hidden>{playing ? "⏸" : "▶"}</span>
         <Bi label={playing ? pauseLabel ?? label : label} align="start" reportable={false} />
-        {showDuration && duration !== null && (
+        {showDuration && duration !== null && !compact && (
           <span className="ml-auto text-xs opacity-75" aria-label={`${PROFILE.duration.py} — ${PROFILE.duration.en} ${formatDuration(duration)}`}>
             {formatDuration(duration)}
           </span>
         )}
       </span>
-      <span className={`block h-1.5 w-full overflow-hidden rounded-full ${track}`} aria-hidden>
+      <span className={`block h-1.5 w-full overflow-hidden rounded-full ${compact ? "profile-audio-track" : ""} ${track}`} aria-hidden>
         <span className={`block h-full rounded-full ${bar}`} style={{ width: `${Math.round(progress * 100)}%` }} />
       </span>
+      {showDuration && duration !== null && compact && (
+        <span className="profile-audio-duration text-xs opacity-75" aria-label={`${PROFILE.duration.py} — ${PROFILE.duration.en} ${formatDuration(duration)}`}>
+          {formatDuration(duration)}
+        </span>
+      )}
     </button>
   );
 }
