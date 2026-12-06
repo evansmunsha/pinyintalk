@@ -1,0 +1,317 @@
+.landing {
+  --bg: #11161c;
+  --side: #161d25;
+  --card: #1d2731;
+  --raised: #25323b;
+  --line: #3b4b56;
+  --text: #f2f5f5;
+  --muted: #b7c3c7;
+  --blue: #8bc3ff;
+  --green: #81dfa9;
+  --purple: #d8aeff;
+  --red: #ffaba3;
+  box-sizing: border-box;
+  min-height: 100vh;
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+}
+
+.landing,
+.landing * {
+  box-sizing: border-box;
+}
+
+.landing a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing :is(a, button, input):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.brand span {
+  color: var(--green);
+}
+
+.pair {
+  display: inline-flex;
+  min-width: 0;
+  flex-direction: column;
+  vertical-align: middle;
+}
+
+.pinyin {
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.english {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.one {
+  color: var(--blue);
+}
+
+.two {
+  color: var(--green);
+}
+
+.three {
+  color: var(--purple);
+}
+
+.four {
+  color: var(--red);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.primary {
+  border-color: var(--green);
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.landingWrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.landingNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.landingNav .actions {
+  gap: 20px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: 42px;
+  padding: 44px 0 48px;
+}
+
+.hero h1 {
+  margin: 12px 0;
+  font-size: clamp(34px, 4vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.hello .pinyin {
+  font-size: 16px;
+}
+
+.intro {
+  max-width: 490px;
+  margin: 14px 0 18px;
+  color: var(--muted);
+}
+
+.toneLink {
+  display: inline-flex;
+  margin-top: 14px;
+}
+
+.preview {
+  padding: 16px;
+}
+
+.previewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.previewModes {
+  margin: 12px 0;
+}
+
+.bubble {
+  max-width: 88%;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+}
+
+.right {
+  align-self: flex-end;
+}
+
+.caption {
+  font-size: 12px;
+}
+
+.landingSection {
+  padding: 34px 0;
+  border-top: 1px solid var(--line);
+}
+
+.landingSection h2 {
+  margin: 0 0 16px;
+  font-size: 23px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.featureIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--green);
+}
+
+.features h3 {
+  margin: 11px 0 7px;
+  font-size: 15px;
+}
+
+.features p,
+.story p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.story {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 36px;
+}
+
+.story div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.closing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+}
+
+.landingFooter {
+  padding: 24px 0 32px;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.footerLinks a:hover {
+  color: var(--green);
+}
+
+@media (max-width: 760px) {
+  .landingWrap {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 32px 0 34px;
+  }
+
+  .features,
+  .story {
+    grid-template-columns: 1fr;
+  }
+
+  .story {
+    gap: 16px;
+  }
+
+  .landingSection {
+    padding: 28px 0;
+  }
+
+  .closing {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 560px) {
+  .navSignin {
+    display: none;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+}
