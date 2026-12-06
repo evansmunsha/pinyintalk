@@ -1,4 +1,3 @@
-import { SiteFooter } from "@/components/SiteFooter";
 import styles from "./signin.module.css";
 
 export default function SigninLayout({
@@ -9,7 +8,6 @@ export default function SigninLayout({
   return (
     <div className={styles.signinLayout}>
       {children}
-      <SiteFooter />
     </div>
   );
 }

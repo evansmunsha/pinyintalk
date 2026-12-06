@@ -62,10 +62,9 @@ export default function SignUpPage() {
             <label className={styles.terms}>
               <input className={styles.termsCheckbox} name="acceptTerms" type="checkbox" required disabled={pending} />
               <span className={styles.termsCopy}>
-                <V0Pair py={T.acceptTerms.py} en={T.acceptTerms.en} />
-                <span className={styles.legalLinks}>
-                  <Link href="/legal/terms"><V0Pair py={T.terms.py} en={T.terms.en} /></Link>
-                  <Link href="/legal/privacy"><V0Pair py={T.privacyPolicy.py} en={T.privacyPolicy.en} /></Link>
+                <span className={styles.termsPinyin}>{T.acceptTerms.py}</span>
+                <span className={styles.termsEnglish}>
+                  I agree to the <Link href="/legal/terms">Terms of use</Link> and <Link href="/legal/privacy">Privacy policy</Link>.
                 </span>
               </span>
             </label>

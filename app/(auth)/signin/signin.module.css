@@ -169,18 +169,3 @@
   overflow-wrap: anywhere;
 }
 
-.signinLayout :global(.pt-site-footer) {
-  margin-left: 0;
-  border-color: var(--line) !important;
-  background: var(--bg);
-  color: var(--muted);
-}
-
-.signinLayout :global(.pt-site-footer .text-stone-600),
-.signinLayout :global(.pt-site-footer .text-stone-500) {
-  color: var(--muted) !important;
-}
-
-.signinLayout :global(.pt-site-footer a:hover) {
-  color: var(--green) !important;
-}
