@@ -1,3 +1,4 @@
+// PATH: app/(app)/people/[id]/page.tsx
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";

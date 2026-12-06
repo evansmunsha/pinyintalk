@@ -1,1093 +1,541 @@
-/* PATH: app/(app)/people/[id]/profile.module.css */
-
 .profilePage {
-
   --pt-card: #fafbfc;
-
   --pt-button: #f1f3f4;
-
   --pt-line: #c8d0d6;
-
   --pt-text: #243039;
-
   --pt-muted: #58666e;
-
   --pt-accent: #236b48;
-
   --tone-first: #1e61a4;
-
   --tone-second: #236b48;
-
   --tone-third: #7546a0;
-
   --tone-fourth: #ae4444;
-
   --tone-neutral: #58666e;
-
   width: 100%;
-
   max-width: 1040px;
-
   margin-inline: auto;
-
   color: var(--pt-text);
-
 }
-
-
 
 :root[data-theme="dark"] .profilePage {
-
   --pt-card: #1d2731;
-
   --pt-button: #25323b;
-
   --pt-line: #3b4b56;
-
   --pt-text: #f2f5f5;
-
   --pt-muted: #b7c3c7;
-
   --pt-accent: #81dfa9;
-
   --tone-first: #8bc3ff;
-
   --tone-second: #81dfa9;
-
   --tone-third: #d8aeff;
-
   --tone-fourth: #ffaba3;
-
   --tone-neutral: #b7c3c7;
-
 }
-
-
 
 @media (prefers-color-scheme: dark) {
-
   :root:not([data-theme]) .profilePage {
-
     --pt-card: #1d2731;
-
     --pt-button: #25323b;
-
     --pt-line: #3b4b56;
-
     --pt-text: #f2f5f5;
-
     --pt-muted: #b7c3c7;
-
     --pt-accent: #81dfa9;
-
     --tone-first: #8bc3ff;
-
     --tone-second: #81dfa9;
-
     --tone-third: #d8aeff;
-
     --tone-fourth: #ffaba3;
-
     --tone-neutral: #b7c3c7;
-
   }
-
 }
-
-
 
 .backLink {
-
   display: inline-flex;
-
   min-height: 44px;
-
   align-items: center;
-
   margin-bottom: 16px;
-
   color: var(--pt-accent);
-
   text-decoration: none;
-
 }
-
-
 
 .profileLayout {
-
   display: grid;
-
   grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
-
   align-items: start;
-
   gap: 22px;
-
 }
-
-
 
 .profileLeft {
-
   position: sticky;
-
   top: 20px;
-
   display: flex;
-
   min-width: 0;
-
   flex-direction: column;
-
   gap: 14px;
-
 }
-
-
 
 .profileRight {
-
   min-width: 0;
-
 }
-
-
 
 .teacherSummary {
-
   display: flex;
-
   flex-wrap: wrap;
-
   gap: 20px 28px;
-
   margin-bottom: 15px;
-
 }
-
-
 
 .teacherMetric {
-
   display: flex;
-
   min-width: 0;
-
   flex-direction: column;
-
   align-items: flex-start;
-
   gap: 2px;
-
 }
-
-
 
 .card {
-
   min-width: 0;
-
   padding: 20px;
-
   border: 1px solid var(--pt-line);
-
   border-radius: 12px;
-
   background: var(--pt-card);
-
   color: var(--pt-text);
-
 }
-
-
 
 .identityCard {
-
   display: flex;
-
   min-width: 0;
-
   flex-direction: column;
-
   align-items: center;
-
   text-align: center;
-
 }
-
-
 
 .identityCard > span {
-
   font-size: 36px;
-
 }
-
-
 
 .profileName {
-
   max-width: 100%;
-
   margin-top: 10px;
-
   overflow-wrap: anywhere;
-
   font-size: 25px;
-
   font-weight: 700;
-
   line-height: 1.2;
-
 }
-
-
 
 .badges {
   display: flex;
   max-width: 100%;
-  flex-wrap: wrap;
   justify-content: center;
   margin-top: 12px;
-
   gap: 6px;
-
 }
-
-
 
 .badges > span > span {
-
   border: 1px solid var(--pt-line);
-
   border-radius: 8px;
-
   background: var(--pt-button);
-
   color: var(--pt-text);
-
 }
-
-
 
 .profileMeta {
-
   display: flex;
-
   width: 100%;
-
   flex-wrap: wrap;
-
   justify-content: center;
-
   gap: 12px;
-
   margin-top: 16px;
-
   color: var(--pt-muted);
-
   font-size: 14px;
-
 }
-
-
 
 .metaItem {
-
   display: flex;
-
   min-width: 0;
-
   flex-wrap: wrap;
-
   align-items: center;
-
   justify-content: center;
-
   gap: 4px 8px;
-
 }
-
-
 
 .stats {
-
   display: grid;
-
   width: 100%;
-
   grid-template-columns: repeat(3, minmax(0, 1fr));
-
   gap: 8px;
-
   margin-top: 14px;
-
   padding-top: 10px;
-
   border-top: 1px solid var(--pt-line);
-
 }
-
-
 
 .stat {
-
   display: flex;
-
   min-width: 0;
-
   flex-direction: column;
-
   align-items: center;
-
   gap: 2px;
-
   color: var(--pt-muted);
-
   font-size: 12px;
-
 }
-
-
 
 .statValue {
-
   color: var(--pt-text);
-
   font-size: 17px;
-
   font-weight: 700;
-
 }
-
-
 
 .statLink {
-
   display: flex;
-
   min-height: 44px;
-
   flex-direction: column;
-
   align-items: center;
-
   justify-content: center;
-
   gap: 2px;
-
   color: inherit;
-
   text-decoration: none;
-
 }
-
-
 
 .statDetails > summary {
-
   display: flex;
-
   min-height: 44px;
-
   flex-direction: column;
-
   align-items: center;
-
   justify-content: center;
-
   gap: 2px;
-
   list-style: none;
-
   text-align: center;
-
 }
-
-
 
 .statDetails > summary::-webkit-details-marker {
-
   display: none;
-
-}
-
-
-
-.statDetails[open] {
-  grid-column: 1 / -1;
-  width: 100%;
 }
 
 .connectionList {
   display: flex;
-  width: 100%;
   max-height: 16rem;
-
   flex-direction: column;
-
   gap: 8px;
-
   overflow-y: auto;
-
   padding-top: 10px;
-
 }
-
-
 
 .connectionLink {
-
   justify-content: flex-start;
-
   font-size: 14px;
-
   text-align: left;
-
 }
-
-
 
 .aboutCard {
-
   display: flex;
-
   flex-direction: column;
-
   gap: 14px;
-
 }
-
-
 
 .sectionTitle {
-
   font-size: 18px;
-
   font-weight: 700;
-
 }
-
-
 
 .aboutRow {
-
   display: grid;
-
   grid-template-columns: minmax(0, 1fr) auto;
-
   min-width: 0;
-
   align-items: center;
-
   gap: 8px 12px;
-
   border-top: 1px solid var(--pt-line);
-
   padding-top: 11px;
-
   color: var(--pt-muted);
-
   font-size: 13px;
-
 }
-
-
 
 .aboutRow > :last-child {
-
   max-width: 12rem;
-
   margin-left: auto;
-
   overflow-wrap: anywhere;
-
   color: var(--pt-text);
-
   text-align: right;
-
 }
-
-
 
 .tabsSection {
-
   min-width: 0;
-
 }
-
-
 
 .tabs {
-
   display: flex;
-
   min-width: 0;
-
   gap: 25px;
-
   overflow-x: auto;
-
   border-bottom: 1px solid var(--pt-line);
-
   scrollbar-width: thin;
-
 }
-
-
 
 .profilePage .tab {
-
   display: flex;
-
   min-width: max-content;
-
   min-height: 55px;
-
   flex: 0 0 auto;
-
   align-items: center;
-
   justify-content: center;
-
   padding: 8px 1px;
-
   border: 0 !important;
-
   border-bottom: 2px solid transparent !important;
-
   border-radius: 0;
-
   background: transparent !important;
-
   color: var(--pt-muted) !important;
-
 }
-
-
 
 .profilePage .tab:hover {
-
   border-bottom-color: var(--pt-line) !important;
-
 }
-
-
 
 .profilePage .tabActive {
   border-bottom-color: var(--tone-second) !important;
   color: var(--pt-text) !important;
 }
 
-.profilePage .tab:focus-visible,
-.backLink:focus-visible,
-.statLink:focus-visible,
-.statDetails > summary:focus-visible,
-.groupLink:focus-visible {
-  outline: 2px solid var(--tone-second);
-  outline-offset: -2px;
-}
-
-
 .tabPanel {
-
   min-width: 0;
-
   padding-top: 15px;
-
 }
-
-
 
 .postList,
-
 .groupList {
-
   display: flex;
-
   min-width: 0;
-
   flex-direction: column;
-
   gap: 12px;
-
 }
-
-
 
 .postCard {
-
   display: flex;
-
   flex-direction: column;
-
   gap: 12px;
-
 }
-
-
 
 .postMeta,
-
 .postFooter {
-
   display: flex;
-
   min-width: 0;
-
   flex-wrap: wrap;
-
   align-items: center;
-
   gap: 8px 12px;
-
   color: var(--pt-muted);
-
   font-size: 13px;
-
 }
-
-
 
 .postMeta {
   align-items: flex-start;
-  justify-content: space-between;
 }
-
 
 .postAuthor {
-
   display: flex;
-
   min-width: 0;
-
   flex-direction: column;
-
   align-items: flex-start;
-
   gap: 2px;
-
 }
-
-
 
 .postAuthorName {
-
   overflow-wrap: anywhere;
-
   color: var(--pt-text);
-
   font-size: 13px;
-
   font-weight: 700;
-
 }
-
-
 
 .postTime {
-
   flex: none;
-
   color: var(--pt-muted);
-
   font-size: 12px;
-
   text-align: right;
-
 }
-
-
 
 .levelLabel {
-
   font-size: 12px;
-
 }
-
-
 
 .postText {
-
   overflow-wrap: anywhere;
-
   font-size: 15px;
-
   line-height: 1.5;
-
 }
-
-
 
 .postMeaning {
-
   overflow-wrap: anywhere;
-
   color: var(--pt-muted);
-
   font-size: 14px;
-
 }
-
-
 
 .postFooter {
-
   justify-content: flex-start;
-
   border-top: 1px solid var(--pt-line);
-
   padding-top: 10px;
-
 }
-
-
 
 .postCard > button {
-
   display: grid !important;
-
   min-height: 44px;
-
   grid-template-columns: auto minmax(0, 1fr) auto;
-
   align-items: center;
-
   gap: 12px;
-
   border: 1px solid var(--pt-line) !important;
-
   border-radius: 8px;
-
   background: var(--pt-button) !important;
-
   color: var(--pt-text) !important;
-
   padding: 8px 10px;
-
 }
-
-
 
 .postCard > button > span:first-child {
-
   min-width: 0;
-
   overflow-wrap: anywhere;
-
   font-size: 12px;
-
 }
-
-
 
 .postCard > button > span:first-child > span:first-child {
-
   display: inline-flex;
-
   width: 32px;
-
   height: 32px;
-
   flex: none;
-
   align-items: center;
-
   justify-content: center;
-
   border: 1px solid var(--pt-line);
-
   border-radius: 50%;
-
   background: var(--pt-card);
-
 }
-
-
 
 .postCard > button > span:first-child > span:nth-child(2) {
-
   min-width: 0;
-
 }
-
-
 
 .postCard > button > span:nth-child(2) {
-
   height: 20px !important;
-
   background: repeating-linear-gradient(90deg, var(--pt-muted) 0 2px, transparent 2px 6px) !important;
-
   opacity: 0.55;
-
 }
-
-
 
 .postCard > button > span:nth-child(2) > span {
-
   background: var(--tone-second) !important;
-
 }
-
-
 
 .postCard > button > span:nth-child(3) {
-
   white-space: nowrap;
-
 }
-
-
 
 .postFooter > div {
   margin-left: auto;
-  min-width: 0;
 }
-
-.postFooter > div:has(form) {
-  flex: 1 0 100%;
-}
-
-.postFooter form {
-  min-width: 0;
-}
-
 
 .postFooter > div > button {
-
   display: inline-flex;
-
   width: 44px;
-
   min-width: 44px;
-
   height: 44px;
-
   min-height: 44px;
-
   align-items: center;
-
   justify-content: center;
-
   border: 1px solid transparent !important;
-
   border-radius: 8px;
-
   background: transparent !important;
-
   color: var(--pt-muted) !important;
-
   padding: 0;
-
 }
-
-
 
 .postFooter > div > button:hover {
-
   border-color: var(--pt-line) !important;
-
   background: var(--pt-button) !important;
-
   color: var(--pt-text) !important;
-
 }
-
-
 
 .postCard > button:focus-visible,
-
 .postFooter > div > button:focus-visible {
-
   outline: 2px solid var(--tone-second);
-
   outline-offset: 2px;
-
 }
-
-
 
 .groupCard {
-
   display: flex;
-
   min-width: 0;
-
   flex-wrap: wrap;
-
   align-items: center;
-
   gap: 12px;
-
 }
-
-
 
 .groupInfo {
-
   min-width: 0;
-
   flex: 1 1 14rem;
-
 }
-
-
 
 .groupName,
-
 .groupDescription {
-
   overflow-wrap: anywhere;
-
 }
-
-
 
 .groupName {
-
   font-size: 18px;
-
   font-weight: 700;
-
 }
-
-
 
 .groupDescription {
-
   margin-top: 4px;
-
   color: var(--pt-muted);
-
   font-size: 14px;
-
 }
-
-
 
 .groupLink {
-
   display: inline-flex;
-
   min-height: 44px;
-
   align-items: center;
-
   justify-content: center;
-
   padding: 6px 12px;
-
   border: 1px solid var(--pt-line);
-
   border-radius: 8px;
-
   color: var(--pt-text);
-
   text-decoration: none;
-
 }
-
-
 
 .emptyState {
-
   display: flex;
-
   min-height: 180px;
-
   flex-direction: column;
-
   align-items: center;
-
   justify-content: center;
-
   gap: 8px;
-
   padding: 20px;
-
   border: 1px dashed var(--pt-line);
-
   border-radius: 12px;
-
   color: var(--pt-muted);
-
   text-align: center;
-
 }
-
-
 
 .emptyIcon {
-
   color: var(--pt-accent);
-
   font-size: 28px;
-
 }
-
-
 
 @media (max-width: 820px) {
-
   .backLink {
-
     margin-bottom: 12px;
-
   }
-
-
 
   .profileLayout {
-
     grid-template-columns: minmax(0, 1fr);
-
   }
-
-
 
   .profileLeft {
-
     position: static;
-
   }
-
-
 
   .card {
-
     padding: 18px;
-
   }
-
 }
 
-
-
 @media (max-width: 380px) {
-
   .profilePage .tab {
-
     padding-inline: 8px;
-
   }
-
-
 
   .postMeta {
-
     align-items: flex-start;
-
   }
-
-
 
   .levelLabel {
-
     margin-left: 0;
-
   }
-
 }
