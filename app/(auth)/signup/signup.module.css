@@ -117,7 +117,7 @@
 .nameInputWrapper {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .signup .nameInputWrapper > * {
@@ -213,10 +213,12 @@
 
 .signup :global(button[class]) {
   min-height: 44px;
+  padding: 7px 11px !important;
   border: 1px solid var(--line) !important;
   border-radius: 8px;
   background: var(--raised) !important;
   color: var(--text) !important;
+  font: inherit;
   transition: none;
 }
 
@@ -249,8 +251,19 @@
 }
 
 .signup :global(section[aria-label="Tone keyboard"]) {
+  padding: 12px !important;
   border-color: var(--line) !important;
+  border-radius: 8px !important;
   background: var(--bg) !important;
+}
+
+.signup :global(button[aria-pressed="true"]) {
+  border-color: var(--green) !important;
+}
+
+.signup :global(button[aria-label="Show tone keyboard"]),
+.signup :global(button[aria-label="Hide tone keyboard"]) {
+  text-align: left;
 }
 
 .signup :global(.pt-report-control) {
