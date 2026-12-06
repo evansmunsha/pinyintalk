@@ -1,0 +1,34 @@
+.pair {
+  display: inline-flex;
+  min-width: 0;
+  flex-direction: column;
+  vertical-align: middle;
+}
+
+.pinyin {
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.english {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.one {
+  color: var(--blue);
+}
+
+.two {
+  color: var(--green);
+}
+
+.three {
+  color: var(--purple);
+}
+
+.four {
+  color: var(--red);
+}
