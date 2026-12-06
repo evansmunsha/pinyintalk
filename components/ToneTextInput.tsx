@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useSyncExternalStore, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, useRef, useSyncExternalStore, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { ToneKeyboard } from "@/components/ToneKeyboard";
 import { insertToneAtCursor } from "@/lib/pinyin";
 
@@ -35,6 +35,7 @@ type SharedProps = {
   onChange: (value: string) => void;
   defaultOpen?: boolean;
   wrapperClassName?: string;
+  belowInput?: ReactNode;
 };
 
 type InputProps = SharedProps & {
@@ -53,6 +54,7 @@ export function ToneTextInput(props: InputProps | TextareaProps) {
     onChange,
     defaultOpen = true,
     wrapperClassName = "",
+    belowInput,
   } = props;
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const panelId = useId();
@@ -115,6 +117,7 @@ export function ToneTextInput(props: InputProps | TextareaProps) {
           onChange={(event) => onChange(event.target.value)}
         />
       )}
+      {belowInput}
       <ToneKeyboard
         open={keyboardOpen}
         panelId={panelId}

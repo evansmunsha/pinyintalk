@@ -1,4 +1,4 @@
-.signin {
+.signinLayout {
   --bg: #11161c;
   --card: #1d2731;
   --raised: #25323b;
@@ -11,13 +11,31 @@
   --red: #ffaba3;
   box-sizing: border-box;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   color-scheme: dark;
   background: var(--bg);
   color: var(--text);
   font: 15px/1.5 system-ui, -apple-system, sans-serif;
 }
 
+.signin {
+  --bg: #11161c;
+  --card: #1d2731;
+  --raised: #25323b;
+  --line: #3b4b56;
+  --text: #f2f5f5;
+  --muted: #b7c3c7;
+  --blue: #8bc3ff;
+  --green: #81dfa9;
+  --purple: #d8aeff;
+  --red: #ffaba3;
+  flex: 1;
+}
+
+.signinLayout,
 .signin,
+.signinLayout *,
 .signin * {
   box-sizing: border-box;
 }
@@ -149,4 +167,20 @@
 .error {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.signinLayout :global(.pt-site-footer) {
+  margin-left: 0;
+  border-color: var(--line) !important;
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.signinLayout :global(.pt-site-footer .text-stone-600),
+.signinLayout :global(.pt-site-footer .text-stone-500) {
+  color: var(--muted) !important;
+}
+
+.signinLayout :global(.pt-site-footer a:hover) {
+  color: var(--green) !important;
 }
