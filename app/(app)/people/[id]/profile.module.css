@@ -5,6 +5,7 @@
   --pt-text: #243039;
   --pt-muted: #58666e;
   --pt-accent: #236b48;
+  --pt-action-text: #fff;
   --tone-first: #1e61a4;
   --tone-second: #236b48;
   --tone-third: #7546a0;
@@ -23,6 +24,7 @@
   --pt-text: #f2f5f5;
   --pt-muted: #b7c3c7;
   --pt-accent: #81dfa9;
+  --pt-action-text: #11161c;
   --tone-first: #8bc3ff;
   --tone-second: #81dfa9;
   --tone-third: #d8aeff;
@@ -38,6 +40,7 @@
     --pt-text: #f2f5f5;
     --pt-muted: #b7c3c7;
     --pt-accent: #81dfa9;
+    --pt-action-text: #11161c;
     --tone-first: #8bc3ff;
     --tone-second: #81dfa9;
     --tone-third: #d8aeff;
@@ -59,7 +62,7 @@
   display: grid;
   grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
   align-items: start;
-  gap: 22px;
+  gap: 16px;
 }
 
 .profileLeft {
@@ -92,9 +95,9 @@
 
 .card {
   min-width: 0;
-  padding: 20px;
+  padding: 14px;
   border: 1px solid var(--pt-line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--pt-card);
   color: var(--pt-text);
 }
@@ -163,6 +166,63 @@
   margin-top: 14px;
   padding-top: 10px;
   border-top: 1px solid var(--pt-line);
+}
+
+.profileActions {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.profileActions > div {
+  min-width: 0;
+  width: 100%;
+}
+
+.profileActions > div > :global(button),
+.profileActions > div > :global(a) {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid var(--pt-line) !important;
+  border-radius: 8px;
+  background: var(--pt-button) !important;
+  color: var(--pt-text) !important;
+  text-align: center;
+  text-decoration: none;
+}
+
+.profileActions > div:first-child > :global(button),
+.profileActions > div:first-child > :global(a) {
+  border-color: var(--pt-accent) !important;
+  background: var(--pt-accent) !important;
+  color: var(--pt-action-text) !important;
+}
+
+.profileActions > div:last-child > :global(button[aria-pressed="true"]) {
+  border-color: var(--pt-line) !important;
+  background: var(--pt-button) !important;
+  color: var(--pt-text) !important;
+}
+
+.profileActions > div > :global(form) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--pt-line);
+  border-radius: 8px;
+  background: var(--pt-card);
+}
+
+.profileActions :global([role="alert"]) {
+  overflow-wrap: anywhere;
+  color: #ae4444;
+  font-size: 12px;
 }
 
 .stat {
@@ -260,7 +320,7 @@
 .tabs {
   display: flex;
   min-width: 0;
-  gap: 25px;
+  gap: 18px;
   overflow-x: auto;
   border-bottom: 1px solid var(--pt-line);
   scrollbar-width: thin;
@@ -269,7 +329,7 @@
 .profilePage .tab {
   display: flex;
   min-width: max-content;
-  min-height: 55px;
+  min-height: 44px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
@@ -522,7 +582,7 @@
   }
 
   .card {
-    padding: 18px;
+    padding: 14px;
   }
 }
 

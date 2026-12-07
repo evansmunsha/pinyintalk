@@ -3,15 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
+import { FollowButton } from "@/components/FollowButton";
+import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
 import { PublicProfileTabs } from "@/components/PublicProfileTabs";
 import { UserAvatar } from "@/components/UserAvatar";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import styles from "./profile.module.css";
 import prisma from "@/lib/prisma";
+import { getPrivateChatStatuses } from "@/lib/community-access";
+import { requireUserId } from "@/lib/session";
 import { PROFILE, PROFILE_LEVELS } from "@/lib/ui-text";
 
 export default async function PublicProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const viewerId = await requireUserId();
   const profile = await prisma.user.findUnique({
     where: { id },
     select: {
@@ -43,6 +48,13 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   });
   if (!profile) notFound();
 
+  const [viewerFollow, chatStatuses] = await Promise.all([
+    prisma.follow.findUnique({
+      where: { followerId_followingId: { followerId: viewerId, followingId: profile.id } },
+      select: { id: true },
+    }),
+    getPrivateChatStatuses(viewerId, [profile.id]),
+  ]);
   const publicPostWhere = { userId: profile.id, groupId: null } as const;
   const [posts, voicePosts, voiceResponses, publicPostCount, publicTeacherReplyCount] = await Promise.all([
     prisma.communityQuestion.findMany({
@@ -149,7 +161,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             {level && (
               <div className={styles.profileMeta}>
                 <div className={styles.metaItem}>
-                  <Bi label={PROFILE.level} reportable={false} />
                   <Bi label={level} reportable={false} />
                 </div>
               </div>
@@ -172,16 +183,36 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 people={profile.following.map(({ following }) => following)}
               />
             </div>
+            {viewerId !== profile.id && (
+              <div className={styles.profileActions}>
+                <PrivateChatInviteButton
+                  userId={profile.id}
+                  label={PROFILE.chatPrivately}
+                  initialStatus={chatStatuses[profile.id] ?? null}
+                />
+                <FollowButton userId={profile.id} initial={Boolean(viewerFollow)} />
+              </div>
+            )}
           </section>
 
           <section className={`${styles.card} ${styles.aboutCard}`}>
             <h2 className={styles.sectionTitle}><Bi label={PROFILE.about} align="start" reportable={false} /></h2>
+            <div className={styles.aboutRow}>
+              <Bi label={{ py: "Xuéxí Zhōngwén", en: "Learning" }} align="start" reportable={false} />
+              <span>Mandarin</span>
+            </div>
             <div className={styles.aboutRow}>
               <Bi label={PROFILE.memberSince} align="start" reportable={false} />
               <time dateTime={profile.createdAt.toISOString()}>
                 {profile.createdAt.toLocaleDateString("en", { year: "numeric", month: "long" })}
               </time>
             </div>
+            {profile.nativeSpeaker && (
+              <div className={styles.aboutRow}>
+                <Bi label={{ py: "Mǔyǔ zhě", en: "Native Mandarin speaker" }} align="start" reportable={false} />
+                <span aria-label="Yes">✓</span>
+              </div>
+            )}
             {profile._count.phrases > 0 && (
               <div className={styles.aboutRow}>
                 <Bi label={PROFILE.learnedPhrases} align="start" reportable={false} />
