@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
-import { CommunityQuestionReport } from "@/components/CommunityQuestionReport";
-import { Pinyin } from "@/components/Pinyin";
+import { CommunityPostMenu } from "@/components/CommunityPostMenu";
 import styles from "@/app/(app)/people/[id]/profile.module.css";
 import { COMMUNITY_LEVEL_LABELS, PROFILE } from "@/lib/ui-text";
 
@@ -16,9 +15,11 @@ type PublicPost = {
   meaning: string | null;
   level: string | null;
   createdAt: string;
-  dateLabel: string;
+  dateLabel: { py: string; en: string };
   audioSrc: string | null;
-  reportQuestionId: string | null;
+  contentType: "question" | "response";
+  contentId: string;
+  questionId: string;
   replyCount: number | null;
   feedbackCount: number | null;
 };
@@ -34,10 +35,12 @@ export function PublicProfileTabs({
   posts,
   voicePosts,
   groups,
+  owner,
 }: {
   posts: PublicPost[];
   voicePosts: PublicPost[];
   groups: PublicGroup[];
+  owner: boolean;
 }) {
   const [activeTab, setActiveTab] = useState<"posts" | "voice" | "groups">("posts");
   const tabs = [
@@ -75,7 +78,7 @@ export function PublicProfileTabs({
               }
             }}
           >
-            <Bi label={tab.label} reportable={false} />
+            <Bi label={tab.label} align="start" />
           </button>
         ))}
       </div>
@@ -89,14 +92,14 @@ export function PublicProfileTabs({
         {activeTab === "posts" && (
           posts.length ? (
             <div className={styles.postList}>
-              {posts.map((post) => <PostCard key={post.id} post={post} />)}
+              {posts.map((post) => <PostCard key={post.id} post={post} owner={owner} />)}
             </div>
           ) : <EmptyState label={PROFILE.noPosts} icon="▤" />
         )}
         {activeTab === "voice" && (
           voicePosts.length ? (
             <div className={styles.postList}>
-              {voicePosts.map((post) => <PostCard key={post.id} post={post} voice />)}
+              {voicePosts.map((post) => <PostCard key={post.id} post={post} voice owner={owner} />)}
             </div>
           ) : <EmptyState label={PROFILE.noVoice} icon="♪" />
         )}
@@ -109,9 +112,9 @@ export function PublicProfileTabs({
                     <h2 className={styles.groupName}>{group.name}</h2>
                     <p className={styles.groupDescription}>{group.description}</p>
                   </div>
-                  <Bi label={group.role === "owner" ? PROFILE.ownedGroup : PROFILE.memberGroup} align="start" reportable={false} />
+                  <Bi label={group.role === "owner" ? PROFILE.ownedGroup : PROFILE.memberGroup} align="start" />
                   <Link href={`/community/groups/${encodeURIComponent(group.id)}`} className={styles.groupLink}>
-                    <Bi label={PROFILE.viewGroup} reportable={false} />
+                    <Bi label={PROFILE.viewGroup} />
                   </Link>
                 </article>
               ))}
@@ -123,18 +126,38 @@ export function PublicProfileTabs({
   );
 }
 
-function PostCard({ post, voice = false }: { post: PublicPost; voice?: boolean }) {
+function PostCard({ post, voice = false, owner }: { post: PublicPost; voice?: boolean; owner: boolean }) {
   return (
-    <article className={`${styles.card} ${styles.postCard}`}>
+    <article id={`profile-post-${post.contentId}`} className={`${styles.card} ${styles.postCard}`}>
       <div className={styles.postMeta}>
-        <div className={styles.postAuthor}>
-          <span className={styles.postAuthorName}>{post.authorName}</span>
-          {post.level && <span className={styles.levelLabel}><Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} reportable={false} /></span>}
+        <div className={styles.postByline}>
+          <div className={styles.postAuthor}>
+            <span className={styles.postAuthorName}>{post.authorName}</span>
+            {post.level && <span className={styles.levelLabel}><Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} /></span>}
+          </div>
+          <time className={styles.postTime} dateTime={post.createdAt}>
+            <Bi label={post.dateLabel} align="end" />
+          </time>
         </div>
-        <time className={styles.postTime} dateTime={post.createdAt}>{post.dateLabel}</time>
+        <CommunityPostMenu
+          contentType={post.contentType}
+          contentId={post.contentId}
+          questionId={post.questionId}
+          text={post.text}
+          meaning={post.meaning}
+          owner={owner}
+        />
       </div>
-      {post.text && <p className={styles.postText}><Pinyin text={post.text} reportable={false} /></p>}
-      {post.meaning && <p className={styles.postMeaning}>{post.meaning}</p>}
+      {post.text && (
+        <div className={styles.postText}>
+          <Bi
+            label={{ py: post.text, en: post.meaning ?? "" }}
+            align="start"
+            reportable={false}
+            reportTarget={{ type: "post_owner", targetId: post.contentId }}
+          />
+        </div>
+      )}
       {post.audioSrc && (
         <AudioClip
           src={post.audioSrc}
@@ -142,12 +165,12 @@ function PostCard({ post, voice = false }: { post: PublicPost; voice?: boolean }
           pauseLabel={PROFILE.pauseVoice}
           showDuration
           compact
+          reportable
         />
       )}
       <div className={styles.postFooter}>
         {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" reportable={false} />}
         {voice && post.feedbackCount !== null && <Bi label={PROFILE.feedback(post.feedbackCount)} align="start" reportable={false} />}
-        {post.reportQuestionId && <CommunityQuestionReport questionId={post.reportQuestionId} compact />}
       </div>
     </article>
   );

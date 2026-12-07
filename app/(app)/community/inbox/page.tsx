@@ -12,7 +12,7 @@ import { PROFILE } from "@/lib/ui-text";
 export default async function CommunityInboxPage() {
   const userId = await requireUserId();
 
-  const [user, pendingInvites, acceptedInvites] = await Promise.all([
+  const [user, pendingInvites, postCorrections, acceptedInvites] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { chatInvitesEnabled: true },
@@ -23,6 +23,12 @@ export default async function CommunityInboxPage() {
       include: {
         sender: { select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } },
       },
+    }),
+    prisma.mistakeReport.findMany({
+      where: { targetType: "post_owner", targetOwnerId: userId },
+      orderBy: { createdAt: "desc" },
+      include: { user: { select: { id: true, name: true, profileImageUrl: true } } },
+      take: 50,
     }),
     prisma.directMessageInvitation.findMany({
       where: { OR: [{ senderId: userId, status: "accepted" }, { recipientId: userId, status: "accepted" }] },
@@ -42,6 +48,36 @@ export default async function CommunityInboxPage() {
       <div className="rounded-2xl bg-white p-4 shadow-sm">
         <PrivateChatSettingsToggle initial={user?.chatInvitesEnabled ?? true} />
       </div>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold"><Bi label={{ py: "tiězi xiūzhèng", en: "Post corrections" }} align="start" /></h2>
+        {postCorrections.length === 0 ? (
+          <div className="rounded-2xl bg-white p-4 text-stone-600 shadow-sm">
+            <Bi label={{ py: "méiyǒu tiězi xiūzhèng.", en: "No post corrections yet." }} align="start" />
+          </div>
+        ) : postCorrections.map((report) => (
+          <article key={report.id} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+            <UserProfileLink
+              userId={report.user.id}
+              name={report.user.name}
+              imageUrl={report.user.profileImageUrl}
+              size={32}
+            />
+            <p className="text-xs text-stone-500">{report.page} · {report.createdAt.toLocaleString()}</p>
+            <div className="rounded-lg bg-stone-50 p-3">
+              <p className="mb-1 text-xs font-semibold text-stone-500"><Bi label={{ py: "bèi biāojì de wénzì", en: "Flagged text" }} align="start" /></p>
+              <Pinyin text={report.exactText} reportable={false} />
+            </div>
+            <p className="whitespace-pre-wrap break-words">{report.note}</p>
+            <Link
+              href={`/people/${encodeURIComponent(userId)}#profile-post-${encodeURIComponent(report.targetId ?? "")}`}
+              className="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-3"
+            >
+              <Bi label={{ py: "chákàn tiězi", en: "View post" }} />
+            </Link>
+          </article>
+        ))}
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold"><Bi label={{ py: "dāi chǔlǐ de yāoqǐng", en: "Pending invitations" }} align="start" /></h2>

@@ -46,6 +46,7 @@ model User {
   conversations               Conversation[]
   conversationTurns           ConversationTurn[]
   mistakeReports              MistakeReport[]
+  receivedMistakeReports      MistakeReport[]             @relation("MistakeReportTargetOwner")
   teacherApplications         TeacherApplication[]     @relation("TeacherApplicant")
   reviewedTeacherApplications TeacherApplication[]     @relation("TeacherApplicationReviewer")
   teacherResponses            TeacherResponse[]        @relation("TeacherAuthoredResponses")
@@ -270,6 +271,7 @@ model TeacherResponse {
   createdAt     DateTime          @default(now())
   question      CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
   teacher       User?             @relation("TeacherAuthoredResponses", fields: [teacherId], references: [id], onDelete: SetNull)
+  contentReports CommunityContentReport[]
 
   @@index([questionId])
 }
@@ -331,15 +333,18 @@ model CommunityVoiceFeedback {
 
 model CommunityContentReport {
   id         String                       @id @default(cuid())
-  questionId String
+  questionId String?
+  responseId String?
   reporterId String
   note       String?
   status     CommunityContentReportStatus @default(open)
   createdAt  DateTime                     @default(now())
-  question   CommunityQuestion            @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question   CommunityQuestion?           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  response   TeacherResponse?             @relation(fields: [responseId], references: [id], onDelete: Cascade)
   reporter   User                         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
 
   @@unique([questionId, reporterId])
+  @@unique([responseId, reporterId])
   @@index([status, createdAt])
 }
 
@@ -481,16 +486,26 @@ enum MistakeReportStatus {
   rejected
 }
 
+enum MistakeReportTargetType {
+  app_label
+  post_owner
+}
+
 model MistakeReport {
-  id        String              @id @default(cuid())
-  userId    String
-  exactText String
-  page      String
-  note      String
-  status    MistakeReportStatus @default(open)
-  createdAt DateTime            @default(now())
-  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String                  @id @default(cuid())
+  userId        String
+  targetType    MistakeReportTargetType @default(app_label)
+  targetId      String?
+  targetOwnerId String?
+  exactText     String
+  page          String
+  note          String
+  status        MistakeReportStatus     @default(open)
+  createdAt     DateTime                @default(now())
+  user          User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetOwner   User?                   @relation("MistakeReportTargetOwner", fields: [targetOwnerId], references: [id], onDelete: Cascade)
 
   @@index([status, createdAt])
   @@index([userId, createdAt])
+  @@index([targetType, targetOwnerId, createdAt])
 }

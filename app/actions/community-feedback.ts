@@ -57,16 +57,35 @@ export async function submitCommunityVoiceFeedbackAction(input: unknown): Promis
 export async function reportCommunityQuestionAction(input: unknown): Promise<ActionResult> {
   const userId = await requireUserId();
   const parsed = z.object({
-    questionId: z.string().min(1).max(60),
+    questionId: z.string().min(1).max(60).optional(),
+    responseId: z.string().min(1).max(60).optional(),
     note: z.string().trim().max(500),
   }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "Keep the report note under 500 characters." };
 
-  const question = await prisma.communityQuestion.findUnique({
-    where: { id: parsed.data.questionId },
-    select: { id: true, userId: true, groupId: true },
-  });
-  if (!question || question.userId === userId) return { ok: false, error: "This post cannot be reported." };
+  if (Boolean(parsed.data.questionId) === Boolean(parsed.data.responseId)) {
+    return { ok: false, error: "Choose one post to report." };
+  }
+  const response = parsed.data.responseId
+    ? await prisma.teacherResponse.findUnique({
+      where: { id: parsed.data.responseId },
+      select: { id: true, teacherId: true, questionId: true },
+    })
+    : null;
+  const question = response
+    ? await prisma.communityQuestion.findUnique({
+      where: { id: response.questionId },
+      select: { id: true, userId: true, groupId: true },
+    })
+    : parsed.data.questionId
+      ? await prisma.communityQuestion.findUnique({
+        where: { id: parsed.data.questionId },
+        select: { id: true, userId: true, groupId: true },
+      })
+      : null;
+  if (!question || response?.teacherId === userId || (!response && question.userId === userId)) {
+    return { ok: false, error: "This post cannot be reported." };
+  }
   const todayStart = new Date();
   todayStart.setUTCHours(0, 0, 0, 0);
 
@@ -76,9 +95,17 @@ export async function reportCommunityQuestionAction(input: unknown): Promise<Act
         where: { reporterId: userId, createdAt: { gte: todayStart } },
       });
       if (count >= 10) throw new Error("daily-limit");
+      if (response) {
+        const existing = await tx.communityContentReport.findFirst({
+          where: { responseId: response.id, reporterId: userId },
+          select: { id: true },
+        });
+        if (existing) throw new Error("already-reported");
+      }
       await tx.communityContentReport.create({
         data: {
-          questionId: question.id,
+          questionId: response ? null : question.id,
+          responseId: response?.id,
           reporterId: userId,
           note: parsed.data.note || null,
         },
@@ -87,6 +114,9 @@ export async function reportCommunityQuestionAction(input: unknown): Promise<Act
   } catch (error) {
     if (error instanceof Error && error.message === "daily-limit") {
       return { ok: false, error: "You’ve reached today’s limit of 10 reports." };
+    }
+    if (error instanceof Error && error.message === "already-reported") {
+      return { ok: false, error: "You have already reported this post." };
     }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { ok: false, error: "You have already reported this post." };

@@ -11,7 +11,7 @@ export default async function MistakeReportsPage() {
   if (!(await isMistakeReportAdmin(userId))) notFound();
 
   const reports = await prisma.mistakeReport.findMany({
-    where: { status: "open" },
+    where: { status: "open", targetType: "app_label" },
     orderBy: { createdAt: "asc" },
     include: { user: { select: { name: true, email: true } } },
   });

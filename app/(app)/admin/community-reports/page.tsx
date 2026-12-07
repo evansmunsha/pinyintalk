@@ -15,6 +15,15 @@ export default async function CommunityReportsPage() {
     include: {
       reporter: { select: { name: true, role: true, nativeSpeaker: true } },
       question: { select: { id: true, text: true, meaning: true, user: { select: { name: true } } } },
+      response: {
+        select: {
+          id: true,
+          text: true,
+          examplePinyin: true,
+          teacherName: true,
+          question: { select: { text: true, meaning: true, user: { select: { name: true } } } },
+        },
+      },
     },
   });
   return (
@@ -24,9 +33,19 @@ export default async function CommunityReportsPage() {
       {reports.map((report) => (
         <article key={report.id} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
           <p className="text-sm text-stone-500">{report.reporter.name} · {report.createdAt.toLocaleString()}</p>
-          <p><Bi label={{ py: `bàogào tiězi: ${report.question.user.name}`, en: "Reported post" }} align="start" /></p>
-          <p className="font-medium"><Pinyin text={report.question.text} /></p>
-          {report.question.meaning && <p>{report.question.meaning}</p>}
+          <p><Bi label={{ py: `bàogào tiězi: ${report.question?.user.name ?? report.response?.teacherName ?? "lǎoshī"}`, en: "Reported post" }} align="start" /></p>
+          <p className="font-medium">
+            <Pinyin text={report.question?.text ?? report.response?.examplePinyin ?? report.response?.text ?? ""} />
+          </p>
+          {(report.question?.meaning ?? report.response?.question.meaning) && (
+            <p>{report.question?.meaning ?? report.response?.question.meaning}</p>
+          )}
+          {report.response && (
+            <div className="rounded-lg bg-stone-50 p-3">
+              <p className="mb-1 text-xs font-semibold text-stone-500">Reported reply</p>
+              <Pinyin text={report.response.examplePinyin ?? report.response.text} />
+            </div>
+          )}
           {report.note && <p className="whitespace-pre-wrap rounded-lg bg-stone-50 p-3">{report.note}</p>}
           <CommunityReportReviewButtons reportId={report.id} />
         </article>

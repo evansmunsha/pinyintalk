@@ -14,6 +14,27 @@ import { getPrivateChatStatuses } from "@/lib/community-access";
 import { requireUserId } from "@/lib/session";
 import { PROFILE, PROFILE_LEVELS } from "@/lib/ui-text";
 
+const PINYIN_DIGITS = ["líng", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
+const PINYIN_MONTHS = ["yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ", "shí", "shí yī", "shí èr"];
+
+function dayInPinyin(day: number) {
+  if (day <= 10) return PINYIN_DIGITS[day];
+  if (day < 20) return `shí ${PINYIN_DIGITS[day - 10]}`;
+  if (day === 20) return "èr shí";
+  if (day < 30) return `èr shí ${PINYIN_DIGITS[day - 20]}`;
+  if (day === 30) return "sān shí";
+  return "sān shí yī";
+}
+
+function formatProfileDate(date: Date) {
+  const year = String(date.getFullYear()).split("").map((digit) => PINYIN_DIGITS[Number(digit)]).join(" ");
+  const month = date.getMonth() + 1;
+  return {
+    py: `${year} nián ${PINYIN_MONTHS[month - 1]} yuè ${dayInPinyin(date.getDate())} rì`,
+    en: date.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" }),
+  };
+}
+
 export default async function PublicProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const viewerId = await requireUserId();
@@ -95,6 +116,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       take: 30,
       select: {
         id: true,
+        questionId: true,
         text: true,
         examplePinyin: true,
         createdAt: true,
@@ -116,9 +138,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     meaning: post.meaning,
     level: post.level,
     createdAt: post.createdAt.toISOString(),
-    dateLabel: post.createdAt.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" }),
+    dateLabel: formatProfileDate(post.createdAt),
     audioSrc: post.voiceNoteUrl ? `/api/community/audio/question/${post.id}` : null,
-    reportQuestionId: post.id,
+    contentType: "question" as const,
+    contentId: post.id,
+    questionId: post.id,
     replyCount: post._count.responses,
     feedbackCount: post._count.voiceFeedback,
   });
@@ -130,12 +154,14 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     id: response.id,
     authorName: profile.name,
     text: response.examplePinyin ?? response.text,
-    meaning: null,
+    meaning: response.examplePinyin ? response.text : null,
     level: null,
     createdAt: response.createdAt.toISOString(),
-    dateLabel: response.createdAt.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" }),
+    dateLabel: formatProfileDate(response.createdAt),
     audioSrc: `/api/community/audio/response/${response.id}`,
-    reportQuestionId: null,
+    contentType: "response" as const,
+    contentId: response.id,
+    questionId: response.questionId,
     replyCount: null,
     feedbackCount: null,
   });
@@ -148,7 +174,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   return (
     <div className={styles.profilePage}>
       <Link href="/community" className={styles.backLink}>
-        ← <Bi label={PROFILE.backToCommunity} className="ml-2" reportable={false} />
+        ← <Bi label={PROFILE.backToCommunity} className="ml-2" />
       </Link>
       <div className={styles.profileLayout}>
         <aside className={styles.profileLeft}>
@@ -156,12 +182,12 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <UserAvatar name={profile.name} imageUrl={profile.profileImageUrl} size={94} />
             <h1 className={styles.profileName}>{profile.name}</h1>
             <div className={styles.badges}>
-              <CommunityRoleBadge role={profile.role} nativeSpeaker={profile.nativeSpeaker} reportable={false} />
+              <CommunityRoleBadge role={profile.role} nativeSpeaker={profile.nativeSpeaker} />
             </div>
             {level && (
               <div className={styles.profileMeta}>
                 <div className={styles.metaItem}>
-                  <Bi label={level} reportable={false} />
+                  <Bi label={level} />
                 </div>
               </div>
             )}
@@ -169,7 +195,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
               <div className={styles.stat}>
                 <Link href="#profile-tab-posts" className={styles.statLink}>
                   <span className={styles.statValue}>{publicPostCount}</span>
-                  <Bi label={PROFILE.posts} reportable={false} />
+                  <Bi label={PROFILE.posts} />
                 </Link>
               </div>
               <ConnectionStat
@@ -188,6 +214,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 <PrivateChatInviteButton
                   userId={profile.id}
                   label={PROFILE.chatPrivately}
+                  reportable
                   initialStatus={chatStatuses[profile.id] ?? null}
                 />
                 <FollowButton userId={profile.id} initial={Boolean(viewerFollow)} />
@@ -196,26 +223,25 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           </section>
 
           <section className={`${styles.card} ${styles.aboutCard}`}>
-            <h2 className={styles.sectionTitle}><Bi label={PROFILE.about} align="start" reportable={false} /></h2>
+            <h2 className={styles.sectionTitle}><Bi label={PROFILE.about} align="start" /></h2>
             <div className={styles.aboutRow}>
-              <Bi label={{ py: "Xuéxí Zhōngwén", en: "Learning" }} align="start" reportable={false} />
-              <span>Mandarin</span>
+              <Bi label={{ py: "Xuéxí Zhōngwén", en: "Learning Mandarin" }} align="start" />
             </div>
             <div className={styles.aboutRow}>
-              <Bi label={PROFILE.memberSince} align="start" reportable={false} />
-              <time dateTime={profile.createdAt.toISOString()}>
-                {profile.createdAt.toLocaleDateString("en", { year: "numeric", month: "long" })}
+              <Bi label={PROFILE.memberSince} align="start" />
+              <time dateTime={profile.createdAt.toISOString()} className="text-right">
+                <Bi label={formatProfileDate(profile.createdAt)} align="end" />
               </time>
             </div>
             {profile.nativeSpeaker && (
               <div className={styles.aboutRow}>
-                <Bi label={{ py: "Mǔyǔ zhě", en: "Native Mandarin speaker" }} align="start" reportable={false} />
-                <span aria-label="Yes">✓</span>
+                <Bi label={{ py: "Mǔyǔ zhě", en: "Native Mandarin speaker" }} align="start" />
+                <Bi label={{ py: "Shì", en: "Yes" }} align="end" />
               </div>
             )}
             {profile._count.phrases > 0 && (
               <div className={styles.aboutRow}>
-                <Bi label={PROFILE.learnedPhrases} align="start" reportable={false} />
+                <Bi label={PROFILE.learnedPhrases} align="start" />
                 <span>{profile._count.phrases}</span>
               </div>
             )}
@@ -227,15 +253,15 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <section className={`${styles.card} ${styles.teacherSummary}`}>
               <div className={styles.teacherMetric}>
                 <span className={styles.statValue}>{publicTeacherReplyCount}</span>
-                <Bi label={PROFILE.teacherReplies} reportable={false} />
+                <Bi label={PROFILE.teacherReplies} />
               </div>
               <div className={styles.teacherMetric}>
                 <span className={styles.statValue}>{profile.ownedGroups.length}</span>
-                <Bi label={PROFILE.groupsRun} reportable={false} />
+                <Bi label={PROFILE.groupsRun} />
               </div>
             </section>
           )}
-          <PublicProfileTabs posts={posts.map(formatPost)} voicePosts={voiceItems} groups={groups} />
+          <PublicProfileTabs posts={posts.map(formatPost)} voicePosts={voiceItems} groups={groups} owner={viewerId === profile.id} />
         </div>
       </div>
     </div>
@@ -255,7 +281,7 @@ function ConnectionStat({
     return (
       <div className={styles.stat}>
         <span className={styles.statValue}>{count}</span>
-        <Bi label={label} reportable={false} />
+        <Bi label={label} />
       </div>
     );
   }
@@ -264,7 +290,7 @@ function ConnectionStat({
     <details className={`${styles.stat} ${styles.statDetails}`}>
       <summary>
         <span className={styles.statValue}>{count}</span>
-        <Bi label={label} reportable={false} />
+        <Bi label={label} />
       </summary>
       <div className={styles.connectionList}>
         {people.map((person) => (
@@ -277,7 +303,7 @@ function ConnectionStat({
             className={styles.connectionLink}
           />
         ))}
-        {count > people.length && <Bi label={PROFILE.recentConnections(people.length)} align="start" reportable={false} />}
+        {count > people.length && <Bi label={PROFILE.recentConnections(people.length)} align="start" />}
       </div>
     </details>
   );

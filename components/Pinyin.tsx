@@ -31,25 +31,40 @@ export function Pinyin({
   className = "",
   reportable = true,
   reportText,
+  reportTarget,
 }: {
   text: string;
   className?: string;
   reportable?: boolean;
   reportText?: string;
+  reportTarget?: { type: "post_owner"; targetId: string };
 }) {
-  // split() with a capture group keeps the syllables at the odd positions.
-  const pieces = text.split(SYLLABLE);
+  const renderToneText = (value: string) => {
+    // split() with a capture group keeps the syllables at the odd positions.
+    const pieces = value.split(SYLLABLE);
+    return pieces.map((piece, index) => {
+      const tone = index % 2 === 1 ? toneOf(piece) : 5;
+      if (index % 2 === 0) return <span key={index}>{piece}</span>;
+      const colorVar = ["--tone-first", "--tone-second", "--tone-third", "--tone-fourth"][tone - 1] ?? "--tone-neutral";
+      return <span key={index} className="pinyin-tone" style={{ color: `var(${colorVar})` }}>{piece}</span>;
+    });
+  };
+
   return (
     <span className={`align-middle font-bold text-[1.08em] ${className}`}>
       <span>
-        {pieces.map((p, i) => {
-          const tone = i % 2 === 1 ? toneOf(p) : 5;
-          if (i % 2 === 0) return <span key={i}>{p}</span>;
-          const colorVar = ["--tone-first", "--tone-second", "--tone-third", "--tone-fourth"][tone - 1] ?? "--tone-neutral";
-          return <span key={i} className="pinyin-tone" style={{ color: `var(${colorVar})` }}>{p}</span>;
-        })}
+        {reportTarget
+          ? text.split(/(\s+)/).map((word, index) => word.trim()
+            ? (
+              <span key={index} className="inline-flex items-center gap-0.5">
+                <span>{renderToneText(word)}</span>
+                <ReportMistake exactText={word} target={reportTarget} compact />
+              </span>
+            )
+            : <span key={index}>{word}</span>)
+          : renderToneText(text)}
       </span>
-      {reportable && text.trim() ? <ReportMistake exactText={reportText ?? text} /> : null}
+      {reportable && !reportTarget && text.trim() ? <ReportMistake exactText={reportText ?? text} compact /> : null}
     </span>
   );
 }

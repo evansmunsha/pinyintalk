@@ -8,7 +8,17 @@ import { ToneTextInput } from "@/components/ToneTextInput";
 import type { PrivateChatStatus } from "@/lib/community-access";
 import { PROFILE, T } from "@/lib/ui-text";
 
-export function PrivateChatInviteButton({ userId, label, initialStatus = null }: { userId: string; label?: { py: string; en: string }; initialStatus?: PrivateChatStatus | null }) {
+export function PrivateChatInviteButton({
+  userId,
+  label,
+  initialStatus = null,
+  reportable = false,
+}: {
+  userId: string;
+  label?: { py: string; en: string };
+  initialStatus?: PrivateChatStatus | null;
+  reportable?: boolean;
+}) {
   const [chatStatus, setChatStatus] = useState<PrivateChatStatus | null>(initialStatus);
   const [composing, setComposing] = useState(false);
   const [message, setMessage] = useState("Hi! Can we chat privately?");
@@ -33,12 +43,12 @@ export function PrivateChatInviteButton({ userId, label, initialStatus = null }:
     <div className="space-y-1">
       {chatStatus && (
         <Link href={`/community/messages/${userId}`} className="flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-4">
-          <Bi label={T.message} reportable={false} />
+          <Bi label={T.message} reportable={reportable} />
         </Link>
       )}
       {!chatStatus && !composing && (
         <button type="button" onClick={() => setComposing(true)} className="min-h-11 rounded-full border border-teal-600 bg-white px-4 text-sm text-teal-800">
-          <Bi label={label ?? PROFILE.chatPrivately} reportable={false} />
+          <Bi label={label ?? PROFILE.chatPrivately} reportable={reportable} />
         </button>
       )}
       {composing && !chatStatus && (

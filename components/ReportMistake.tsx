@@ -9,7 +9,15 @@ import { ToneTextInput } from "@/components/ToneTextInput";
 
 const REPORT_LABEL = "Bàogào cuòwù";
 
-export function ReportMistake({ exactText }: { exactText: string }) {
+export function ReportMistake({
+  exactText,
+  target,
+  compact = false,
+}: {
+  exactText: string;
+  target?: { type: "post_owner"; targetId: string };
+  compact?: boolean;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [reported, setReported] = useState(false);
@@ -40,7 +48,13 @@ export function ReportMistake({ exactText }: { exactText: string }) {
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     start(async () => {
-      const result = await submitMistakeReport({ exactText: text, page: pathname || "/", note });
+      const result = await submitMistakeReport({
+        exactText: text,
+        page: pathname || "/",
+        note,
+        targetType: target?.type ?? "app_label",
+        targetId: target?.targetId ?? exactText,
+      });
       if (result.ok) {
         setOpen(false);
         setReported(true);
@@ -59,9 +73,9 @@ export function ReportMistake({ exactText }: { exactText: string }) {
         title={REPORT_LABEL}
         onClick={showForm}
         onKeyDown={handleKeyDown}
-        className="pt-report-control inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-stone-400 bg-[var(--pt-button)] text-stone-700 hover:bg-[var(--pt-button-hover)] hover:border-teal-800 focus-visible:outline focus-visible:outline-3 focus-visible:outline-blue-600"
+        className={`pt-report-control ${compact ? "pt-report-control-compact h-5 w-5" : "h-7 w-7"} inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-stone-400 bg-[var(--pt-button)] text-stone-700 hover:bg-[var(--pt-button-hover)] hover:border-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600`}
       >
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className={compact ? "h-3 w-3" : "h-4 w-4"} fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M3 14V2m1 1h8l-2 2 2 2H4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>

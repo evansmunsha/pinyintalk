@@ -16,6 +16,7 @@ export function AudioClip({
   showDuration = false,
   compact = false,
   dark = false,
+  reportable = false,
 }: {
   src: string | null;
   nextSrc?: string | null;
@@ -24,6 +25,7 @@ export function AudioClip({
   showDuration?: boolean;
   compact?: boolean;
   dark?: boolean;
+  reportable?: boolean;
 }) {
   const el = useRef<HTMLAudioElement | null>(null);
   const sources = useRef<string[]>([src, nextSrc].filter((source): source is string => !!source));
@@ -108,10 +110,17 @@ export function AudioClip({
     >
       <span className={`flex items-center gap-2 ${compact ? "profile-audio-controls" : ""}`}>
         <span aria-hidden>{playing ? "⏸" : "▶"}</span>
-        <Bi label={playing ? pauseLabel ?? label : label} align="start" reportable={false} />
+        <Bi label={playing ? pauseLabel ?? label : label} align="start" reportable={reportable} />
         {showDuration && duration !== null && !compact && (
           <span className="ml-auto text-xs opacity-75" aria-label={`${PROFILE.duration.py} — ${PROFILE.duration.en} ${formatDuration(duration)}`}>
-            {formatDuration(duration)}
+            <Bi
+              label={{
+                py: `${PROFILE.duration.py} ${numberInPinyin(Math.floor(Math.round(duration) / 60))} fēnzhōng ${numberInPinyin(Math.round(duration) % 60)} miǎo`,
+                en: `${PROFILE.duration.en} ${formatDuration(duration)}`,
+              }}
+              align="end"
+              reportable={reportable}
+            />
           </span>
         )}
       </span>
@@ -120,7 +129,14 @@ export function AudioClip({
       </span>
       {showDuration && duration !== null && compact && (
         <span className="profile-audio-duration text-xs opacity-75" aria-label={`${PROFILE.duration.py} — ${PROFILE.duration.en} ${formatDuration(duration)}`}>
-          {formatDuration(duration)}
+          <Bi
+            label={{
+              py: `${PROFILE.duration.py} ${numberInPinyin(Math.floor(Math.round(duration) / 60))} fēnzhōng ${numberInPinyin(Math.round(duration) % 60)} miǎo`,
+              en: `${PROFILE.duration.en} ${formatDuration(duration)}`,
+            }}
+            align="end"
+            reportable={reportable}
+          />
         </span>
       )}
     </button>
@@ -131,4 +147,13 @@ function formatDuration(seconds: number): string {
   const totalSeconds = Math.round(seconds);
   const minutes = Math.floor(totalSeconds / 60);
   return `${minutes}:${String(totalSeconds % 60).padStart(2, "0")}`;
+}
+
+function numberInPinyin(value: number): string {
+  const digits = ["líng", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
+  if (value < 10) return digits[value];
+  if (value < 20) return value === 10 ? "shí" : `shí ${digits[value - 10]}`;
+  const tens = ["", "", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
+  const remainder = value % 10;
+  return remainder ? `${tens[Math.floor(value / 10)]} shí ${digits[remainder]}` : `${tens[Math.floor(value / 10)]} shí`;
 }

@@ -10,6 +10,8 @@ const reportSchema = z.object({
   exactText: z.string().trim().min(1).max(1000),
   page: z.string().trim().min(1).max(300).refine((value) => value.startsWith("/") && !value.startsWith("//")),
   note: z.string().trim().min(3).max(500),
+  targetType: z.enum(["app_label", "post_owner"]).default("app_label"),
+  targetId: z.string().trim().min(1).max(1000).optional(),
 });
 
 export type MistakeReportResult =
@@ -28,6 +30,33 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
     return { ok: false, error: { py: "qǐng jiǎnchá nǐ de bàogào.", en: "Please check your report and try again." } };
   }
 
+  let targetOwnerId: string | null = null;
+  if (parsed.data.targetType === "post_owner") {
+    if (!parsed.data.targetId) {
+      return { ok: false, error: { py: "wúxiào de tiězi.", en: "This post could not be found." } };
+    }
+
+    const [question, response] = await Promise.all([
+      prisma.communityQuestion.findUnique({
+        where: { id: parsed.data.targetId },
+        select: { id: true, userId: true, text: true, meaning: true },
+      }),
+      prisma.teacherResponse.findUnique({
+        where: { id: parsed.data.targetId },
+        select: { id: true, teacherId: true, text: true, examplePinyin: true },
+      }),
+    ]);
+    const post = question
+      ? { ownerId: question.userId, texts: [question.text, question.meaning] }
+      : response?.teacherId
+        ? { ownerId: response.teacherId, texts: [response.examplePinyin ?? response.text, response.text] }
+        : null;
+    if (!post || !post.texts.some((value) => value?.includes(parsed.data.exactText))) {
+      return { ok: false, error: { py: "wénzì yǐjīng gēnggǎi huò wúxiào.", en: "That text is no longer available to report." } };
+    }
+    targetOwnerId = post.ownerId;
+  }
+
   try {
     const created = await prisma.$transaction(async (tx) => {
       const count = await tx.mistakeReport.count({
@@ -36,7 +65,15 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
       if (count >= 10) return false;
 
       await tx.mistakeReport.create({
-        data: { userId, exactText: parsed.data.exactText, page: parsed.data.page, note: parsed.data.note },
+        data: {
+          userId,
+          exactText: parsed.data.exactText,
+          page: parsed.data.page,
+          note: parsed.data.note,
+          targetType: parsed.data.targetType,
+          targetId: parsed.data.targetId ?? parsed.data.exactText,
+          targetOwnerId,
+        },
       });
       return true;
     }, { isolationLevel: "Serializable" });
@@ -45,7 +82,8 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
       return { ok: false, error: { py: "nǐ jīntiān yǐjīng fā le shí tiáo bàogào.", en: "You’ve reached today’s limit of 10 reports." } };
     }
 
-    revalidatePath("/admin/reports");
+    if (parsed.data.targetType === "app_label") revalidatePath("/admin/reports");
+    else revalidatePath("/community/inbox");
     return { ok: true };
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2034") {
@@ -74,7 +112,7 @@ export async function updateMistakeReportStatus(
   }
 
   const result = await prisma.mistakeReport.updateMany({
-    where: { id: parsed.data.reportId, status: "open" },
+    where: { id: parsed.data.reportId, status: "open", targetType: "app_label" },
     data: { status: parsed.data.status },
   });
   if (result.count === 0) {

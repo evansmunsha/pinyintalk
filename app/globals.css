@@ -180,6 +180,21 @@ button[aria-disabled="true"],
   opacity: 1;
 }
 
+.pt-report-control.pt-report-control-compact[role="button"] {
+  width: 1.25rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  min-height: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--pt-line) !important;
+  border-radius: 0.35rem;
+}
+
+.pt-report-control.pt-report-control-compact[role="button"]:hover {
+  border-color: var(--pt-accent-border) !important;
+  background: var(--pt-button-hover) !important;
+}
+
 .pt-report-control svg {
   width: 0.75rem;
   height: 0.75rem;
