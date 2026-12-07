@@ -9,7 +9,7 @@ const tones: Record<string, "one" | "two" | "three" | "four"> = {
 
 export function V0Pinyin({ py }: { py: string }) {
   return (
-    <span className={styles.pinyin}>
+    <span className="pinyin">
       {py.split(/(\s+)/).map((syllable, index) => {
         const tone = [...syllable.toLowerCase()].find((character) => tones[character]);
         const toneClass = tone ? styles[tones[tone]] : undefined;
@@ -21,9 +21,9 @@ export function V0Pinyin({ py }: { py: string }) {
 
 export function V0Pair({ py, en }: { py: string; en: string }) {
   return (
-    <span className={styles.pair}>
+    <span className="pair">
       <V0Pinyin py={py} />
-      <span className={styles.english}>{en}</span>
+      <span className="english">{en}</span>
     </span>
   );
 }
