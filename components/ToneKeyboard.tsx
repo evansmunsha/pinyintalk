@@ -18,16 +18,18 @@ const toneNames = ['first', 'second', 'third', 'fourth', 'neutral']
 const toneColors = ['var(--blue)', 'var(--green)', 'var(--purple)', 'var(--red)', 'var(--text)']
 const toneCurves = ['M2 8 L14 8', 'M2 12 Q8 12 14 3', 'M2 4 Q4 12 8 12 Q12 12 14 4', 'M2 3 L14 12', 'M2 8 L14 8']
 
-export function ToneKeyboard({ panelId, onInsert, onBackspace }: {
+export function ToneKeyboard({ open, panelId, onOpenChange, onInsert, onBackspace }: {
+  open: boolean
   panelId: string
+  onOpenChange: (open: boolean) => void
   onInsert: (letter: string) => void
   onBackspace: () => void
+  v0Appearance?: boolean
 }) {
-  const [open, setOpen] = useState(false)
   const [activeVowel, setActiveVowel] = useState<Vowel | null>(null)
 
   return <div className="flex flex-col gap-2">
-    <button type="button" className="button" aria-expanded={open} aria-controls={panelId} onClick={() => { setOpen(!open); setActiveVowel(null) }}>
+    <button type="button" className="button" aria-expanded={open} aria-controls={panelId} onClick={() => { onOpenChange(!open); setActiveVowel(null) }}>
       <Keyboard size={18} aria-hidden="true"/><Pair py="Shēng diào jiàn pán" en="Tone keyboard"/>
     </button>
     <section id={panelId} hidden={!open} aria-label="Tone keyboard" className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-3 text-[var(--text)]">
