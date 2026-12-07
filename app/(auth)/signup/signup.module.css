@@ -276,6 +276,21 @@
   color: #fff !important;
 }
 
+/* Keep the key rows wrapping, and use margins so key spacing works even if gap utilities are missing. */
+.signup :global(.v0-tone-keyboard .vowel-keys),
+.signup :global(.v0-tone-keyboard .tone-keys) {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -4px;
+}
+
+/* Add 8px of space around each vowel or tone key, plus room inside each key. */
+.signup :global(.v0-tone-keyboard .vowel-keys button),
+.signup :global(.v0-tone-keyboard .tone-keys button) {
+  margin: 4px;
+  padding: 8px 10px !important;
+}
+
 /* Make the vowel keys and tone-letter keys easy to see with thicker green borders. */
 .signup :global(.v0-tone-keyboard section[aria-label="Tone keyboard"] button) {
   border: 2px solid var(--green) !important;

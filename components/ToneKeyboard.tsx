@@ -33,12 +33,12 @@ export function ToneKeyboard({ open, panelId, onOpenChange, onInsert, onBackspac
       <Keyboard size={18} aria-hidden="true"/><Pair py="Shēng diào jiàn pán" en="Tone keyboard"/>
     </button>
     <section id={panelId} hidden={!open} aria-label="Tone keyboard" className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-3 text-[var(--text)]">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap vowel-keys">
         {(Object.keys(letters) as Vowel[]).map(vowel => <button type="button" key={vowel} aria-pressed={activeVowel === vowel} aria-controls={`${panelId}-tones`} aria-label={`Choose a tone for ${vowel}`} onClick={() => setActiveVowel(activeVowel === vowel ? null : vowel)} className={`button min-w-11 text-lg font-semibold ${activeVowel === vowel ? 'primary' : ''}`}>{vowel}</button>)}
         <button type="button" className="button min-w-11" onClick={onBackspace} aria-label="Backspace"><Delete size={20} aria-hidden="true"/></button>
       </div>
       <div id={`${panelId}-tones`} role="group" aria-label={activeVowel ? `${activeVowel} tone choices` : 'Tone choices'} hidden={!activeVowel}>
-        {activeVowel && <div className="mt-2 flex flex-wrap gap-2">{letters[activeVowel].map((letter, index) => <button type="button" key={index} aria-label={`${letter}, ${toneNames[index]} tone`} onClick={() => { onInsert(letter); setActiveVowel(null) }} style={{ color: toneColors[index] }} className="button min-w-11 flex-col gap-0 text-lg font-semibold"><span>{letter}</span><svg aria-hidden="true" viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2"><path d={toneCurves[index]}/></svg></button>)}</div>}
+        {activeVowel && <div className="mt-2 flex flex-wrap tone-keys">{letters[activeVowel].map((letter, index) => <button type="button" key={index} aria-label={`${letter}, ${toneNames[index]} tone`} onClick={() => { onInsert(letter); setActiveVowel(null) }} style={{ color: toneColors[index] }} className="button min-w-11 flex-col gap-0 text-lg font-semibold"><span>{letter}</span><svg aria-hidden="true" viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2"><path d={toneCurves[index]}/></svg></button>)}</div>}
       </div>
     </section>
   </div>
