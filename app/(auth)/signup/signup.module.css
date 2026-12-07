@@ -288,7 +288,7 @@
 .signup :global(.v0-tone-keyboard .vowel-keys button),
 .signup :global(.v0-tone-keyboard .tone-keys button) {
   margin: 4px;
-  min-height: 48px;
+  min-height: 48px !important;
   padding: 10px 12px !important;
 }
 
