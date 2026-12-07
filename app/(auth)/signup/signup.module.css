@@ -284,11 +284,12 @@
   margin: -4px;
 }
 
-/* Add 8px of space around each vowel or tone key, plus room inside each key. */
+/* Add 8px of space around each key and make the keys slightly larger to tap. */
 .signup :global(.v0-tone-keyboard .vowel-keys button),
 .signup :global(.v0-tone-keyboard .tone-keys button) {
   margin: 4px;
-  padding: 8px 11px !important;
+  min-height: 48px;
+  padding: 10px 12px !important;
 }
 
 /* Make the vowel keys and tone-letter keys easy to see with thicker green borders. */
