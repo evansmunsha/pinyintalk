@@ -70,7 +70,10 @@ export default function SignUpPage() {
               </span>
             </label>
             <button className={`${styles.button} ${styles.primary} ${styles.submit}`} disabled={pending}>
-              <V0Pair py="Zhù cè" en={pending ? "Please wait…" : "Create account"} />
+              <V0Pair
+                py={pending ? T.creating.py : "Zhù cè"}
+                en={pending ? T.creating.en : "Create account"}
+              />
             </button>
             <p className={`${styles.muted} ${styles.accountPrompt}`}>
               <V0Pair py={T.haveAccount.py} en={T.haveAccount.en} />

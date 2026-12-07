@@ -2,6 +2,7 @@
 
 import { signInAction } from "@/app/actions/auth";
 import { V0Pair } from "@/components/V0Pair";
+import { T } from "@/lib/ui-text";
 import Link from "next/link";
 import { useActionState } from "react";
 import styles from "./signin.module.css";
@@ -27,7 +28,10 @@ export default function SignInPage() {
               <input name="password" type="password" required disabled={pending} autoComplete="current-password" />
             </label>
             <button className={`${styles.button} ${styles.primary}`} disabled={pending}>
-              <V0Pair py="Dēng lù" en={pending ? "Please wait…" : "Sign in"} />
+              <V0Pair
+                py={pending ? T.signingIn.py : "Dēng lù"}
+                en={pending ? T.signingIn.en : "Sign in"}
+              />
             </button>
           </form>
           <p className={styles.muted}>
