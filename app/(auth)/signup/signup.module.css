@@ -284,11 +284,11 @@
   margin: -4px;
 }
 
-/* Add 8px of space around each key and make the keys slightly larger to tap. */
+/* Add 8px of space around each key and make each key a little wider. */
 .signup :global(.v0-tone-keyboard .vowel-keys button),
 .signup :global(.v0-tone-keyboard .tone-keys button) {
   margin: 4px;
-  min-height: 48px !important;
+  min-width: 52px !important;
   padding: 10px 12px !important;
 }
 
