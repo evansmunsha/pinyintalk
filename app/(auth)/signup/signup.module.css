@@ -267,15 +267,6 @@
   font: inherit;
 }
 
-/* Test-only: color the sign-up keyboard panel, its a/e/i/o/u/ü keys,
-   and its ā/á/ǎ/à/a tone choices red so the whole area is easy to spot. */
-.signup :global(.v0-tone-keyboard section[aria-label="Tone keyboard"]),
-.signup :global(.v0-tone-keyboard button) {
-  border-color: #b91c1c !important;
-  background: #ef4444 !important;
-  color: #fff !important;
-}
-
 /* Keep the key rows wrapping, and use margins so key spacing works even if gap utilities are missing. */
 .signup :global(.v0-tone-keyboard .vowel-keys),
 .signup :global(.v0-tone-keyboard .tone-keys) {
@@ -292,18 +283,24 @@
   padding: 10px 12px !important;
 }
 
-/* Make the vowel keys and tone-letter keys easy to see with thicker green borders. */
-.signup :global(.v0-tone-keyboard section[aria-label="Tone keyboard"] button) {
-  border: 2px solid var(--green) !important;
+/* Keep the icon at the left and centered beside the two-line label. */
+.signup :global(.v0-tone-keyboard .v0-tone-keyboard-toggle) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
 }
 
-.signup :global(.v0-tone-keyboard button:hover),
-.signup :global(.v0-tone-keyboard button:active),
-.signup :global(.v0-tone-keyboard button[aria-pressed="true"]) {
-  border-color: var(--green) !important;
-  background: #ef4444 !important;
-  color: #fff !important;
-  transform: none !important;
+.signup :global(.v0-tone-keyboard .v0-tone-keyboard-toggle > svg) {
+  flex: none;
+  align-self: center;
+}
+
+/* Add visible breathing room between the keyboard toggle and the keys panel. */
+.signup :global(.v0-tone-keyboard section[aria-label="Tone keyboard"]) {
+  margin-top: 8px !important;
+  border-color: var(--line) !important;
+  background: var(--bg) !important;
 }
 
 /* Keep "Shēng diào jiàn pán" above "Tone keyboard" beside the icon. */
@@ -313,13 +310,6 @@
   align-items: flex-start;
 }
 
-/* Keep both keyboard label lines white against the temporary red test color. */
-.signup :global(.v0-tone-keyboard .pinyin),
-.signup :global(.v0-tone-keyboard .english),
-.signup :global(.v0-tone-keyboard button span) {
-  color: #fff !important;
-}
-
 .signup :global(.v0-tone-keyboard .pinyin) {
   font-size: 15px;
   line-height: 1.3;
@@ -327,6 +317,7 @@
 
 .signup :global(.v0-tone-keyboard .english) {
   margin-top: 3px;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.4;
 }

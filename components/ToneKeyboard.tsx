@@ -29,7 +29,7 @@ export function ToneKeyboard({ open, panelId, onOpenChange, onInsert, onBackspac
   const [activeVowel, setActiveVowel] = useState<Vowel | null>(null)
 
   return <div className={`flex flex-col gap-2 ${v0Appearance ? 'v0-tone-keyboard' : ''}`}>
-    <button type="button" className="button" aria-expanded={open} aria-controls={panelId} onClick={() => { onOpenChange(!open); setActiveVowel(null) }}>
+    <button type="button" className={`button ${v0Appearance ? 'v0-tone-keyboard-toggle' : ''}`} aria-expanded={open} aria-controls={panelId} onClick={() => { onOpenChange(!open); setActiveVowel(null) }}>
       <Keyboard size={18} aria-hidden="true"/><Pair py="Shēng diào jiàn pán" en="Tone keyboard"/>
     </button>
     <section id={panelId} hidden={!open} aria-label="Tone keyboard" className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-3 text-[var(--text)]">
