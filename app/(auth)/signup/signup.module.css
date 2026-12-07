@@ -288,7 +288,7 @@
 .signup :global(.v0-tone-keyboard .vowel-keys button),
 .signup :global(.v0-tone-keyboard .tone-keys button) {
   margin: 4px;
-  padding: 8px 10px !important;
+  padding: 8px 11px !important;
 }
 
 /* Make the vowel keys and tone-letter keys easy to see with thicker green borders. */
