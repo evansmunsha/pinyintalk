@@ -267,48 +267,45 @@
   font: inherit;
 }
 
-/* The open panel holds the vowel keys and tone choices, such as a/e/i/o/u/ü and ā/á/ǎ/à/a.
-   Give that panel a dark background, space inside, and soft corners. */
-.signup :global(section[aria-label="Tone keyboard"]) {
-  padding: 12px !important;
-  border-color: var(--line) !important;
-  border-radius: 8px !important;
-  background: var(--bg) !important;
+/* Test-only: color the sign-up keyboard panel, its a/e/i/o/u/ü keys,
+   and its ā/á/ǎ/à/a tone choices red so the whole area is easy to spot. */
+.signup :global(.v0-tone-keyboard section[aria-label="Tone keyboard"]),
+.signup :global(.v0-tone-keyboard button) {
+  border-color: #b91c1c !important;
+  background: #ef4444 !important;
+  color: #fff !important;
 }
 
-/* Put a green outline around the vowel you picked, such as a or ü. */
-.signup :global(button[aria-pressed="true"]) {
-  border-color: var(--green) !important;
+.signup :global(.v0-tone-keyboard button:hover),
+.signup :global(.v0-tone-keyboard button:active),
+.signup :global(.v0-tone-keyboard button[aria-pressed="true"]) {
+  border-color: #b91c1c !important;
+  background: #ef4444 !important;
+  color: #fff !important;
+  transform: none !important;
 }
 
-/* Keep the keyboard toggle words lined up at the left:
-   "Shēng diào jiàn pán" above "Tone keyboard", beside the keyboard icon. */
-.signup :global(button[aria-label="Show tone keyboard"]),
-.signup :global(button[aria-label="Hide tone keyboard"]) {
-  text-align: left;
-}
-
-/* Keep the icon at the left, while stacking "Shēng diào jiàn pán"
-   above "Tone keyboard" in the label beside it. */
-.signup :global(button[aria-label="Show tone keyboard"] > span:nth-child(2)),
-.signup :global(button[aria-label="Hide tone keyboard"] > span:nth-child(2)) {
-  display: flex;
+/* Keep "Shēng diào jiàn pán" above "Tone keyboard" beside the icon. */
+.signup :global(.v0-tone-keyboard .pair) {
+  display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
 }
 
-/* Make the pinyin label, "Shēng diào jiàn pán", easy to read. */
-.signup :global(button[aria-label="Show tone keyboard"] .pinyin),
-.signup :global(button[aria-label="Hide tone keyboard"] .pinyin) {
+/* Keep both keyboard label lines white against the temporary red test color. */
+.signup :global(.v0-tone-keyboard .pinyin),
+.signup :global(.v0-tone-keyboard .english),
+.signup :global(.v0-tone-keyboard button span) {
+  color: #fff !important;
+}
+
+.signup :global(.v0-tone-keyboard .pinyin) {
   font-size: 15px;
   line-height: 1.3;
 }
 
-/* Put the smaller English label, "Tone keyboard", below the pinyin. */
-.signup :global(button[aria-label="Show tone keyboard"] .english),
-.signup :global(button[aria-label="Hide tone keyboard"] .english) {
+.signup :global(.v0-tone-keyboard .english) {
   margin-top: 3px;
-  color: var(--muted);
   font-size: 12px;
   line-height: 1.4;
 }

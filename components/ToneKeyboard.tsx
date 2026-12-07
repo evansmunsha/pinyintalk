@@ -18,7 +18,7 @@ const toneNames = ['first', 'second', 'third', 'fourth', 'neutral']
 const toneColors = ['var(--blue)', 'var(--green)', 'var(--purple)', 'var(--red)', 'var(--text)']
 const toneCurves = ['M2 8 L14 8', 'M2 12 Q8 12 14 3', 'M2 4 Q4 12 8 12 Q12 12 14 4', 'M2 3 L14 12', 'M2 8 L14 8']
 
-export function ToneKeyboard({ open, panelId, onOpenChange, onInsert, onBackspace }: {
+export function ToneKeyboard({ open, panelId, onOpenChange, onInsert, onBackspace, v0Appearance = false }: {
   open: boolean
   panelId: string
   onOpenChange: (open: boolean) => void
@@ -28,12 +28,12 @@ export function ToneKeyboard({ open, panelId, onOpenChange, onInsert, onBackspac
 }) {
   const [activeVowel, setActiveVowel] = useState<Vowel | null>(null)
 
-  return <div className="flex flex-col gap-2">
+  return <div className={`flex flex-col gap-2 ${v0Appearance ? 'v0-tone-keyboard' : ''}`}>
     <button type="button" className="button" aria-expanded={open} aria-controls={panelId} onClick={() => { onOpenChange(!open); setActiveVowel(null) }}>
       <Keyboard size={18} aria-hidden="true"/><Pair py="Shēng diào jiàn pán" en="Tone keyboard"/>
     </button>
     <section id={panelId} hidden={!open} aria-label="Tone keyboard" className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-3 text-[var(--text)]">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-5">
         {(Object.keys(letters) as Vowel[]).map(vowel => <button type="button" key={vowel} aria-pressed={activeVowel === vowel} aria-controls={`${panelId}-tones`} aria-label={`Choose a tone for ${vowel}`} onClick={() => setActiveVowel(activeVowel === vowel ? null : vowel)} className={`button min-w-11 text-lg font-semibold ${activeVowel === vowel ? 'primary' : ''}`}>{vowel}</button>)}
         <button type="button" className="button min-w-11" onClick={onBackspace} aria-label="Backspace"><Delete size={20} aria-hidden="true"/></button>
       </div>
