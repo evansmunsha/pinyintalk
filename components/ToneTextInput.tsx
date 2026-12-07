@@ -36,6 +36,7 @@ type SharedProps = {
   defaultOpen?: boolean;
   wrapperClassName?: string;
   belowInput?: ReactNode;
+  toneKeyboardAppearance?: "default" | "v0";
 };
 
 type InputProps = SharedProps & {
@@ -55,6 +56,7 @@ export function ToneTextInput(props: InputProps | TextareaProps) {
     defaultOpen = true,
     wrapperClassName = "",
     belowInput,
+    toneKeyboardAppearance = "default",
   } = props;
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const panelId = useId();
@@ -124,6 +126,7 @@ export function ToneTextInput(props: InputProps | TextareaProps) {
         onOpenChange={setKeyboardPreference}
         onInsert={insertAtCursor}
         onBackspace={backspaceAtCursor}
+        v0Appearance={toneKeyboardAppearance === "v0"}
       />
     </div>
   );

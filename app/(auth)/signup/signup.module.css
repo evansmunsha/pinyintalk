@@ -185,6 +185,7 @@
 .termsPinyin {
   display: block;
   font-weight: 750;
+  font-size: 12px;
   line-height: 1.3;
 }
 
@@ -192,11 +193,27 @@
   display: block;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
-.termsEnglish a,
+.termsEnglish a {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+.accountPrompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.accountPrompt > a {
+  color: var(--blue) !important;
+  text-decoration: underline !important;
+}
+
 .authCard > p a {
   color: var(--blue);
   text-decoration: underline;
@@ -264,6 +281,11 @@
 .signup :global(button[aria-label="Show tone keyboard"]),
 .signup :global(button[aria-label="Hide tone keyboard"]) {
   text-align: left;
+}
+
+.signup :global(button[aria-label="Show tone keyboard"] > span:nth-child(2)),
+.signup :global(button[aria-label="Hide tone keyboard"] > span:nth-child(2)) {
+  font-size: 15px;
 }
 
 .signup :global(.pt-report-control) {

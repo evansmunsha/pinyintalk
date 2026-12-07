@@ -2,7 +2,7 @@
 
 import { signUpAction } from "@/app/actions/auth";
 import { ToneTextInput } from "@/components/ToneTextInput";
-import { V0Pair } from "@/components/V0Pair";
+import { V0Pair, V0Pinyin } from "@/components/V0Pair";
 import { T } from "@/lib/ui-text";
 import Link from "next/link";
 import { useActionState, useEffect, useId, useState } from "react";
@@ -38,6 +38,7 @@ export default function SignUpPage() {
                 onChange={setName}
                 defaultOpen={false}
                 wrapperClassName={styles.nameInputWrapper}
+                toneKeyboardAppearance="v0"
                 belowInput={<p id={nameHelpId} className={styles.nameHelp}>Use your name in any language. For pinyin tone marks, open the tone keyboard below.</p>}
                 inputProps={{
                   id: nameInputId,
@@ -62,7 +63,7 @@ export default function SignUpPage() {
             <label className={styles.terms}>
               <input className={styles.termsCheckbox} name="acceptTerms" type="checkbox" required disabled={pending} />
               <span className={styles.termsCopy}>
-                <span className={styles.termsPinyin}>{T.acceptTerms.py}</span>
+                <span className={styles.termsPinyin}><V0Pinyin py={T.acceptTerms.py} /></span>
                 <span className={styles.termsEnglish}>
                   I agree to the <Link href="/legal/terms">Terms of use</Link> and <Link href="/legal/privacy">Privacy policy</Link>.
                 </span>
@@ -71,8 +72,9 @@ export default function SignUpPage() {
             <button className={`${styles.button} ${styles.primary} ${styles.submit}`} disabled={pending}>
               <V0Pair py="Zhù cè" en={pending ? "Please wait…" : "Create account"} />
             </button>
-            <p className={styles.muted}>
-              Already have an account? <Link href="/signin"><V0Pair py="Dēng lù" en="Sign in" /></Link>
+            <p className={`${styles.muted} ${styles.accountPrompt}`}>
+              <V0Pair py={T.haveAccount.py} en={T.haveAccount.en} />
+              <Link href="/signin"><V0Pair py="Dēng lù" en="Sign in" /></Link>
             </p>
           </form>
         </div>

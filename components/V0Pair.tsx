@@ -7,16 +7,22 @@ const tones: Record<string, "one" | "two" | "three" | "four"> = {
   à: "four", è: "four", ì: "four", ò: "four", ù: "four", ǜ: "four",
 };
 
+export function V0Pinyin({ py }: { py: string }) {
+  return (
+    <span className={styles.pinyin}>
+      {py.split(/(\s+)/).map((syllable, index) => {
+        const tone = [...syllable.toLowerCase()].find((character) => tones[character]);
+        const toneClass = tone ? styles[tones[tone]] : undefined;
+        return <span className={toneClass} key={index}>{syllable}</span>;
+      })}
+    </span>
+  );
+}
+
 export function V0Pair({ py, en }: { py: string; en: string }) {
   return (
     <span className={styles.pair}>
-      <span className={styles.pinyin}>
-        {py.split(/(\s+)/).map((syllable, index) => {
-          const tone = [...syllable.toLowerCase()].find((character) => tones[character]);
-          const toneClass = tone ? styles[tones[tone]] : undefined;
-          return <span className={toneClass} key={index}>{syllable}</span>;
-        })}
-      </span>
+      <V0Pinyin py={py} />
       <span className={styles.english}>{en}</span>
     </span>
   );

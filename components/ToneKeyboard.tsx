@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
+import { V0Pair } from "@/components/V0Pair";
 
 const VOWELS = ["a", "e", "i", "o", "u", "ü"] as const;
 type Vowel = (typeof VOWELS)[number];
@@ -46,12 +47,14 @@ export function ToneKeyboard({
   onOpenChange,
   onInsert,
   onBackspace,
+  v0Appearance = false,
 }: {
   open: boolean;
   panelId: string;
   onOpenChange: (open: boolean) => void;
   onInsert: (letter: string) => void;
   onBackspace: () => void;
+  v0Appearance?: boolean;
 }) {
   const [activeVowel, setActiveVowel] = useState<Vowel | null>(null);
 
@@ -71,7 +74,9 @@ export function ToneKeyboard({
         className="flex min-h-11 items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 text-left"
       >
         <span aria-hidden="true" className="text-xl">⌨</span>
-        <Bi label={{ py: "shēngdiào jiànpán", en: "Tone keyboard" }} align="start" className="text-sm" />
+        {v0Appearance
+          ? <V0Pair py="Shēng diào jiàn pán" en="Tone keyboard" />
+          : <Bi label={{ py: "shēngdiào jiànpán", en: "Tone keyboard" }} align="start" className="text-sm" />}
       </button>
       <section id={panelId} hidden={!open} aria-label="Tone keyboard" className="space-y-2 rounded-xl border border-stone-200 bg-white p-2">
         <div className="flex flex-wrap gap-2">
