@@ -276,10 +276,15 @@
   color: #fff !important;
 }
 
+/* Make the vowel keys and tone-letter keys easy to see with thicker green borders. */
+.signup :global(.v0-tone-keyboard section[aria-label="Tone keyboard"] button) {
+  border: 2px solid var(--green) !important;
+}
+
 .signup :global(.v0-tone-keyboard button:hover),
 .signup :global(.v0-tone-keyboard button:active),
 .signup :global(.v0-tone-keyboard button[aria-pressed="true"]) {
-  border-color: #b91c1c !important;
+  border-color: var(--green) !important;
   background: #ef4444 !important;
   color: #fff !important;
   transform: none !important;

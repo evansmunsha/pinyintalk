@@ -38,7 +38,7 @@ export function ToneKeyboard({ open, panelId, onOpenChange, onInsert, onBackspac
         <button type="button" className="button min-w-11" onClick={onBackspace} aria-label="Backspace"><Delete size={20} aria-hidden="true"/></button>
       </div>
       <div id={`${panelId}-tones`} role="group" aria-label={activeVowel ? `${activeVowel} tone choices` : 'Tone choices'} hidden={!activeVowel}>
-        {activeVowel && <div className="mt-2 flex flex-wrap gap-2">{letters[activeVowel].map((letter, index) => <button type="button" key={index} aria-label={`${letter}, ${toneNames[index]} tone`} onClick={() => { onInsert(letter); setActiveVowel(null) }} style={{ color: toneColors[index] }} className="button min-w-11 flex-col gap-0 text-lg font-semibold"><span>{letter}</span><svg aria-hidden="true" viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2"><path d={toneCurves[index]}/></svg></button>)}</div>}
+        {activeVowel && <div className="mt-2 flex flex-wrap gap-5">{letters[activeVowel].map((letter, index) => <button type="button" key={index} aria-label={`${letter}, ${toneNames[index]} tone`} onClick={() => { onInsert(letter); setActiveVowel(null) }} style={{ color: toneColors[index] }} className="button min-w-11 flex-col gap-0 text-lg font-semibold"><span>{letter}</span><svg aria-hidden="true" viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2"><path d={toneCurves[index]}/></svg></button>)}</div>}
       </div>
     </section>
   </div>
