@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Bi } from "@/components/Bi";
+import { ReportMistake } from "@/components/ReportMistake";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -13,25 +14,41 @@ export default async function DashboardPage() {
     prisma.phrase.count({ where: { userId } }),
   ]);
   const name = session?.user?.name?.split(" ")[0] ?? "friend";
+  const greeting = hello(name);
 
   return (
-    <div className="pt-dashboard-page space-y-6">
-      <h1 className="pt-page-title text-2xl"><Bi label={hello(name)} align="start" /></h1>
-      {total === 0 ? (
-        <Link href="/onboarding" className="pt-dashboard-summary block rounded-2xl bg-white p-6 text-center text-lg shadow-sm">
-          <Bi label={T.emptyPhrases} />
-          <span className="mt-2 block text-teal-700"><Bi label={T.tapAddFirst} /></span>
-        </Link>
-      ) : (
-        <div className="pt-dashboard-summary rounded-2xl bg-white p-6 text-center shadow-sm">
-          <p className="text-5xl font-bold text-teal-700">{due}</p>
-          <p className="mt-1 text-lg text-stone-700"><Bi label={dueToday(due)} /></p>
-        </div>
-      )}
-      <div className="pt-dashboard-actions space-y-3">
-        <Link href="/review" className="block min-h-14 rounded-2xl bg-teal-600 py-3 text-center text-xl text-white"><Bi label={T.startReview} /></Link>
-        <Link href="/phrases" className="block min-h-14 rounded-2xl border border-stone-300 bg-white py-3 text-center text-xl"><Bi label={T.myPhrases} /></Link>
+    <div className="pt-dashboard-page">
+      <div className="pt-dashboard-title-row">
+        <h1 className="pt-dashboard-title"><Bi label={greeting} align="start" reportable={false} /></h1>
+        <ReportMistake exactText={`${greeting.py}\n${greeting.en}`} compact />
       </div>
+      {total === 0 ? (
+        <section className="card pt-dashboard-summary pt-dashboard-empty">
+          <Bi label={T.emptyPhrases} reportable={false} />
+          <Link href="/onboarding" className="button primary">
+            <Bi label={T.tapAddFirst} reportable={false} />
+          </Link>
+        </section>
+      ) : (
+        <section className="card pt-dashboard-summary">
+          <div className="pt-dashboard-due">
+            <strong>{due}</strong>
+            <Bi label={dueToday(due)} reportable={false} />
+            <ReportMistake exactText={`${dueToday(due).py}\n${dueToday(due).en}`} compact />
+          </div>
+          <div className="pt-dashboard-rule" />
+          <div className="pt-dashboard-actions">
+            <div className="pt-dashboard-action">
+              <Link href="/review" className="button primary"><Bi label={T.startReview} reportable={false} /></Link>
+              <ReportMistake exactText={`${T.startReview.py}\n${T.startReview.en}`} compact />
+            </div>
+            <div className="pt-dashboard-action">
+              <Link href="/phrases" className="button"><Bi label={T.myPhrases} reportable={false} /></Link>
+              <ReportMistake exactText={`${T.myPhrases.py}\n${T.myPhrases.en}`} compact />
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useId, useState, useTransition, type KeyboardEvent, type MouseEvent } from "react";
+import { Flag } from "lucide-react";
 import { submitMistakeReport } from "@/app/actions/mistake-reports";
 import { Pinyin } from "@/components/Pinyin";
 import { ToneTextInput } from "@/components/ToneTextInput";
@@ -75,9 +76,7 @@ export function ReportMistake({
         onKeyDown={handleKeyDown}
         className={`pt-report-control ${compact ? "pt-report-control-compact h-5 w-5" : "h-7 w-7"} inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-stone-400 bg-[var(--pt-button)] text-stone-700 hover:bg-[var(--pt-button-hover)] hover:border-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600`}
       >
-        <svg aria-hidden="true" viewBox="0 0 16 16" className={compact ? "h-3 w-3" : "h-4 w-4"} fill="none" stroke="currentColor" strokeWidth="1.5">
-          <path d="M3 14V2m1 1h8l-2 2 2 2H4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <Flag aria-hidden="true" className={compact ? "h-3 w-3" : "h-4 w-4"} />
       </span>
       {reported && (
         <span role="status" className="mt-1 flex flex-col text-xs text-emerald-800">

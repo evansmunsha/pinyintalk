@@ -17,11 +17,17 @@ model User {
   updatedAt DateTime @updatedAt
 
   proficiencyLevel  String        @default("beginner")
+  proficiencyLevelSetAt DateTime?
   preferredTopics   String[]      @default([])
   totalPracticeTime Int           @default(0)
   role               CommunityRole @default(beginner)
   nativeSpeaker      Boolean      @default(false)
   chatInvitesEnabled Boolean      @default(true)
+  pinyinName         String?
+  bio                String?
+  spokenLanguages    String[]      @default([])
+  taughtLanguages    String[]      @default([])
+  lessonLinks        String[]      @default([])
 
   // Settings. Language is a variable so more languages can be added later.
   englishAfterChinese Boolean @default(true)
@@ -49,6 +55,7 @@ model User {
   receivedMistakeReports      MistakeReport[]             @relation("MistakeReportTargetOwner")
   teacherApplications         TeacherApplication[]     @relation("TeacherApplicant")
   reviewedTeacherApplications TeacherApplication[]     @relation("TeacherApplicationReviewer")
+  notifications               Notification[]
   teacherResponses            TeacherResponse[]        @relation("TeacherAuthoredResponses")
   ownedGroups                 CommunityGroup[]         @relation("CommunityGroupOwner")
   groupMemberships            CommunityGroupMember[]
@@ -99,8 +106,10 @@ model Lesson {
   titleChinese    String?
   theme           String
   description     String
+  descriptionPinyin String?
   level           String
   objectives      String[]
+  objectivesPinyin String[]       @default([])
   vocabulary      Json
   dialogues       Json?
   order           Int              @default(0)
@@ -165,6 +174,7 @@ model ListeningDrill {
   audioUrl         String?
   transcript       String
   transcriptPinyin String
+  transcriptEnglish String?
   duration         Int        @default(0)
   waveformData     Json?
   level            String
@@ -180,7 +190,9 @@ model Question {
   id            String         @id @default(cuid())
   drillId       String
   text          String
+  textPinyin    String?
   options       String[]
+  optionPinyin  String[]       @default([])
   correctAnswer Int
   order         Int            @default(0)
   drill         ListeningDrill @relation(fields: [drillId], references: [id], onDelete: Cascade)
@@ -219,6 +231,12 @@ enum TeacherApplicationStatus {
   pending
   approved
   rejected
+}
+
+enum NotificationType {
+  teacher_application_approved
+  teacher_application_rejected
+  teacher_application_more_information
 }
 
 enum VoiceFeedbackRating {
@@ -277,18 +295,40 @@ model TeacherResponse {
 }
 
 model TeacherApplication {
-  id         String                   @id @default(cuid())
-  userId     String
-  note       String
-  status     TeacherApplicationStatus @default(pending)
-  createdAt  DateTime                 @default(now())
-  reviewedAt DateTime?
-  reviewerId String?
-  user       User                     @relation("TeacherApplicant", fields: [userId], references: [id], onDelete: Cascade)
-  reviewer   User?                    @relation("TeacherApplicationReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  id                 String                   @id @default(cuid())
+  userId             String
+  note               String
+  studyExperience    String?
+  teachingExperience String?
+  languages          String[]                 @default([])
+  teachingTopics     String[]                 @default([])
+  lessonLinks        String[]                 @default([])
+  reviewMessage      String?
+  status             TeacherApplicationStatus @default(pending)
+  createdAt          DateTime                 @default(now())
+  reviewedAt         DateTime?
+  reviewerId         String?
+  user               User                     @relation("TeacherApplicant", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer           User?                    @relation("TeacherApplicationReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  notifications      Notification[]
 
   @@index([status, createdAt])
   @@index([userId, createdAt])
+}
+
+model Notification {
+  id                   String           @id @default(cuid())
+  userId               String
+  teacherApplicationId String?
+  type                 NotificationType
+  message              String
+  readAt               DateTime?
+  createdAt            DateTime         @default(now())
+  user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teacherApplication   TeacherApplication? @relation(fields: [teacherApplicationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, readAt, createdAt])
+  @@index([teacherApplicationId])
 }
 
 model CommunityGroup {

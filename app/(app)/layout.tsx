@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Navigation from "@/components/Navigation";
 import { PwaInstallButton } from "@/components/PwaInstallButton";
-import { SiteFooter } from "@/components/SiteFooter";
 import { ToneLegend } from "@/components/ToneLegend";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { requireUserId } from "@/lib/session";
@@ -32,7 +31,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="pt-page-content">{children}</div>
         </div>
       </main>
-      <SiteFooter />
     </div>
   );
 }

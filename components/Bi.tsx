@@ -1,6 +1,5 @@
 import { errorLabel, type Label } from "@/lib/ui-text";
-import { Pinyin } from "@/components/Pinyin";
-import { ReportMistake } from "@/components/ReportMistake";
+import { Pair } from "@/components/pair";
 
 // Pinyin on top (larger), English meaning underneath (smaller). Size follows the parent text size.
 export function Bi({
@@ -17,28 +16,14 @@ export function Bi({
   reportTarget?: { type: "post_owner"; targetId: string };
 }) {
   return (
-    <span className={`pair bi-pair ${align === "center" ? "pair--center" : align === "end" ? "pair--end" : ""} ${className}`}>
-      <span className="pair-pinyin-row">
-        <span className="pinyin wrap-break-word text-[1.05em] font-semibold">
-          <Pinyin text={label.py} reportable={false} reportTarget={reportTarget} />
-        </span>
-        {reportable && !reportTarget && <ReportMistake exactText={`${label.py}\n${label.en}`} compact />}
-      </span>
-      {label.en && (
-        <span className="english wrap-break-word text-[0.72em] font-normal opacity-75">
-          {reportTarget
-            ? label.en.split(/(\s+)/).map((word, index) => word.trim()
-              ? (
-                <span key={index} className="inline-flex items-center gap-0.5">
-                  <span>{word}</span>
-                  <ReportMistake exactText={word} target={reportTarget} compact />
-                </span>
-              )
-              : <span key={index}>{word}</span>)
-            : label.en}
-        </span>
-      )}
-    </span>
+    <Pair
+      py={label.py}
+      en={label.en}
+      align={align}
+      className={className}
+      reportable={reportable}
+      reportTarget={reportTarget}
+    />
   );
 }
 

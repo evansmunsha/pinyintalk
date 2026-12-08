@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BookOpen, History, Home, MessageCircle, UserRound, Users } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { T } from "@/lib/ui-text";
 
 const TABS = [
-  { href: "/dashboard", label: T.home, icon: "🏠", match: ["/dashboard"] },
-  { href: "/learn", label: T.learn, icon: "📚", match: ["/learn", "/review", "/phrases"] },
-  { href: "/mei", label: T.mei, icon: "💬", match: ["/mei"] },
-  { href: "/community", label: T.community, icon: "👥", match: ["/community"] },
-  { href: "/history", label: T.history, icon: "🕘", match: ["/history"] },
-  { href: "/me", label: T.me, icon: "🙂", match: ["/me"] },
+  { href: "/dashboard", label: T.home, icon: Home, match: ["/dashboard"] },
+  { href: "/learn", label: T.learn, icon: BookOpen, match: ["/learn", "/review", "/phrases"] },
+  { href: "/mei", label: T.mei, icon: MessageCircle, match: ["/mei"] },
+  { href: "/community", label: T.community, icon: Users, match: ["/community"] },
+  { href: "/history", label: T.history, icon: History, match: ["/history"] },
+  { href: "/me", label: T.me, icon: UserRound, match: ["/me"] },
 ];
 
-// Bottom tab bar on phones, left sidebar on desktop.
 export default function Navigation({ pendingInvitationCount }: { pendingInvitationCount: number }) {
   const pathname = usePathname();
   return (
@@ -25,19 +25,23 @@ export default function Navigation({ pendingInvitationCount }: { pendingInvitati
       <span className="pt-brand hidden px-3 py-4 text-xl font-bold text-teal-700 md:block">Pinyin Talk</span>
       {TABS.map((t) => {
         const active = t.match.some((m) => pathname.startsWith(m));
+        const Icon = t.icon;
         return (
           <Link
             key={t.href}
             href={t.href}
+            aria-label={t.label.en}
             aria-current={active ? "page" : undefined}
-            className={`pt-nav-link relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-sm md:min-h-12 md:flex-none md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-3 md:text-base ${
+            className={`pt-nav-link relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-sm md:min-h-12 md:flex-none md:flex-row md:justify-start md:gap-3 md:px-3 md:text-base ${
               active ? "pt-nav-link-active text-teal-700 md:bg-teal-50" : "text-stone-500"
             }`}
           >
-            <span className="text-xl" aria-hidden>{t.icon}</span>
-            <Bi label={t.label} className="md:items-start md:text-left" />
+            <Icon className="pt-nav-icon" aria-hidden="true" />
+            <span className="pt-nav-label">
+              <Bi label={t.label} className="md:items-start md:text-left" reportable={false} />
+            </span>
             {t.href === "/community" && pendingInvitationCount > 0 && (
-              <span className="absolute right-2 top-1 rounded-full bg-teal-600 px-2 py-0.5 text-xs text-white md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${pendingInvitationCount} pending invitations`}>
+              <span className="pt-invitation-badge absolute right-2 top-1 rounded-full bg-teal-600 px-2 py-0.5 text-xs text-white md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${pendingInvitationCount} pending invitations`}>
                 {pendingInvitationCount}
               </span>
             )}
