@@ -15,7 +15,7 @@ export function Pair({
   en,
   align = "start",
   className = "",
-  reportable = false,
+  reportable = true,
   reportTarget,
 }: PairProps) {
   return (
@@ -24,20 +24,17 @@ export function Pair({
         <span className="pinyin wrap-break-word text-[1.05em] font-semibold">
           <Pinyin text={py} reportable={false} reportTarget={reportTarget} />
         </span>
-        {reportable && !reportTarget && <ReportMistake exactText={`${py}\n${en}`} compact />}
+        {reportable && (
+          <ReportMistake
+            exactText={en ? `${py}\n${en}` : py}
+            target={reportTarget}
+            compact
+          />
+        )}
       </span>
       {en && (
         <span className="english wrap-break-word text-[0.72em] font-normal opacity-75">
-          {reportTarget
-            ? en.split(/(\s+)/).map((word, index) => word.trim()
-              ? (
-                <span key={index} className="inline-flex items-center gap-0.5">
-                  <span>{word}</span>
-                  <ReportMistake exactText={word} target={reportTarget} compact />
-                </span>
-              )
-              : <span key={index}>{word}</span>)
-            : en}
+          {en}
         </span>
       )}
     </span>

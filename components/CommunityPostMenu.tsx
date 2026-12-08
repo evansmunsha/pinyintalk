@@ -144,7 +144,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
                     <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
                   </button>
                   <button type="submit" disabled={pending} className={styles.postMenuAction}>
-                    <Bi label={pending ? PROFILE.sending : PROFILE.sendReport} align="start" reportable={false} />
+                    <Bi label={pending ? PROFILE.sending : PROFILE.sendReport} align="start" />
                   </button>
                 </div>
               </form>
@@ -180,7 +180,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
                   <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
                 </button>
                 <button type="submit" disabled={pending} className={styles.postMenuAction}>
-                  <Bi label={pending ? PROFILE.saving : PROFILE.save} align="start" reportable={false} />
+                  <Bi label={pending ? PROFILE.saving : PROFILE.save} align="start" />
                 </button>
               </div>
             </form>
@@ -194,7 +194,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
                   <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
                 </button>
                 <button type="button" disabled={pending} className={styles.postMenuAction} onClick={deleteContent}>
-                  <Bi label={pending ? PROFILE.deleting : PROFILE.deletePost} align="start" reportable={false} />
+                  <Bi label={pending ? PROFILE.deleting : PROFILE.deletePost} align="start" />
                 </button>
               </div>
             </div>

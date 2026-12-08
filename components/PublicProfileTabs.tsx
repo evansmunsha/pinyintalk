@@ -153,7 +153,6 @@ function PostCard({ post, voice = false, owner }: { post: PublicPost; voice?: bo
           <Bi
             label={{ py: post.text, en: post.meaning ?? "" }}
             align="start"
-            reportable={false}
             reportTarget={{ type: "post_owner", targetId: post.contentId }}
           />
         </div>
@@ -169,8 +168,8 @@ function PostCard({ post, voice = false, owner }: { post: PublicPost; voice?: bo
         />
       )}
       <div className={styles.postFooter}>
-        {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" reportable={false} />}
-        {voice && post.feedbackCount !== null && <Bi label={PROFILE.feedback(post.feedbackCount)} align="start" reportable={false} />}
+        {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" />}
+        {voice && post.feedbackCount !== null && <Bi label={PROFILE.feedback(post.feedbackCount)} align="start" />}
       </div>
     </article>
   );

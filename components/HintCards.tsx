@@ -21,7 +21,9 @@ export function HintCards({ pinyin }: { pinyin: string }) {
           <ul className="mt-2 space-y-2">
             {h.examples.map((e) => (
               <li key={e.pinyin}>
-                <span className="block text-lg font-semibold"><Pinyin text={e.pinyin} reportable={false} /></span>
+                <span className="block text-lg font-semibold">
+                  <Pinyin text={e.pinyin} reportText={`${e.pinyin}\n${e.english}`} />
+                </span>
                 <span className="block text-sm text-amber-800">{e.english}</span>
               </li>
             ))}

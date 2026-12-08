@@ -122,7 +122,7 @@ export default async function CommunityInboxPage() {
                 </div>
                 <CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} />
                 <Link href={`/community/messages/${other.id}`} className="flex min-h-11 items-center justify-center rounded-full bg-teal-100 px-3 text-xs font-medium text-teal-900">
-                  <Bi label={PROFILE.openChat} reportable={false} />
+                  <Bi label={PROFILE.openChat} />
                 </Link>
               </article>
             );

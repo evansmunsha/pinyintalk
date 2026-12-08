@@ -5,7 +5,6 @@ import { useRef, useState } from "react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
-import { ReportMistake } from "@/components/ReportMistake";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import type { TurnDTO } from "@/components/Thread";
 import { useMeiVoice, type Part } from "@/lib/useMeiVoice";
@@ -129,15 +128,17 @@ export function MeiChat({
             <div key={i} className="ml-auto max-w-[85%] wrap-break-word rounded-2xl bg-teal-100 px-4 py-3 text-lg text-stone-900"><Pinyin text={m.text} /></div>
           ) : (
             <div key={i} className="max-w-[90%] space-y-2 rounded-2xl bg-white p-4 shadow-sm">
-              <p className="wrap-break-word text-2xl font-semibold"><Pinyin text={m.reply?.pinyin ?? ""} reportable={false} /></p>
+              <p className="wrap-break-word text-2xl font-semibold">
+                <Pinyin
+                  text={m.reply?.pinyin ?? ""}
+                  reportText={[
+                    m.reply?.pinyin,
+                    m.reply?.english,
+                    m.reply?.note,
+                  ].filter(Boolean).join("\n")}
+                />
+              </p>
               <p className="text-sm text-stone-600">{m.reply?.english}</p>
-              <ReportMistake exactText={[
-                m.reply?.pinyin,
-                m.reply?.english,
-                m.reply?.note,
-                m.reply?.newPhrase?.pinyin,
-                m.reply?.newPhrase?.meaning,
-              ].filter(Boolean).join("\n")} />
               {m.reply && (
                 <p id={`mei-help-${i}`} hidden={!m.help} className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900" role="status">
                   {m.reply.note || "Read the pinyin aloud; the English line explains Mei's Mandarin reply."}
@@ -146,7 +147,12 @@ export function MeiChat({
               {m.reply?.newPhrase && (
                 <div className="rounded-lg bg-teal-50 p-2">
                   <p className="text-sm text-teal-800"><Bi label={T.newPhrase} align="start" /></p>
-                  <p className="text-lg font-semibold"><Pinyin text={m.reply.newPhrase.pinyin} reportable={false} /></p>
+                  <p className="text-lg font-semibold">
+                    <Pinyin
+                      text={m.reply.newPhrase.pinyin}
+                      reportText={`${m.reply.newPhrase.pinyin}\n${m.reply.newPhrase.meaning}`}
+                    />
+                  </p>
                   <p className="text-sm text-stone-600">{m.reply.newPhrase.meaning}</p>
                 </div>
               )}

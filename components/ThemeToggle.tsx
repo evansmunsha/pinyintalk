@@ -65,7 +65,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       className="flex min-h-11 items-center justify-center gap-2 px-3"
     >
-      <Bi label={PROFILE.darkMode} reportable={false} />
+      <Bi label={PROFILE.darkMode} />
       <span className="flex shrink-0 items-center gap-2" aria-hidden="true">
         <span className="min-w-8 text-right text-xs font-bold">{theme === "dark" ? "ON" : "OFF"}</span>
         <span className="pt-switch-track" data-state={theme === "dark" ? "on" : "off"}>

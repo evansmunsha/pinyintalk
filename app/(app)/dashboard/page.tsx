@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Bi } from "@/components/Bi";
-import { ReportMistake } from "@/components/ReportMistake";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -19,32 +18,28 @@ export default async function DashboardPage() {
   return (
     <div className="pt-dashboard-page">
       <div className="pt-dashboard-title-row">
-        <h1 className="pt-dashboard-title"><Bi label={greeting} align="start" reportable={false} /></h1>
-        <ReportMistake exactText={`${greeting.py}\n${greeting.en}`} compact />
+        <h1 className="pt-dashboard-title"><Bi label={greeting} align="start" /></h1>
       </div>
       {total === 0 ? (
         <section className="card pt-dashboard-summary pt-dashboard-empty">
-          <Bi label={T.emptyPhrases} reportable={false} />
+          <Bi label={T.emptyPhrases} />
           <Link href="/onboarding" className="button primary">
-            <Bi label={T.tapAddFirst} reportable={false} />
+            <Bi label={T.tapAddFirst} />
           </Link>
         </section>
       ) : (
         <section className="card pt-dashboard-summary">
           <div className="pt-dashboard-due">
             <strong>{due}</strong>
-            <Bi label={dueToday(due)} reportable={false} />
-            <ReportMistake exactText={`${dueToday(due).py}\n${dueToday(due).en}`} compact />
+            <Bi label={dueToday(due)} />
           </div>
           <div className="pt-dashboard-rule" />
           <div className="pt-dashboard-actions">
             <div className="pt-dashboard-action">
-              <Link href="/review" className="button primary"><Bi label={T.startReview} reportable={false} /></Link>
-              <ReportMistake exactText={`${T.startReview.py}\n${T.startReview.en}`} compact />
+              <Link href="/review" className="button primary"><Bi label={T.startReview} /></Link>
             </div>
             <div className="pt-dashboard-action">
-              <Link href="/phrases" className="button"><Bi label={T.myPhrases} reportable={false} /></Link>
-              <ReportMistake exactText={`${T.myPhrases.py}\n${T.myPhrases.en}`} compact />
+              <Link href="/phrases" className="button"><Bi label={T.myPhrases} /></Link>
             </div>
           </div>
         </section>

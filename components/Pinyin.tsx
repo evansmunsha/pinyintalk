@@ -53,18 +53,15 @@ export function Pinyin({
   return (
     <span className={`align-middle font-bold text-[1.08em] ${className}`}>
       <span>
-        {reportTarget
-          ? text.split(/(\s+)/).map((word, index) => word.trim()
-            ? (
-              <span key={index} className="inline-flex items-center gap-0.5">
-                <span>{renderToneText(word)}</span>
-                <ReportMistake exactText={word} target={reportTarget} compact />
-              </span>
-            )
-            : <span key={index}>{word}</span>)
-          : renderToneText(text)}
+        {renderToneText(text)}
       </span>
-      {reportable && !reportTarget && text.trim() ? <ReportMistake exactText={reportText ?? text} compact /> : null}
+      {reportable && text.trim() ? (
+        <ReportMistake
+          exactText={reportText ?? text}
+          target={reportTarget}
+          compact
+        />
+      ) : null}
     </span>
   );
 }

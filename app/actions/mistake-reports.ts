@@ -51,7 +51,17 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
       : response?.teacherId
         ? { ownerId: response.teacherId, texts: [response.examplePinyin ?? response.text, response.text] }
         : null;
-    if (!post || !post.texts.some((value) => value?.includes(parsed.data.exactText))) {
+    const reportedLines = parsed.data.exactText
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (
+      !post ||
+      reportedLines.length === 0 ||
+      !reportedLines.every((line) =>
+        post.texts.some((value) => value?.includes(line))
+      )
+    ) {
       return { ok: false, error: { py: "wénzì yǐjīng gēnggǎi huò wúxiào.", en: "That text is no longer available to report." } };
     }
     targetOwnerId = post.ownerId;

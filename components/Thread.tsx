@@ -3,7 +3,6 @@
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
-import { ReportMistake } from "@/components/ReportMistake";
 import { ToneFeedback } from "@/components/ToneFeedback";
 import type { ToneFeedback as ToneFeedbackData } from "@/lib/tone-analysis";
 import { T } from "@/lib/ui-text";
@@ -44,7 +43,7 @@ export function Thread({ turns, onDeleteTurn }: { turns: TurnDTO[]; onDeleteTurn
             ) : (
               <p className="text-sm text-teal-700"><Bi label={T.you} align="start" /></p>
             )}
-            {t.heardPinyin && <p className="break-words text-xl font-semibold"><Pinyin text={t.heardPinyin} /></p>}
+            {t.heardPinyin && <p className="break-words text-xl font-semibold"><Pinyin text={t.heardPinyin} reportText={t.heardEnglish ? `${t.heardPinyin}\n${t.heardEnglish}` : t.heardPinyin} /></p>}
             {t.heardEnglish && <p className="break-words text-sm text-stone-600">{t.heardEnglish}</p>}
             {t.toneFeedback && <ToneFeedback feedback={t.toneFeedback} />}
             <div className="text-right"><Time iso={t.createdAt} /></div>
@@ -52,9 +51,10 @@ export function Thread({ turns, onDeleteTurn }: { turns: TurnDTO[]; onDeleteTurn
 
           <div className="w-[90%] max-w-sm space-y-2 rounded-2xl bg-white p-3 shadow-sm">
             <p className="text-sm text-teal-700"><Bi label={T.mei} align="start" /></p>
-            <p className="break-words text-2xl font-semibold"><Pinyin text={t.replyPinyin} reportable={false} /></p>
+            <p className="break-words text-2xl font-semibold">
+              <Pinyin text={t.replyPinyin} reportText={`${t.replyPinyin}\n${t.replyEnglish}`} />
+            </p>
             <p className="break-words text-sm text-stone-600">{t.replyEnglish}</p>
-            <ReportMistake exactText={`${t.replyPinyin}\n${t.replyEnglish}`} />
             {(t.hasZh || t.hasEn) && (
               <AudioClip
                 src={t.hasZh ? clipUrl(t.id, "zh") : t.hasEn ? clipUrl(t.id, "en") : null}

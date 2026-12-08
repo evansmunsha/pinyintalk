@@ -75,7 +75,7 @@ export default async function MessagesPage() {
             <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last} /></p>
           </div>
           <Link href={`/community/messages/${t.id}`} className="flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-4">
-            <Bi label={T.message} reportable={false} />
+            <Bi label={T.message} />
           </Link>
         </article>
       ))}

@@ -2,7 +2,7 @@ import { Pair } from "@/components/pair";
 import { Pinyin } from "@/components/Pinyin";
 
 export function V0Pinyin({ py }: { py: string }) {
-  return <Pinyin text={py} reportable={false} />;
+  return <Pinyin text={py} />;
 }
 
 export function V0Pair({ py, en }: { py: string; en: string }) {

@@ -65,10 +65,10 @@ export function PrivateChatInviteButton({
           />
           <div className="flex gap-2">
             <button type="button" disabled={pending} onClick={() => setComposing(false)} className="min-h-11 flex-1 rounded-xl border border-stone-300 disabled:opacity-60">
-              <Bi label={{ py: "qǔxiāo", en: "Cancel" }} reportable={false} />
+              <Bi label={{ py: "qǔxiāo", en: "Cancel" }} />
             </button>
             <button type="submit" disabled={pending || !message.trim()} className="min-h-11 flex-1 rounded-xl bg-teal-700 text-white disabled:opacity-60">
-              <Bi label={{ py: pending ? "zhèngzài fāsòng" : "fāsòng yāoqǐng", en: pending ? "Sending…" : "Send invite" }} reportable={false} />
+              <Bi label={{ py: pending ? "zhèngzài fāsòng" : "fāsòng yāoqǐng", en: pending ? "Sending…" : "Send invite" }} />
             </button>
           </div>
         </form>
