@@ -248,8 +248,8 @@
 
   .hero {
     grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 32px 0 34px;
+    gap: 16px;
+    padding: 24px 0;
   }
 
   .features,
@@ -262,12 +262,28 @@
   }
 
   .landingSection {
-    padding: 28px 0;
+    padding: 22px 0;
   }
 
   .closing {
     align-items: flex-start;
     flex-direction: column;
+    gap: 12px;
+  }
+
+  .landing .card {
+    padding: 12px;
+  }
+
+  .hero > .actions,
+  .hero > div > .actions:not(.previewModes) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .hero > div > .actions:not(.previewModes) > .button,
+  .closing > .button {
+    width: 100%;
   }
 }
 
