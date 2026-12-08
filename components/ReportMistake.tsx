@@ -2,13 +2,17 @@
 
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { useId, useState, useTransition, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useId, useState, useTransition, type KeyboardEvent, type MouseEvent } from "react";
 import { Flag, X } from "lucide-react";
 import { submitMistakeReport } from "@/app/actions/mistake-reports";
 import { Pair } from "@/components/pair";
 import { ToneTextInput } from "@/components/ToneTextInput";
 
 const REPORT_LABEL = "Bàogào cuòwù";
+const SUBMISSION_ERROR = {
+  py: "bàogào wèi néng bǎocún.",
+  en: "Your report could not be saved. Please try again.",
+};
 
 export function ReportMistake({
   exactText,
@@ -21,9 +25,9 @@ export function ReportMistake({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [reported, setReported] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState<{ py: string; en: string } | null>(null);
+  const [toast, setToast] = useState<{ type: "success" | "error"; py: string; en: string } | null>(null);
   const [pending, start] = useTransition();
   const fieldId = useId();
   const flaggedText = exactText.slice(0, 1000);
@@ -31,10 +35,17 @@ export function ReportMistake({
   const flaggedPinyin = flaggedLines[0] ?? "";
   const flaggedEnglish = flaggedLines.slice(1).join("\n");
 
+  useEffect(() => {
+    if (!toast) return;
+    const timeout = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
+
   function showForm(event: MouseEvent<HTMLSpanElement>) {
     event.preventDefault();
     event.stopPropagation();
     setError(null);
+    setToast(null);
     setOpen(true);
   }
 
@@ -43,25 +54,41 @@ export function ReportMistake({
       event.preventDefault();
       event.stopPropagation();
       setError(null);
+      setToast(null);
       setOpen(true);
     }
+  }
+
+  function showSubmissionError(message = SUBMISSION_ERROR) {
+    setError(message);
+    setToast({ type: "error", ...message });
   }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     start(async () => {
-      const result = await submitMistakeReport({
-        exactText: flaggedText,
-        page: pathname || "/",
-        note,
-        targetType: target?.type ?? "app_label",
-        targetId: target?.targetId ?? exactText,
-      });
-      if (result.ok) {
-        setOpen(false);
-        setReported(true);
-      } else {
-        setError(result.error);
+      try {
+        const result = await submitMistakeReport({
+          exactText: flaggedText,
+          page: pathname || "/",
+          note,
+          targetType: target?.type ?? "app_label",
+          targetId: target?.targetId ?? exactText,
+        });
+        if (result.ok) {
+          setOpen(false);
+          setError(null);
+          setToast({
+            type: "success",
+            py: "xièxie nǐ de fǎnkuì.",
+            en: "Thank you for helping us improve.",
+          });
+        } else {
+          showSubmissionError(result.error);
+        }
+      } catch (error) {
+        console.error("[mistake-report] submission request failed:", error);
+        showSubmissionError();
       }
     });
   }
@@ -79,10 +106,15 @@ export function ReportMistake({
       >
         <Flag aria-hidden="true" className={compact ? "h-3 w-3" : "h-4 w-4"} />
       </span>
-      {reported && (
-        <span role="status" className="mt-1 flex flex-col text-xs text-emerald-800">
-          <Pair py="xièxie nǐ de fǎnkuì." en="Thank you for helping us improve." reportable={false} />
-        </span>
+      {toast && createPortal(
+        <div
+          role={toast.type === "error" ? "alert" : "status"}
+          aria-live={toast.type === "error" ? "assertive" : "polite"}
+          className={`fixed right-4 top-4 z-[120] max-w-[calc(100vw-32px)] rounded-lg border border-[var(--pt-line)] bg-[var(--pt-panel)] px-4 py-3 text-sm text-[var(--pt-text)] shadow-lg ${toast.type === "error" ? "border-l-4 border-l-[var(--tone-fourth)]" : "border-l-4 border-l-[var(--pt-accent)]"}`}
+        >
+          <Pair py={toast.py} en={toast.en} reportable={false} />
+        </div>,
+        document.body
       )}
       {open && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
@@ -106,7 +138,14 @@ export function ReportMistake({
               </button>
             </div>
 
-            <form onSubmit={submit} className="space-y-4">
+            <form
+              onSubmit={submit}
+              onInvalidCapture={() => showSubmissionError({
+                py: "qǐng jiǎnchá nǐ de bàogào.",
+                en: "Please describe the correction before sending.",
+              })}
+              className="space-y-4"
+            >
               <div className="space-y-2">
                 <div className="text-sm font-medium">
                   <Pair py="nǎ yí duàn wénzì yǒu cuò?" en="Which text was wrong?" reportable={false} />
@@ -130,7 +169,11 @@ export function ReportMistake({
                 <ToneTextInput
                   as="textarea"
                   value={note}
-                  onChange={setNote}
+                  onChange={(value) => {
+                    setNote(value);
+                    setError(null);
+                    setToast(null);
+                  }}
                   defaultOpen={false}
                   inputProps={{
                     id: `${fieldId}-note`,
