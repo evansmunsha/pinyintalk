@@ -1357,7 +1357,7 @@ select {
   .tone-keyboard-tones {
     display: grid;
     grid-template-columns: repeat(auto-fill, 44px);
-    gap: 8px;
+    gap: 6px;
   }
 
   .tone-keyboard-vowels > button,
