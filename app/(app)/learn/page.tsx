@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { T } from "@/lib/ui-text";
 
@@ -7,12 +6,16 @@ import { T } from "@/lib/ui-text";
 export default function LearnPage() {
   const cards = [
     { href: "/learn/lessons", title: T.lessons, help: T.lessonsHelp },
-    { href: "/learn/drills", title: T.drills, help: T.drillsHelp },
+    {
+      href: "/learn/drills",
+      title: T.drills,
+      help: { py: "Tīng yì duàn huà, huídá wèntí", en: T.drillsHelp.en },
+    },
     { href: "/review", title: T.review, help: T.reviewHelp },
     { href: "/phrases", title: T.myPhrases, help: T.phrasesHelp },
   ];
   return (
-    <div className="pt-learn-page">
+    <section className="pt-learn-page" aria-labelledby="learn-title">
       <div className="pt-learn-title-row">
         <h1 id="learn-title"><Bi label={T.learn} align="start" /></h1>
       </div>
@@ -21,10 +24,10 @@ export default function LearnPage() {
           <Link key={card.href} href={card.href} className="pt-learn-card">
             <Bi label={card.title} align="start" />
             <Bi label={card.help} align="start" />
-            <ArrowRight className="pt-learn-arrow" aria-hidden="true" />
+            <span className="pt-learn-arrow" aria-hidden="true">→</span>
           </Link>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
