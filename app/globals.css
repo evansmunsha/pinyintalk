@@ -631,7 +631,6 @@ select {
   border-radius: 0.5rem;
 }
 
-.pt-learn-page,
 .pt-catalog-page {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -639,12 +638,10 @@ select {
   gap: 1rem;
 }
 
-.pt-learn-page > *,
 .pt-catalog-page > * {
   margin-block-start: 0 !important;
 }
 
-.pt-learn-page > .pt-page-title,
 .pt-catalog-page > .pt-page-title,
 .pt-catalog-page > p {
   grid-column: 1 / -1;
@@ -652,9 +649,48 @@ select {
 
 .pt-learn-card,
 .pt-catalog-card {
-  min-height: 8rem;
+  min-height: 8.375rem;
   border: 1px solid var(--pt-line);
   transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.pt-learn-page {
+  max-width: 47.5rem;
+  margin-inline: auto;
+}
+
+.pt-learn-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.pt-learn-title-row h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.pt-learn-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+}
+
+.pt-learn-card {
+  display: flex;
+  min-width: 0;
+  min-height: 8.375rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-color: var(--line);
+  border-radius: 0.625rem;
+  background: var(--card);
+  color: var(--text);
+  text-decoration: none;
 }
 
 .pt-learn-card:hover,
@@ -662,6 +698,25 @@ select {
   border-color: var(--pt-accent-border);
   box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
   transform: translateY(-1px);
+}
+
+.pt-learn-card:focus-visible {
+  outline: 2px solid var(--pt-focus);
+  outline-offset: 3px;
+}
+
+.pt-learn-arrow {
+  width: 1.1rem;
+  height: 1.1rem;
+  align-self: flex-end;
+  margin-top: auto;
+  color: var(--muted);
+}
+
+@media (min-width: 640px) {
+  .pt-learn-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .pt-phrase-grid {
@@ -968,7 +1023,6 @@ select {
     flex: 1;
   }
 
-  .pt-learn-page,
   .pt-catalog-page,
   .pt-phrase-grid,
   .pt-history-page,
@@ -976,7 +1030,6 @@ select {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .pt-learn-page > .pt-page-title,
   .pt-catalog-page > .pt-page-title,
   .pt-catalog-page > p,
   .pt-phrase-grid > .pt-phrase-search-area,
