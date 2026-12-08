@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AudioLines, Bookmark, ChartNoAxesColumnIncreasing } from "lucide-react";
+import { Pair } from "@/components/pair";
 import { getSiteUrl } from "@/lib/site";
 import styles from "./landing.module.css";
 
@@ -22,28 +24,6 @@ export const metadata: Metadata = {
     description: "Learn Mandarin by voice with pinyin, tones, and a patient AI partner.",
   },
 };
-
-const tones: Record<string, "one" | "two" | "three" | "four"> = {
-  ā: "one", ē: "one", ī: "one", ō: "one", ū: "one", ǖ: "one",
-  á: "two", é: "two", í: "two", ó: "two", ú: "two", ǘ: "two",
-  ǎ: "three", ě: "three", ǐ: "three", ǒ: "three", ǔ: "three", ǚ: "three",
-  à: "four", è: "four", ì: "four", ò: "four", ù: "four", ǜ: "four",
-};
-
-function Pair({ py, en }: { py: string; en: string }) {
-  return (
-    <span className={styles.pair}>
-      <span className={styles.pinyin}>
-        {py.split(/(\s+)/).map((syllable, index) => {
-          const tone = [...syllable.toLowerCase()].find((character) => tones[character]);
-          const toneClass = tone ? styles[tones[tone]] : undefined;
-          return <span className={toneClass} key={index}>{syllable}</span>;
-        })}
-      </span>
-      <span className={styles.english}>{en}</span>
-    </span>
-  );
-}
 
 export default function WelcomePage() {
   const structuredData = {
@@ -110,23 +90,17 @@ export default function WelcomePage() {
             <h2>Learn Mandarin by voice</h2>
             <div className={styles.features}>
               <article className={styles.card}>
-                <svg className={styles.featureIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" />
-                </svg>
+                <AudioLines className={styles.featureIcon} aria-hidden="true" />
                 <h3>Speak Chinese naturally</h3>
                 <p>Hear every phrase aloud, listen again, and practise the sounds that matter most: pinyin, tone accuracy, and everyday Mandarin.</p>
               </article>
               <article className={styles.card}>
-                <svg className={styles.featureIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                </svg>
+                <Bookmark className={styles.featureIcon} aria-hidden="true" />
                 <h3>Keep the phrases you already know</h3>
                 <p>Add the words you know, review them on a schedule, and let Mei bring them back when you need them most so you do not forget them.</p>
               </article>
               <article className={styles.card}>
-                <svg className={styles.featureIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 21v-6" /><path d="M12 21V3" /><path d="M19 21V9" />
-                </svg>
+                <ChartNoAxesColumnIncreasing className={styles.featureIcon} aria-hidden="true" />
                 <h3>Follow the tones</h3>
                 <p>Use the tone colours, see each syllable clearly, and practise the four Mandarin tones as part of your daily speaking routine.</p>
               </article>
@@ -151,14 +125,14 @@ export default function WelcomePage() {
         <footer className={styles.landingFooter}>
           <Link className={styles.brand} href="/">Pinyin<span>Talk</span></Link>
           <p className={styles.muted}>Learn Mandarin, one conversation at a time.</p>
-          <div className={styles.footerLinks}>
+          <nav className={styles.footerLinks} aria-label="Information">
             <Link href="/tone-guide"><Pair py="Shēng diào zhǐ nán" en="Tone guide" /></Link>
-            <Link href="/about">About</Link>
-            <Link href="/legal/privacy">Privacy policy</Link>
-            <Link href="/legal/terms">Terms of use</Link>
-            <Link href="/legal/community-rules">Community rules</Link>
-            <Link href="/legal/cookies">Cookie notice</Link>
-          </div>
+            <Link href="/about"><Pair py="Guānyú wǒmen" en="About" /></Link>
+            <Link href="/legal/privacy"><Pair py="Yǐn sī zhèngcè" en="Privacy policy" /></Link>
+            <Link href="/legal/terms"><Pair py="Fúwù tiáokuǎn" en="Terms of use" /></Link>
+            <Link href="/legal/community-rules"><Pair py="Shèqū guīzé" en="Community rules" /></Link>
+            <Link href="/legal/cookies"><Pair py="Qiǎokè biànzhǐ" en="Cookie notice" /></Link>
+          </nav>
         </footer>
       </div>
     </div>

@@ -10,6 +10,11 @@
   --green: #81dfa9;
   --purple: #d8aeff;
   --red: #ffaba3;
+  --tone-first: var(--blue);
+  --tone-second: var(--green);
+  --tone-third: var(--purple);
+  --tone-fourth: var(--red);
+  --tone-neutral: var(--text);
   box-sizing: border-box;
   min-height: 100vh;
   color-scheme: dark;
