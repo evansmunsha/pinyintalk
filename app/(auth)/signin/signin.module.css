@@ -169,3 +169,27 @@
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 760px) {
+  .authWrap {
+    max-width: none;
+    padding: 20px 12px;
+  }
+
+  .authCard {
+    margin-top: 20px;
+  }
+
+  .authCard form button {
+    align-self: stretch;
+    width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .authWrap {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
