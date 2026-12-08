@@ -1353,6 +1353,19 @@ select {
   }
 }
 
+  .tone-keyboard-vowels,
+  .tone-keyboard-tones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 44px);
+    gap: 8px;
+  }
+
+  .tone-keyboard-vowels > button,
+  .tone-keyboard-tones > button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
 .auth-layout {
   min-height: 100vh;
   display: flex;
