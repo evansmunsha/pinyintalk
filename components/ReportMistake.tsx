@@ -3,9 +3,9 @@
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useId, useState, useTransition, type KeyboardEvent, type MouseEvent } from "react";
-import { Flag } from "lucide-react";
+import { Flag, X } from "lucide-react";
 import { submitMistakeReport } from "@/app/actions/mistake-reports";
-import { Pinyin } from "@/components/Pinyin";
+import { Pair } from "@/components/pair";
 import { ToneTextInput } from "@/components/ToneTextInput";
 
 const REPORT_LABEL = "Bàogào cuòwù";
@@ -22,16 +22,18 @@ export function ReportMistake({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [reported, setReported] = useState(false);
-  const [text, setText] = useState(exactText.slice(0, 1000));
   const [note, setNote] = useState("");
   const [error, setError] = useState<{ py: string; en: string } | null>(null);
   const [pending, start] = useTransition();
   const fieldId = useId();
+  const flaggedText = exactText.slice(0, 1000);
+  const flaggedLines = flaggedText.split(/\r?\n/);
+  const flaggedPinyin = flaggedLines[0] ?? "";
+  const flaggedEnglish = flaggedLines.slice(1).join("\n");
 
   function showForm(event: MouseEvent<HTMLSpanElement>) {
     event.preventDefault();
     event.stopPropagation();
-    setText(exactText.slice(0, 1000));
     setError(null);
     setOpen(true);
   }
@@ -40,7 +42,6 @@ export function ReportMistake({
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       event.stopPropagation();
-      setText(exactText.slice(0, 1000));
       setError(null);
       setOpen(true);
     }
@@ -50,7 +51,7 @@ export function ReportMistake({
     event.preventDefault();
     start(async () => {
       const result = await submitMistakeReport({
-        exactText: text,
+        exactText: flaggedText,
         page: pathname || "/",
         note,
         targetType: target?.type ?? "app_label",
@@ -80,54 +81,89 @@ export function ReportMistake({
       </span>
       {reported && (
         <span role="status" className="mt-1 flex flex-col text-xs text-emerald-800">
-          <span><Pinyin text="xièxie nǐ de fǎnkuì." reportable={false} /></span>
-          <span>Thank you for helping us improve.</span>
+          <Pair py="xièxie nǐ de fǎnkuì." en="Thank you for helping us improve." reportable={false} />
         </span>
       )}
       {open && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-3 sm:items-center">
-          <section role="dialog" aria-modal="true" aria-labelledby="mistake-report-title" className="max-h-[90dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <h2 id="mistake-report-title" className="text-lg font-semibold">
-                <span className="block"><Pinyin text="bàogào cuòwù" reportable={false} /></span>
-                <span className="text-sm font-normal text-stone-600">Report a mistake</span>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mistake-report-title"
+            className="max-h-[calc(100dvh-32px)] w-full max-w-[520px] space-y-4 overflow-y-auto rounded-[10px] border border-[var(--pt-line)] bg-[var(--pt-panel)] p-[22px] text-[var(--pt-text)] shadow-xl"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <h2 id="mistake-report-title" className="m-0 text-xl font-semibold">
+                <Pair py="Bàogào cuòwù" en="Report a mistake" reportable={false} />
               </h2>
-              <button type="button" aria-label="Close report form" onClick={() => setOpen(false)} className="min-h-11 min-w-11 rounded-full border border-stone-300 text-xl">×</button>
+              <button
+                type="button"
+                aria-label="Close report form"
+                onClick={() => setOpen(false)}
+                className="flex h-11 w-11 shrink-0 items-center justify-center border-0 bg-transparent text-[var(--pt-muted)] hover:text-[var(--pt-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--pt-focus)]"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
             </div>
-            <form onSubmit={submit} className="space-y-3">
-              <div className="space-y-1">
-                <label htmlFor={`${fieldId}-text`} className="block text-sm font-medium"><Pinyin text="nǎ yí duàn wénzì yǒu cuò?" reportable={false} /> <span className="font-normal text-stone-600">Which text was wrong?</span></label>
-                <ToneTextInput
-                  as="textarea"
-                  value={text}
-                  onChange={setText}
-                  defaultOpen={false}
-                  inputProps={{ id: `${fieldId}-text`, required: true, maxLength: 1000, rows: 3, className: "w-full rounded-xl border border-stone-300 p-3" }}
-                />
+
+            <form onSubmit={submit} className="space-y-4">
+              <div className="space-y-2">
+                <div className="text-sm font-medium">
+                  <Pair py="nǎ yí duàn wénzì yǒu cuò?" en="Which text was wrong?" reportable={false} />
+                </div>
+                <div
+                  role="textbox"
+                  aria-label="Flagged text"
+                  aria-readonly="true"
+                  aria-multiline="true"
+                  tabIndex={0}
+                  className="min-h-[110px] w-full rounded-lg border border-[var(--pt-line)] bg-[var(--pt-page)] p-2.5 text-[var(--pt-text)]"
+                >
+                  <Pair py={flaggedPinyin} en={flaggedEnglish} reportable={false} />
+                </div>
               </div>
-              <div className="space-y-1">
-                <label htmlFor={`${fieldId}-note`} className="block text-sm font-medium"><Pinyin text="qǐng jiǎnduǎn shuōmíng wèntí." reportable={false} /> <span className="font-normal text-stone-600">What is wrong, or what should it say?</span></label>
+
+              <div className="space-y-2">
+                <label htmlFor={`${fieldId}-note`} className="block text-sm font-medium">
+                  <Pair py="qǐng jiǎnduǎn shuōmíng wèntí." en="What is wrong, or what should it say?" reportable={false} />
+                </label>
                 <ToneTextInput
                   as="textarea"
                   value={note}
                   onChange={setNote}
                   defaultOpen={false}
-                  inputProps={{ id: `${fieldId}-note`, required: true, minLength: 3, maxLength: 500, rows: 3, className: "w-full rounded-xl border border-stone-300 p-3" }}
+                  inputProps={{
+                    id: `${fieldId}-note`,
+                    required: true,
+                    minLength: 3,
+                    maxLength: 500,
+                    rows: 4,
+                    className: "block min-h-[110px] w-full resize-y rounded-lg border border-[var(--pt-line)] bg-[var(--pt-page)] p-2.5 text-[var(--pt-text)]",
+                  }}
                 />
               </div>
+
               {error && (
-                <p role="alert" className="text-sm text-red-800">
-                  <span className="block"><Pinyin text={error.py} reportable={false} /></span>
-                  <span>{error.en}</span>
+                <p role="alert" className="text-sm text-[var(--tone-fourth)]">
+                  <Pair py={error.py} en={error.en} reportable={false} />
                 </p>
               )}
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" disabled={pending} onClick={() => setOpen(false)} className="min-h-12 rounded-xl border border-stone-300">
-                  <span className="block text-sm"><Pinyin text="qǔxiāo" reportable={false} /></span><span className="text-xs">Cancel</span>
+
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  type="submit"
+                  disabled={pending}
+                  className="button primary min-h-11"
+                >
+                  <Pair py={pending ? "zhèngzài fāsòng" : "tíjiāo"} en={pending ? "Sending…" : "Submit"} reportable={false} />
                 </button>
-                <button type="submit" disabled={pending} className="min-h-12 rounded-xl bg-teal-700 text-white disabled:opacity-60">
-                  <span className="block text-sm"><Pinyin text={pending ? "zhèngzài fāsòng" : "fāsòng"} reportable={false} /></span>
-                  <span className="text-xs">{pending ? "Sending…" : "Send"}</span>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setOpen(false)}
+                  className="button min-h-11"
+                >
+                  <Pair py="qǔxiāo" en="Cancel" reportable={false} />
                 </button>
               </div>
             </form>
