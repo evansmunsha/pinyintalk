@@ -1523,20 +1523,6 @@ select {
   opacity: 0.6;
 }
 
-.auth-page .v0-tone-keyboard .vowel-keys,
-.auth-page .v0-tone-keyboard .tone-keys {
-  display: flex;
-  flex-wrap: wrap;
-  margin: -4px;
-}
-
-.auth-page .v0-tone-keyboard .vowel-keys button,
-.auth-page .v0-tone-keyboard .tone-keys button {
-  min-width: 52px;
-  margin: 4px;
-  padding: 10px 12px;
-}
-
 .auth-page .v0-tone-keyboard .v0-tone-keyboard-toggle {
   display: flex;
   align-items: center;

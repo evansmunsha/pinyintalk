@@ -38,12 +38,12 @@ export function ToneKeyboard({ open, panelId, onOpenChange, onInsert, onBackspac
         : <Pair py="Shēng diào jiàn pán" en="Tone keyboard"/>}
     </button>
     <section id={panelId} hidden={!open} aria-label="Tone keyboard" className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-3 text-[var(--text)]">
-      <div className="flex flex-wrap vowel-keys">
+      <div className="flex flex-wrap gap-2">
         {(Object.keys(letters) as Vowel[]).map(vowel => <button type="button" key={vowel} aria-pressed={activeVowel === vowel} aria-controls={`${panelId}-tones`} aria-label={`Choose a tone for ${vowel}`} onClick={() => setActiveVowel(activeVowel === vowel ? null : vowel)} className={`button min-w-11 text-lg font-semibold ${activeVowel === vowel ? 'primary' : ''}`}>{vowel}</button>)}
         <button type="button" className="button min-w-11" onClick={onBackspace} aria-label="Backspace"><Delete size={20} aria-hidden="true"/></button>
       </div>
       <div id={`${panelId}-tones`} role="group" aria-label={activeVowel ? `${activeVowel} tone choices` : 'Tone choices'} hidden={!activeVowel}>
-        {activeVowel && <div className="mt-2 flex flex-wrap tone-keys">{letters[activeVowel].map((letter, index) => {
+        {activeVowel && <div className="mt-2 flex flex-wrap gap-2">{letters[activeVowel].map((letter, index) => {
           const tone = (index + 1) as Tone
           return <button type="button" key={letter} aria-label={`${letter}, ${toneNames[index]} tone`} onClick={() => { onInsert(letter); setActiveVowel(null) }} className="button min-w-11 flex-col gap-0 text-lg font-semibold">
             <span style={{ color: toneColors[tone - 1] }}>{letter}</span>
