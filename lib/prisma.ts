@@ -7,7 +7,20 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is not set");
 }
 
-const adapter = new PrismaPg({ connectionString });
+const adapter = new PrismaPg(
+  {
+    connectionString,
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 10_000,
+    keepAlive: true,
+    max: 5,
+  },
+  {
+    onPoolError(error) {
+      console.error("[prisma] PostgreSQL connection pool error:", error);
+    },
+  },
+);
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;

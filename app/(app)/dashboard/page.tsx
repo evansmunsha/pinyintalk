@@ -2,16 +2,33 @@ import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
 import { requireUserId } from "@/lib/session";
 import { T, dueToday, hello } from "@/lib/ui-text";
+
+async function getPhraseCounts(userId: string) {
+  const countPhrases = () => Promise.all([
+    prisma.phrase.count({ where: { userId, nextReviewAt: { lte: new Date() } } }),
+    prisma.phrase.count({ where: { userId } }),
+  ]);
+
+  try {
+    return await countPhrases();
+  } catch (error) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P1017") {
+      throw error;
+    }
+
+    console.warn("[dashboard] Database closed a connection; retrying the read once.");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return countPhrases();
+  }
+}
 
 export default async function DashboardPage() {
   const userId = await requireUserId();
   const session = await auth();
-  const [due, total] = await Promise.all([
-    prisma.phrase.count({ where: { userId, nextReviewAt: { lte: new Date() } } }),
-    prisma.phrase.count({ where: { userId } }),
-  ]);
+  const [due, total] = await getPhraseCounts(userId);
   const name = session?.user?.name?.split(" ")[0] ?? "friend";
   const greeting = hello(name);
 
