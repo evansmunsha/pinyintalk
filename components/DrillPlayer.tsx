@@ -62,7 +62,7 @@ export function DrillPlayer({
       {questions.map((q, qi) => (
         <section key={q.id} className="space-y-2 rounded-2xl bg-white p-4 shadow-sm">
           <p className="text-teal-700"><Bi label={{ py: `${T.question.py} ${qi + 1}`, en: `${T.question.en} ${qi + 1}` }} align="start" /></p>
-          <p className="text-lg"><Pair py={q.textPinyin} en={q.text} align="start" /></p>
+          <p className="text-lg"><Pair py={q.textPinyin} en={q.text} align="start" className="pair--small" /></p>
           {q.options.map((o, oi) => {
             const r = result?.results[qi];
             const chosen = answers[qi] === oi;
@@ -79,7 +79,7 @@ export function DrillPlayer({
               <button key={o} disabled={!!result} onClick={() => setAnswers((a) => a.map((x, i) => (i === qi ? oi : x)))}
                 className={`min-h-12 w-full rounded-xl border-2 px-4 text-left ${style}`}>
                 {q.optionPinyin[oi]
-                  ? <Pair py={q.optionPinyin[oi]} en={o} align="start" />
+                  ? <Pair py={q.optionPinyin[oi]} en={o} align="start" className="pair--small" />
                   : <PinyinText text={o} />}
               </button>
             );
@@ -93,7 +93,7 @@ export function DrillPlayer({
         <div className="space-y-2 rounded-2xl bg-teal-50 p-4">
           <p className="text-xl text-teal-900"><Bi label={drillScore(result.score, result.total)} align="start" /></p>
           <p className="text-sm text-teal-800"><Bi label={T.transcript} align="start" /></p>
-          <p className="break-words text-sm"><Pair py={result.transcriptPinyin} en={result.transcriptEnglish} align="start" /></p>
+          <p className="break-words text-sm"><Pair py={result.transcriptPinyin} en={result.transcriptEnglish} align="start" className="pair--small" /></p>
         </div>
       ) : (
         <button onClick={submit} disabled={!allAnswered || pending} className="min-h-12 w-full rounded-xl bg-teal-600 text-lg text-white disabled:opacity-50">

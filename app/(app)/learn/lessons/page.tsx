@@ -63,6 +63,7 @@ export default async function LessonsPage() {
                     en: lesson.description,
                   }}
                   align="start"
+                  className="pair--small"
                 />
               </span>
               <span className="pt-lesson-action">

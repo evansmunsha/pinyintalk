@@ -140,6 +140,14 @@ button:disabled {
   line-height: 1.3;
 }
 
+.pair--small .pinyin {
+  font-size: 12px;
+}
+
+.pair--small .pinyin > span {
+  font-size: inherit;
+}
+
 .pair-pinyin-row {
   display: flex;
   flex-wrap: wrap;

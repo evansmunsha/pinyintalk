@@ -41,6 +41,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
             en: lesson.description,
           }}
           align="start"
+          className="pair--small"
         />
       </div>
 
@@ -61,6 +62,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
                     en: objective,
                   }}
                   align="start"
+                  className="pair--small"
                 />
               </li>
             ))}
