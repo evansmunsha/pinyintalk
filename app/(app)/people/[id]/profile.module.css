@@ -1,16 +1,16 @@
 .profilePage {
-  --pt-card: #fafbfc;
-  --pt-button: #f1f3f4;
-  --pt-line: #c8d0d6;
-  --pt-text: #243039;
-  --pt-muted: #58666e;
-  --pt-accent: #236b48;
+  --pt-card: var(--card);
+  --pt-button: var(--raised);
+  --pt-line: var(--line);
+  --pt-text: var(--text);
+  --pt-muted: var(--muted);
+  --pt-accent: var(--green);
   --pt-action-text: #fff;
-  --tone-first: #1e61a4;
-  --tone-second: #236b48;
-  --tone-third: #7546a0;
-  --tone-fourth: #ae4444;
-  --tone-neutral: #58666e;
+  --tone-first: var(--blue);
+  --tone-second: var(--green);
+  --tone-third: var(--purple);
+  --tone-fourth: var(--red);
+  --tone-neutral: var(--text);
   width: 100%;
   max-width: 1040px;
   margin-inline: auto;
@@ -18,34 +18,12 @@
 }
 
 :root[data-theme="dark"] .profilePage {
-  --pt-card: #1d2731;
-  --pt-button: #25323b;
-  --pt-line: #3b4b56;
-  --pt-text: #f2f5f5;
-  --pt-muted: #b7c3c7;
-  --pt-accent: #81dfa9;
   --pt-action-text: #11161c;
-  --tone-first: #8bc3ff;
-  --tone-second: #81dfa9;
-  --tone-third: #d8aeff;
-  --tone-fourth: #ffaba3;
-  --tone-neutral: #b7c3c7;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .profilePage {
-    --pt-card: #1d2731;
-    --pt-button: #25323b;
-    --pt-line: #3b4b56;
-    --pt-text: #f2f5f5;
-    --pt-muted: #b7c3c7;
-    --pt-accent: #81dfa9;
     --pt-action-text: #11161c;
-    --tone-first: #8bc3ff;
-    --tone-second: #81dfa9;
-    --tone-third: #d8aeff;
-    --tone-fourth: #ffaba3;
-    --tone-neutral: #b7c3c7;
   }
 }
 
@@ -97,7 +75,7 @@
   min-width: 0;
   padding: 14px;
   border: 1px solid var(--pt-line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--pt-card);
   color: var(--pt-text);
 }
@@ -121,6 +99,12 @@
   font-size: 25px;
   font-weight: 700;
   line-height: 1.2;
+}
+
+.profilePinyin {
+  margin-top: 4px;
+  color: var(--pt-muted);
+  font-size: 14px;
 }
 
 .badges {
@@ -221,7 +205,7 @@
 
 .profileActions :global([role="alert"]) {
   overflow-wrap: anywhere;
-  color: #ae4444;
+  color: var(--red);
   font-size: 12px;
 }
 
@@ -311,6 +295,39 @@
   overflow-wrap: anywhere;
   color: var(--pt-text);
   text-align: right;
+}
+
+.aboutText {
+  border-top: 1px solid var(--pt-line);
+  padding-top: 11px;
+  color: var(--pt-muted);
+  font-size: 13px;
+}
+
+.aboutText p {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.lessonLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--pt-line);
+  padding-top: 11px;
+  font-size: 13px;
+}
+
+.lessonLinks a {
+  overflow-wrap: anywhere;
+  color: var(--pt-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.invalidLessonLink {
+  overflow-wrap: anywhere;
+  color: var(--pt-muted);
 }
 
 .tabsSection {

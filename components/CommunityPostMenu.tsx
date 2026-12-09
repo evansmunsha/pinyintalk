@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { EllipsisVertical } from "lucide-react";
 import {
   deletePublicProfileContentAction,
   updatePublicProfileContentAction,
@@ -88,11 +89,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
           setMessage("");
         }}
       >
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor">
-          <circle cx="8" cy="3" r="1.25" />
-          <circle cx="8" cy="8" r="1.25" />
-          <circle cx="8" cy="13" r="1.25" />
-        </svg>
+        <EllipsisVertical size={16} aria-hidden="true" />
       </button>
       {open && (
         <div className={styles.postMenuPanel}>

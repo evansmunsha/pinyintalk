@@ -5,6 +5,8 @@ import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowButton } from "@/components/FollowButton";
 import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
+import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { PublicProfileTabs } from "@/components/PublicProfileTabs";
 import { UserAvatar } from "@/components/UserAvatar";
 import { UserProfileLink } from "@/components/UserProfileLink";
@@ -45,6 +47,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       name: true,
       profileImageUrl: true,
       createdAt: true,
+      pinyinName: true,
+      bio: true,
+      spokenLanguages: true,
+      taughtLanguages: true,
+      lessonLinks: true,
       proficiencyLevel: true,
       role: true,
       nativeSpeaker: true,
@@ -170,6 +177,9 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     ...voiceResponses.map(formatVoiceResponse),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
   const level = PROFILE_LEVELS[profile.proficiencyLevel];
+  const lessonLinks = profile.lessonLinks
+    .map(normalizeProfileLink)
+    .filter((link) => link.value.length > 0);
 
   return (
     <div className={styles.profilePage}>
@@ -181,6 +191,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           <section className={`${styles.card} ${styles.identityCard}`}>
             <UserAvatar name={profile.name} imageUrl={profile.profileImageUrl} size={94} />
             <h1 className={styles.profileName}>{profile.name}</h1>
+            {profile.pinyinName?.trim() && (
+              <span className={styles.profilePinyin}>
+                <Pinyin text={profile.pinyinName} reportable={false} />
+              </span>
+            )}
             <div className={styles.badges}>
               <CommunityRoleBadge role={profile.role} nativeSpeaker={profile.nativeSpeaker} />
             </div>
@@ -227,6 +242,12 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <div className={styles.aboutRow}>
               <Bi label={{ py: "Xuéxí Zhōngwén", en: "Learning Mandarin" }} align="start" />
             </div>
+            {profile.bio?.trim() && (
+              <div className={styles.aboutText}>
+                <Bi label={{ py: "Gèrén jièshào", en: "About me" }} align="start" reportable={false} />
+                <p><PinyinText text={profile.bio} /></p>
+              </div>
+            )}
             <div className={styles.aboutRow}>
               <Bi label={PROFILE.memberSince} align="start" />
               <time dateTime={profile.createdAt.toISOString()} className="text-right">
@@ -239,10 +260,43 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 <Bi label={{ py: "Shì", en: "Yes" }} align="end" />
               </div>
             )}
+            {profile.spokenLanguages.length > 0 && (
+              <div className={styles.aboutRow}>
+                <Bi label={{ py: "Shuō de yǔyán", en: "Languages spoken" }} align="start" />
+                <span><PinyinText text={profile.spokenLanguages.join(", ")} /></span>
+              </div>
+            )}
+            {profile.taughtLanguages.length > 0 && (
+              <div className={styles.aboutRow}>
+                <Bi label={{ py: "Jiāo de yǔyán", en: "Languages taught" }} align="start" />
+                <span><PinyinText text={profile.taughtLanguages.join(", ")} /></span>
+              </div>
+            )}
             {profile._count.phrases > 0 && (
               <div className={styles.aboutRow}>
                 <Bi label={PROFILE.learnedPhrases} align="start" />
                 <span>{profile._count.phrases}</span>
+              </div>
+            )}
+            {lessonLinks.length > 0 && (
+              <div className={styles.lessonLinks}>
+                <Bi label={{ py: "Kèchéng liànjiē", en: "Lesson links" }} align="start" />
+                {lessonLinks.map((link, index) => (
+                  link.href ? (
+                    <a
+                      key={`${link.value}-${index}`}
+                      href={link.href}
+                      target={link.external ? "_blank" : undefined}
+                      rel={link.external ? "noopener noreferrer" : undefined}
+                    >
+                      <PinyinText text={link.value} />
+                    </a>
+                  ) : (
+                    <span key={`${link.value}-${index}`} className={styles.invalidLessonLink} title="This saved lesson link is not a valid web address.">
+                      <PinyinText text={link.value} />
+                    </span>
+                  )
+                ))}
               </div>
             )}
           </section>
@@ -266,6 +320,22 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       </div>
     </div>
   );
+}
+
+function normalizeProfileLink(value: string) {
+  const trimmed = value.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return { value: trimmed, href: trimmed, external: false };
+  }
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return { value: trimmed, href: url.toString(), external: true };
+    }
+  } catch {
+    // Keep an invalid saved value visible as text instead of making it clickable.
+  }
+  return { value: trimmed, href: null, external: false };
 }
 
 function ConnectionStat({

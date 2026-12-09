@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { FileText, Mic, Users } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { PinyinText } from "@/components/PinyinText";
@@ -95,14 +96,14 @@ export function PublicProfileTabs({
             <div className={styles.postList}>
               {posts.map((post) => <PostCard key={post.id} post={post} owner={owner} />)}
             </div>
-          ) : <EmptyState label={PROFILE.noPosts} icon="▤" />
+          ) : <EmptyState label={PROFILE.noPosts} icon={<FileText size={22} aria-hidden="true" />} />
         )}
         {activeTab === "voice" && (
           voicePosts.length ? (
             <div className={styles.postList}>
               {voicePosts.map((post) => <PostCard key={post.id} post={post} voice owner={owner} />)}
             </div>
-          ) : <EmptyState label={PROFILE.noVoice} icon="♪" />
+          ) : <EmptyState label={PROFILE.noVoice} icon={<Mic size={22} aria-hidden="true" />} />
         )}
         {activeTab === "groups" && (
           groups.length ? (
@@ -120,7 +121,7 @@ export function PublicProfileTabs({
                 </article>
               ))}
             </div>
-          ) : <EmptyState label={PROFILE.noGroups} icon="◌" />
+          ) : <EmptyState label={PROFILE.noGroups} icon={<Users size={22} aria-hidden="true" />} />
         )}
       </div>
     </section>
@@ -176,10 +177,10 @@ function PostCard({ post, voice = false, owner }: { post: PublicPost; voice?: bo
   );
 }
 
-function EmptyState({ label, icon }: { label: { py: string; en: string }; icon: string }) {
+function EmptyState({ label, icon }: { label: { py: string; en: string }; icon: ReactNode }) {
   return (
     <div className={styles.emptyState}>
-      <span className={styles.emptyIcon} aria-hidden="true">{icon}</span>
+      <span className={styles.emptyIcon}>{icon}</span>
       <Bi label={label} />
     </div>
   );
