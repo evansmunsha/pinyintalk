@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Volume2 } from "lucide-react";
 import { addLessonPhrasesAction } from "@/app/actions/learn";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { HintCards } from "@/components/HintCards";
@@ -25,25 +26,41 @@ export function LessonVocab({ lessonId, vocabulary }: { lessonId: string; vocabu
   }
 
   return (
-    <div className="space-y-3">
-      {vocabulary.map((v) => (
-        <article key={v.pinyin} className="rounded-2xl bg-white p-4 shadow-sm">
-          <div className="flex items-start gap-3">
-            <PlayButton text={v.speech} label={`Play ${v.pinyin}`} />
-            <div className="min-w-0 flex-1">
-              <p className="break-words text-xl font-semibold">
-                <Pinyin text={v.pinyin} reportText={`${v.pinyin}\n${v.meaning}`} />
-              </p>
-              <p className="text-sm text-stone-600">{v.meaning}</p>
+    <section className="pt-detail-section" aria-labelledby="vocabulary-title">
+      <div className="pt-detail-heading pt-detail-heading-wrap">
+        <h2 id="vocabulary-title"><Bi label={T.vocabulary} align="start" /></h2>
+        <button
+          type="button"
+          onClick={addAll}
+          disabled={pending || !!done}
+          className="button primary pt-vocabulary-add-all"
+        >
+          <Bi label={done ?? T.addAllPhrases} />
+        </button>
+      </div>
+      <div className="pt-vocabulary-list">
+        {vocabulary.map((v) => (
+          <article key={v.pinyin} className="pt-vocabulary-row">
+            <div className="pt-vocabulary-main">
+              <PlayButton
+                className="pt-vocabulary-play"
+                text={v.speech}
+                label={`Play ${v.pinyin}`}
+              >
+                <Volume2 size={18} aria-hidden="true" />
+              </PlayButton>
+              <div className="pt-vocabulary-copy">
+                <p className="pt-vocabulary-pinyin">
+                  <Pinyin text={v.pinyin} reportText={`${v.pinyin}\n${v.meaning}`} />
+                </p>
+                <p className="pt-vocabulary-meaning">{v.meaning}</p>
+                <HintCards pinyin={v.pinyin} />
+              </div>
             </div>
-          </div>
-          <HintCards pinyin={v.pinyin} />
-        </article>
-      ))}
+          </article>
+        ))}
+      </div>
       <ErrorBox message={error} />
-      <button onClick={addAll} disabled={pending || !!done} className="min-h-12 w-full rounded-xl bg-teal-600 text-lg text-white disabled:opacity-70">
-        <Bi label={done ?? T.addAllPhrases} />
-      </button>
-    </div>
+    </section>
   );
 }

@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
 import { LessonVocab } from "@/components/LessonVocab";
 import type { Vocab } from "@/lib/data/lessons";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
-import { T } from "@/lib/ui-text";
+import { PROFILE_LEVELS, T } from "@/lib/ui-text";
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUserId();
@@ -16,31 +17,93 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   });
   if (!lesson) notFound();
 
+  const level = PROFILE_LEVELS[lesson.level] ?? {
+    py: "Shuǐpíng",
+    en: lesson.level,
+  };
+
   return (
-    <div className="pt-lesson-page space-y-5">
-      <Link href="/learn/lessons" className="flex min-h-11 items-center text-teal-700">← <Bi label={T.lessons} className="ml-2" /></Link>
-      <h1 className="text-3xl"><Bi label={{ py: lesson.title, en: lesson.titleEnglish ?? "" }} align="start" /></h1>
-      <p className="text-stone-700">{lesson.description}</p>
+    <article className="pt-lesson-page pt-lesson-detail" aria-labelledby="lesson-title">
+      <Link href="/learn/lessons" className="pt-lessons-back">
+        <ArrowLeft size={16} aria-hidden="true" />
+        <Bi label={{ py: "Fǎnhuí kèchéng", en: "Back to lessons" }} />
+      </Link>
+
+      <h1 id="lesson-title" className="pt-lesson-detail-title">
+        <Bi label={{ py: lesson.title, en: lesson.titleEnglish ?? "" }} align="start" />
+      </h1>
+
+      <div className="pt-detail-summary">
+        <span className="pt-lesson-level"><Bi label={level} /></span>
+        <Bi
+          label={{
+            py: lesson.descriptionPinyin ?? "",
+            en: lesson.description,
+          }}
+          align="start"
+        />
+      </div>
+
       {lesson.objectives.length > 0 && (
-        <section className="rounded-2xl bg-teal-50 p-4">
-          <p className="text-teal-800"><Bi label={T.objectives} align="start" /></p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-stone-700">
-            {lesson.objectives.map((o) => <li key={o}>{o}</li>)}
+        <section className="pt-detail-section" aria-labelledby="objectives-title">
+          <div className="pt-detail-heading">
+            <h2 id="objectives-title">
+              <Bi label={{ py: "Xuéxí mùbiāo", en: "What you will learn" }} align="start" />
+            </h2>
+          </div>
+          <ul className="pt-objectives">
+            {lesson.objectives.map((objective, index) => (
+              <li key={`${lesson.id}-objective-${index}`}>
+                <Check size={18} aria-hidden="true" />
+                <Bi
+                  label={{
+                    py: lesson.objectivesPinyin[index] ?? "",
+                    en: objective,
+                  }}
+                  align="start"
+                />
+              </li>
+            ))}
           </ul>
         </section>
       )}
-      <h2 className="text-xl"><Bi label={T.vocabulary} align="start" /></h2>
-      <LessonVocab lessonId={lesson.id} vocabulary={lesson.vocabulary as unknown as Vocab[]} />
-      {lesson.listeningDrills.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-xl"><Bi label={T.relatedDrills} align="start" /></h2>
-          {lesson.listeningDrills.map((d) => (
-            <Link key={d.id} href={`/learn/drills/${d.id}`} className="block rounded-2xl bg-white p-4 shadow-sm">
-              <Bi label={{ py: d.title, en: d.titleEnglish ?? "" }} align="start" />
-            </Link>
-          ))}
-        </section>
-      )}
-    </div>
+
+      <LessonVocab
+        lessonId={lesson.id}
+        vocabulary={lesson.vocabulary as unknown as Vocab[]}
+      />
+
+      <section className="pt-detail-section" aria-labelledby="drills-title">
+        <div className="pt-detail-heading">
+          <h2 id="drills-title">
+            <Bi label={T.relatedDrills} align="start" />
+          </h2>
+        </div>
+        {lesson.listeningDrills.length > 0 ? (
+          <div className="pt-related-list">
+            {lesson.listeningDrills.map((drill) => (
+              <Link
+                key={drill.id}
+                href={`/learn/drills/${encodeURIComponent(drill.id)}`}
+                className="pt-related-card"
+              >
+                <Bi
+                  label={{
+                    py: drill.title,
+                    en: drill.titleEnglish ?? "",
+                  }}
+                  align="start"
+                />
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="card pt-related-empty">
+            <Bi label={{ py: "Zànshí méiyǒu xiāngguān liànxí", en: "No related drills yet." }} />
+          </div>
+        )}
+      </section>
+    </article>
   );
 }
