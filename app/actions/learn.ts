@@ -48,6 +48,7 @@ export type DrillResult = {
   score: number;
   total: number;
   transcriptPinyin: string;
+  transcriptEnglish: string;
   results: { questionId: string; selected: number; correctAnswer: number; isCorrect: boolean }[];
 };
 
@@ -90,5 +91,14 @@ export async function submitDrillAction(input: unknown): Promise<{ ok: true; res
       isCorrect: r.isCorrect,
     })),
   });
-  return { ok: true, result: { score, total: results.length, transcriptPinyin: drill.transcriptPinyin, results } };
+  return {
+    ok: true,
+    result: {
+      score,
+      total: results.length,
+      transcriptPinyin: drill.transcriptPinyin,
+      transcriptEnglish: drill.transcriptEnglish ?? "",
+      results,
+    },
+  };
 }

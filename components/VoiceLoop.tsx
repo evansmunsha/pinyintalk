@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { useMeiVoice, warmUpCommonClips } from "@/lib/useMeiVoice";
 import { useRecorder } from "@/lib/useRecorder";
 import { T, recording, type Label } from "@/lib/ui-text";
@@ -104,7 +105,7 @@ export function VoiceLoop() {
         <div className="rounded-2xl bg-white p-4 shadow-sm">
           <p className="text-sm text-stone-500"><Bi label={T.youSaid} align="start" /></p>
           <p className="text-2xl font-semibold"><Pinyin text={heard.pinyin} /></p>
-          <p className="text-sm text-stone-600">{heard.english}</p>
+          <p className="text-sm text-stone-600"><PinyinText text={heard.english} /></p>
         </div>
       )}
 
@@ -112,7 +113,7 @@ export function VoiceLoop() {
         <div className="space-y-2 rounded-2xl bg-teal-50 p-4">
           <p className="text-sm text-teal-800"><Bi label={T.meiSaid} align="start" /></p>
           <p className="break-words text-3xl font-semibold text-teal-950"><Pinyin text={said.pinyin} /></p>
-          <p className="text-sm text-stone-700">{said.english}</p>
+          <p className="text-sm text-stone-700"><PinyinText text={said.english} /></p>
           <div className="flex flex-wrap gap-2 pt-1">
             <button onClick={() => voice.play([partsOf(said)[0]])} className="min-h-11 rounded-full border border-teal-300 bg-white px-4">▶ <Bi label={T.replay} className="inline-flex" /></button>
             <button onClick={() => voice.play([partsOf(said)[0]], true)} className="min-h-11 rounded-full border border-teal-300 bg-white px-4">🐢 <Bi label={T.slow} className="inline-flex" /></button>

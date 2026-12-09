@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { sendMessageAction } from "@/app/actions/social";
 import { Bi, ErrorBox } from "@/components/Bi";
-import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { AudioClip } from "@/components/AudioClip";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { UserProfileLink } from "@/components/UserProfileLink";
@@ -64,7 +64,7 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
               <UserProfileLink userId={m.senderId} name={m.senderName} imageUrl={m.senderImageUrl} size={28} nameClassName={m.mine ? "text-white" : "text-stone-700"} />
               <CommunityRoleBadge role={m.senderRole} nativeSpeaker={m.senderNativeSpeaker} />
             </div>
-            <Pinyin text={m.text} />
+            <PinyinText text={m.text} reportable />
             {m.hasVoiceNote && (
               <AudioClip
                 src={`/api/community/messages/${m.id}/audio`}

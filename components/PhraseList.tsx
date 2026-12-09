@@ -5,6 +5,7 @@ import { deletePhraseAction, updatePhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { HintCards } from "@/components/HintCards";
 import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { PlayButton } from "@/components/PlayButton";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { normalizePinyin } from "@/lib/pinyin";
@@ -83,7 +84,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                   <p className="break-words text-xl font-semibold text-stone-900">
                     <Pinyin text={p.pinyin} reportText={`${p.pinyin}\n${p.meaning}`} />
                   </p>
-                  <p className="text-sm text-stone-600">{p.meaning}</p>
+                  <p className="text-sm text-stone-600"><PinyinText text={p.meaning} /></p>
                 </div>
               </div>
               <HintCards pinyin={p.pinyin} />

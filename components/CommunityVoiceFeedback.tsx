@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitCommunityVoiceFeedbackAction } from "@/app/actions/community-feedback";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { PinyinText } from "@/components/PinyinText";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { ToneTextInput } from "@/components/ToneTextInput";
@@ -116,7 +117,7 @@ export function CommunityVoiceFeedback({
                 <CommunityRoleBadge role={vote.user.role} nativeSpeaker={vote.user.nativeSpeaker} />
                 <Bi label={{ py: RATINGS.find((ratingOption) => ratingOption.value === vote.rating)?.py ?? "fǎnkuì", en: RATINGS.find((ratingOption) => ratingOption.value === vote.rating)?.en ?? "Feedback" }} />
               </div>
-              {vote.comment && <p className="mt-1">{vote.comment}</p>}
+              {vote.comment && <p className="mt-1"><PinyinText text={vote.comment} /></p>}
             </li>
           ))}
         </ul>

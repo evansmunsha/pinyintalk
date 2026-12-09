@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import type { TurnDTO } from "@/components/Thread";
 import { useMeiVoice, type Part } from "@/lib/useMeiVoice";
@@ -125,7 +126,7 @@ export function MeiChat({
         )}
         {msgs.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} className="ml-auto max-w-[85%] wrap-break-word rounded-2xl bg-teal-100 px-4 py-3 text-lg text-stone-900"><Pinyin text={m.text} /></div>
+            <div key={i} className="ml-auto max-w-[85%] wrap-break-word rounded-2xl bg-teal-100 px-4 py-3 text-lg text-stone-900"><PinyinText text={m.text} reportable /></div>
           ) : (
             <div key={i} className="max-w-[90%] space-y-2 rounded-2xl bg-white p-4 shadow-sm">
               <p className="wrap-break-word text-2xl font-semibold">
@@ -138,10 +139,10 @@ export function MeiChat({
                   ].filter(Boolean).join("\n")}
                 />
               </p>
-              <p className="text-sm text-stone-600">{m.reply?.english}</p>
+              <p className="text-sm text-stone-600"><PinyinText text={m.reply?.english ?? ""} /></p>
               {m.reply && (
                 <p id={`mei-help-${i}`} hidden={!m.help} className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900" role="status">
-                  {m.reply.note || "Read the pinyin aloud; the English line explains Mei's Mandarin reply."}
+                  <PinyinText text={m.reply.note || "Read the pinyin aloud; the English line explains Mei's Mandarin reply."} />
                 </p>
               )}
               {m.reply?.newPhrase && (
@@ -153,7 +154,7 @@ export function MeiChat({
                       reportText={`${m.reply.newPhrase.pinyin}\n${m.reply.newPhrase.meaning}`}
                     />
                   </p>
-                  <p className="text-sm text-stone-600">{m.reply.newPhrase.meaning}</p>
+                  <p className="text-sm text-stone-600"><PinyinText text={m.reply.newPhrase.meaning} /></p>
                 </div>
               )}
               <div className="flex flex-wrap gap-2">

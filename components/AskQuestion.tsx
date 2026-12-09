@@ -62,7 +62,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
       <div className="space-y-1 rounded-xl bg-teal-50 p-3 text-sm text-teal-950">
         <p className="font-semibold"><Bi label={{ py: "zěnme xiàng dàjiā tíwèn", en: "How to ask the community" }} align="start" /></p>
         <p><Bi label={{ py: "qǐng yòng pīnyīn huò yīngwén xiěxià nǐ xiǎng qǐngjiào de wèntí.", en: "Write in pinyin or English what you want help with." }} align="start" /></p>
-        <p><Bi label={{ py: "xiě shàng nà jù huà hé nǐ de wèntí. Lìzi: “Nǐ hǎo ma? Zhèlǐ de ma shì shénme yìsi?”", en: "Include the phrase and your question. Example: “Ni hao ma? What does ma mean here?”" }} align="start" /></p>
+        <p><Bi label={{ py: "xiě shàng nà jù huà hé nǐ de wèntí. Lìzi: “Nǐ hǎo ma? Zhèlǐ de ma shì shénme yìsi?”", en: "Include the phrase and your question. Example: “Nǐ hǎo ma? What does ma mean here?”" }} align="start" /></p>
         <p><Bi label={{ py: "yě kěyǐ lù yī duàn duǎn yǔyīn. Qǐng bùyào tiánxiě hànzì huò gèrén xìnxī.", en: "You can also record a short voice note. Please do not include Chinese characters or personal information." }} align="start" /></p>
       </div>
       <div className="block">

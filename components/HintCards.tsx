@@ -1,5 +1,6 @@
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { ReportMistake } from "@/components/ReportMistake";
 import { detectHints } from "@/lib/hints";
 import { T } from "@/lib/ui-text";
@@ -17,14 +18,14 @@ export function HintCards({ pinyin }: { pinyin: string }) {
             <span aria-hidden>💡</span>
             <Bi label={{ py: `${T.hint.py}: ${h.titlePinyin}`, en: `${T.hint.en}: ${h.title}` }} align="start" />
           </summary>
-          <p className="mt-1 text-sm">{h.body}</p>
+          <p className="mt-1 text-sm"><PinyinText text={h.body} /></p>
           <ul className="mt-2 space-y-2">
             {h.examples.map((e) => (
               <li key={e.pinyin}>
                 <span className="block text-lg font-semibold">
                   <Pinyin text={e.pinyin} reportText={`${e.pinyin}\n${e.english}`} />
                 </span>
-                <span className="block text-sm text-amber-800">{e.english}</span>
+                <span className="block text-sm text-amber-800"><PinyinText text={e.english} /></span>
               </li>
             ))}
           </ul>

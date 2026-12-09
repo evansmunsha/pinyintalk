@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
+import { PinyinText } from "@/components/PinyinText";
 import { CommunityReportReviewButtons } from "@/components/CommunityReportReviewButtons";
 import { Pinyin } from "@/components/Pinyin";
 import { isMistakeReportAdmin } from "@/lib/admin";
@@ -38,7 +39,7 @@ export default async function CommunityReportsPage() {
             <Pinyin text={report.question?.text ?? report.response?.examplePinyin ?? report.response?.text ?? ""} />
           </p>
           {(report.question?.meaning ?? report.response?.question.meaning) && (
-            <p>{report.question?.meaning ?? report.response?.question.meaning}</p>
+            <p><PinyinText text={report.question?.meaning ?? report.response?.question.meaning ?? ""} /></p>
           )}
           {report.response && (
             <div className="rounded-lg bg-stone-50 p-3">

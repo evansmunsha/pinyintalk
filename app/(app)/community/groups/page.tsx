@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Bi } from "@/components/Bi";
+import { PinyinText } from "@/components/PinyinText";
 import { CommunityGroupForm } from "@/components/CommunityGroupForm";
 import { JoinGroupButton } from "@/components/JoinGroupButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
@@ -31,7 +32,7 @@ export default async function CommunityGroupsPage() {
         <article key={group.id} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
           <Link href={`/community/groups/${group.id}`} className="block">
             <h2 className="text-xl font-semibold">{group.name}</h2>
-            <p className="mt-1 text-stone-700">{group.description}</p>
+            <p className="mt-1 text-stone-700"><PinyinText text={group.description} /></p>
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-stone-500">
             <UserProfileLink userId={group.owner.id} name={group.owner.name} imageUrl={group.owner.profileImageUrl} size={28} />

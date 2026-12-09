@@ -23,7 +23,13 @@ export default async function DrillPage({ params }: { params: Promise<{ id: stri
       <DrillPlayer
         drillId={drill.id}
         speech={drill.transcript}
-        questions={drill.questions.map((q) => ({ id: q.id, text: q.text, options: q.options }))}
+        questions={drill.questions.map((q) => ({
+          id: q.id,
+          text: q.text,
+          textPinyin: q.textPinyin ?? "",
+          options: q.options,
+          optionPinyin: q.optionPinyin,
+        }))}
       />
     </div>
   );

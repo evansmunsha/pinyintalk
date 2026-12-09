@@ -1,4 +1,5 @@
 import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { ReportMistake } from "@/components/ReportMistake";
 
 type PairProps = {
@@ -34,7 +35,7 @@ export function Pair({
       </span>
       {en && (
         <span className="english wrap-break-word text-[0.72em] font-normal opacity-75">
-          {en}
+          <PinyinText text={en} />
         </span>
       )}
     </span>

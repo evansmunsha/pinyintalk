@@ -4,6 +4,7 @@ import { CommunityQuestionReport } from "@/components/CommunityQuestionReport";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { CommunityVoiceFeedback } from "@/components/CommunityVoiceFeedback";
 import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
 import { TeacherReplyForm } from "@/components/TeacherReplyForm";
 import { UserProfileLink } from "@/components/UserProfileLink";
@@ -64,7 +65,7 @@ export function CommunityPost({
       </div>
       <div>
         <p className="break-words text-xl font-semibold"><Pinyin text={question.text} /></p>
-        {question.meaning && <p className="mt-1 break-words text-sm text-stone-600">{question.meaning}</p>}
+        {question.meaning && <p className="mt-1 break-words text-sm text-stone-600"><PinyinText text={question.meaning} /></p>}
       </div>
       {question.voiceNoteUrl && <AudioClip src={`/api/community/audio/question/${question.id}`} label={{ py: "xuéshēng lùyīn", en: "Learner voice note" }} />}
       {question.voiceNoteUrl && (
@@ -101,7 +102,7 @@ export function CommunityPost({
               {response.teacherId && response.teacherId !== currentUserId && <PrivateChatInviteButton userId={response.teacherId} initialStatus={chatStatuses[response.teacherId] ?? null} />}
             </div>
             <p className="text-teal-800"><Bi label={{ py: "lǎoshī huífù", en: "Teacher reply" }} align="start" /></p>
-            <p className="break-words">{response.text}</p>
+            <p className="break-words"><PinyinText text={response.text} /></p>
             {response.examplePinyin && <p className="break-words text-xl font-semibold"><Pinyin text={response.examplePinyin} /></p>}
             {response.voiceNoteUrl && <AudioClip src={`/api/community/audio/response/${response.id}`} label={{ py: "lǎoshī lùyīn", en: "Teacher voice note" }} />}
           </div>

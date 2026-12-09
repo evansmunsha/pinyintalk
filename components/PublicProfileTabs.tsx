@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
+import { PinyinText } from "@/components/PinyinText";
 import { CommunityPostMenu } from "@/components/CommunityPostMenu";
 import styles from "@/app/(app)/people/[id]/profile.module.css";
 import { COMMUNITY_LEVEL_LABELS, PROFILE } from "@/lib/ui-text";
@@ -110,7 +111,7 @@ export function PublicProfileTabs({
                 <article key={group.id} className={`${styles.card} ${styles.groupCard}`}>
                   <div className={styles.groupInfo}>
                     <h2 className={styles.groupName}>{group.name}</h2>
-                    <p className={styles.groupDescription}>{group.description}</p>
+                    <p className={styles.groupDescription}><PinyinText text={group.description} /></p>
                   </div>
                   <Bi label={group.role === "owner" ? PROFILE.ownedGroup : PROFILE.memberGroup} align="start" />
                   <Link href={`/community/groups/${encodeURIComponent(group.id)}`} className={styles.groupLink}>

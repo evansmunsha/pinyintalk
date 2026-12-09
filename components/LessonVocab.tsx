@@ -6,6 +6,7 @@ import { addLessonPhrasesAction } from "@/app/actions/learn";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { HintCards } from "@/components/HintCards";
 import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { PlayButton } from "@/components/PlayButton";
 import type { Vocab } from "@/lib/data/lessons";
 import { T, phrasesAdded, type Label } from "@/lib/ui-text";
@@ -53,7 +54,7 @@ export function LessonVocab({ lessonId, vocabulary }: { lessonId: string; vocabu
                 <p className="pt-vocabulary-pinyin">
                   <Pinyin text={v.pinyin} reportText={`${v.pinyin}\n${v.meaning}`} />
                 </p>
-                <p className="pt-vocabulary-meaning">{v.meaning}</p>
+                <p className="pt-vocabulary-meaning"><PinyinText text={v.meaning} /></p>
                 <HintCards pinyin={v.pinyin} />
               </div>
             </div>

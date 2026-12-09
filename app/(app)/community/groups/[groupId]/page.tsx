@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AskQuestion } from "@/components/AskQuestion";
 import { Bi } from "@/components/Bi";
+import { PinyinText } from "@/components/PinyinText";
 import { CommunityPost } from "@/components/CommunityPost";
 import { JoinGroupButton } from "@/components/JoinGroupButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
@@ -46,7 +47,7 @@ export default async function CommunityGroupPage({ params }: { params: Promise<{
       <Link href="/community/groups" className="flex min-h-11 items-center text-teal-700">← <Bi label={{ py: "xuéxí xiǎozǔ", en: "Learning groups" }} className="ml-2" /></Link>
       <section className="space-y-2 rounded-2xl bg-white p-4 shadow-sm">
         <h1 className="text-2xl font-semibold">{group.name}</h1>
-        <p>{group.description}</p>
+        <p><PinyinText text={group.description} /></p>
         <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
           <UserProfileLink userId={group.owner.id} name={group.owner.name} imageUrl={group.owner.profileImageUrl} size={28} />
           <Bi label={PROFILE.groupTeacher} align="start" />

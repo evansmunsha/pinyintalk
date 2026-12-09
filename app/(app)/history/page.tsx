@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T, turnCount } from "@/lib/ui-text";
@@ -36,7 +37,7 @@ export default async function HistoryPage() {
               <span><Bi label={turnCount(c._count.turns)} /></span>
             </p>
             <p className="break-words text-xl font-semibold"><Pinyin text={c.turns[0]?.heardPinyin ?? ""} /></p>
-            <p className="break-words text-sm text-stone-600">{c.turns[0]?.heardEnglish}</p>
+            <p className="break-words text-sm text-stone-600"><PinyinText text={c.turns[0]?.heardEnglish ?? ""} /></p>
           </Link>
         ))
       )}

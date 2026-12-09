@@ -6,6 +6,7 @@ import { recordAnswerAction } from "@/app/actions/phrases";
 import { Bi } from "@/components/Bi";
 import { HintCards } from "@/components/HintCards";
 import { Pinyin } from "@/components/Pinyin";
+import { PinyinText } from "@/components/PinyinText";
 import { FILLER_MEANINGS } from "@/lib/data/starterPhrases";
 import { useSpeech } from "@/lib/useSpeech";
 import type { PhraseDTO } from "@/lib/types";
@@ -91,7 +92,7 @@ export function ReviewGame({ due, all }: { due: PhraseDTO[]; all: PhraseDTO[] })
           const style = !picked ? "border-stone-300 bg-white" : isRight ? "border-green-500 bg-green-50" : o === picked ? "border-red-400 bg-red-50" : "border-stone-200 bg-white opacity-60";
           return (
             <button key={o} onClick={() => choose(o)} disabled={!!picked}
-              className={`min-h-14 w-full rounded-xl border-2 px-4 text-left text-lg ${style}`}>{o}</button>
+              className={`min-h-14 w-full rounded-xl border-2 px-4 text-left text-lg ${style}`}><PinyinText text={o} /></button>
           );
         })}
       </div>
@@ -103,7 +104,7 @@ export function ReviewGame({ due, all }: { due: PhraseDTO[]; all: PhraseDTO[] })
           </p>
           <div className="rounded-2xl bg-teal-50 p-4">
             <p className="text-2xl font-semibold text-teal-900"><Pinyin text={current.pinyin} /></p>
-            <p className="text-sm text-stone-700">{current.meaning}</p>
+            <p className="text-sm text-stone-700"><PinyinText text={current.meaning} /></p>
             <HintCards pinyin={current.pinyin} />
           </div>
           <button onClick={() => { setPicked(null); setIndex((i) => i + 1); }}

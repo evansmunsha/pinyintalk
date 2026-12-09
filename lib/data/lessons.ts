@@ -11,8 +11,10 @@ export type LessonSeed = {
   titleChinese: string; // hidden
   theme: string;
   description: string;
+  descriptionPinyin: string;
   level: "beginner" | "intermediate";
   objectives: string[];
+  objectivesPinyin: string[];
   vocabulary: Vocab[];
   order: number;
   isActive: boolean;
@@ -25,8 +27,15 @@ export type DrillSeed = {
   titleChinese: string; // hidden
   transcript: string; // hidden Chinese, used only for audio
   transcriptPinyin: string;
+  transcriptEnglish: string;
   level: "beginner" | "intermediate";
-  questions: { text: string; options: string[]; correctAnswer: number }[];
+  questions: {
+    text: string;
+    textPinyin: string;
+    options: string[];
+    optionsPinyin: string[];
+    correctAnswer: number;
+  }[];
 };
 
 export const LESSONS: LessonSeed[] = [
@@ -38,8 +47,11 @@ export const LESSONS: LessonSeed[] = [
     theme: "tones",
     description:
       "Mandarin has four tones plus a neutral tone. First is flat and high (mā), second rises (má), third dips then rises (mǎ), fourth falls sharply (mà). Play each one and repeat it.",
+    descriptionPinyin:
+      "Hànyǔ yǒu sì gè shēngdiào hé qīngshēng. Dì-yī shēng píng ér gāo (mā), dì-èr shēng shàngshēng (má), dì-sān shēng xiān jiàng hòu shēng (mǎ), dì-sì shēng kuàisù jiàngxià (mà). Bòfàng měi yí gè, ránhòu gēnzhe shuō yī biàn.",
     level: "beginner",
     objectives: ["Hear the four tones", "Tell mā, má, mǎ and mà apart"],
+    objectivesPinyin: ["Tīngbiàn sì gè shēngdiào", "Tīngbiàn mā, má, mǎ hé mà"],
     order: 1,
     isActive: true,
     vocabulary: [
@@ -56,8 +68,10 @@ export const LESSONS: LessonSeed[] = [
     titleChinese: "闲聊",
     theme: "small-talk",
     description: "Greet people, ask how they are and say your name.",
+    descriptionPinyin: "Dǎ zhāohu, wèn biérén zěnmeyàng, bìng jièshào nǐ de míngzi.",
     level: "beginner",
     objectives: ["Say hello and goodbye", "Ask and say your name", "Ask how someone is"],
+    objectivesPinyin: ["Huì shuō nǐ hǎo hé zàijiàn", "Huì wèn hé shuōchū nǐ de míngzi", "Huì wèn biérén zěnmeyàng"],
     order: 2,
     isActive: true,
     vocabulary: [
@@ -77,8 +91,10 @@ export const LESSONS: LessonSeed[] = [
     titleChinese: "问路",
     theme: "asking-directions",
     description: "Ask where a place is and understand simple directions.",
+    descriptionPinyin: "Wèn yí ge dìfang zài nǎlǐ, bìng tīngdǒng jiǎndān de fāngxiàng zhǐyǐn.",
     level: "beginner",
     objectives: ["Ask where something is", "Understand left, right and straight"],
+    objectivesPinyin: ["Huì wèn yí ge dìfang zài nǎlǐ", "Huì tīngdǒng zuǒ, yòu hé yìzhí zǒu"],
     order: 3,
     isActive: true,
     vocabulary: [
@@ -98,8 +114,10 @@ export const LESSONS: LessonSeed[] = [
     titleChinese: "打车和旅行",
     theme: "taxi-travel",
     description: "Tell a driver where you are going and ask the price.",
+    descriptionPinyin: "Gàosu sījī nǐ yào qù nǎlǐ, bìng wèn jiàgé.",
     level: "beginner",
     objectives: ["Say where you want to go", "Ask how much it costs"],
+    objectivesPinyin: ["Huì shuō nǐ xiǎng qù nǎlǐ", "Huì wèn duōshao qián"],
     order: 4,
     isActive: true,
     vocabulary: [
@@ -118,8 +136,11 @@ export const LESSONS: LessonSeed[] = [
     theme: "word-order",
     description:
       "Chinese goes subject, verb, object, like English. With time and place the order is subject, time, place, verb. Time phrases go right after the subject, not at the end.",
+    descriptionPinyin:
+      "Hànyǔ yǔxù shì zhǔyǔ, dòngcí, bīnyǔ, gēn Yīngyǔ yíyàng. Jiāshàng shíjiān hé dìdiǎn shí, yǔxù shì zhǔyǔ, shíjiān, dìdiǎn, dòngcí. Shíjiān cí fàng zài zhǔyǔ hòumiàn, búshì jùwěi.",
     level: "beginner",
     objectives: ["Build simple sentences", "Put time and place in the right spot"],
+    objectivesPinyin: ["Huì zǔchéng jiǎndān de jùzi", "Bǎ shíjiān hé dìdiǎn fàng zài héshì de wèizhi"],
     order: 5,
     isActive: true,
     vocabulary: [
@@ -139,8 +160,11 @@ export const LESSONS: LessonSeed[] = [
     theme: "negatives",
     description:
       "Bù is for the present and future, and when you do not want to do something. Bù changes to bú before a fourth-tone word. Méiyǒu is for things that did not happen or have not been done.",
+    descriptionPinyin:
+      "Bù yòng yú xiànzài hé jiānglái, yě kěyǐ biǎoshì bù xiǎng zuò mǒu shì. Bù zài sì shēng zì qián biàn chéng bú. Méiyǒu yòng yú méi fāshēng huò hái méi zuò de shì.",
     level: "beginner",
     objectives: ["Use bù and bú", "Use méiyǒu for the past"],
+    objectivesPinyin: ["Huì yòng bù hé bú", "Huì yòng méiyǒu biǎoshì guòqù fāshēng de shì"],
     order: 6,
     isActive: true,
     vocabulary: [
@@ -159,8 +183,11 @@ export const LESSONS: LessonSeed[] = [
     theme: "questions",
     description:
       "Add ma to the end of a statement for a yes or no question. Shénme, nǎge and nǎlǐ come after the verb. Shénme shíhou, wèishénme and zěnme come before the verb. A time phrase goes before the question word.",
+    descriptionPinyin:
+      "Zài chénshùjù hòumiàn jiā ma, biǎoshì shìfǒu wèntí. Shénme, nǎge hé nǎlǐ fàng zài dòngcí hòumiàn. Shénme shíhou, wèishénme hé zěnme fàng zài dòngcí qiánmiàn. Shíjiān cí fàng zài wèntící qiánmiàn.",
     level: "beginner",
     objectives: ["Ask yes or no questions with ma", "Use question words in the right place"],
+    objectivesPinyin: ["Huì yòng ma tí shìfǒu wèntí", "Huì bǎ wèntí cí fàng zài héshì de wèizhi"],
     order: 7,
     isActive: true,
     vocabulary: [
@@ -181,8 +208,10 @@ export const LESSONS: LessonSeed[] = [
     titleChinese: "部首",
     theme: "radicals",
     description: "Common radicals (parts of characters).",
+    descriptionPinyin: "Chángyòng de bùshǒu (hànzì de bùjiàn).",
     level: "intermediate",
     objectives: [],
+    objectivesPinyin: [],
     order: 99,
     isActive: false,
     vocabulary: [
@@ -208,10 +237,23 @@ export const DRILLS: DrillSeed[] = [
     titleChinese: "自我介绍",
     transcript: "你好，我叫Mei。你叫什么名字？",
     transcriptPinyin: "Nǐ hǎo, wǒ jiào Mei. Nǐ jiào shénme míngzi?",
+    transcriptEnglish: "Hello, my name is Mei. What is your name?",
     level: "beginner",
     questions: [
-      { text: "What is her name?", options: ["Evans", "Mei", "Lin"], correctAnswer: 1 },
-      { text: "What does she ask you?", options: ["How you are", "Your name", "Where you live"], correctAnswer: 1 },
+      {
+        text: "What is her name?",
+        textPinyin: "Tā jiào shénme míngzi?",
+        options: ["Evans", "Mei", "Lin"],
+        optionsPinyin: ["", "Mei", "Lín"],
+        correctAnswer: 1,
+      },
+      {
+        text: "What does she ask you?",
+        textPinyin: "Tā wèn nǐ shénme?",
+        options: ["How you are", "Your name", "Where you live"],
+        optionsPinyin: ["Nǐ zěnmeyàng?", "Nǐ de míngzi", "Nǐ zhù zài nǎlǐ?"],
+        correctAnswer: 1,
+      },
     ],
   },
   {
@@ -221,10 +263,23 @@ export const DRILLS: DrillSeed[] = [
     titleChinese: "问路",
     transcript: "请问，银行在哪里？一直走，然后往左拐。",
     transcriptPinyin: "Qǐngwèn, yínháng zài nǎlǐ? Yīzhí zǒu, ránhòu wǎng zuǒ guǎi.",
+    transcriptEnglish: "Excuse me, where is the bank? Go straight, then turn left.",
     level: "beginner",
     questions: [
-      { text: "What place is being asked about?", options: ["A bank", "A hospital", "A school"], correctAnswer: 0 },
-      { text: "Which way do you turn?", options: ["Right", "Go back", "Left"], correctAnswer: 2 },
+      {
+        text: "What place is being asked about?",
+        textPinyin: "Tā zài wèn nǎge dìfang?",
+        options: ["A bank", "A hospital", "A school"],
+        optionsPinyin: ["Yínháng", "Yīyuàn", "Xuéxiào"],
+        correctAnswer: 0,
+      },
+      {
+        text: "Which way do you turn?",
+        textPinyin: "Nǐ wǎng nǎbiān guǎi?",
+        options: ["Right", "Go back", "Left"],
+        optionsPinyin: ["Yòu", "Huíqù", "Zuǒ"],
+        correctAnswer: 2,
+      },
     ],
   },
   {
@@ -234,10 +289,23 @@ export const DRILLS: DrillSeed[] = [
     titleChinese: "在出租车上",
     transcript: "我要去机场。多少钱？",
     transcriptPinyin: "Wǒ yào qù jīchǎng. Duōshao qián?",
+    transcriptEnglish: "I want to go to the airport. How much does it cost?",
     level: "beginner",
     questions: [
-      { text: "Where is the person going?", options: ["The hotel", "The station", "The airport"], correctAnswer: 2 },
-      { text: "What do they ask?", options: ["The price", "The time", "The way"], correctAnswer: 0 },
+      {
+        text: "Where is the person going?",
+        textPinyin: "Tā yào qù nǎlǐ?",
+        options: ["The hotel", "The station", "The airport"],
+        optionsPinyin: ["Fàndiàn", "Chēzhàn", "Jīchǎng"],
+        correctAnswer: 2,
+      },
+      {
+        text: "What do they ask?",
+        textPinyin: "Tā zài wèn shénme?",
+        options: ["The price", "The time", "The way"],
+        optionsPinyin: ["Jiàgé", "Shíjiān", "Fāngxiàng"],
+        correctAnswer: 0,
+      },
     ],
   },
   {
@@ -247,10 +315,23 @@ export const DRILLS: DrillSeed[] = [
     titleChinese: "四个声调",
     transcript: "妈，麻，马，骂。",
     transcriptPinyin: "Mā, má, mǎ, mà.",
+    transcriptEnglish: "Mom, hemp, horse, and to scold.",
     level: "beginner",
     questions: [
-      { text: "Which tone is flat and high?", options: ["Second tone (má)", "First tone (mā)", "Fourth tone (mà)"], correctAnswer: 1 },
-      { text: "Which tone falls sharply?", options: ["First tone (mā)", "Third tone (mǎ)", "Fourth tone (mà)"], correctAnswer: 2 },
+      {
+        text: "Which tone is flat and high?",
+        textPinyin: "Nǎ ge shēngdiào píng ér gāo?",
+        options: ["Second tone (má)", "First tone (mā)", "Fourth tone (mà)"],
+        optionsPinyin: ["Dì-èr shēng (má)", "Dì-yī shēng (mā)", "Dì-sì shēng (mà)"],
+        correctAnswer: 1,
+      },
+      {
+        text: "Which tone falls sharply?",
+        textPinyin: "Nǎ ge shēngdiào jiàng de zuì kuài?",
+        options: ["First tone (mā)", "Third tone (mǎ)", "Fourth tone (mà)"],
+        optionsPinyin: ["Dì-yī shēng (mā)", "Dì-sān shēng (mǎ)", "Dì-sì shēng (mà)"],
+        correctAnswer: 2,
+      },
     ],
   },
 ];
