@@ -5,6 +5,7 @@ import { ReportStatusButtons } from "@/components/ReportStatusButtons";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
+import "../admin.css";
 
 export default async function MistakeReportsPage() {
   const userId = await requireUserId();
@@ -17,24 +18,76 @@ export default async function MistakeReportsPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl"><Bi label={{ py: "kāifāng cuòwù bàogào", en: "Open mistake reports" }} align="start" /></h1>
+    <section className="admin-reports" aria-labelledby="reports-title">
+
+      {/* Heading */}
+      <div className="teacher-heading">
+        <h1 id="reports-title">
+          <Bi
+            label={{ py: "Kāifàng cuòwù bàogào", en: "Open mistake reports" }}
+            align="start"
+          />
+        </h1>
+        <p>Mistakes flagged by learners on app labels and pinyin text.</p>
+      </div>
+
+      {/* Empty state */}
       {reports.length === 0 ? (
-        <p className="rounded-2xl bg-white p-4 text-stone-600"><Bi label={{ py: "xiànzài méiyǒu wèi chǔlǐ de bàogào.", en: "There are no open reports." }} align="start" /></p>
+        <div className="card teacher-empty">
+          <Bi
+            label={{
+              py: "Xiànzài méiyǒu wèi chǔlǐ de bàogào.",
+              en: "There are no open reports.",
+            }}
+            align="start"
+          />
+        </div>
       ) : (
-        reports.map((report) => (
-          <article key={report.id} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
-            <p className="text-sm text-stone-500">{report.user.name} · {report.user.email} · {report.page}</p>
-            <p className="text-xs text-stone-500">{report.createdAt.toLocaleString()}</p>
-            <div className="rounded-lg bg-stone-50 p-3">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">Reported text</p>
-              <Pinyin text={report.exactText} />
-            </div>
-            <p className="break-words">{report.note}</p>
-            <ReportStatusButtons reportId={report.id} />
-          </article>
-        ))
+        <div className="admin-report-list">
+          {reports.map((report) => (
+            <article key={report.id} className="card admin-report-card">
+
+              {/* Reporter + page + date */}
+              <p className="admin-report-meta">
+                {report.user.name} · {report.user.email} · {report.page}
+              </p>
+              <p className="admin-report-meta">
+                <time dateTime={report.createdAt.toISOString()}>
+                  {report.createdAt.toLocaleString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </time>
+              </p>
+
+              {/* The flagged text */}
+              <div className="admin-report-text">
+                <p
+                  className="admin-report-meta"
+                  style={{ marginBottom: "0.25rem" }}
+                >
+                  <Bi
+                    label={{ py: "Bèi biāojì de wénzì", en: "Reported text" }}
+                    className="pair--small"
+                  />
+                </p>
+                <Pinyin text={report.exactText} reportable={false} />
+              </div>
+
+              {/* Optional note from the reporter */}
+              {report.note && (
+                <div className="admin-report-note">{report.note}</div>
+              )}
+
+              {/* Mark fixed / Reject */}
+              <ReportStatusButtons reportId={report.id} />
+            </article>
+          ))}
+        </div>
       )}
-    </div>
+    </section>
   );
 }

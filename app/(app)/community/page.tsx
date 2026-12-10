@@ -6,50 +6,252 @@ import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { getPrivateChatStatuses } from "@/lib/community-access";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
-import { T } from "@/lib/ui-text";
+import { T, turnCount } from "@/lib/ui-text";
+import "./community.css";
 
 export default async function CommunityPage() {
   const userId = await requireUserId();
   const [user, questions, pendingInvites] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId }, select: { role: true, nativeSpeaker: true } }),
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true, nativeSpeaker: true },
+    }),
     prisma.communityQuestion.findMany({
       where: { groupId: null },
       orderBy: { createdAt: "desc" },
       take: 30,
       include: {
-        user: { select: { name: true, profileImageUrl: true, role: true, nativeSpeaker: true } },
+        user: {
+          select: {
+            name: true,
+            profileImageUrl: true,
+            role: true,
+            nativeSpeaker: true,
+          },
+        },
         group: { select: { name: true } },
-        responses: { orderBy: { createdAt: "asc" }, include: { teacher: { select: { name: true, profileImageUrl: true, role: true, nativeSpeaker: true } } } },
-        voiceFeedback: { orderBy: { createdAt: "asc" }, include: { user: { select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } } } },
+        responses: {
+          orderBy: { createdAt: "asc" },
+          include: {
+            teacher: {
+              select: {
+                name: true,
+                profileImageUrl: true,
+                role: true,
+                nativeSpeaker: true,
+              },
+            },
+          },
+        },
+        voiceFeedback: {
+          orderBy: { createdAt: "asc" },
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                profileImageUrl: true,
+                role: true,
+                nativeSpeaker: true,
+              },
+            },
+          },
+        },
       },
     }),
-    prisma.directMessageInvitation.count({ where: { recipientId: userId, status: "pending" } }),
+    prisma.directMessageInvitation.count({
+      where: { recipientId: userId, status: "pending" },
+    }),
   ]);
-  const chatStatuses = await getPrivateChatStatuses(userId, questions.flatMap((question) => [
-    question.userId,
-    ...question.responses.flatMap((response) => response.teacherId ? [response.teacherId] : []),
-  ]));
+
+  const chatStatuses = await getPrivateChatStatuses(
+    userId,
+    questions.flatMap((q) => [
+      q.userId,
+      ...q.responses.flatMap((r) => (r.teacherId ? [r.teacherId] : [])),
+    ])
+  );
+
+  const navLinks = [
+    { href: "/community/people", label: T.people },
+    { href: "/community/messages", label: T.messages },
+    {
+      href: "/community/inbox",
+      label: { py: "Xìnxiǎn", en: "Inbox" },
+      badge: pendingInvites > 0 ? pendingInvites : 0,
+    },
+    {
+      href: "/community/groups",
+      label: { py: "Xuéxí xiǎozǔ", en: "Learning groups" },
+    },
+    {
+      href: "/community/teacher-application",
+      label: { py: "Shēnqǐng jiàoxué", en: "Apply to teach" },
+    },
+  ];
 
   return (
-    <div className="pt-community-page space-y-5">
-      <h1 className="pt-page-title text-2xl"><Bi label={T.community} align="start" /></h1>
-      <div className="pt-community-links grid grid-cols-2 gap-2">
-        <Link href="/community/people" className="flex min-h-12 items-center justify-center rounded-xl bg-white shadow-sm"><Bi label={T.people} /></Link>
-        <Link href="/community/messages" className="flex min-h-12 items-center justify-center rounded-xl bg-white shadow-sm"><Bi label={T.messages} /></Link>
-        <Link href="/community/inbox" className="relative col-span-2 flex min-h-12 items-center justify-center rounded-xl bg-white shadow-sm"><Bi label={{ py: "xìnxiǎn", en: "Inbox" }} />{pendingInvites > 0 && <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-teal-600 px-2 py-0.5 text-xs text-white" aria-label={`${pendingInvites} pending invitations`}>{pendingInvites}</span>}</Link>
-        <Link href="/community/groups" className="col-span-2 flex min-h-12 items-center justify-center rounded-xl bg-white shadow-sm"><Bi label={{ py: "xuéxí xiǎozǔ", en: "Learning groups" }} /></Link>
-        <Link href="/community/teacher-application" className="col-span-2 flex min-h-12 items-center justify-center rounded-xl bg-white shadow-sm"><Bi label={{ py: "shēnqǐng chéngwéi lǎoshī", en: "Apply to teach" }} /></Link>
-      </div>
-      {user && <p className="flex flex-wrap items-center gap-2"><Bi label={{ py: "nǐ de juésè", en: "Your role" }} align="start" /><CommunityRoleBadge role={user.role} nativeSpeaker={user.nativeSpeaker} /></p>}
-      <AskQuestion />
-      {questions.length === 0 ? (
-        <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
-          <Bi label={T.noQuestions} />
-          <p className="mt-2 text-teal-700"><Bi label={T.beFirst} /></p>
+    <section className="pt-community" aria-labelledby="community-title">
+
+      {/* ── Header ──────────────────────────────────────────────── */}
+      <header className="pt-community-header">
+        <div>
+          <div className="pt-community-heading">
+            <h1 id="community-title">
+              <Bi label={T.community} align="start" />
+            </h1>
+          </div>
+          <div className="pt-community-intro">
+            <Bi
+              label={{
+                py: "Wèn wèntí, tīng yì tīng, yìqǐ xuéxí",
+                en: "Ask, listen, and learn together.",
+              }}
+            />
+          </div>
         </div>
-      ) : (
-        questions.map((question) => <CommunityPost key={question.id} question={question} currentUserId={userId} canReply={user?.role === "teacher"} chatStatuses={chatStatuses} />)
-      )}
-    </div>
+        {/* Role badge shown to signed-in learner */}
+        {user && (
+          <CommunityRoleBadge
+            role={user.role}
+            nativeSpeaker={user.nativeSpeaker}
+          />
+        )}
+      </header>
+
+      {/* ── Navigation tabs ─────────────────────────────────────── */}
+      <nav className="pt-community-nav" aria-label="Community sections">
+        <span className="pt-community-nav-current" aria-current="page">
+          <Bi label={{ py: "Tǎolùn", en: "Discussion" }} />
+        </span>
+        {navLinks.map((link) => (
+          <Link key={link.href} href={link.href}>
+            <Bi label={link.label} />
+            {link.badge ? (
+              <span
+                style={{
+                  marginLeft: "0.375rem",
+                  borderRadius: "9999px",
+                  background: "var(--green)",
+                  color: "var(--bg)",
+                  fontSize: "0.6875rem",
+                  padding: "0.1rem 0.375rem",
+                }}
+                aria-label={`${link.badge} pending`}
+              >
+                {link.badge}
+              </span>
+            ) : null}
+          </Link>
+        ))}
+      </nav>
+
+      {/* ── Main layout ─────────────────────────────────────────── */}
+      <div className="pt-community-layout">
+
+        {/* ── Main column ─────────────────────────────────────── */}
+        <div className="pt-community-main">
+
+          {/* Ask a question form */}
+          <div className="pt-community-form">
+            <div className="pt-community-form-heading">
+              <h2>
+                <Bi
+                  label={{ py: "Tí yī gè wèntí", en: "Ask the community" }}
+                  align="start"
+                />
+              </h2>
+            </div>
+            <div className="pt-community-description">
+              <Bi
+                label={{
+                  py: "Xiě xià nǐ de wèntí, huòzhě lù yí duàn yǔyīn.",
+                  en: "Write your question or add a short voice note.",
+                }}
+                className="pair--small"
+              />
+            </div>
+            {/* AskQuestion handles pinyin input, voice note, level chips, and postQuestionAction */}
+            <AskQuestion />
+          </div>
+
+          {/* Recent questions heading */}
+          <div className="pt-community-recent">
+            <h2>
+              <Bi
+                label={{ py: "Zuìjìn wèntí", en: "Recent questions" }}
+              />
+            </h2>
+            <span>
+              <Bi
+                label={turnCount(questions.length)}
+                className="pair--small"
+              />
+            </span>
+          </div>
+
+          {/* Post list */}
+          {questions.length === 0 ? (
+            <div className="pt-community-posts">
+              <div className="pt-community-post">
+                <Bi label={T.noQuestions} align="start" />
+                <p style={{ marginTop: "0.5rem", color: "var(--muted)", fontSize: "0.875rem" }}>
+                  <Bi label={T.beFirst} />
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="pt-community-posts">
+              {questions.map((question) => (
+                <CommunityPost
+                  key={question.id}
+                  question={question}
+                  currentUserId={userId}
+                  canReply={user?.role === "teacher"}
+                  chatStatuses={chatStatuses}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* ── Aside (desktop only) ─────────────────────────────── */}
+        <aside className="pt-community-aside" aria-label="Community tips">
+          <div className="pt-community-tip">
+            <div className="pt-community-tip-heading">
+              <Bi
+                label={{ py: "Nǐ shì xīnlái de ma?", en: "New here?" }}
+              />
+            </div>
+            <Bi
+              label={{
+                py: "Yòng pīnyīn huò Yīngyǔ tíwèn.",
+                en: "Ask in pinyin or English.",
+              }}
+              className="pair--small"
+            />
+            <p>
+              Write the phrase you heard, then ask your question. Teachers
+              will reply with pinyin and an example.
+            </p>
+          </div>
+          <div className="pt-community-tip">
+            <Bi
+              label={{ py: "Shēngdiào tíxǐng", en: "Tone reminder" }}
+            />
+            <div className="pt-community-tone">
+              <span className="one">mā 1</span>
+              <span className="two">má 2</span>
+              <span className="three">mǎ 3</span>
+              <span className="four">mà 4</span>
+            </div>
+            <p>
+              Colours support the tone marks. The marks and numbers work
+              without colour too.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
   );
 }

@@ -1,0 +1,287 @@
+/* Me / Settings page — scoped styles matching V0's me.css.
+   Only affects /me. Uses globals.css CSS variables. */
+
+/* ── Page title ──────────────────────────────────────────────────── */
+
+.pt-me h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.pt-me h1 .english {
+  font-size: 0.75rem;
+}
+
+.me-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.875rem;
+}
+
+/* ── Card stack ──────────────────────────────────────────────────── */
+
+.me-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-top: 0.875rem;
+}
+
+/* ── Shared label row ────────────────────────────────────────────── */
+
+.me-label,
+.me-field-label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* ── Horizontal divider inside a card ───────────────────────────── */
+
+.me-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 0.875rem 0;
+}
+
+/* ── Account: avatar row ─────────────────────────────────────────── */
+
+.me-picture-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Square avatar — matches V0's border-radius: 8px style */
+.me-avatar {
+  width: 2.375rem;
+  height: 2.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font-weight: 700;
+}
+
+.me-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.me-picture-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.me-picture-copy > span:not(.me-label),
+.me-muted {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.me-picture-action,
+.me-action {
+  display: flex;
+  align-items: center;
+}
+
+/* Hidden real file input */
+.me-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ── Settings: toggle rows ───────────────────────────────────────── */
+
+.me-settings-list {
+  margin-top: 0;
+}
+
+.me-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding: 0.625rem 0;
+}
+
+.me-setting:last-child {
+  padding-bottom: 0;
+}
+
+/* V0's me-switch — a toggle button that looks like a pill switch */
+.me-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border: 0;
+  border-radius: 20px;
+  padding: 0 0.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.me-switch::before {
+  position: absolute;
+  inset: 0.625rem 0.0625rem;
+  content: '';
+  border-radius: 20px;
+  background: var(--line);
+}
+
+.me-switch[aria-checked="true"] {
+  justify-content: flex-end;
+}
+
+.me-switch[aria-checked="true"]::before {
+  background: var(--green);
+}
+
+.me-switch span {
+  position: relative;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.me-switch[aria-checked="true"] span {
+  background: var(--bg);
+}
+
+/* ── Community profile: select + checkbox ────────────────────────── */
+
+.pt-me select {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--side);
+  color: var(--text);
+  font: inherit;
+}
+
+.pt-me .me-checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 2.75rem;
+  margin: 1rem 0;
+  cursor: pointer;
+}
+
+.pt-me .me-checkbox input {
+  width: 1.125rem;
+  height: 1.125rem;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+}
+
+/* ── App links card ──────────────────────────────────────────────── */
+
+.me-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+.me-feedback {
+  margin: 0.625rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+
+.me-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.me-footer a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.me-footer .pinyin {
+  font-size: 0.75rem;
+}
+
+/* ── Mobile adjustments ──────────────────────────────────────────── */
+
+@media (max-width: 899px) {
+  .me-picture-row {
+    flex-wrap: wrap;
+  }
+
+  .me-picture-copy {
+    flex: 1 1 calc(100% - 3.5rem);
+  }
+
+  .me-links {
+    align-items: stretch;
+  }
+
+  .me-action,
+  .me-picture-action {
+    width: 100%;
+  }
+
+  .me-action .button,
+  .me-picture-action .button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .me-picture-row {
+    flex-wrap: wrap;
+  }
+
+  .me-avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .me-picture-copy {
+    flex: 1 1 calc(100% - 3.5rem);
+  }
+
+  .me-picture-action {
+    margin-left: 0;
+  }
+
+  .me-picture-action .button {
+    padding: 0.4375rem 0.625rem;
+  }
+}

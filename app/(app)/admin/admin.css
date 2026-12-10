@@ -1,0 +1,245 @@
+/* Admin pages — shared styles for /admin/*.
+   Based on V0's teachers.css. Uses globals.css CSS variables.
+   Nothing here affects any other route. */
+
+/* ── Page layout ─────────────────────────────────────────────────── */
+
+.teacher-applications,
+.teacher-permission,
+.admin-reports {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ── Headings ────────────────────────────────────────────────────── */
+
+.teacher-heading h1,
+.teacher-permission h1,
+.admin-reports h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.teacher-heading h1 .english,
+.admin-reports h1 .english {
+  font-size: 0.75rem;
+}
+
+.teacher-heading p,
+.teacher-permission p,
+.teacher-empty p,
+.teacher-dialog-copy,
+.admin-reports .admin-desc {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+/* ── Notice / status bar ─────────────────────────────────────────── */
+
+.teacher-notice {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.625rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* ── Filter tabs (pending / approved / declined) ─────────────────── */
+
+.teacher-filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.teacher-filters .button {
+  flex: 1;
+  min-width: 0;
+}
+
+.teacher-filters .button[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: inset 0 -2px var(--green);
+}
+
+/* ── Application list ────────────────────────────────────────────── */
+
+.teacher-list,
+.admin-report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ── Individual application card ─────────────────────────────────── */
+
+.teacher-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.teacher-person {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.teacher-person h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.teacher-person > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.teacher-person > div:nth-child(2) > span {
+  color: var(--muted);
+  text-transform: capitalize;
+  font-size: 0.75rem;
+}
+
+/* Square avatar — matches V0's border-radius: 8px */
+.teacher-avatar {
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font-weight: 700;
+}
+
+.teacher-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.teacher-status {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.3125rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* ── Detail list inside a card ───────────────────────────────────── */
+
+.teacher-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin: 0;
+}
+
+.teacher-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.teacher-detail dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.teacher-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ── Action buttons ──────────────────────────────────────────────── */
+
+.teacher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.teacher-actions .button {
+  flex: 1;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────── */
+
+.teacher-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.teacher-empty p {
+  margin: 0;
+}
+
+/* ── Individual report card ──────────────────────────────────────── */
+
+.admin-report-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.admin-report-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.admin-report-text {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  overflow-wrap: anywhere;
+}
+
+.admin-report-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+}
+
+.admin-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 0.875rem;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+
+@media (max-width: 639px) {
+  .teacher-applications,
+  .teacher-permission,
+  .admin-reports {
+    width: 100%;
+  }
+
+  .teacher-card,
+  .teacher-empty {
+    border-inline: none;
+    border-radius: 0;
+  }
+
+  .teacher-actions {
+    flex-direction: column;
+  }
+
+  .teacher-actions .button {
+    width: 100%;
+  }
+}
