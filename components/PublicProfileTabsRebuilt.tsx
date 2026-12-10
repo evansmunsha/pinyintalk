@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import { FileText, Mic, Users } from "lucide-react";
+import { AudioClip } from "@/components/AudioClip";
+import { Bi } from "@/components/Bi";
+import { PinyinText } from "@/components/PinyinText";
+import { PublicProfilePostMenu } from "@/components/PublicProfilePostMenu";
+import { COMMUNITY_LEVEL_LABELS, PROFILE } from "@/lib/ui-text";
+
+export type PublicProfilePost = {
+  id: string;
+  authorName: string;
+  text: string;
+  meaning: string | null;
+  level: string | null;
+  createdAt: string;
+  dateLabel: { py: string; en: string };
+  audioSrc: string | null;
+  contentType: "question" | "response";
+  contentId: string;
+  questionId: string;
+  replyCount: number | null;
+  feedbackCount: number | null;
+};
+
+export type PublicProfileGroup = {
+  id: string;
+  name: string;
+  description: string;
+  role: "owner" | "member";
+};
+
+export function PublicProfileTabsRebuilt({
+  posts,
+  voicePosts,
+  groups,
+  owner,
+}: {
+  posts: PublicProfilePost[];
+  voicePosts: PublicProfilePost[];
+  groups: PublicProfileGroup[];
+  owner: boolean;
+}) {
+  const [activeTab, setActiveTab] = useState<"posts" | "voice" | "groups">("posts");
+  const tabs = [
+    { id: "posts" as const, label: PROFILE.posts, icon: <FileText size={16} aria-hidden="true" /> },
+    { id: "voice" as const, label: PROFILE.voice, icon: <Mic size={16} aria-hidden="true" /> },
+    { id: "groups" as const, label: PROFILE.learningGroups, icon: <Users size={16} aria-hidden="true" /> },
+  ];
+
+  return (
+    <section className="profile-rebuild__activity">
+      <div className="profile-rebuild__tabs" role="tablist" aria-label={`${PROFILE.profileTabs.py} — ${PROFILE.profileTabs.en}`}>
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            id={`profile-rebuilt-tab-${tab.id}`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            aria-controls="profile-rebuilt-panel"
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            className={`profile-rebuild__tab${activeTab === tab.id ? " profile-rebuild__tab--active" : ""}`}
+            onClick={() => setActiveTab(tab.id)}
+            onKeyDown={(event) => {
+              const index = tabs.findIndex((item) => item.id === tab.id);
+              let nextIndex = index;
+              if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+              else if (event.key === "ArrowLeft") nextIndex = (index + tabs.length - 1) % tabs.length;
+              else if (event.key === "Home") nextIndex = 0;
+              else if (event.key === "End") nextIndex = tabs.length - 1;
+              if (nextIndex !== index) {
+                event.preventDefault();
+                const nextTab = tabs[nextIndex];
+                setActiveTab(nextTab.id);
+                document.getElementById(`profile-rebuilt-tab-${nextTab.id}`)?.focus();
+              }
+            }}
+          >
+            {tab.icon}
+            <Bi label={tab.label} align="start" />
+          </button>
+        ))}
+      </div>
+      <div
+        id="profile-rebuilt-panel"
+        role="tabpanel"
+        aria-labelledby={`profile-rebuilt-tab-${activeTab}`}
+        tabIndex={0}
+        className="profile-rebuild__tab-panel"
+      >
+        {activeTab === "posts" && (
+          posts.length ? (
+            <div className="profile-rebuild__post-list">
+              {posts.map((post) => <PostCard key={post.id} post={post} owner={owner} />)}
+            </div>
+          ) : <EmptyState label={PROFILE.noPosts} icon={<FileText size={22} aria-hidden="true" />} />
+        )}
+        {activeTab === "voice" && (
+          voicePosts.length ? (
+            <div className="profile-rebuild__post-list">
+              {voicePosts.map((post) => <PostCard key={post.id} post={post} voice owner={owner} />)}
+            </div>
+          ) : <EmptyState label={PROFILE.noVoice} icon={<Mic size={22} aria-hidden="true" />} />
+        )}
+        {activeTab === "groups" && (
+          groups.length ? (
+            <div className="profile-rebuild__group-list">
+              {groups.map((group) => (
+                <article key={group.id} className="profile-rebuild__card profile-rebuild__group">
+                  <div className="profile-rebuild__group-info">
+                    <h2 className="profile-rebuild__group-name">{group.name}</h2>
+                    <p className="profile-rebuild__group-description"><PinyinText text={group.description} /></p>
+                  </div>
+                  <Bi label={group.role === "owner" ? PROFILE.ownedGroup : PROFILE.memberGroup} align="start" />
+                  <Link href={`/community/groups/${encodeURIComponent(group.id)}`} className="profile-rebuild__group-link">
+                    <Bi label={PROFILE.viewGroup} />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          ) : <EmptyState label={PROFILE.noGroups} icon={<Users size={22} aria-hidden="true" />} />
+        )}
+      </div>
+    </section>
+  );
+}
+
+function PostCard({ post, voice = false, owner }: { post: PublicProfilePost; voice?: boolean; owner: boolean }) {
+  return (
+    <article id={`profile-post-${post.contentId}`} className="profile-rebuild__card profile-rebuild__post">
+      <div className="profile-rebuild__post-head">
+        <div className="profile-rebuild__post-byline">
+          <span className="profile-rebuild__post-author">{post.authorName}</span>
+          {post.level && (
+            <span className="profile-rebuild__level">
+              <Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} />
+            </span>
+          )}
+          <time className="profile-rebuild__post-date" dateTime={post.createdAt}>
+            <Bi label={post.dateLabel} align="start" />
+          </time>
+        </div>
+        <PublicProfilePostMenu
+          contentType={post.contentType}
+          contentId={post.contentId}
+          questionId={post.questionId}
+          text={post.text}
+          meaning={post.meaning}
+          owner={owner}
+        />
+      </div>
+      {post.text && (
+        <div className="profile-rebuild__post-copy">
+          <Bi
+            label={{ py: post.text, en: post.meaning ?? "" }}
+            align="start"
+            reportTarget={{ type: "post_owner", targetId: post.contentId }}
+          />
+        </div>
+      )}
+      {post.audioSrc && (
+        <AudioClip
+          src={post.audioSrc}
+          label={PROFILE.playVoice}
+          pauseLabel={PROFILE.pauseVoice}
+          showDuration
+          compact
+          reportable
+        />
+      )}
+      <div className="profile-rebuild__post-footer">
+        {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" />}
+        {voice && post.feedbackCount !== null && <Bi label={PROFILE.feedback(post.feedbackCount)} align="start" />}
+      </div>
+    </article>
+  );
+}
+
+function EmptyState({ label, icon }: { label: { py: string; en: string }; icon: ReactNode }) {
+  return (
+    <div className="profile-rebuild__empty">
+      <span className="profile-rebuild__empty-icon">{icon}</span>
+      <Bi label={label} />
+    </div>
+  );
+}

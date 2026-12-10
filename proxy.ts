@@ -4,6 +4,7 @@ import { applySecurityHeaders } from "@/lib/security-headers";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const publicProfileMatch = /^\/people\/([^/]+)$/.exec(pathname);
 
   // Get the session token from cookies
   const sessionToken = request.cookies.get("authjs.session-token")?.value ||
@@ -19,6 +20,10 @@ export function proxy(request: NextRequest) {
     response = NextResponse.redirect(new URL("/dashboard", request.url));
   } else if (!pathname.startsWith("/api/") && !isLoggedIn && !isPublicPage && !isAuthPage) {
     response = NextResponse.redirect(new URL("/signin", request.url));
+  } else if (publicProfileMatch) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = `/people-rebuilt/${publicProfileMatch[1]}`;
+    response = NextResponse.rewrite(destination);
   } else {
     response = NextResponse.next();
   }
