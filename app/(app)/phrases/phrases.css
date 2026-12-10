@@ -1,0 +1,208 @@
+/* Phrases page — scoped styles matching V0's phrases.css.
+   Only affects /phrases. Uses globals.css CSS variables. */
+
+/* ── Page header ─────────────────────────────────────────────────── */
+
+.pt-phrases-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.pt-phrases-heading,
+.pt-phrases-action {
+  display: flex;
+  align-items: center;
+}
+
+.pt-phrases-heading h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.pt-phrases-heading h1 .english {
+  font-size: 0.75rem;
+}
+
+/* ── Search ──────────────────────────────────────────────────────── */
+
+.pt-phrases-search {
+  margin-top: 0.875rem;
+}
+
+/* ── Add / edit form ─────────────────────────────────────────────── */
+
+.pt-phrase-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+  min-width: 0;
+}
+
+.pt-phrase-field-controls {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.pt-phrase-field-controls > input,
+.pt-phrase-field-controls > textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+
+.pt-phrase-field-controls > textarea {
+  resize: vertical;
+}
+
+.pt-phrase-field-controls > div {
+  flex: none;
+}
+
+.pt-phrase-field-controls input::placeholder,
+.pt-phrase-field-controls textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.pt-phrase-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin-top: 0.875rem;
+}
+
+.pt-phrase-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pt-phrase-form .pt-info {
+  margin: 0;
+}
+
+/* ── Phrase grid ─────────────────────────────────────────────────── */
+
+.pt-phrases-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.625rem;
+  margin-top: 0.875rem;
+}
+
+/* ── Phrase card ─────────────────────────────────────────────────── */
+
+.pt-phrase-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.pt-phrase-card-top {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pt-phrase-heading {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1 1 9.375rem;
+}
+
+.pt-phrase-heading > .pair {
+  overflow-wrap: anywhere;
+}
+
+.pt-phrase-play {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  flex: none;
+}
+
+.pt-phrase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.125rem;
+}
+
+/* Hint box */
+.pt-phrase-hint {
+  padding: 0.5625rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--side);
+  color: var(--text);
+}
+
+.pt-phrase-hint .pinyin,
+.pt-phrase-hint .english {
+  font-size: 0.75rem;
+}
+
+/* Note text */
+.pt-phrase-note {
+  overflow-wrap: anywhere;
+}
+
+.pt-phrase-note .pinyin {
+  font-size: 0.8125rem;
+}
+
+.pt-phrase-note p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+/* Empty / status */
+.pt-phrases-empty {
+  margin-top: 0.875rem;
+}
+
+.pt-phrases-status {
+  margin-top: 0.875rem;
+}
+
+.pt-phrases-status .pinyin {
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 640px) {
+  .pt-phrases-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On narrow mobile, field controls stack vertically */
+@media (max-width: 600px) {
+  .pt-phrase-field-controls {
+    flex-wrap: wrap;
+  }
+
+  .pt-phrase-field-controls > input,
+  .pt-phrase-field-controls > textarea {
+    flex: 1 1 100%;
+  }
+
+  .pt-phrase-actions {
+    flex-basis: 100%;
+  }
+}

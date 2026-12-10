@@ -1,0 +1,191 @@
+/* Drills — shared by list and detail pages. Scoped to /learn/drills routes.
+   Uses globals.css CSS variables. Nothing here affects any other route. */
+
+/* ── Drills list ─────────────────────────────────────────────────── */
+
+.pt-drill-card {
+  width: 100%;
+}
+
+.pt-drill-card:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* ── Drill detail ─────────────────────────────────────────────────── */
+
+.pt-drill-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.pt-drill-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.pt-drill-title h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.pt-drill-title h1 .english {
+  font-size: 0.75rem;
+}
+
+.pt-drill-back {
+  background: transparent !important;
+  border-color: var(--line) !important;
+}
+
+.pt-drill-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+/* Audio player card */
+.pt-drill-player {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.pt-drill-control,
+.pt-drill-question-heading {
+  display: flex;
+  align-items: center;
+}
+
+/* Question fieldsets */
+.pt-drill-question {
+  min-width: 0;
+  margin: 0;
+}
+
+.pt-drill-question-heading + .pt-drill-question-heading {
+  margin-top: 0.625rem;
+}
+
+.pt-drill-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+/* Radio option rows */
+.pt-drill-option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pt-drill-option:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--raised);
+}
+
+.pt-drill-option:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.pt-drill-option.is-correct {
+  border-color: var(--green);
+}
+
+.pt-drill-option.is-wrong {
+  border-color: var(--red);
+}
+
+.pt-drill-option input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--blue);
+  flex: none;
+}
+
+.pt-drill-option input:disabled {
+  opacity: 1;
+}
+
+.pt-drill-result-label {
+  margin-left: auto;
+}
+
+.pt-drill-result-label .pinyin {
+  font-size: 0.75rem;
+}
+
+/* Error / status messages */
+.pt-drill-message,
+.pt-drill-error {
+  margin-top: 0;
+}
+
+/* Feedback / results card */
+.pt-drill-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.pt-drill-feedback p {
+  margin: 0.5rem 0 0;
+}
+
+.pt-drill-feedback .pt-drill-unsaved {
+  margin: 0;
+}
+
+.pt-drill-feedback .button {
+  align-self: flex-start;
+}
+
+/* Info / status box */
+.pt-info {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 0.6875rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 420px) {
+  .pt-drill-title-row {
+    gap: 0.25rem;
+  }
+
+  .pt-drill-title h1 {
+    font-size: 1.3125rem;
+  }
+}
+
+/* On narrow mobile, action rows stack full-width */
+@media (max-width: 639px) {
+  .pt-drill-feedback {
+    align-items: stretch;
+  }
+
+  .pt-drill-feedback > .button {
+    width: 100%;
+  }
+
+  .pt-drill-control > .button {
+    flex: 1;
+  }
+}

@@ -7,13 +7,22 @@ import type { Vocab } from "@/lib/data/lessons";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { PROFILE_LEVELS, T } from "@/lib/ui-text";
+import "./lesson-detail.css";
 
-export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function LessonPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   await requireUserId();
   const { id } = await params;
   const lesson = await prisma.lesson.findFirst({
     where: { id, isActive: true },
-    include: { listeningDrills: { select: { id: true, title: true, titleEnglish: true } } },
+    include: {
+      listeningDrills: {
+        select: { id: true, title: true, titleEnglish: true },
+      },
+    },
   });
   if (!lesson) notFound();
 
@@ -23,18 +32,29 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   };
 
   return (
-    <article className="pt-lesson-page pt-lesson-detail" aria-labelledby="lesson-title">
+    <article
+      className="pt-lesson-page pt-lesson-detail"
+      aria-labelledby="lesson-title"
+    >
+      {/* Back link */}
       <Link href="/learn/lessons" className="pt-lessons-back">
         <ArrowLeft size={16} aria-hidden="true" />
         <Bi label={{ py: "Fǎnhuí kèchéng", en: "Back to lessons" }} />
       </Link>
 
+      {/* Title */}
       <h1 id="lesson-title" className="pt-lesson-detail-title">
-        <Bi label={{ py: lesson.title, en: lesson.titleEnglish ?? "" }} align="start" />
+        <Bi
+          label={{ py: lesson.title, en: lesson.titleEnglish ?? "" }}
+          align="start"
+        />
       </h1>
 
+      {/* Level badge + description */}
       <div className="pt-detail-summary">
-        <span className="pt-lesson-level"><Bi label={level} /></span>
+        <span className="pt-lesson-level">
+          <Bi label={level} />
+        </span>
         <Bi
           label={{
             py: lesson.descriptionPinyin ?? "",
@@ -45,11 +65,15 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         />
       </div>
 
+      {/* What you will learn */}
       {lesson.objectives.length > 0 && (
         <section className="pt-detail-section" aria-labelledby="objectives-title">
           <div className="pt-detail-heading">
             <h2 id="objectives-title">
-              <Bi label={{ py: "Xuéxí mùbiāo", en: "What you will learn" }} align="start" />
+              <Bi
+                label={{ py: "Xuéxí mùbiāo", en: "What you will learn" }}
+                align="start"
+              />
             </h2>
           </div>
           <ul className="pt-objectives">
@@ -70,11 +94,13 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         </section>
       )}
 
+      {/* Vocabulary — play + add-all wired to real actions */}
       <LessonVocab
         lessonId={lesson.id}
         vocabulary={lesson.vocabulary as unknown as Vocab[]}
       />
 
+      {/* Related drills */}
       <section className="pt-detail-section" aria-labelledby="drills-title">
         <div className="pt-detail-heading">
           <h2 id="drills-title">
@@ -89,20 +115,28 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
                 href={`/learn/drills/${encodeURIComponent(drill.id)}`}
                 className="pt-related-card"
               >
-                <Bi
-                  label={{
-                    py: drill.title,
-                    en: drill.titleEnglish ?? "",
-                  }}
-                  align="start"
-                />
+                {/* span wrapper so the card can flex the text left and arrow right */}
+                <span>
+                  <Bi
+                    label={{
+                      py: drill.title,
+                      en: drill.titleEnglish ?? "",
+                    }}
+                    align="start"
+                  />
+                </span>
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
             ))}
           </div>
         ) : (
           <div className="card pt-related-empty">
-            <Bi label={{ py: "Zànshí méiyǒu xiāngguān liànxí", en: "No related drills yet." }} />
+            <Bi
+              label={{
+                py: "Zànshí méiyǒu xiāngguān liànxí",
+                en: "No related drills yet.",
+              }}
+            />
           </div>
         )}
       </section>

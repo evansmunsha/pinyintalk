@@ -1,24 +1,29 @@
 import Link from "next/link";
 import { Bi } from "@/components/Bi";
+import { Pair } from "@/components/pair";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { requireUserId } from "@/lib/session";
 import { T, dueToday, hello } from "@/lib/ui-text";
+import "./dashboard.css";
 
 async function getPhraseCounts(userId: string) {
-  const countPhrases = () => Promise.all([
-    prisma.phrase.count({ where: { userId, nextReviewAt: { lte: new Date() } } }),
-    prisma.phrase.count({ where: { userId } }),
-  ]);
+  const countPhrases = () =>
+    Promise.all([
+      prisma.phrase.count({ where: { userId, nextReviewAt: { lte: new Date() } } }),
+      prisma.phrase.count({ where: { userId } }),
+    ]);
 
   try {
     return await countPhrases();
   } catch (error) {
-    if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P1017") {
+    if (
+      !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+      error.code !== "P1017"
+    ) {
       throw error;
     }
-
     console.warn("[dashboard] Database closed a connection; retrying the read once.");
     await new Promise((resolve) => setTimeout(resolve, 200));
     return countPhrases();
@@ -33,20 +38,29 @@ export default async function DashboardPage() {
   const greeting = hello(name);
 
   return (
-    <div className="pt-dashboard-page">
+    <section className="pt-dashboard-page" aria-labelledby="home-title">
+
+      {/* Title row — greeting */}
       <div className="pt-dashboard-title-row">
-        <h1 className="pt-dashboard-title"><Bi label={greeting} align="start" /></h1>
+        <h1 id="home-title" className="pt-dashboard-title">
+          <Pair py={greeting.py} en={greeting.en} align="start" />
+        </h1>
       </div>
+
+      {/* Summary card — empty state */}
       {total === 0 ? (
-        <section className="card pt-dashboard-summary pt-dashboard-empty">
+        <div className="card pt-dashboard-summary pt-dashboard-empty">
           <Bi label={{ py: "Hái méiyǒu duǎnyǔ", en: "You have no phrases yet" }} />
-          <p className="text-sm text-[var(--pt-muted)]">Add a phrase to begin practising.</p>
+          <p className="muted" style={{ fontSize: "0.875rem" }}>
+            Add a phrase to begin practising.
+          </p>
           <Link href="/onboarding" className="button primary">
             <Bi label={{ py: "Tiānjiā duǎnyǔ", en: "Add a phrase" }} />
           </Link>
-        </section>
+        </div>
       ) : (
-        <section className="card pt-dashboard-summary">
+        /* Summary card — phrases due */
+        <div className="card pt-dashboard-summary">
           <div className="pt-dashboard-due">
             <strong>{due}</strong>
             <Bi label={dueToday(due)} />
@@ -54,14 +68,18 @@ export default async function DashboardPage() {
           <div className="pt-dashboard-rule" />
           <div className="pt-dashboard-actions">
             <div className="pt-dashboard-action">
-              <Link href="/review" className="button primary"><Bi label={T.startReview} /></Link>
+              <Link href="/review" className="button primary">
+                <Bi label={T.startReview} />
+              </Link>
             </div>
             <div className="pt-dashboard-action">
-              <Link href="/phrases" className="button"><Bi label={T.myPhrases} /></Link>
+              <Link href="/phrases" className="button">
+                <Bi label={T.myPhrases} />
+              </Link>
             </div>
           </div>
-        </section>
+        </div>
       )}
-    </div>
+    </section>
   );
 }

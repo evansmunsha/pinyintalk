@@ -1,0 +1,197 @@
+/* Review page — scoped styles matching V0's review.css.
+   Only affects /review. Uses globals.css CSS variables. */
+
+/* ── Page title ──────────────────────────────────────────────────── */
+
+.pt-review h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.pt-review h1 .english {
+  font-size: 0.75rem;
+}
+
+/* ── Progress bar row ────────────────────────────────────────────── */
+
+.pt-review-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 1rem 0 1.125rem;
+  color: var(--muted);
+}
+
+.pt-review-progress .pinyin,
+.pt-review-progress .english {
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.pt-review-progress progress {
+  flex: 1;
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.pt-review-progress progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+.pt-review-progress progress::-webkit-progress-value {
+  background: var(--green);
+  border-radius: 5px;
+}
+
+.pt-review-progress progress::-moz-progress-bar {
+  background: var(--green);
+}
+
+/* ── Player card ─────────────────────────────────────────────────── */
+
+.pt-review-player {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Circular play button */
+.pt-review-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 3.125rem;
+  height: 3.125rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.pt-review-play:hover {
+  background: var(--card);
+}
+
+.pt-review-label,
+.pt-review-speed {
+  display: flex;
+  align-items: center;
+}
+
+.pt-review-speed {
+  align-self: center;
+}
+
+.pt-review-audio {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* ── Option buttons ──────────────────────────────────────────────── */
+
+.pt-review-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+
+.pt-review-option {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pt-review-option:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.pt-review-option:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.pt-review-option.is-correct {
+  border-color: var(--green);
+  background: var(--raised);
+}
+
+.pt-review-option.is-wrong {
+  border-color: var(--red);
+  background: var(--raised);
+}
+
+/* ── Feedback card ───────────────────────────────────────────────── */
+
+.pt-review-feedback {
+  margin-top: 0.625rem;
+  border-left: 3px solid var(--green);
+}
+
+.pt-review-feedback.is-wrong {
+  border-left-color: var(--red);
+}
+
+.pt-review-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 0.75rem 0;
+}
+
+.pt-review-hint {
+  display: flex;
+  align-items: center;
+  margin-top: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--side);
+}
+
+.pt-review-retry {
+  margin: 0.625rem 0 0;
+}
+
+.pt-review-feedback + .pt-review-label {
+  margin-top: 0.625rem;
+}
+
+/* ── Empty states ────────────────────────────────────────────────── */
+
+.pt-review-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.pt-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ── Title row ───────────────────────────────────────────────────── */
+
+.pt-review-title-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}

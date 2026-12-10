@@ -1,0 +1,36 @@
+/* Dashboard page — scoped styles matching V0's design.
+   Uses the same CSS variables as globals.css (--card, --line, --text, --muted, --green, --bg).
+   Nothing here affects any other page. */
+
+/* On very narrow screens the summary card stretches edge-to-edge like V0. */
+@media (max-width: 639px) {
+  .pt-dashboard-summary {
+    padding: 0;
+    border-inline: none;
+    border-radius: 0;
+  }
+
+  .pt-dashboard-due {
+    padding: 12px 16px;
+  }
+
+  .pt-dashboard-rule {
+    margin: 0;
+  }
+
+  .pt-dashboard-actions {
+    padding: 12px 16px;
+    flex-direction: column;
+  }
+
+  .pt-dashboard-action > .button {
+    width: 100%;
+  }
+
+  /* Empty state keeps its padding */
+  .pt-dashboard-empty {
+    padding: 16px;
+    border-inline: 1px solid var(--line);
+    border-radius: 10px;
+  }
+}

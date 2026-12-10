@@ -5,8 +5,13 @@ import { DrillPlayer } from "@/components/DrillPlayer";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T } from "@/lib/ui-text";
+import "../drills.css";
 
-export default async function DrillPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function DrillPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   await requireUserId();
   const { id } = await params;
   const drill = await prisma.listeningDrill.findUnique({
@@ -16,10 +21,27 @@ export default async function DrillPage({ params }: { params: Promise<{ id: stri
   if (!drill) notFound();
 
   return (
-    <div className="pt-drill-page space-y-5">
-      <Link href="/learn/drills" className="flex min-h-11 items-center text-teal-700">← <Bi label={T.drills} className="ml-2" /></Link>
-      <h1 className="text-3xl"><Bi label={{ py: drill.title, en: drill.titleEnglish ?? "" }} align="start" /></h1>
-      {/* The correct answers and the pinyin transcript are only sent after the answers are submitted. */}
+    <article className="pt-drill-page" aria-labelledby="drill-title">
+      {/* Title row: drill name on the left, back button on the right */}
+      <div className="pt-drill-title-row">
+        <div className="pt-drill-title">
+          <h1 id="drill-title">
+            <Bi
+              label={{ py: drill.title, en: drill.titleEnglish ?? "" }}
+              align="start"
+            />
+          </h1>
+        </div>
+        <div className="pt-drill-title">
+          <Link href="/learn/drills" className="button pt-drill-back">
+            <Bi label={T.drills} />
+          </Link>
+        </div>
+      </div>
+
+      {/* The interactive player — audio, questions, submit, results.
+          All wired to real actions. The correct answers and pinyin
+          transcript are only sent back after answers are submitted. */}
       <DrillPlayer
         drillId={drill.id}
         speech={drill.transcript}
@@ -31,6 +53,6 @@ export default async function DrillPage({ params }: { params: Promise<{ id: stri
           optionPinyin: q.optionPinyin,
         }))}
       />
-    </div>
+    </article>
   );
 }

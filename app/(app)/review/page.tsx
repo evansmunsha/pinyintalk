@@ -5,27 +5,80 @@ import { LIMITS } from "@/lib/config";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T } from "@/lib/ui-text";
+import "./review.css";
 
-const select = { id: true, pinyin: true, meaning: true, note: true, speechText: true } as const;
+const select = {
+  id: true,
+  pinyin: true,
+  meaning: true,
+  note: true,
+  speechText: true,
+} as const;
 
 export default async function ReviewPage() {
   const userId = await requireUserId();
   const [due, all] = await Promise.all([
-    prisma.phrase.findMany({ where: { userId, nextReviewAt: { lte: new Date() } }, orderBy: { nextReviewAt: "asc" }, take: LIMITS.reviewBatchSize, select }),
+    prisma.phrase.findMany({
+      where: { userId, nextReviewAt: { lte: new Date() } },
+      orderBy: { nextReviewAt: "asc" },
+      take: LIMITS.reviewBatchSize,
+      select,
+    }),
     prisma.phrase.findMany({ where: { userId }, select }),
   ]);
 
-  if (!due.length) {
+  /* ── No phrases at all ─────────────────────────────────────────── */
+  if (all.length === 0) {
     return (
-      <div className="pt-review-page space-y-4 py-10 text-center">
-        <p className="text-5xl">{all.length ? "✅" : "📒"}</p>
-        <h1 className="text-2xl"><Bi label={all.length ? T.nothingDue : T.noPhrasesYet} /></h1>
-        <p className="text-stone-600"><Bi label={all.length ? T.comeBack : T.addPhrasesFirst} /></p>
-        <Link href={all.length ? "/mei" : "/onboarding"} className="block min-h-12 rounded-xl bg-teal-600 py-3 text-lg text-white">
-          <Bi label={all.length ? T.chatWithMei : T.add} />
-        </Link>
-      </div>
+      <section className="pt-review" aria-labelledby="review-title">
+        <div className="pt-review-title-row">
+          <h1 id="review-title">
+            <Bi label={T.review} align="start" />
+          </h1>
+        </div>
+        <div className="card pt-review-empty">
+          <Bi label={T.noPhrasesYet} align="start" />
+          <Bi
+            label={T.addPhrasesFirst}
+            align="start"
+            className="pair--small"
+          />
+          <div className="pt-review-actions">
+            <Link href="/onboarding" className="button primary">
+              <Bi label={T.add} />
+            </Link>
+          </div>
+        </div>
+      </section>
     );
   }
-  return <div className="pt-review-page"><ReviewGame due={due} all={all} /></div>;
+
+  /* ── Nothing due right now ─────────────────────────────────────── */
+  if (due.length === 0) {
+    return (
+      <section className="pt-review" aria-labelledby="review-title">
+        <div className="pt-review-title-row">
+          <h1 id="review-title">
+            <Bi label={T.review} align="start" />
+          </h1>
+        </div>
+        <div className="card pt-review-empty">
+          <Bi label={T.nothingDue} align="start" />
+          <Bi
+            label={T.comeBack}
+            align="start"
+            className="pair--small"
+          />
+          <div className="pt-review-actions">
+            <Link href="/mei" className="button primary">
+              <Bi label={T.chatWithMei} />
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  /* ── Review game ───────────────────────────────────────────────── */
+  return <ReviewGame due={due} all={all} />;
 }

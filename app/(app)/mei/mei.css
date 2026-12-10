@@ -1,0 +1,207 @@
+/* Mei page — scoped styles matching V0's mei.css.
+   Only affects /mei. Uses globals.css CSS variables. */
+
+/* ── Page heading ────────────────────────────────────────────────── */
+
+.pt-mei h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.pt-mei h1 .english {
+  font-size: 0.75rem;
+}
+
+.pt-mei-heading {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.875rem;
+}
+
+/* ── Mode controls (Talk / Type / New conversation) ──────────────── */
+
+.pt-mei-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin-top: 0.875rem;
+}
+
+.pt-mei-control {
+  display: flex;
+  align-items: center;
+}
+
+/* Active tab — green border highlight */
+.pt-mei-selected {
+  border-color: var(--green) !important;
+}
+
+/* New conversation button — transparent background */
+.pt-mei-new {
+  background: transparent !important;
+  color: var(--text) !important;
+}
+
+/* ── Messages remaining count ────────────────────────────────────── */
+
+.pt-mei-count {
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.pt-mei-status {
+  margin-top: 0.625rem;
+}
+
+/* ── Message list ────────────────────────────────────────────────── */
+
+.pt-mei-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-top: 0.5rem;
+}
+
+/* Individual message bubble */
+.pt-mei-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: min(100%, 25.125rem);
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+}
+
+/* Your messages — right-aligned, raised background */
+.pt-mei-message-you {
+  align-self: flex-end;
+  background: var(--raised);
+}
+
+/* Mei's messages — left-aligned, min-width so short replies look right */
+.pt-mei-message-mei {
+  align-self: flex-start;
+  min-width: min(16.375rem, 100%);
+}
+
+.pt-mei-label,
+.pt-mei-copy {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.pt-mei-copy {
+  margin-top: 0.75rem;
+}
+
+.pt-mei-copy .pair {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pt-mei-message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+/* ── Type-mode compose area ──────────────────────────────────────── */
+
+.pt-mei-composer {
+  margin-top: 0.625rem;
+}
+
+.pt-mei-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.pt-mei-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  padding: 0.75rem;
+  resize: vertical;
+  font: inherit;
+}
+
+.pt-mei-form textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.pt-mei-compose-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pt-mei-compose-actions .button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pt-mei-form .pt-info {
+  margin-top: 0;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────── */
+
+.pt-mei-empty {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem;
+  color: var(--muted);
+}
+
+/* ── Mobile adjustments ──────────────────────────────────────────── */
+
+@media (max-width: 639px) {
+  .pt-mei-controls,
+  .pt-mei-compose-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .pt-mei-controls > .pt-mei-control,
+  .pt-mei-compose-actions > .pt-mei-control,
+  .pt-mei-compose-actions > .button {
+    width: 100%;
+  }
+
+  .pt-mei-control > .button,
+  .pt-mei-control > a {
+    width: 100%;
+  }
+
+  .pt-mei-message {
+    width: 100%;
+    max-width: none;
+  }
+
+  .pt-mei-message-mei {
+    min-width: min(16.375rem, 100%);
+  }
+}
+
+@media (max-width: 420px) {
+  .pt-mei-controls .pt-mei-control:last-child {
+    flex-basis: 100%;
+  }
+}

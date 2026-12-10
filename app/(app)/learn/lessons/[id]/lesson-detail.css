@@ -1,0 +1,120 @@
+/* Lesson detail — scoped styles matching V0's lesson-detail.css.
+   Only affects /learn/lessons/[id]. Uses globals.css CSS variables. */
+
+.pt-detail-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1.375rem;
+}
+
+.pt-detail-section {
+  margin-top: 1.875rem;
+}
+
+.pt-detail-heading {
+  display: flex;
+  align-items: center;
+}
+
+.pt-detail-heading-wrap {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pt-detail-heading h2 {
+  margin: 0;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+
+.pt-detail-heading h2 .english {
+  font-size: 0.75rem;
+}
+
+/* Objectives list */
+.pt-objectives {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin: 0.75rem 0 0;
+  padding: 1rem;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.pt-objectives li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.pt-objectives li > svg {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--green);
+}
+
+/* Vocabulary */
+.pt-vocabulary-list,
+.pt-related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+}
+
+.pt-vocabulary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.pt-vocabulary-play {
+  flex: none;
+}
+
+/* Related drills */
+.pt-related-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+}
+
+.pt-related-card:hover {
+  background: var(--raised);
+}
+
+.pt-related-card > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pt-related-card > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.pt-related-empty {
+  margin-top: 0.75rem;
+}
