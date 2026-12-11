@@ -246,6 +246,15 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 <FollowButton userId={profile.id} initial={Boolean(viewerFollow)} />
               </div>
             )}
+            {viewerId === profile.id && (
+              <div className={styles.profileActions}>
+                <div>
+                  <Link href="/me" className={styles.ownerEditLink}>
+                    <Bi label={{ py: "Biānjí zīliào", en: "Edit profile" }} />
+                  </Link>
+                </div>
+              </div>
+            )}
           </section>
 
           <section className={`${styles.card} ${styles.aboutCard}`}>

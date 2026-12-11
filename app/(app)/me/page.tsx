@@ -24,6 +24,7 @@ export default async function MePage() {
 
   return (
     <MeShell
+      userId={userId}
       name={user?.name ?? ""}
       email={user?.email ?? ""}
       imageUrl={user?.profileImageUrl ?? null}

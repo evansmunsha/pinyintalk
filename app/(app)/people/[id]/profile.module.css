@@ -831,3 +831,20 @@
 .pageHeader .backLink {
   margin-bottom: 0;
 }
+
+/* ── Owner edit button ──────────────────────────────────────────── */
+
+.ownerEditLink {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid var(--pt-accent) !important;
+  border-radius: 8px;
+  background: var(--pt-accent) !important;
+  color: var(--pt-action-text) !important;
+  text-align: center;
+  text-decoration: none;
+}

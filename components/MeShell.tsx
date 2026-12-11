@@ -13,6 +13,7 @@ import { PROFILE, T } from "@/lib/ui-text";
 /* ── Types ──────────────────────────────────────────────────────── */
 
 type Props = {
+  userId: string;
   name: string;
   email: string;
   imageUrl: string | null;
@@ -68,6 +69,7 @@ function MeSwitch({
 /* ── Main shell ──────────────────────────────────────────────────── */
 
 export function MeShell({
+  userId,
   name,
   email,
   imageUrl,
@@ -200,6 +202,14 @@ export function MeShell({
           <span className="me-label">
             <Bi label={T.account} />
           </span>
+          <div className="me-divider" />
+
+          {/* View my profile */}
+          <div className="me-action">
+            <Link href={`/people/${encodeURIComponent(userId)}`} className="button primary" style={{ width: "100%" }}>
+              <Bi label={{ py: "Kàn wǒ de zīliào", en: "View my profile" }} />
+            </Link>
+          </div>
           <div className="me-divider" />
 
           {/* Avatar + picture upload */}
