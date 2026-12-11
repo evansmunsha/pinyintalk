@@ -7,6 +7,7 @@ import { FollowButton } from "@/components/FollowButton";
 import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
+import { ProfileDotsMenu } from "@/components/ProfileDotsMenu";
 import { PublicProfileTabs } from "@/components/PublicProfileTabs";
 import { UserAvatar } from "@/components/UserAvatar";
 import { UserProfileLink } from "@/components/UserProfileLink";
@@ -183,9 +184,14 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
 
   return (
     <div className={styles.profilePage}>
-      <Link href="/community" className={styles.backLink}>
-        ← <Bi label={PROFILE.backToCommunity} className="ml-2" />
-      </Link>
+      <div className={styles.pageHeader}>
+        <Link href="/community" className={styles.backLink}>
+          ← <Bi label={PROFILE.backToCommunity} className="ml-2" />
+        </Link>
+        {viewerId !== profile.id && (
+          <ProfileDotsMenu userId={profile.id} userName={profile.name} />
+        )}
+      </div>
       <div className={styles.profileLayout}>
         <aside className={styles.profileLeft}>
           <section className={`${styles.card} ${styles.identityCard}`}>
@@ -205,6 +211,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                   <Bi label={level} />
                 </div>
               </div>
+            )}
+            {profile.bio?.trim() && (
+              <p className={styles.profileBio}>
+                <PinyinText text={profile.bio} />
+              </p>
             )}
             <div className={styles.stats} aria-label={`${PROFILE.profile.py} — ${PROFILE.profile.en}`}>
               <div className={styles.stat}>
@@ -242,12 +253,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <div className={styles.aboutRow}>
               <Bi label={{ py: "Xuéxí Zhōngwén", en: "Learning Mandarin" }} align="start" />
             </div>
-            {profile.bio?.trim() && (
-              <div className={styles.aboutText}>
-                <Bi label={{ py: "Gèrén jièshào", en: "About me" }} align="start" reportable={false} />
-                <p><PinyinText text={profile.bio} /></p>
-              </div>
-            )}
             <div className={styles.aboutRow}>
               <Bi label={PROFILE.memberSince} align="start" />
               <time dateTime={profile.createdAt.toISOString()} className="text-right">
