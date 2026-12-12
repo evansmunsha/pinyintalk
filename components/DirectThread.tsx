@@ -59,9 +59,17 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
       <div className="flex-1 space-y-2">
         {messages.length === 0 && <p className="py-6 text-center text-stone-500"><Bi label={T.noMessages} /></p>}
         {messages.map((m) => (
-          <div key={m.id} className={`max-w-[85%] break-words rounded-2xl px-4 py-2 text-lg ${m.mine ? "ml-auto bg-teal-600 text-white" : "bg-white shadow-sm"}`}>
+          <div
+            key={m.id}
+            className={`max-w-[85%] break-words px-4 py-2 text-lg ${m.mine ? "ml-auto" : ""}`}
+            style={{
+              background: "var(--post-bg)",
+              border: "1px solid var(--post-border)",
+              borderRadius: "8px",
+            }}
+          >
             <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
-              <UserProfileLink userId={m.senderId} name={m.senderName} imageUrl={m.senderImageUrl} size={28} nameClassName={m.mine ? "text-white" : "text-stone-700"} />
+              <UserProfileLink userId={m.senderId} name={m.senderName} imageUrl={m.senderImageUrl} size={28} nameClassName="text-stone-700" />
               <CommunityRoleBadge role={m.senderRole} nativeSpeaker={m.senderNativeSpeaker} />
             </div>
             <PinyinText text={m.text} reportable />
@@ -69,10 +77,9 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
               <AudioClip
                 src={`/api/community/messages/${m.id}/audio`}
                 label={{ py: "lùyīn xiāoxi", en: "Voice message" }}
-                dark={m.mine}
               />
             )}
-            <time dateTime={m.createdAt} suppressHydrationWarning className={`mt-1 block text-xs ${m.mine ? "text-teal-100" : "text-stone-400"}`}>
+            <time dateTime={m.createdAt} suppressHydrationWarning className="mt-1 block text-xs text-stone-400">
               {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </time>
           </div>
@@ -93,7 +100,8 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
                 maxLength: 1000,
                 placeholder: "Pinyin or English…",
                 "aria-label": "Message",
-                className: "min-h-12 w-full min-w-0 rounded-xl border border-stone-300 bg-white px-3 text-lg",
+                className: "min-h-12 w-full min-w-0 rounded-lg border px-3 text-lg",
+                style: { background: "var(--post-bg)", borderColor: "var(--post-border)" },
               }}
             />
             <button disabled={pending || !text.trim()} className="min-h-12 self-start rounded-xl bg-teal-600 px-5 text-white disabled:opacity-60"><Bi label={T.send} /></button>

@@ -74,7 +74,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
           value={text}
           onChange={setText}
           defaultOpen={false}
-          inputProps={{ id: questionInputId, rows: 3, maxLength: 500, placeholder: "Write the phrase and what you want to know…", className: "w-full rounded-xl border border-stone-300 p-3 text-lg" }}
+          inputProps={{ id: questionInputId, rows: 3, maxLength: 500, placeholder: "Write the phrase and what you want to know…", className: "w-full rounded-lg border p-3 text-lg", style: { background: "var(--post-bg)", borderColor: "var(--post-border)" } }}
         />
       </div>
       <VoiceNoteInput key={voiceInputKey} onChange={setVoiceNote} />
@@ -88,7 +88,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
             value={meaning}
             onChange={setMeaning}
             defaultOpen={false}
-            inputProps={{ id: meaningInputId, required: true, rows: 2, maxLength: 300, className: "w-full rounded-xl border border-stone-300 p-3" }}
+            inputProps={{ id: meaningInputId, required: true, rows: 2, maxLength: 300, className: "w-full rounded-lg border p-3", style: { background: "var(--post-bg)", borderColor: "var(--post-border)" } }}
           />
         </div>
       )}

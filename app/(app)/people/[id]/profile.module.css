@@ -389,6 +389,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  background: var(--post-bg) !important;
+  border-color: var(--post-border) !important;
 }
 
 .postMeta,

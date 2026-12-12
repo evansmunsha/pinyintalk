@@ -37,6 +37,9 @@
   --green: #166534;
   --purple: #7e22ce;
   --red: #b91c1c;
+  /* Post and message bubble backgrounds — adjust these two values to restyle all content boxes at once */
+  --post-bg: #edeef1;
+  --post-border: #c9cdd5;
 }
 
 :root[data-theme="dark"] {
@@ -74,6 +77,8 @@
   --green: #81dfa9;
   --purple: #d8aeff;
   --red: #ffaba3;
+  --post-bg: #232b34;
+  --post-border: #4a5564;
 }
 
 * {
@@ -514,6 +519,8 @@ select {
     --green: #81dfa9;
     --purple: #d8aeff;
     --red: #ffaba3;
+    --post-bg: #232b34;
+    --post-border: #4a5564;
   }
 }
 

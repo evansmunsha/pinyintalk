@@ -149,9 +149,9 @@
   width: 100%;
   min-height: 4.75rem;
   padding: 0.75rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--post-border);
   border-radius: 8px;
-  background: transparent;
+  background: var(--post-bg);
   color: var(--text);
   resize: vertical;
   font: inherit;
