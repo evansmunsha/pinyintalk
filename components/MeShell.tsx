@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState, useTransition } from "react";
+import { FileWarning, GraduationCap, ShieldAlert } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { updateCommunityProfileAction } from "@/app/actions/community-roles";
 import { setEnglishAfterAction } from "@/app/actions/settings";
@@ -375,35 +376,30 @@ export function MeShell({
             </Link>
           </div>
           {isAdmin && (
-            <>
-              <div className="me-action">
-                <Link href="/admin/reports" className="button">
-                  <Bi
-                    label={{ py: "Cuòwù bàogào", en: "Mistake reports" }}
-                  />
+            <section aria-label="Admin" style={{ width: "100%" }}>
+              <div className="me-divider" />
+              <span className="me-label" style={{ marginBottom: "0.5rem" }}>
+                <Bi label={{ py: "Guǎnlǐ", en: "Admin" }} />
+              </span>
+              <div className="me-action" style={{ marginTop: "0.5rem" }}>
+                <Link href="/admin/teachers" className="button" style={{ width: "100%", gap: "0.5rem" }}>
+                  <GraduationCap size={16} aria-hidden="true" />
+                  <Bi label={{ py: "Lǎoshī shēnqǐng", en: "Teacher applications" }} />
                 </Link>
               </div>
               <div className="me-action">
-                <Link href="/admin/teachers" className="button">
-                  <Bi
-                    label={{
-                      py: "Lǎoshī shēnqǐng",
-                      en: "Teacher applications",
-                    }}
-                  />
+                <Link href="/admin/reports" className="button" style={{ width: "100%", gap: "0.5rem" }}>
+                  <FileWarning size={16} aria-hidden="true" />
+                  <Bi label={{ py: "Cuòwù bàogào", en: "Mistake reports" }} />
                 </Link>
               </div>
               <div className="me-action">
-                <Link href="/admin/community-reports" className="button">
-                  <Bi
-                    label={{
-                      py: "Dàjiā de bàogào",
-                      en: "Community post reports",
-                    }}
-                  />
+                <Link href="/admin/community-reports" className="button" style={{ width: "100%", gap: "0.5rem" }}>
+                  <ShieldAlert size={16} aria-hidden="true" />
+                  <Bi label={{ py: "Shèqū bàogào", en: "Community post reports" }} />
                 </Link>
               </div>
-            </>
+            </section>
           )}
           <div className="me-action">
             <form action={signOutAction} style={{ width: "100%" }}>
