@@ -243,3 +243,71 @@
     width: 100%;
   }
 }
+
+/* ── Admin home dashboard ────────────────────────────────────────── */
+
+.admin-home {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.admin-home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--text);
+  transition: background 120ms ease;
+}
+
+.admin-home-card:hover {
+  background: var(--raised);
+}
+
+.admin-home-card--urgent {
+  border-color: var(--green);
+}
+
+.admin-home-card-icon {
+  color: var(--muted);
+}
+
+.admin-home-card--urgent .admin-home-card-icon {
+  color: var(--green);
+}
+
+.admin-home-card-body {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.admin-home-count {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+
+.admin-home-card--urgent .admin-home-count {
+  color: var(--green);
+}
+
+.admin-home-card-label {
+  margin-top: auto;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 400px) {
+  .admin-home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
