@@ -106,7 +106,8 @@ export function AudioClip({
       onClick={toggle}
       disabled={!src || failed}
       aria-pressed={playing}
-      className={`flex min-h-11 w-full ${compact ? "profile-audio-compact" : "flex-col justify-center gap-1 rounded-xl border px-3 py-1.5"} text-left disabled:opacity-50 ${base}`}
+      className={`flex min-h-11 w-full ${compact ? "profile-audio-compact" : "flex-col justify-center gap-1 border px-3 py-1.5"} text-left disabled:opacity-50 ${base}`}
+      style={compact ? undefined : { borderRadius: "8px" }}
     >
       <span className={`flex items-center gap-2 ${compact ? "profile-audio-controls" : ""}`}>
         <span aria-hidden>{playing ? "⏸" : "▶"}</span>

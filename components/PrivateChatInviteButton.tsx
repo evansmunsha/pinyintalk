@@ -42,17 +42,17 @@ export function PrivateChatInviteButton({
   return (
     <div className="space-y-1">
       {chatStatus && (
-        <Link href={`/community/messages/${userId}`} className="flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-4">
+        <Link href={`/community/messages/${userId}`} className="flex min-h-11 items-center justify-center border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
           <Bi label={T.message} reportable={reportable} />
         </Link>
       )}
       {!chatStatus && !composing && (
-        <button type="button" onClick={() => setComposing(true)} className="min-h-11 rounded-full border border-teal-600 bg-white px-4 text-sm text-teal-800">
+        <button type="button" onClick={() => setComposing(true)} className="min-h-11 border border-teal-600 bg-white px-4 text-sm text-teal-800" style={{ borderRadius: "8px" }}>
           <Bi label={label ?? PROFILE.chatPrivately} reportable={reportable} />
         </button>
       )}
       {composing && !chatStatus && (
-        <form onSubmit={invite} className="space-y-2 rounded-xl border border-stone-200 bg-white p-3">
+        <form onSubmit={invite} className="space-y-2 border border-stone-200 bg-white p-3" style={{ borderRadius: "8px" }}>
           <label htmlFor={messageInputId}>
             <Bi label={{ py: "yāoqǐng xiāoxi", en: "Invitation message" }} align="start" />
           </label>
@@ -61,13 +61,13 @@ export function PrivateChatInviteButton({
             value={message}
             onChange={setMessage}
             defaultOpen={false}
-            inputProps={{ id: messageInputId, required: true, maxLength: 500, rows: 2, className: "w-full rounded-lg border border-stone-300 bg-white p-2" }}
+            inputProps={{ id: messageInputId, required: true, maxLength: 500, rows: 2, className: "w-full border border-stone-300 bg-white p-2", style: { borderRadius: "8px" } }}
           />
           <div className="flex gap-2">
-            <button type="button" disabled={pending} onClick={() => setComposing(false)} className="min-h-11 flex-1 rounded-xl border border-stone-300 disabled:opacity-60">
+            <button type="button" disabled={pending} onClick={() => setComposing(false)} className="min-h-11 flex-1 border border-stone-300 disabled:opacity-60" style={{ borderRadius: "8px" }}>
               <Bi label={{ py: "qǔxiāo", en: "Cancel" }} />
             </button>
-            <button type="submit" disabled={pending || !message.trim()} className="min-h-11 flex-1 rounded-xl bg-teal-700 text-white disabled:opacity-60">
+            <button type="submit" disabled={pending || !message.trim()} className="min-h-11 flex-1 bg-teal-700 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
               <Bi label={{ py: pending ? "zhèngzài fāsòng" : "fāsòng yāoqǐng", en: pending ? "Sending…" : "Send invite" }} />
             </button>
           </div>

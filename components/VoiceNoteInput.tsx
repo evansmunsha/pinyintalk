@@ -50,7 +50,7 @@ export function VoiceNoteInput({ onChange }: { onChange: (audio: Blob | null) =>
   }
 
   return (
-    <div className="space-y-2 rounded-xl border border-stone-200 p-3">
+    <div className="space-y-2 border border-stone-200 p-3" style={{ borderRadius: "8px" }}>
       <Bi
         label={{
           py: "kěyǐ lù yī duàn zuì duō shíwǔ miǎo de yǔyīn, ránhòu tíngzhǐ bìng yùlǎn zài fābù.",
@@ -63,7 +63,8 @@ export function VoiceNoteInput({ onChange }: { onChange: (audio: Blob | null) =>
         <button
           type="button"
           onClick={toggleRecording}
-          className={`min-h-11 rounded-xl px-4 text-sm text-white ${recorder.state === "recording" ? "bg-red-600" : "bg-stone-700"}`}
+          className={`min-h-11 px-4 text-sm text-white ${recorder.state === "recording" ? "bg-red-600" : "bg-stone-700"}`}
+          style={{ borderRadius: "8px" }}
         >
           <Bi label={recorder.state === "recording" ? { py: "tíngzhǐ", en: "Stop recording" } : { py: "lùyīn", en: "Record voice note" }} />
         </button>

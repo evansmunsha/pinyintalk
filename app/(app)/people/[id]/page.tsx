@@ -205,13 +205,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <div className={styles.badges}>
               <CommunityRoleBadge role={profile.role} nativeSpeaker={profile.nativeSpeaker} />
             </div>
-            {level && (
-              <div className={styles.profileMeta}>
-                <div className={styles.metaItem}>
-                  <Bi label={level} />
-                </div>
-              </div>
-            )}
             {profile.bio?.trim() && (
               <p className={styles.profileBio}>
                 <PinyinText text={profile.bio} />
@@ -260,7 +253,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           <section className={`${styles.card} ${styles.aboutCard}`}>
             <h2 className={styles.sectionTitle}><Bi label={PROFILE.about} align="start" /></h2>
             <div className={styles.aboutRow}>
-              <Bi label={{ py: "Xuéxí Zhōngwén", en: "Learning Mandarin" }} align="start" />
+              <Bi label={{ py: "Xuéxí zhōng", en: "Learning" }} align="start" />
+              <Bi label={{ py: "Zhōngwén", en: "Mandarin" }} align="end" />
             </div>
             <div className={styles.aboutRow}>
               <Bi label={PROFILE.memberSince} align="start" />

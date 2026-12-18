@@ -22,11 +22,11 @@ export function CommunityRoleBadge({
   const resolvedRole = isRole(role) ? role : "beginner";
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
-      <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${ROLE_COLORS[resolvedRole]}`}>
+      <span className={`inline-flex px-2 py-1 text-xs font-medium ${ROLE_COLORS[resolvedRole]}`} style={{ borderRadius: "8px" }}>
         <Bi label={COMMUNITY_ROLE_LABELS[resolvedRole]} reportable={reportable} />
       </span>
       {nativeSpeaker && (
-        <span className="inline-flex rounded-full bg-indigo-100 px-2 py-1 text-xs font-medium text-indigo-900">
+        <span className="inline-flex bg-indigo-100 px-2 py-1 text-xs font-medium text-indigo-900" style={{ borderRadius: "8px" }}>
           <Bi label={COMMUNITY_ROLE_LABELS.nativeSpeaker} reportable={reportable} />
         </span>
       )}

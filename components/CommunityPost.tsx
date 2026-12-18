@@ -66,8 +66,8 @@ export function CommunityPost({
           {question.userId !== currentUserId && <PrivateChatInviteButton userId={question.userId} initialStatus={chatStatuses[question.userId] ?? null} />}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {question.group && <span className="rounded-full bg-teal-50 px-3 py-1"><Bi label={{ py: question.group.name, en: "Group post" }} /></span>}
-          <span className="rounded-full bg-stone-100 px-3 py-1"><Bi label={COMMUNITY_LEVEL_LABELS[question.level] ?? COMMUNITY_LEVEL_LABELS.beginner} /></span>
+          {question.group && <span className="bg-teal-50 px-3 py-1" style={{ borderRadius: "8px" }}><Bi label={{ py: question.group.name, en: "Group post" }} /></span>}
+          <span className="bg-stone-100 px-3 py-1" style={{ borderRadius: "8px" }}><Bi label={COMMUNITY_LEVEL_LABELS[question.level] ?? COMMUNITY_LEVEL_LABELS.beginner} /></span>
         </div>
       </div>
       <div>

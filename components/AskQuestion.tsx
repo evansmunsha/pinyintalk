@@ -58,8 +58,8 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
-      <div className="space-y-1 rounded-xl bg-teal-50 p-3 text-sm text-teal-950">
+    <form onSubmit={submit} className="space-y-3 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
+      <div className="space-y-1 bg-teal-50 p-3 text-sm text-teal-950" style={{ borderRadius: "8px" }}>
         <p className="font-semibold"><Bi label={{ py: "zěnme xiàng dàjiā tíwèn", en: "How to ask the community" }} align="start" /></p>
         <p><Bi label={{ py: "qǐng yòng pīnyīn huò yīngwén xiěxià nǐ xiǎng qǐngjiào de wèntí.", en: "Write in pinyin or English what you want help with." }} align="start" /></p>
         <p><Bi label={{ py: "xiě shàng nà jù huà hé nǐ de wèntí. Lìzi: “Nǐ hǎo ma? Zhèlǐ de ma shì shénme yìsi?”", en: "Include the phrase and your question. Example: “Nǐ hǎo ma? What does ma mean here?”" }} align="start" /></p>
@@ -95,13 +95,14 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Level">
         {LEVELS.map((l) => (
           <button key={l.value} type="button" role="radio" aria-checked={level === l.value} onClick={() => setLevel(l.value)}
-            className={`min-h-11 rounded-full border px-4 ${level === l.value ? "border-teal-600 bg-teal-50 text-teal-800" : "border-stone-300"}`}>
+            className={`min-h-11 border px-4 ${level === l.value ? "border-teal-600 bg-teal-50 text-teal-800" : "border-stone-300"}`}
+            style={{ borderRadius: "8px" }}>
             <Bi label={l.label} />
           </button>
         ))}
       </div>
       <ErrorBox message={error} />
-      <button disabled={pending} className="min-h-12 w-full rounded-xl bg-teal-600 text-lg text-white disabled:opacity-60">
+      <button disabled={pending} className="min-h-12 w-full bg-teal-600 text-lg text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
         <Bi label={T.post} />
       </button>
     </form>

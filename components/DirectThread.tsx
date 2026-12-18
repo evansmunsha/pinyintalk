@@ -104,7 +104,7 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
                 style: { background: "var(--post-bg)", borderColor: "var(--post-border)" },
               }}
             />
-            <button disabled={pending || !text.trim()} className="min-h-12 self-start rounded-xl bg-teal-600 px-5 text-white disabled:opacity-60"><Bi label={T.send} /></button>
+            <button disabled={pending || !text.trim()} className="min-h-12 self-start bg-teal-600 px-5 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}><Bi label={T.send} /></button>
           </div>
         </form>
       )}

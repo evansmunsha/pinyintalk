@@ -59,7 +59,7 @@ export function CommunityVoiceFeedback({
   }
 
   return (
-    <section className="space-y-2 rounded-xl bg-indigo-50 p-3">
+    <section className="space-y-2 bg-indigo-50 p-3" style={{ borderRadius: "8px" }}>
       <h3 className="font-semibold"><Bi label={{ py: "tīng yīnyǔ yǐhòu de fǎnkuì", en: "Voice feedback" }} align="start" /></h3>
       {isOwner ? (
         <p className="text-sm text-stone-600">You can listen to your recording, but you can’t rate your own voice.</p>

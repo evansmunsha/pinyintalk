@@ -31,7 +31,7 @@ export function Bi({
 export function ErrorBox({ message }: { message: string }) {
   if (!message) return null;
   return (
-    <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">
+    <div role="alert" className="bg-red-50 px-4 py-3 text-red-800" style={{ borderRadius: "8px" }}>
       <Bi label={errorLabel(message)} align="start" />
     </div>
   );
