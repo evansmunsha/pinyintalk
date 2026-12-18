@@ -979,7 +979,7 @@ select {
 .pt-related-card:hover {
   background: var(--pt-panel);
 }
-
+ 
 .pt-related-card > svg {
   flex: none;
   color: var(--pt-muted);
