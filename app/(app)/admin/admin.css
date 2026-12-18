@@ -311,3 +311,23 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── Review confirm block ────────────────────────────────────────── */
+
+.teacher-review {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.teacher-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.teacher-confirm-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
