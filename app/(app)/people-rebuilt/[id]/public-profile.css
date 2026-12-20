@@ -137,9 +137,9 @@
 }
 
 .profile-rebuild .profile-rebuild__button--primary {
-  border-color: var(--pt-accent-border);
-  background: var(--pt-accent);
-  color: var(--pt-page);
+  border-color: var(--pt-accent);
+  background: transparent;
+  color: var(--pt-accent);
 }
 
 .profile-rebuild .profile-rebuild__about h2 {
@@ -582,9 +582,9 @@
 }
 
 .profile-rebuild .profile-rebuild__actions .profile-rebuild__button--primary {
-  border-color: var(--pt-accent-border);
-  background: var(--pt-accent);
-  color: var(--pt-page);
+  border-color: var(--pt-accent);
+  background: transparent;
+  color: var(--pt-accent);
 }
 
 .profile-rebuild .profile-rebuild__actions form {

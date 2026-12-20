@@ -213,7 +213,7 @@ export default async function PublicProfileRebuiltPage({
             </h1>
             <div className="profile-rebuild__badges">
               <CommunityRoleBadge role={profile.role} nativeSpeaker={profile.nativeSpeaker} />
-              {level && (
+              {level && profile.role !== "teacher" && !profile.nativeSpeaker && (
                 <span className="profile-rebuild__level-badge">
                   <Bi label={level} reportable={false} />
                 </span>
@@ -270,7 +270,8 @@ export default async function PublicProfileRebuiltPage({
           <section className="profile-rebuild__card profile-rebuild__about">
             <h2><Bi label={PROFILE.about} align="start" /></h2>
             <div className="profile-rebuild__about-row">
-              <Bi label={{ py: "Xuéxí Zhōngwén", en: "Learning Mandarin" }} align="start" />
+              <Bi label={{ py: "Xuéxí zhōng", en: "Learning" }} align="start" />
+              <Bi label={{ py: "Zhōngwén", en: "Mandarin" }} align="end" />
             </div>
             {profile.bio?.trim() && (
               <div className="profile-rebuild__about-copy">
