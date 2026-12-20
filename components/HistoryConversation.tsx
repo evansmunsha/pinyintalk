@@ -5,17 +5,27 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteConversationAction, deleteTurnAction } from "@/app/actions/conversations";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Thread, type TurnDTO } from "@/components/Thread";
-import { CONFIRM_DELETE_CONVERSATION, CONFIRM_DELETE_MESSAGE, T } from "@/lib/ui-text";
+import { T } from "@/lib/ui-text";
 
-// A saved conversation: chat view with replay, plus continue and delete.
 export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[] }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  const [confirmTurnId, setConfirmTurnId] = useState<string | null>(null);
+  const [confirmConversation, setConfirmConversation] = useState(false);
 
   function removeTurn(turnId: string) {
-    if (!confirm(CONFIRM_DELETE_MESSAGE)) return;
+    setConfirmTurnId(turnId);
+  }
+
+  function removeConversation() {
+    setConfirmConversation(true);
+  }
+
+  function doDeleteTurn(turnId: string) {
+    setConfirmTurnId(null);
     start(async () => {
       const res = await deleteTurnAction(turnId);
       if (!res.ok) return setError(res.error);
@@ -24,8 +34,8 @@ export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[
     });
   }
 
-  function removeConversation() {
-    if (!confirm(CONFIRM_DELETE_CONVERSATION)) return;
+  function doDeleteConversation() {
+    setConfirmConversation(false);
     start(async () => {
       const res = await deleteConversationAction(id);
       if (!res.ok) return setError(res.error);
@@ -35,11 +45,31 @@ export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[
 
   return (
     <div className="space-y-5">
+      {confirmTurnId && (
+        <ConfirmDialog
+          title={{ py: "Shānchú xiāoxi", en: "Delete message" }}
+          message={{ py: "Shānchú zhè tiáo xiāoxi hé lùyīn?", en: "Delete this message and its recordings? This cannot be undone." }}
+          confirmLabel={{ py: "Shānchú", en: "Delete" }}
+          danger
+          onConfirm={() => doDeleteTurn(confirmTurnId)}
+          onCancel={() => setConfirmTurnId(null)}
+        />
+      )}
+      {confirmConversation && (
+        <ConfirmDialog
+          title={{ py: "Shānchú duìhuà", en: "Delete conversation" }}
+          message={{ py: "Shānchú zhège duìhuà hé suǒyǒu lùyīn?", en: "Delete this conversation and all its recordings? This cannot be undone." }}
+          confirmLabel={{ py: "Shānchú", en: "Delete" }}
+          danger
+          onConfirm={doDeleteConversation}
+          onCancel={() => setConfirmConversation(false)}
+        />
+      )}
       <div className="grid grid-cols-2 gap-2">
-        <Link href={`/mei?c=${id}`} className="flex min-h-12 items-center justify-center rounded-xl bg-teal-600 px-2 text-center text-white">
+        <Link href={`/mei?c=${id}`} className="flex min-h-12 items-center justify-center bg-teal-600 px-2 text-center text-white" style={{ borderRadius: "8px" }}>
           <Bi label={T.continueConversation} />
         </Link>
-        <button onClick={removeConversation} disabled={pending} className="min-h-12 rounded-xl border border-red-200 bg-white px-2 text-red-700 disabled:opacity-60">
+        <button onClick={removeConversation} disabled={pending} className="min-h-12 border border-red-200 bg-white px-2 text-red-700 disabled:opacity-60" style={{ borderRadius: "8px" }}>
           <Bi label={T.deleteConversation} />
         </button>
       </div>

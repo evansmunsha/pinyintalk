@@ -845,8 +845,8 @@
   padding: 6px 10px;
   border: 1px solid var(--pt-accent) !important;
   border-radius: 8px;
-  background: var(--pt-accent) !important;
-  color: var(--pt-action-text) !important;
+  background: transparent !important;
+  color: var(--pt-accent) !important;
   text-align: center;
   text-decoration: none;
 }

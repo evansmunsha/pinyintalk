@@ -22,7 +22,7 @@ export function Pair({
   return (
     <span className={`pair bi-pair ${align === "center" ? "pair--center" : align === "end" ? "pair--end" : ""} ${className}`}>
       <span className="pair-pinyin-row">
-        <span className="pinyin wrap-break-word text-[1.05em] font-semibold">
+        <span className="pinyin wrap-break-word text-[0.95em] font-semibold">
           <Pinyin text={py} reportable={false} reportTarget={reportTarget} />
         </span>
         {reportable && (

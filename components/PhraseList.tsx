@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { Play } from "lucide-react";
 import { deletePhraseAction, updatePhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { HintCards } from "@/components/HintCards";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -20,6 +21,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
   const [meaning, setMeaning] = useState("");
   const [error, setError] = useState("");
   const [, start] = useTransition();
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const searchInputId = useId();
 
   const q = normalizePinyin(query);
@@ -40,6 +42,20 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
 
   return (
     <>
+      {confirmDeleteId && (
+        <ConfirmDialog
+          title={{ py: "Shānchú duǎnyǔ", en: "Delete phrase" }}
+          message={{ py: "Shānchú zhège duǎnyǔ?", en: "Delete this phrase? This cannot be undone." }}
+          confirmLabel={{ py: "Shānchú", en: "Delete" }}
+          danger
+          onConfirm={() => {
+            const id = confirmDeleteId;
+            setConfirmDeleteId(null);
+            start(async () => { await deletePhraseAction(id); });
+          }}
+          onCancel={() => setConfirmDeleteId(null)}
+        />
+      )}
       {/* Search field */}
       <div className="pt-phrases-search">
         <ToneTextInput
@@ -146,12 +162,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                         <Bi label={T.edit} />
                       </button>
                       <button
-                        onClick={() =>
-                          confirm("Delete this phrase?") &&
-                          start(async () => {
-                            await deletePhraseAction(p.id);
-                          })
-                        }
+                        onClick={() => setConfirmDeleteId(p.id)}
                         className="button"
                         aria-label={`Delete ${p.pinyin}`}
                       >

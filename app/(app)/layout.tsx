@@ -23,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Navigation pendingInvitationCount={pendingInvitationCount} />
       <main className="pt-main mx-auto w-full px-4 pb-28 pt-6 md:ml-56 md:w-auto md:max-w-none md:px-8 md:pb-10">
         <div className="pt-main-inner">
-          <div className="pt-topbar mb-5 flex items-center justify-end gap-3">
+          <div className="pt-topbar mb-5 flex items-center justify-end gap-2">
             <ThemeToggle />
             <PwaInstallButton />
             <ToneLegend />

@@ -160,7 +160,7 @@ export function TalkConversation({
     <div className="flex min-h-[calc(100dvh-9rem)] flex-col md:min-h-[calc(100dvh-4rem)]">
       <div className="mb-3 flex items-center justify-between gap-3 text-sm text-stone-500">
         <Bi label={messagesLeft(remaining)} align="start" />
-        <Link href="/mei" className="flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 text-stone-800">
+        <Link href="/mei" className="flex min-h-11 items-center border border-stone-300 bg-white px-4 text-stone-800" style={{ borderRadius: "8px" }}>
           + <Bi label={T.newConversation} className="ml-2" />
         </Link>
       </div>
@@ -173,22 +173,22 @@ export function TalkConversation({
         )}
         <Thread turns={turns} />
         {turns.length > 0 && (
-          <button onClick={slowReplay} className="min-h-11 rounded-full border border-stone-300 bg-white px-4 text-sm">
+          <button onClick={slowReplay} className="min-h-11 border border-stone-300 bg-white px-4 text-sm" style={{ borderRadius: "8px" }}>
             🐢 <Bi label={T.slow} className="inline-flex" />
           </button>
         )}
         {unsaved && (
-          <div className="rounded-xl bg-amber-50 p-3 text-amber-900"><Bi label={T.saveFailed} align="start" /></div>
+          <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}><Bi label={T.saveFailed} align="start" /></div>
         )}
         <ErrorBox message={error} />
         {rec.state === "blocked" && (
-          <div className="rounded-2xl bg-amber-50 p-4 text-amber-900"><Bi label={T.micBlocked} align="start" /></div>
+          <div className="bg-amber-50 p-4 text-amber-900" style={{ borderRadius: "8px" }}><Bi label={T.micBlocked} align="start" /></div>
         )}
         {rec.state === "error" && (
-          <div className="rounded-xl bg-red-50 p-3 text-red-800"><Bi label={T.micFailed} align="start" /></div>
+          <div className="bg-red-50 p-3 text-red-800" style={{ borderRadius: "8px" }}><Bi label={T.micFailed} align="start" /></div>
         )}
         {voice.fallbackUsed && (
-          <div className="rounded-xl bg-amber-50 p-3 text-amber-900">
+          <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}>
             <Bi label={{ py: T.voiceFallback.py, en: `${T.voiceFallback.en}${voice.error ? ` (${voice.error})` : ""}` }} align="start" />
           </div>
         )}
@@ -197,11 +197,11 @@ export function TalkConversation({
 
       <div className="sticky bottom-16 mt-3 space-y-3 bg-stone-50 py-3 md:bottom-0">
         {preview && previewUrl ? (
-          <div className="space-y-3 rounded-2xl bg-white p-3 shadow-sm">
+          <div className="space-y-3 bg-white p-3 shadow-sm" style={{ borderRadius: "8px" }}>
             <AudioClip src={previewUrl} label={T.previewTitle} />
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => setPreview(null)} className="min-h-12 rounded-xl border border-stone-300 bg-white"><Bi label={T.reRecord} /></button>
-              <button onClick={send} className="min-h-12 rounded-xl bg-teal-600 text-white"><Bi label={T.send} /></button>
+              <button onClick={() => setPreview(null)} className="min-h-12 border border-stone-300 bg-white" style={{ borderRadius: "8px" }}><Bi label={T.reRecord} /></button>
+              <button onClick={send} className="min-h-12 bg-teal-600 text-white" style={{ borderRadius: "8px" }}><Bi label={T.send} /></button>
             </div>
           </div>
         ) : (

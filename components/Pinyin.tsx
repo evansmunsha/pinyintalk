@@ -23,7 +23,7 @@ export function Pinyin({
   };
 
   return (
-    <span className={`align-middle font-bold text-[1.08em] ${className}`}>
+    <span className={`align-middle font-bold ${className}`}>
       <span>
         {renderToneText(text)}
       </span>

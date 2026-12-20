@@ -94,15 +94,15 @@ export function VoiceLoop() {
       </div>
 
       {rec.state === "blocked" && (
-        <div className="rounded-2xl bg-amber-50 p-4 text-amber-900"><Bi label={T.micBlocked} align="start" /></div>
+        <div className="bg-amber-50 p-4 text-amber-900" style={{ borderRadius: "8px" }}><Bi label={T.micBlocked} align="start" /></div>
       )}
       {rec.state === "error" && (
-        <div className="rounded-xl bg-red-50 p-3 text-red-800"><Bi label={T.micFailed} align="start" /></div>
+        <div className="bg-red-50 p-3 text-red-800" style={{ borderRadius: "8px" }}><Bi label={T.micFailed} align="start" /></div>
       )}
       <ErrorBox message={error} />
 
       {heard && (
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
+        <div className="bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
           <p className="text-sm text-stone-500"><Bi label={T.youSaid} align="start" /></p>
           <p className="text-2xl font-semibold"><Pinyin text={heard.pinyin} /></p>
           <p className="text-sm text-stone-600"><PinyinText text={heard.english} /></p>
@@ -110,20 +110,20 @@ export function VoiceLoop() {
       )}
 
       {said && (
-        <div className="space-y-2 rounded-2xl bg-teal-50 p-4">
+        <div className="space-y-2 bg-teal-50 p-4" style={{ borderRadius: "8px" }}>
           <p className="text-sm text-teal-800"><Bi label={T.meiSaid} align="start" /></p>
           <p className="break-words text-3xl font-semibold text-teal-950"><Pinyin text={said.pinyin} /></p>
           <p className="text-sm text-stone-700"><PinyinText text={said.english} /></p>
           <div className="flex flex-wrap gap-2 pt-1">
-            <button onClick={() => voice.play([partsOf(said)[0]])} className="min-h-11 rounded-full border border-teal-300 bg-white px-4">▶ <Bi label={T.replay} className="inline-flex" /></button>
-            <button onClick={() => voice.play([partsOf(said)[0]], true)} className="min-h-11 rounded-full border border-teal-300 bg-white px-4">🐢 <Bi label={T.slow} className="inline-flex" /></button>
-            <button onClick={() => voice.play([partsOf(said)[1]])} className="min-h-11 rounded-full border border-teal-300 bg-white px-4">▶ <Bi label={T.replayEnglish} className="inline-flex" /></button>
+            <button onClick={() => voice.play([partsOf(said)[0]])} className="min-h-11 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}>▶ <Bi label={T.replay} className="inline-flex" /></button>
+            <button onClick={() => voice.play([partsOf(said)[0]], true)} className="min-h-11 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}>🐢 <Bi label={T.slow} className="inline-flex" /></button>
+            <button onClick={() => voice.play([partsOf(said)[1]])} className="min-h-11 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}>▶ <Bi label={T.replayEnglish} className="inline-flex" /></button>
           </div>
         </div>
       )}
 
       {voice.fallbackUsed && (
-        <div className="rounded-xl bg-amber-50 p-3 text-amber-900">
+        <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}>
           <Bi label={{ py: T.voiceFallback.py, en: `${T.voiceFallback.en}${voice.error ? ` (${voice.error})` : ""}` }} align="start" />
         </div>
       )}

@@ -31,7 +31,6 @@ function messagesFromTurns(turns: TurnDTO[]): Msg[] {
   ]);
 }
 
-// Mandarin first, then the English explanation ("I said, ...") unless the learner turned it off.
 function partsFor(reply: MeiReply, englishAfter: boolean, turnId?: string): Part[] {
   const parts: Part[] = [{ text: reply.pinyin, lang: "zh", speechText: reply.speech, turnId }];
   if (englishAfter) parts.push({ text: reply.english, lang: "en", turnId });
@@ -83,7 +82,6 @@ export function MeiChat({
         window.history.replaceState(null, "", `/mei?mode=type&c=${encodeURIComponent(data.conversationId)}`);
         setMsgs([...next, { role: "model", text: data.reply.pinyin, reply: data.reply, turnId: data.turnId }]);
         setRemaining(data.remaining);
-        // Mei's replies play automatically.
         voice.play(partsFor(data.reply, englishAfter, data.turnId));
       }
     } catch {
@@ -106,19 +104,19 @@ export function MeiChat({
     <div className="flex min-h-[calc(100dvh-9rem)] flex-col md:min-h-[calc(100dvh-4rem)]">
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-500"><Bi label={messagesLeft(remaining)} align="start" /></p>
-        <Link href="/mei?mode=type" className="flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 text-sm text-stone-800">
+        <Link href="/mei?mode=type" className="flex min-h-11 items-center border border-stone-300 bg-white px-4 text-sm text-stone-800" style={{ borderRadius: "8px" }}>
           <Bi label={{ py: "xīn duìhuà", en: "New chat" }} />
         </Link>
       </div>
       <div className="flex-1 space-y-3">
         {!msgs.length && (
-          <div className="rounded-2xl bg-white p-4 text-lg text-stone-700">
+          <div className="bg-white p-4 text-lg text-stone-700" style={{ borderRadius: "8px" }}>
             <Bi label={T.chatIntro} align="start" />
             <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => send("nǐ hǎo")} className="min-h-11 rounded-full border border-stone-300 px-4">
+              <button onClick={() => send("nǐ hǎo")} className="min-h-11 border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
                 <Bi label={{ py: "nǐ hǎo", en: "hello" }} />
               </button>
-              <button onClick={() => send("how do I say goodbye?")} className="min-h-11 rounded-full border border-stone-300 px-4">
+              <button onClick={() => send("how do I say goodbye?")} className="min-h-11 border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
                 <Bi label={T.howSayGoodbye} />
               </button>
             </div>
@@ -126,9 +124,9 @@ export function MeiChat({
         )}
         {msgs.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} className="ml-auto max-w-[85%] wrap-break-word rounded-2xl bg-teal-100 px-4 py-3 text-lg text-stone-900"><PinyinText text={m.text} reportable /></div>
+            <div key={i} className="ml-auto max-w-[85%] wrap-break-word bg-teal-100 px-4 py-3 text-lg text-stone-900" style={{ borderRadius: "8px" }}><PinyinText text={m.text} reportable /></div>
           ) : (
-            <div key={i} className="max-w-[90%] space-y-2 rounded-2xl bg-white p-4 shadow-sm">
+            <div key={i} className="max-w-[90%] space-y-2 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
               <p className="wrap-break-word text-2xl font-semibold">
                 <Pinyin
                   text={m.reply?.pinyin ?? ""}
@@ -141,12 +139,12 @@ export function MeiChat({
               </p>
               <p className="text-sm text-stone-600"><PinyinText text={m.reply?.english ?? ""} /></p>
               {m.reply && (
-                <p id={`mei-help-${i}`} hidden={!m.help} className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900" role="status">
+                <p id={`mei-help-${i}`} hidden={!m.help} className="bg-amber-50 p-2 text-sm text-amber-900" role="status" style={{ borderRadius: "8px" }}>
                   <PinyinText text={m.reply.note || "Read the pinyin aloud; the English line explains Mei's Mandarin reply."} />
                 </p>
               )}
               {m.reply?.newPhrase && (
-                <div className="rounded-lg bg-teal-50 p-2">
+                <div className="bg-teal-50 p-2" style={{ borderRadius: "8px" }}>
                   <p className="text-sm text-teal-800"><Bi label={T.newPhrase} align="start" /></p>
                   <p className="text-lg font-semibold">
                     <Pinyin
@@ -158,11 +156,11 @@ export function MeiChat({
                 </div>
               )}
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => m.reply && voice.play(partsFor(m.reply, englishAfter, m.turnId))} className="min-h-11 rounded-full border border-stone-300 px-4">
+                <button onClick={() => m.reply && voice.play(partsFor(m.reply, englishAfter, m.turnId))} className="min-h-11 border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
                   ▶ <Bi label={T.play} className="inline-flex" />
                 </button>
                 {m.reply?.newPhrase && (
-                  <button disabled={m.added} onClick={() => addNew(i)} className="min-h-11 rounded-full border border-teal-300 px-4 text-teal-800 disabled:opacity-60">
+                  <button disabled={m.added} onClick={() => addNew(i)} className="min-h-11 border border-teal-300 px-4 text-teal-800 disabled:opacity-60" style={{ borderRadius: "8px" }}>
                     <Bi label={m.added ? T.added : T.addToPhrases} />
                   </button>
                 )}
@@ -171,7 +169,8 @@ export function MeiChat({
                   aria-expanded={!!m.help}
                   aria-controls={`mei-help-${i}`}
                   onClick={() => setMsgs((x) => x.map((y, j) => (j === i ? { ...y, help: !y.help } : y)))}
-                  className="min-h-11 rounded-full border border-stone-300 px-4"
+                  className="min-h-11 border border-stone-300 px-4"
+                  style={{ borderRadius: "8px" }}
                 >
                   <Bi label={m.help ? { py: "yǐncáng yīngwén bāngzhù", en: "Hide English help" } : T.helpEnglish} />
                 </button>
@@ -180,7 +179,7 @@ export function MeiChat({
           )
         )}
         {loading && (
-          <div className="flex w-fit items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm" role="status">
+          <div className="flex w-fit items-center gap-2 bg-white px-4 py-3 shadow-sm" role="status" style={{ borderRadius: "8px" }}>
             <Bi label={T.thinking} align="start" />
             <span className="flex gap-1" aria-hidden>
               {[0, 150, 300].map((d) => (
@@ -203,10 +202,11 @@ export function MeiChat({
               maxLength: 500,
               placeholder: "Pinyin or English…",
               "aria-label": "Message Mei",
-              className: "min-h-12 w-full min-w-0 rounded-xl border border-stone-300 bg-white px-3 text-lg",
+              className: "min-h-12 w-full min-w-0 border border-stone-300 bg-white px-3 text-lg",
+              style: { borderRadius: "8px" },
             }}
           />
-          <button disabled={loading || remaining <= 0} className="min-h-12 self-start rounded-xl bg-teal-600 px-5 text-white disabled:opacity-60"><Bi label={T.send} /></button>
+          <button disabled={loading || remaining <= 0} className="min-h-12 self-start bg-teal-600 px-5 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}><Bi label={T.send} /></button>
         </div>
       </form>
     </div>

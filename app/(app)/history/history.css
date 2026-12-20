@@ -60,7 +60,7 @@
 }
 
 .pt-history-card .pinyin {
-  font-size: 0.875rem;
+  /* font-size handled by shared Pair component */
 }
 
 .pt-history-card .english {
@@ -160,7 +160,7 @@
 }
 
 .pt-history-message-label .pinyin {
-  font-size: 1rem;
+  /* font-size handled by shared Pair component */
 }
 
 .pt-history-message-copy {

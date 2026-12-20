@@ -126,7 +126,7 @@
 }
 
 .pt-drill-result-label .pinyin {
-  font-size: 0.75rem;
+  /* font-size handled by shared Pair component */
 }
 
 /* Error / status messages */

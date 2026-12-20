@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { Bi } from "@/components/Bi";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed"; }>; 
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
 function canOfferInstall() {
@@ -53,26 +54,26 @@ export function PwaInstallButton() {
       setCanInstall(false);
       return;
     }
-
     if (isIOS) {
-      setShowIosInstructions(true);
+      setShowIosInstructions((v) => !v);
       return;
     }
-
     setCanInstall(false);
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="relative flex flex-col items-end gap-2">
       <button
         type="button"
         onClick={handleInstall}
-        className="rounded-full bg-teal-700 px-4 py-2 text-sm font-medium text-white shadow-sm"
+        aria-label="Install app"
+        className="flex h-9 w-9 items-center justify-center border border-[var(--line)] bg-[var(--card)]"
+        style={{ borderRadius: "8px" }}
       >
-        <Bi label={{ py: "ānzhuāng", en: "Install app" }} />
+        <Download size={16} aria-hidden="true" />
       </button>
       {showIosInstructions && (
-        <div className="max-w-xs rounded-xl bg-white p-3 text-xs text-stone-700 shadow-sm">
+        <div className="absolute right-0 top-11 max-w-xs border border-[var(--line)] bg-[var(--card)] p-3 text-xs shadow-sm" style={{ borderRadius: "8px" }}>
           <Bi label={{ py: "shǐyòng fēnxiǎng, ránhòu xuǎnzé jiā dào zhǔyèmiàn", en: "Use Share, then Add to Home Screen" }} align="start" />
         </div>
       )}

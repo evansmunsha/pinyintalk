@@ -128,7 +128,7 @@
 }
 
 .hello :global(.pinyin) {
-  font-size: 16px;
+  /* font-size handled by shared Pair component */
 }
 
 .intro {

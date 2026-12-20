@@ -40,7 +40,7 @@ export function DrillPlayer({
 
   return (
     <div className="space-y-5">
-      <div className="space-y-3 rounded-3xl bg-white p-5 text-center shadow-sm">
+      <div className="space-y-3 bg-white p-5 text-center shadow-sm" style={{ borderRadius: "8px" }}>
         <div className="flex h-12 items-end justify-center gap-1" aria-hidden>
           {Array.from({ length: 24 }, (_, i) => (
             <span
@@ -51,16 +51,16 @@ export function DrillPlayer({
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => voice.play(part)} className="min-h-12 rounded-xl bg-teal-600 text-white">▶ <Bi label={T.play} className="inline-flex" /></button>
-          <button onClick={() => voice.play(part, true)} className="min-h-12 rounded-xl border-2 border-teal-600 text-teal-700">🐢 <Bi label={T.slow} className="inline-flex" /></button>
+          <button onClick={() => voice.play(part)} className="min-h-12 bg-teal-600 text-white" style={{ borderRadius: "8px" }}>▶ <Bi label={T.play} className="inline-flex" /></button>
+          <button onClick={() => voice.play(part, true)} className="min-h-12 border-2 border-teal-600 text-teal-700" style={{ borderRadius: "8px" }}>🐢 <Bi label={T.slow} className="inline-flex" /></button>
         </div>
         {voice.fallbackUsed && (
-          <div className="rounded-xl bg-amber-50 p-3 text-amber-900"><Bi label={T.voiceFallback} /></div>
+          <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}><Bi label={T.voiceFallback} /></div>
         )}
       </div>
 
       {questions.map((q, qi) => (
-        <section key={q.id} className="space-y-2 rounded-2xl bg-white p-4 shadow-sm">
+        <section key={q.id} className="space-y-2 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
           <p className="text-teal-700"><Bi label={{ py: `${T.question.py} ${qi + 1}`, en: `${T.question.en} ${qi + 1}` }} align="start" /></p>
           <p className="text-lg"><Pair py={q.textPinyin} en={q.text} align="start" className="pair--small" /></p>
           {q.options.map((o, oi) => {
@@ -77,7 +77,8 @@ export function DrillPlayer({
                 : "border-stone-300 bg-white";
             return (
               <button key={o} disabled={!!result} onClick={() => setAnswers((a) => a.map((x, i) => (i === qi ? oi : x)))}
-                className={`min-h-12 w-full rounded-xl border-2 px-4 text-left ${style}`}>
+                className={`min-h-12 w-full border-2 px-4 text-left ${style}`}
+                style={{ borderRadius: "8px" }}>
                 {q.optionPinyin[oi]
                   ? <Pair py={q.optionPinyin[oi]} en={o} align="start" className="pair--small" />
                   : <PinyinText text={o} />}
@@ -90,13 +91,13 @@ export function DrillPlayer({
       <ErrorBox message={error} />
 
       {result ? (
-        <div className="space-y-2 rounded-2xl bg-teal-50 p-4">
+        <div className="space-y-2 bg-teal-50 p-4" style={{ borderRadius: "8px" }}>
           <p className="text-xl text-teal-900"><Bi label={drillScore(result.score, result.total)} align="start" /></p>
           <p className="text-sm text-teal-800"><Bi label={T.transcript} align="start" /></p>
           <p className="break-words text-sm"><Pair py={result.transcriptPinyin} en={result.transcriptEnglish} align="start" className="pair--small" /></p>
         </div>
       ) : (
-        <button onClick={submit} disabled={!allAnswered || pending} className="min-h-12 w-full rounded-xl bg-teal-600 text-lg text-white disabled:opacity-50">
+        <button onClick={submit} disabled={!allAnswered || pending} className="min-h-12 w-full bg-teal-600 text-lg text-white disabled:opacity-50" style={{ borderRadius: "8px" }}>
           <Bi label={T.submitAnswers} />
         </button>
       )}

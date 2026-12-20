@@ -43,7 +43,6 @@
 }
 
 .pt-community-intro .pinyin {
-  font-size: 0.75rem;
   font-weight: 500;
 }
 
@@ -98,7 +97,7 @@
 }
 
 .pt-community-nav .pinyin {
-  font-size: 0.75rem;
+  /* font-size handled by shared Pair component */
 }
 
 /* ── Two-column layout ───────────────────────────────────────────── */
@@ -178,7 +177,7 @@
 
 .pt-community-topic-label .pinyin,
 .pt-community-topic-label .english {
-  font-size: 0.75rem;
+  /* font-size handled by shared Pair component */
 }
 
 .pt-community-chip {
@@ -193,7 +192,7 @@
 
 .pt-community-chip .pinyin,
 .pt-community-chip .english {
-  font-size: 0.6875rem;
+  /* font-size handled by shared Pair component */
 }
 
 .pt-community-chip.is-selected {
@@ -306,7 +305,7 @@
 }
 
 .pt-community-post-actions .pinyin {
-  font-size: 0.75rem;
+  /* font-size handled by shared Pair component */
 }
 
 .pt-community-text-button {

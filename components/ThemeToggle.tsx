@@ -1,8 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useState } from "react";
-import { Bi } from "@/components/Bi";
-import { PROFILE } from "@/lib/ui-text";
+import { Moon, Sun } from "lucide-react";
 
 const STORAGE_KEY = "pinyin-talk-theme";
 
@@ -59,19 +58,16 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      role="switch"
-      aria-label={`${PROFILE.darkMode.py} — ${PROFILE.darkMode.en}`}
-      aria-checked={theme === "dark"}
+      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={theme === "dark"}
       onClick={toggleTheme}
-      className="flex min-h-11 items-center justify-center gap-2 px-3"
+      className="flex h-9 w-9 items-center justify-center border border-[var(--line)] bg-[var(--card)]"
+      style={{ borderRadius: "8px" }}
     >
-      <Bi label={PROFILE.darkMode} />
-      <span className="flex shrink-0 items-center gap-2" aria-hidden="true">
-        <span className="min-w-8 text-right text-xs font-bold">{theme === "dark" ? "ON" : "OFF"}</span>
-        <span className="pt-switch-track" data-state={theme === "dark" ? "on" : "off"}>
-          <span className="pt-switch-thumb" />
-        </span>
-      </span>
+      {theme === "dark"
+        ? <Sun size={16} aria-hidden="true" />
+        : <Moon size={16} aria-hidden="true" />
+      }
     </button>
   );
 }

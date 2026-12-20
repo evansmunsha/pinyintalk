@@ -38,7 +38,7 @@ export function Thread({ turns, onDeleteTurn }: { turns: TurnDTO[]; onDeleteTurn
     <div className="space-y-5">
       {turns.map((t) => (
         <div key={t.id} className="space-y-3">
-          <div className="ml-auto w-[90%] max-w-sm space-y-2 rounded-2xl border border-teal-200 bg-teal-50 p-3">
+          <div className="ml-auto w-[90%] max-w-sm space-y-2 border border-teal-200 bg-teal-50 p-3" style={{ borderRadius: "8px" }}>
             {t.hasLearner ? (
               <AudioClip src={clipUrl(t.id, "learner")} label={T.you} />
             ) : (
@@ -50,7 +50,7 @@ export function Thread({ turns, onDeleteTurn }: { turns: TurnDTO[]; onDeleteTurn
             <div className="text-right"><Time iso={t.createdAt} /></div>
           </div>
 
-          <div className="w-[90%] max-w-sm space-y-2 rounded-2xl bg-white p-3 shadow-sm">
+          <div className="w-[90%] max-w-sm space-y-2 bg-white p-3 shadow-sm" style={{ borderRadius: "8px" }}>
             <p className="text-sm text-teal-700"><Bi label={T.mei} align="start" /></p>
             <p className="break-words text-2xl font-semibold">
               <Pinyin text={t.replyPinyin} reportText={`${t.replyPinyin}\n${t.replyEnglish}`} />

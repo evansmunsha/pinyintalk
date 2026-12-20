@@ -155,7 +155,7 @@
 
 .pt-phrase-hint .pinyin,
 .pt-phrase-hint .english {
-  font-size: 0.75rem;
+  /* font-size handled by shared Pair component */
 }
 
 /* Note text */
@@ -164,7 +164,7 @@
 }
 
 .pt-phrase-note .pinyin {
-  font-size: 0.8125rem;
+  /* font-size handled by shared Pair component */
 }
 
 .pt-phrase-note p {
@@ -182,7 +182,7 @@
 }
 
 .pt-phrases-status .pinyin {
-  font-size: 0.8125rem;
+  /* font-size handled by shared Pair component */
 }
 
 @media (min-width: 640px) {
