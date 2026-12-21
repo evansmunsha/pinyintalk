@@ -57,7 +57,7 @@ export default async function AdminHomePage() {
       urgent: openCommunityReports > 0,
     },
     {
-      href: "/admin/community-reports",
+      href: "/admin/user-reports",
       icon: <UserRoundX size={22} aria-hidden="true" />,
       label: { py: "Yònghu bàogào", en: "User reports" },
       count: openUserReports,

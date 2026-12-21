@@ -28,10 +28,13 @@ export default function AboutPage() {
 
       <section className="rounded-2xl bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center gap-4">
-          <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-stone-300 bg-stone-100 text-xl font-semibold text-stone-500">
-            <Pinyin text="nǐ hǎo" />
-          </div>
-          <p className="text-sm text-stone-600">Photo slot for the creator. Replace this with a real image when ready.</p>
+          {/*
+            PHOTO SLOT — replace the div below with an <Image> tag when ready.
+            Suggested size: 96×96px, circular with overflow-hidden rounded-full.
+            Example:
+              <Image src="/evans.jpg" alt="Evans Munsha" width={96} height={96}
+                className="h-24 w-24 rounded-full object-cover flex-none" />
+          */}
         </div>
         <p className="text-base leading-7">
           Pinyin Talk was created by Evans Munsha, a person who is passionate about learning Chinese. He loves to learn it and to speak it. He did not build it to compete with other apps.

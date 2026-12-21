@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState, useTransition } from "react";
-import { FileWarning, GraduationCap, ShieldAlert } from "lucide-react";
+import { FileWarning, GraduationCap, ShieldAlert, UserRoundX } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { updateCommunityProfileAction } from "@/app/actions/community-roles";
 import { setEnglishAfterAction } from "@/app/actions/settings";
@@ -397,6 +397,12 @@ export function MeShell({
                 <Link href="/admin/community-reports" className="button" style={{ width: "100%", gap: "0.5rem" }}>
                   <ShieldAlert size={16} aria-hidden="true" />
                   <Bi label={{ py: "Shèqū bàogào", en: "Community post reports" }} />
+                </Link>
+              </div>
+              <div className="me-action">
+                <Link href="/admin/user-reports" className="button" style={{ width: "100%", gap: "0.5rem" }}>
+                  <UserRoundX size={16} aria-hidden="true" />
+                  <Bi label={{ py: "Yònghù bàogào", en: "User reports" }} />
                 </Link>
               </div>
             </section>

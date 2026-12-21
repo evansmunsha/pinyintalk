@@ -136,3 +136,26 @@ export async function reviewTeacherApplicationAction(
   revalidatePath("/community");
   return { ok: true };
 }
+
+// Admin: close a user report without taking further action.
+// The status column is a plain string ("open" by default), so no schema
+// change is needed to mark a report as dismissed.
+export async function dismissUserReportAction(reportId: string): Promise<ActionResult> {
+  const userId = await requireUserId();
+  if (!(await isMistakeReportAdmin(userId))) return { ok: false, error: "This action is not allowed." };
+  const parsed = z.string().min(1).max(60).safeParse(reportId);
+  if (!parsed.success) return { ok: false, error: "This report could not be found." };
+  try {
+    const updated = await prisma.userReport.updateMany({
+      where: { id: parsed.data, status: "open" },
+      data: { status: "dismissed" },
+    });
+    if (updated.count === 0) return { ok: false, error: "This report could not be found." };
+  } catch (error) {
+    console.error("[user-reports] could not dismiss report:", error);
+    return { ok: false, error: "This report could not be dismissed." };
+  }
+  revalidatePath("/admin/user-reports");
+  revalidatePath("/admin");
+  return { ok: true };
+}
