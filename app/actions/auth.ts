@@ -1,10 +1,23 @@
 "use server";
 
+import { createHash, randomBytes } from "crypto";
+import { headers } from "next/headers";
 import { hash } from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { signIn, signOut } from "@/lib/auth";
 import { AuthError } from "next-auth";
 import { z } from "zod";
+import { rateLimitAllows, rateLimitClear, rateLimitHit } from "@/lib/db-rate-limit";
+import { sendPasswordResetEmail } from "@/lib/email";
+import { getSiteUrl } from "@/lib/site";
+
+const RESET_WINDOW_MS = 60 * 60 * 1000; // one hour
+const SIGNIN_WINDOW_MS = 15 * 60 * 1000; // fifteen minutes
+
+async function clientIp(): Promise<string> {
+  const store = await headers();
+  return store.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+}
 
 const signUpSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
@@ -24,6 +37,7 @@ const signInSchema = z.object({
 type AuthState = {
   error?: string;
   success?: boolean;
+  sent?: boolean;
 } | null;
 
 function getErrorCode(error: unknown): string | undefined {
@@ -160,6 +174,18 @@ export async function signInAction(
   }
 
   const { email, password } = validatedFields.data;
+  const emailKey = `signin:email:${email}`;
+  const ipKey = `signin:ip:${await clientIp()}`;
+
+  // Database-backed limits: 5 wrong tries per email, 20 per network address,
+  // both inside a 15 minute window. A successful sign-in clears the email counter.
+  const [emailAllowed, ipAllowed] = await Promise.all([
+    rateLimitAllows(emailKey, 5),
+    rateLimitAllows(ipKey, 20),
+  ]);
+  if (!emailAllowed || !ipAllowed) {
+    return { error: "Too many tries. Please wait a few minutes and try again." };
+  }
 
   try {
     await signIn("credentials", {
@@ -168,10 +194,15 @@ export async function signInAction(
       redirectTo: "/dashboard",
     });
 
+    await rateLimitClear(emailKey);
     return { success: true };
   } catch (error) {
     if (error instanceof AuthError) {
       logAuthError("[auth] Sign-in failed", error);
+      await Promise.all([
+        rateLimitHit(emailKey, SIGNIN_WINDOW_MS),
+        rateLimitHit(ipKey, SIGNIN_WINDOW_MS),
+      ]);
       switch (error.type) {
         case "CredentialsSignin":
           return { error: "Invalid email or password" };
@@ -182,3 +213,119 @@ export async function signInAction(
     throw error;
   }
 }
+
+// ---------- Password reset ----------
+
+const forgotSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Invalid email address").max(254),
+});
+
+const resetSchema = z.object({
+  token: z.string().min(20).max(200),
+  password: z.string().min(8, "Password must be at least 8 characters").max(200),
+});
+
+function sha256(value: string) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+// Step 1: "Forgot password" form. Always answers with the same friendly message
+// so strangers cannot learn which emails have accounts.
+export async function requestPasswordResetAction(
+  _prevState: AuthState,
+  formData: FormData
+): Promise<AuthState> {
+  const validated = forgotSchema.safeParse({ email: formData.get("email") });
+  if (!validated.success) {
+    return { error: validated.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  const { email } = validated.data;
+  const emailKey = `reset:email:${email}`;
+  const ipKey = `reset:ip:${await clientIp()}`;
+
+  // Database-backed limits: 3 requests per email, 10 per network address, per hour.
+  const [emailAllowed, ipAllowed] = await Promise.all([
+    rateLimitAllows(emailKey, 3),
+    rateLimitAllows(ipKey, 10),
+  ]);
+  if (!emailAllowed || !ipAllowed) {
+    // Same message as success on purpose: never reveal account details or limits.
+    return { sent: true };
+  }
+
+  try {
+    const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+    if (user) {
+      // Old links stop working the moment a new one is requested.
+      await prisma.passwordResetToken.updateMany({
+        where: { userId: user.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+
+      const token = randomBytes(32).toString("hex");
+      await prisma.passwordResetToken.create({
+        data: {
+          userId: user.id,
+          tokenHash: sha256(token),
+          expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        },
+      });
+
+      const sent = await sendPasswordResetEmail(email, `${getSiteUrl()}/reset-password?token=${token}`);
+      if (!sent.ok) console.error("[auth] reset email not sent:", sent.error);
+    }
+  } catch (error) {
+    console.error("[auth] password reset request failed:", error);
+  }
+
+  await Promise.all([
+    rateLimitHit(emailKey, RESET_WINDOW_MS),
+    rateLimitHit(ipKey, RESET_WINDOW_MS),
+  ]);
+
+  return { sent: true };
+}
+
+// Step 2: "Choose a new password" form on /reset-password.
+export async function resetPasswordAction(
+  _prevState: AuthState,
+  formData: FormData
+): Promise<AuthState> {
+  const validated = resetSchema.safeParse({
+    token: formData.get("token"),
+    password: formData.get("password"),
+  });
+  if (!validated.success) {
+    return { error: validated.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  const tokenHash = sha256(validated.data.token);
+  try {
+    const record = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: { id: true, userId: true, usedAt: true, expiresAt: true },
+    });
+
+    if (!record || record.usedAt || record.expiresAt.getTime() <= Date.now()) {
+      return { error: "This reset link is not valid anymore. Please ask for a new one." };
+    }
+
+    const hashedPassword = await hash(validated.data.password, 12);
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: record.userId }, data: { password: hashedPassword } });
+      await tx.passwordResetToken.update({ where: { id: record.id }, data: { usedAt: new Date() } });
+      // Every other outstanding link for this person also stops working.
+      await tx.passwordResetToken.updateMany({
+        where: { userId: record.userId, usedAt: null, id: { not: record.id } },
+        data: { usedAt: new Date() },
+      });
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("[auth] password reset failed:", error);
+    return { error: "The password could not be changed. Please try again." };
+  }
+}
+

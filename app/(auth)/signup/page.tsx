@@ -1,9 +1,10 @@
 "use client";
 
 import { signUpAction } from "@/app/actions/auth";
+import { PasswordInput } from "@/components/PasswordInput";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { V0Pair, V0Pinyin } from "@/components/V0Pair";
-import { T } from "@/lib/ui-text";
+import { T, errorLabel } from "@/lib/ui-text";
 import Link from "next/link";
 import { useActionState, useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -26,7 +27,11 @@ export default function SignUpPage() {
         <h1><V0Pair py="Kāi shǐ ba" en="Create your account" /></h1>
         <p className="muted">Create an account to save your phrases and practice.</p>
         <form action={formAction} className="stack">
-          {state?.error && <p className="auth-error" role="alert">{state.error}</p>}
+          {state?.error && (
+            <p className="auth-error" role="alert">
+              <V0Pair py={errorLabel(state.error).py} en={state.error} />
+            </p>
+          )}
           <div className="auth-name-field">
             <label htmlFor={nameInputId}>
               <V0Pair py="Nǐ de míng zi" en="Your name" />
@@ -68,10 +73,9 @@ export default function SignUpPage() {
           </label>
           <label>
             <V0Pair py="Mì mǎ" en="Password" />
-            <input
+            <PasswordInput
               className="field-input"
               name="password"
-              type="password"
               required
               minLength={8}
               disabled={pending}

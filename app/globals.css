@@ -1744,6 +1744,17 @@ select {
   overflow-wrap: anywhere;
 }
 
+.auth-sent {
+  margin: 0;
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+
+.auth-forgot {
+  margin: 0;
+  text-align: right;
+}
+
 .auth-card form label.auth-terms {
   display: flex;
   flex-direction: row;

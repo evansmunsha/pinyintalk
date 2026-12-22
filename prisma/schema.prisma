@@ -53,6 +53,7 @@ model User {
   conversationTurns           ConversationTurn[]
   mistakeReports              MistakeReport[]
   receivedMistakeReports      MistakeReport[]             @relation("MistakeReportTargetOwner")
+  resetTokens                 PasswordResetToken[]
   teacherApplications         TeacherApplication[]     @relation("TeacherApplicant")
   reviewedTeacherApplications TeacherApplication[]     @relation("TeacherApplicationReviewer")
   notifications               Notification[]
@@ -524,6 +525,33 @@ enum MistakeReportStatus {
   open
   fixed
   rejected
+}
+
+// ---------- Password reset ----------
+// One-time email links for "forgot password". Only the SHA-256 hash of the
+// token is stored; the raw token exists only inside the email link.
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// Database-backed counters for sign-in and reset-link limits. One row per key.
+// Keys look like "signin:email:ab@c.com" or "reset:ip:1.2.3.4".
+// Memory-based limits are not used because Vercel loses them on cold starts.
+
+model AuthRateLimit {
+  id       String   @id @default(cuid())
+  key      String   @unique
+  count    Int      @default(0)
+  resetAt  DateTime
 }
 
 enum MistakeReportTargetType {

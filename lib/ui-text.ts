@@ -296,6 +296,7 @@ const ERRORS: [RegExp, string][] = [
   [/not chinese characters/i, "Qǐng yòng pīnyīn, bú yào yòng hànzì"],
   [/add the meaning/i, "Qǐng tiānjiā yìsi"],
   [/used all of today/i, "Jīntiān de xiāoxi yòng wán le, míngtiān zài lái"],
+  [/too many tries/i, "Cì shù tài duō, qǐng děng jǐ fēnzhōng"],
   [/quota/i, "Édù yòng wán le, qǐng shāohòu zài shì"],
   [/network/i, "Wǎngluò yǒu wèntí, qǐng zài shì"],
   [/no clear speech|empty or could not|didn't catch/i, "Wǒ méi tīng qīngchǔ, qǐng zài shuō yī cì"],

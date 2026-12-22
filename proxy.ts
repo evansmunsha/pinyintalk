@@ -11,7 +11,11 @@ export function proxy(request: NextRequest) {
                       request.cookies.get("__Secure-authjs.session-token")?.value;
 
   const isLoggedIn = !!sessionToken;
-  const isAuthPage = pathname.startsWith("/signin") || pathname.startsWith("/signup");
+  const isAuthPage =
+    pathname.startsWith("/signin") ||
+    pathname.startsWith("/signup") ||
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/reset-password");
   const isPublicPage = pathname === "/" || pathname === "/test-ai" || pathname === "/test-voice";
 
   let response: NextResponse;
