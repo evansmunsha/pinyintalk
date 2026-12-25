@@ -20,7 +20,7 @@ export default function SignInPage() {
         <form action={formAction} className="stack">
           {error && (
             <p className="auth-error" role="alert">
-              <V0Pair py={error.py} en={state?.error} />
+              <V0Pair py={error.py} en={state?.error ?? ""} />
             </p>
           )}
           <label>
