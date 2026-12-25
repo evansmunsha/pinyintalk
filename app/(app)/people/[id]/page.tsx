@@ -15,7 +15,7 @@ import styles from "./profile.module.css";
 import prisma from "@/lib/prisma";
 import { getPrivateChatStatuses } from "@/lib/community-access";
 import { requireUserId } from "@/lib/session";
-import { PROFILE, PROFILE_LEVELS } from "@/lib/ui-text";
+import { PROFILE } from "@/lib/ui-text";
 
 const PINYIN_DIGITS = ["líng", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
 const PINYIN_MONTHS = ["yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ", "shí", "shí yī", "shí èr"];
@@ -177,7 +177,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     ...voicePosts.map(formatVoicePost),
     ...voiceResponses.map(formatVoiceResponse),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
-  const level = PROFILE_LEVELS[profile.proficiencyLevel];
   const lessonLinks = profile.lessonLinks
     .map(normalizeProfileLink)
     .filter((link) => link.value.length > 0);
