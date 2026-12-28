@@ -59,21 +59,20 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
 
   return (
     <form onSubmit={submit} className="space-y-3 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
-      <div className="space-y-1 bg-teal-50 p-3 text-sm text-teal-950" style={{ borderRadius: "8px" }}>
-        <p className="font-semibold"><Bi label={{ py: "zěnme xiàng dàjiā tíwèn", en: "How to ask the community" }} align="start" /></p>
-        <p><Bi label={{ py: "qǐng yòng pīnyīn huò yīngwén xiěxià nǐ xiǎng qǐngjiào de wèntí.", en: "Write in pinyin or English what you want help with." }} align="start" /></p>
-        <p><Bi label={{ py: "xiě shàng nà jù huà hé nǐ de wèntí. Lìzi: “Nǐ hǎo ma? Zhèlǐ de ma shì shénme yìsi?”", en: "Include the phrase and your question. Example: “Nǐ hǎo ma? What does ma mean here?”" }} align="start" /></p>
-        <p><Bi label={{ py: "yě kěyǐ lù yī duàn duǎn yǔyīn. Qǐng bùyào tiánxiě hànzì huò gèrén xìnxī.", en: "You can also record a short voice note. Please do not include Chinese characters or personal information." }} align="start" /></p>
-      </div>
+      <details className="ask-help">
+        <summary><Bi label={{ py: "Zěnme xiàng dàjiā tíwèn", en: "How to ask the community" }} reportable={false} /></summary>
+        <p><Bi label={{ py: "Qǐng yòng pīnyīn huò yīngwén xiěxià nǐ xiǎng qǐngjiào de wèntí.", en: "Write in pinyin or English what you want help with." }} align="start" /></p>
+        <p><Bi label={{ py: "Xiě shàng nà jù huà hé nǐ de wèntí. Lìzi: “Nǐ hǎo ma? Zhèlǐ de ma shì shénme yìsi?”", en: "Include the phrase and your question. Example: “Nǐ hǎo ma? What does ma mean here?”" }} align="start" /></p>
+        <p><Bi label={{ py: "Yě kěyǐ lù yī duàn duǎn yǔyīn. Qǐng bùyào tiánxiě hànzì huò gèrén xìnxī.", en: "You can also record a short voice note. Please do not include Chinese characters or personal information." }} align="start" /></p>
+      </details>
       <div className="block">
         <label htmlFor={questionInputId}>
-          <Bi label={{ py: voiceNote ? "nǐ shuō de huà" : "wèn tí", en: voiceNote ? "What you tried to say (pinyin)" : "Your question (pinyin or English)" }} align="start" className="mb-1" />
+          <Bi label={{ py: voiceNote ? "Nǐ shuō de huà" : "Nǐ de wèntí", en: voiceNote ? "What you tried to say (pinyin)" : "Your question (pinyin or English)" }} align="start" className="mb-1" />
         </label>
         <ToneTextInput
           as="textarea"
           value={text}
-          onChange={setText}
-          defaultOpen={false}
+          onChange={setText}
           inputProps={{ id: questionInputId, rows: 3, maxLength: 500, placeholder: "Write the phrase and what you want to know…", className: "w-full rounded-lg border p-3 text-lg", style: { background: "var(--post-bg)", borderColor: "var(--post-border)" } }}
         />
       </div>
@@ -81,13 +80,12 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
       {voiceNote && (
         <div className="block">
           <label htmlFor={meaningInputId}>
-            <Bi label={{ py: "yīngwén yìsi", en: "Meaning in English" }} align="start" className="mb-1" />
+            <Bi label={{ py: "Yīngwén yìsi", en: "Meaning in English" }} align="start" className="mb-1" />
           </label>
           <ToneTextInput
             as="textarea"
             value={meaning}
-            onChange={setMeaning}
-            defaultOpen={false}
+            onChange={setMeaning}
             inputProps={{ id: meaningInputId, required: true, rows: 2, maxLength: 300, className: "w-full rounded-lg border p-3", style: { background: "var(--post-bg)", borderColor: "var(--post-border)" } }}
           />
         </div>

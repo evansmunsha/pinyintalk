@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { useLayoutEffect, useRef, useState, useTransition } from "react";
-import { FileWarning, GraduationCap, ShieldAlert, UserRoundX } from "lucide-react";
+import { useLayoutEffect, useState, useTransition } from "react";
+import { Bell, KeyRound, Settings2, Shield, UserPen } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { updateCommunityProfileAction } from "@/app/actions/community-roles";
 import { setEnglishAfterAction } from "@/app/actions/settings";
 import { togglePrivateChatSettingsAction } from "@/app/actions/social";
 import { Bi } from "@/components/Bi";
+import { UserAvatar } from "@/components/UserAvatar";
+import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PROFILE, T } from "@/lib/ui-text";
+import { orNetworkError } from "@/lib/safe-action";
 
 /* ── Types ──────────────────────────────────────────────────────── */
 
@@ -23,6 +25,9 @@ type Props = {
   role: string;
   nativeSpeaker: boolean;
   isAdmin: boolean;
+  /** The day a learner may change their level again, already written as text. */
+  levelLockedUntil: string | null;
+  unread: number;
 };
 
 /* ── Theme helpers (same logic as ThemeToggle) ───────────────────── */
@@ -79,6 +84,8 @@ export function MeShell({
   role,
   nativeSpeaker,
   isAdmin,
+  levelLockedUntil,
+  unread,
 }: Props) {
   /* Theme */
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -105,7 +112,7 @@ export function MeShell({
     const next = !engAfter;
     setEngAfter(next);
     startEng(async () => {
-      const res = await setEnglishAfterAction(next);
+      const res = await orNetworkError(setEnglishAfterAction(next));
       if (!res.ok) setEngAfter(!next);
     });
   }
@@ -117,15 +124,13 @@ export function MeShell({
     const next = !chatOn;
     setChatOn(next);
     startChat(async () => {
-      const res = await togglePrivateChatSettingsAction(next);
+      const res = await orNetworkError(togglePrivateChatSettingsAction(next));
       if (!res.ok) setChatOn(!next);
     });
   }
 
   /* Community profile form */
-  const [selectedRole, setSelectedRole] = useState(
-    role === "teacher" ? "advanced" : role
-  );
+  const [selectedRole, setSelectedRole] = useState(role === "teacher" ? "advanced" : role);
   const [isNative, setIsNative] = useState(nativeSpeaker);
   const [profileMsg, setProfileMsg] = useState("");
   const [profilePending, startProfile] = useTransition();
@@ -133,57 +138,14 @@ export function MeShell({
   function saveProfile() {
     setProfileMsg("");
     startProfile(async () => {
-      const res = await updateCommunityProfileAction({
+      const res = await orNetworkError(updateCommunityProfileAction({
         role: selectedRole,
         nativeSpeaker: isNative,
-      });
+      }));
       setProfileMsg(
         res.ok ? "Bǎocún le · Saved." : (res as { ok: false; error: string }).error
       );
     });
-  }
-
-  /* Profile image */
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [uploadMsg, setUploadMsg] = useState("");
-
-  function chooseImage(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      file.size > 2 * 1024 * 1024
-    ) {
-      setUploadMsg("Choose a JPG, PNG, or WebP image up to 2 MB.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () =>
-      setPreview(typeof reader.result === "string" ? reader.result : null);
-    reader.readAsDataURL(file);
-    uploadToServer(file);
-  }
-
-  async function uploadToServer(file: File) {
-    setUploadMsg("Shàngchuán zhōng… · Uploading…");
-    const form = new FormData();
-    form.set("file", file);
-    try {
-      const res = await fetch("/api/profile/image", {
-        method: "POST",
-        body: form,
-      });
-      const data = (await res.json()) as { profileImageUrl?: string; error?: string };
-      if (!res.ok || !data.profileImageUrl) {
-        setUploadMsg(data.error ?? "Upload failed. Please try again.");
-      } else {
-        setUploadMsg("Shàngchuán chénggōng · Upload successful.");
-      }
-    } catch {
-      setUploadMsg("Network error. Please try again.");
-    }
   }
 
   /* ── Render ─────────────────────────────────────────────────────── */
@@ -195,6 +157,10 @@ export function MeShell({
         <h1 id="me-title">
           <Bi label={T.me} align="start" />
         </h1>
+        <Link href="/me/notifications" className="me-bell" aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}>
+          <Bell size={20} aria-hidden="true" />
+          {unread > 0 && <span className="me-bell-count">{unread > 9 ? "9+" : unread}</span>}
+        </Link>
       </div>
 
       <div className="me-cards">
@@ -205,65 +171,30 @@ export function MeShell({
           </span>
           <div className="me-divider" />
 
-          {/* View my profile */}
-          <div className="me-action">
-            <Link href={`/people/${encodeURIComponent(userId)}`} className="button primary" style={{ width: "100%" }}>
-              <Bi label={{ py: "Kàn wǒ de zīliào", en: "View my profile" }} />
+          <div className="me-picture-row">
+            <UserAvatar name={name} imageUrl={imageUrl} size={48} />
+            <div className="me-picture-copy">
+              <strong>{name}</strong>
+              <div className="me-muted">{email}</div>
+            </div>
+          </div>
+          <div className="me-link-list">
+            <Link href={`/people/${encodeURIComponent(userId)}`} className="button primary">
+              <Bi label={{ py: "Kàn wǒ de zīliào", en: "View my profile" }} reportable={false} />
+            </Link>
+            <Link href="/me/profile" className="button">
+              <UserPen size={16} aria-hidden="true" />
+              <Bi label={{ py: "Biānjí zīliào", en: "Edit profile" }} reportable={false} />
+            </Link>
+            <Link href="/me/account" className="button">
+              <KeyRound size={16} aria-hidden="true" />
+              <Bi label={{ py: "Zhànghào hé ānquán", en: "Account and security" }} reportable={false} />
             </Link>
           </div>
-          <div className="me-divider" />
-
-          {/* Avatar + picture upload */}
-          <div className="me-picture-row">
-            <div className="me-avatar" aria-hidden="true">
-              {preview || imageUrl ? (
-                <Image
-                  src={preview ?? imageUrl!}
-                  alt=""
-                  width={38}
-                  height={38}
-                  unoptimized
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              ) : (
-                name.trim().charAt(0).toUpperCase() || "?"
-              )}
-            </div>
-            <div className="me-picture-copy">
-              <span className="me-label">
-                <Bi label={{ py: "Zhàopiàn", en: "Profile picture" }} />
-              </span>
-              <span>Upload JPG, PNG, or WebP, up to 2 MB.</span>
-            </div>
-            <div className="me-picture-action">
-              <button
-                type="button"
-                className="button"
-                onClick={() => fileRef.current?.click()}
-              >
-                <Bi label={{ py: "Xuǎn zhàopiàn", en: "Choose picture" }} />
-              </button>
-              <input
-                ref={fileRef}
-                className="me-file"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                aria-label="Choose profile picture"
-                onChange={chooseImage}
-              />
-            </div>
-          </div>
-          {uploadMsg && (
-            <p className="me-feedback" role="status">{uploadMsg}</p>
-          )}
-
-          <div className="me-divider" />
-          <strong>{name}</strong>
-          <div className="me-muted">{email}</div>
         </section>
 
         {/* ── Settings card ─────────────────────────────────────── */}
-        <section className="card" aria-label="Settings">
+        <section className="card" aria-label="Settings" id="privacy">
           <span className="me-label">
             <Bi label={T.settings} />
           </span>
@@ -315,28 +246,38 @@ export function MeShell({
         <section className="card" aria-label="Community profile">
           <span className="me-label">
             <Bi
-              label={{ py: "Shèjiāo zīliào", en: "Community profile" }}
+              label={{ py: "Shèqū zīliào", en: "Community profile" }}
             />
           </span>
           <div className="me-divider" />
 
-          <div className="me-field-label">
-            <label htmlFor="learner-role">
-              <Bi
-                label={{ py: "Nǐ de xuéxí juésè", en: "Your learner role" }}
-              />
-            </label>
-          </div>
-          <select
-            id="learner-role"
-            value={selectedRole}
-            onChange={(e) => setSelectedRole(e.target.value)}
-            disabled={role === "teacher" || profilePending}
-          >
-            <option value="beginner">chūjí — Beginner</option>
-            <option value="learner">xuéxí zhě — Learner</option>
-            <option value="advanced">jìnjí — Advanced</option>
-          </select>
+          {/* Teachers and native speakers show their role, never a learner level. */}
+          {role === "teacher" || isNative ? (
+            <div className="me-field-label">
+              <CommunityRoleBadge role={role} nativeSpeaker={isNative} reportable={false} />
+            </div>
+          ) : (
+            <>
+              <div className="me-field-label">
+                <label htmlFor="learner-role">
+                  <Bi label={{ py: "Nǐ de shuǐpíng", en: "Your level" }} />
+                </label>
+              </div>
+              <select
+                id="learner-role"
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value)}
+                disabled={profilePending || levelLockedUntil !== null}
+              >
+                <option value="beginner">Chūjí — Beginner</option>
+                <option value="learner">Xuéxí zhě — Learner</option>
+                <option value="advanced">Jìnjí — Advanced</option>
+              </select>
+              {levelLockedUntil && (
+                <p className="me-feedback">You can change your level again after {levelLockedUntil}.</p>
+              )}
+            </>
+          )}
 
           <label className="me-checkbox">
             <input
@@ -370,42 +311,17 @@ export function MeShell({
 
         {/* ── App links card ───────────────────────────────────── */}
         <section className="card me-links" aria-label="App links">
-          <div className="me-action">
-            <Link href="/about" className="button">
-              <Bi label={{ py: "Guānyú wǒmen", en: "About" }} />
+          {role === "teacher" && (
+            <Link href="/community/teacher-application" className="button">
+              <Settings2 size={16} aria-hidden="true" />
+              <Bi label={{ py: "Wǒ de jiāoxué zīliào", en: "My teaching profile" }} reportable={false} />
             </Link>
-          </div>
+          )}
           {isAdmin && (
-            <section aria-label="Admin" style={{ width: "100%" }}>
-              <div className="me-divider" />
-              <span className="me-label" style={{ marginBottom: "0.5rem" }}>
-                <Bi label={{ py: "Guǎnlǐ", en: "Admin" }} />
-              </span>
-              <div className="me-action" style={{ marginTop: "0.5rem" }}>
-                <Link href="/admin/teachers" className="button" style={{ width: "100%", gap: "0.5rem" }}>
-                  <GraduationCap size={16} aria-hidden="true" />
-                  <Bi label={{ py: "Lǎoshī shēnqǐng", en: "Teacher applications" }} />
-                </Link>
-              </div>
-              <div className="me-action">
-                <Link href="/admin/reports" className="button" style={{ width: "100%", gap: "0.5rem" }}>
-                  <FileWarning size={16} aria-hidden="true" />
-                  <Bi label={{ py: "Cuòwù bàogào", en: "Mistake reports" }} />
-                </Link>
-              </div>
-              <div className="me-action">
-                <Link href="/admin/community-reports" className="button" style={{ width: "100%", gap: "0.5rem" }}>
-                  <ShieldAlert size={16} aria-hidden="true" />
-                  <Bi label={{ py: "Shèqū bàogào", en: "Community post reports" }} />
-                </Link>
-              </div>
-              <div className="me-action">
-                <Link href="/admin/user-reports" className="button" style={{ width: "100%", gap: "0.5rem" }}>
-                  <UserRoundX size={16} aria-hidden="true" />
-                  <Bi label={{ py: "Yònghù bàogào", en: "User reports" }} />
-                </Link>
-              </div>
-            </section>
+            <Link href="/admin" className="button">
+              <Shield size={16} aria-hidden="true" />
+              <Bi label={{ py: "Guǎnlǐ", en: "Admin room" }} reportable={false} />
+            </Link>
           )}
           <div className="me-action">
             <form action={signOutAction} style={{ width: "100%" }}>
@@ -427,6 +343,12 @@ export function MeShell({
         </Link>
         <Link href="/legal/terms">
           <Bi label={{ py: "Fúwù tiáokuǎn", en: "Terms" }} />
+        </Link>
+        <Link href="/legal/community-rules">
+          <Bi label={T.communityRules} />
+        </Link>
+        <Link href="/legal/cookies">
+          <Bi label={T.cookieNotice} />
         </Link>
       </footer>
     </section>

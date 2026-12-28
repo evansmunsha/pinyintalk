@@ -1,16 +1,14 @@
-import { notFound } from "next/navigation";
+import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
-import { CommunityReportReviewButtons } from "@/components/CommunityReportReviewButtons";
-import { isMistakeReportAdmin } from "@/lib/admin";
+import { PostModerationButtons } from "@/components/AdminForms";
+import { requireAdmin } from "@/lib/admin-log";
 import prisma from "@/lib/prisma";
-import { requireUserId } from "@/lib/session";
 import "../admin.css";
 
 export default async function CommunityReportsPage() {
-  const userId = await requireUserId();
-  if (!(await isMistakeReportAdmin(userId))) notFound();
+  await requireAdmin();
 
   const reports = await prisma.communityContentReport.findMany({
     where: { status: "open" },
@@ -22,7 +20,7 @@ export default async function CommunityReportsPage() {
           id: true,
           text: true,
           meaning: true,
-          user: { select: { name: true } },
+          user: { select: { id: true, name: true } },
         },
       },
       response: {
@@ -31,6 +29,7 @@ export default async function CommunityReportsPage() {
           text: true,
           examplePinyin: true,
           teacherName: true,
+          teacherId: true,
           question: {
             select: {
               text: true,
@@ -45,6 +44,7 @@ export default async function CommunityReportsPage() {
 
   return (
     <section className="admin-reports" aria-labelledby="community-reports-title">
+      <BackLink href="/admin" />
 
       {/* Heading */}
       <div className="teacher-heading">
@@ -80,11 +80,7 @@ export default async function CommunityReportsPage() {
               "";
             const postMeaning =
               report.question?.meaning ??
-              report.response?.question.meaning ??
-              null;
-            const replyText = report.response
-              ? report.response.examplePinyin ?? report.response.text
-              : null;
+              (report.response?.examplePinyin ? report.response.text : null);
 
             return (
               <article key={report.id} className="card admin-report-card">
@@ -123,26 +119,17 @@ export default async function CommunityReportsPage() {
                   )}
                 </div>
 
-                {/* If this is a reply report, also show the reply */}
-                {replyText && (
-                  <div className="admin-report-text" style={{ marginTop: "0.25rem" }}>
-                    <p className="admin-report-meta" style={{ marginBottom: "0.25rem" }}>
-                      <Bi
-                        label={{ py: "Bèi bàogào de huífù", en: "Reported reply" }}
-                        className="pair--small"
-                      />
-                    </p>
-                    <Pinyin text={replyText} reportable={false} />
-                  </div>
-                )}
 
                 {/* Optional note from the reporter */}
                 {report.note && (
                   <div className="admin-report-note">{report.note}</div>
                 )}
 
-                {/* Mark fixed / Reject */}
-                <CommunityReportReviewButtons reportId={report.id} />
+                {/* Remove, warn, dismiss or suspend */}
+                <PostModerationButtons
+                  reportId={report.id}
+                  owner={report.question ? report.question.user : report.response?.teacherId ? { id: report.response.teacherId, name: report.response.teacherName } : null}
+                />
               </article>
             );
           })}

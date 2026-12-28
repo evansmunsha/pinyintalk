@@ -47,12 +47,11 @@ export const T = {
   haveAccount: L("Yǐjīng yǒu zhànghào?", "Already have an account?"),
   iHaveAccount: L("Wǒ yǒu zhànghào le", "I already have an account"),
   getStarted: L("Kāishǐ ba", "Get started"),
-  acceptTerms: L("Wǒ yuēdéng liǎojiě bìng jiēshòu Pinyin Talk de fúwù tiákuǎn", "I agree to the terms and rules"),
-  privacyPolicy: L("Yǐn sī zhèngcè", "Privacy policy"),
-  terms: L("Fúwù tiákuǎn", "Terms of use"),
+  acceptTerms: L("Wǒ tóngyì Pinyin Talk de fúwù tiáokuǎn", "I agree to the terms and rules"),
+  privacyPolicy: L("Yǐnsī zhèngcè", "Privacy policy"),
+  terms: L("Fúwù tiáokuǎn", "Terms of use"),
   communityRules: L("Shèqū guīzé", "Community rules"),
-  cookieNotice: L("Qiǎokèbiànzhǐ", "Cookie notice"),
-  legalDraft: L("Gǎi yìng yóu lǜshī shāngchá", "Draft for lawyer review"),
+  cookieNotice: L("Qiǎokè shēngmíng", "Cookie notice"),
   tagline: L("Bǎ nǐ huì de Zhōngwén jì láo", "Keep the Mandarin you know"),
   tagline2: L("Tīng yī tīng, shuō yī shuō, hé Mei liáotiān", "Hear it, say it, chat with Mei"),
 
@@ -215,16 +214,16 @@ export const PROFILE = {
   groupStats: (members: number, posts: number): Label =>
     L(`${members} gè chéngyuán · ${posts} tiězi`, `${members} ${members === 1 ? "member" : "members"} · ${posts} ${posts === 1 ? "post" : "posts"}`),
   reportPost: L("Bàogào tiězi", "Report post"),
-  postMenu: L("Tiězi cài dān", "Post menu"),
+  postMenu: L("Tiězi càidān", "Post menu"),
   editPost: L("Biānjí tiězi", "Edit post"),
-  deletePost: L("Shān chú tiězi", "Delete post"),
-  confirmDeletePost: L("Quèrèn shān chú zhège tiězi? Huífù hé lùyīn yě huì shān chú.", "Delete this post? Its replies and recordings will also be deleted."),
-  confirmDeleteReply: L("Quèrèn shān chú zhège huífù?", "Delete this reply? This cannot be undone."),
+  deletePost: L("Shānchú tiězi", "Delete post"),
+  confirmDeletePost: L("Quèrèn shānchú zhège tiězi? Huífù hé lùyīn yě huì shānchú.", "Delete this post? Its replies and recordings will also be deleted."),
+  confirmDeleteReply: L("Quèrèn shānchú zhège huífù?", "Delete this reply? This cannot be undone."),
   postText: L("Tiězi nèiróng", "Post text"),
   postMeaning: L("Yìsi", "Meaning"),
   save: L("Bǎocún", "Save"),
   saving: L("Zhèngzài bǎocún", "Saving…"),
-  deleting: L("Zhèngzài shān chú", "Deleting…"),
+  deleting: L("Zhèngzài shānchú", "Deleting…"),
   reportNote: L("Kě xuǎn: shuōmíng wèntí", "Optional: add a note"),
   sendReport: L("Fāsòng bàogào", "Send report"),
   reportSent: L("Bàogào yǐ fāsòng", "Report sent"),
@@ -271,6 +270,7 @@ export const hello = (name: string): Label => L(`Nǐ hǎo, ${name}!`, `Hello, ${
 export const CONFIRM_DELETE_CONVERSATION =
   "Shānchú zhège duìhuà hé suǒyǒu lùyīn? (Delete this conversation and all its recordings?)";
 export const CONFIRM_DELETE_MESSAGE = "Shānchú zhè tiáo xiāoxi hé lùyīn? (Delete this message and its recordings?)";
+export const postCount = (n: number): Label => L(`${n} gè tiězi`, `${n} ${n === 1 ? "post" : "posts"}`);
 export const turnCount = (n: number): Label => L(`${n} tiáo xiāoxi`, `${n} ${n === 1 ? "message" : "messages"}`);
 export const drillScore = (n: number, m: number): Label => L(`${n} / ${m} zhèngquè`, `${n} of ${m} correct`);
 export const phrasesAdded = (n: number): Label => L(`Yǐ tiānjiā ${n} gè duǎnyǔ`, `${n} phrases added`);

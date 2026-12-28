@@ -50,10 +50,7 @@ export default async function DashboardPage() {
       {/* Summary card — empty state */}
       {total === 0 ? (
         <div className="card pt-dashboard-summary pt-dashboard-empty">
-          <Bi label={{ py: "Hái méiyǒu duǎnyǔ", en: "You have no phrases yet" }} />
-          <p className="muted" style={{ fontSize: "0.875rem" }}>
-            Add a phrase to begin practising.
-          </p>
+          <Bi label={{ py: "Hái méiyǒu duǎnyǔ", en: "You have no phrases yet. Add one to start practising." }} />
           <Link href="/onboarding" className="button primary">
             <Bi label={{ py: "Tiānjiā duǎnyǔ", en: "Add a phrase" }} />
           </Link>

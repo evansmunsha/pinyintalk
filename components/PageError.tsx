@@ -27,32 +27,19 @@ export function PageError({ reset }: { reset: () => void }) {
         <Bi label={T.oops} />
       </h1>
       <p>
-        <Bi label={{ py: "Zhè yè miàn dǎ bù kāi, qǐng zài shì yī cì.", en: "This page could not load. Please try again." }} />
+        <Bi label={{ py: "Zhège yèmiàn dǎ bù kāi, qǐng zài shì yī cì.", en: "This page could not load. Please try again." }} />
       </p>
       <div className="flex w-full flex-wrap gap-2">
         <button
           type="button"
           onClick={reset}
-          className="flex min-h-11 flex-1 items-center justify-center px-4"
-          style={{
-            border: "1px solid var(--green)",
-            borderRadius: "8px",
-            background: "var(--green)",
-            color: "var(--bg)",
-          }}
+          className="button primary flex-1"
         >
           <Bi label={T.tryAgain} />
         </button>
         <Link
           href="/dashboard"
-          className="flex min-h-11 flex-1 items-center justify-center px-4"
-          style={{
-            border: "1px solid var(--line)",
-            borderRadius: "8px",
-            background: "var(--raised)",
-            color: "var(--text)",
-            textDecoration: "none",
-          }}
+          className="button flex-1"
         >
           <Bi label={{ py: "Huí zhǔyè", en: "Go to Home" }} />
         </Link>

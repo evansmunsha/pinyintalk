@@ -13,6 +13,8 @@ import { ToneTextInput } from "@/components/ToneTextInput";
 import { normalizePinyin } from "@/lib/pinyin";
 import type { PhraseDTO } from "@/lib/types";
 import { T } from "@/lib/ui-text";
+import { orNetworkError } from "@/lib/safe-action";
+import { showToast } from "@/lib/toast";
 
 export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
   const [query, setQuery] = useState("");
@@ -34,7 +36,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
 
   function save(id: string) {
     start(async () => {
-      const res = await updatePhraseAction(id, { pinyin, meaning });
+      const res = await orNetworkError(updatePhraseAction(id, { pinyin, meaning }));
       if (res.ok) setEditing(null);
       else setError(res.error);
     });
@@ -51,7 +53,10 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
           onConfirm={() => {
             const id = confirmDeleteId;
             setConfirmDeleteId(null);
-            start(async () => { await deletePhraseAction(id); });
+            start(async () => {
+              const result = await orNetworkError(deletePhraseAction(id));
+              if (!result.ok) showToast({ type: "error", py: "Chū cuò le", en: result.error });
+            });
           }}
           onCancel={() => setConfirmDeleteId(null)}
         />
@@ -61,7 +66,6 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
         <ToneTextInput
           value={query}
           onChange={setQuery}
-          defaultOpen={false}
           inputProps={{
             id: searchInputId,
             placeholder: "Search pinyin or meaning",
@@ -94,7 +98,6 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                     <ToneTextInput
                       value={pinyin}
                       onChange={setPinyin}
-                      defaultOpen={false}
                       inputProps={{
                         id: `phrase-pinyin-${p.id}`,
                         className: "field",
@@ -108,7 +111,6 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                     <ToneTextInput
                       value={meaning}
                       onChange={setMeaning}
-                      defaultOpen={false}
                       inputProps={{
                         id: `phrase-meaning-${p.id}`,
                         className: "field",
@@ -147,6 +149,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                         text={p.pinyin}
                         reportText={`${p.pinyin}\n${p.meaning}`}
                       />
+                      <p className="pt-phrase-meaning"><PinyinText text={p.meaning} /></p>
                     </div>
                     <div className="pt-phrase-actions">
                       <button
@@ -170,10 +173,6 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                       </button>
                     </div>
                   </div>
-                  {/* English meaning below */}
-                  <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--muted)" }}>
-                    <PinyinText text={p.meaning} />
-                  </p>
                   {/* Hint cards */}
                   <HintCards pinyin={p.pinyin} />
                   {/* Note */}

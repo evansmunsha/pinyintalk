@@ -1,7 +1,11 @@
 import "./public-profile.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, UserRound } from "lucide-react";
+import { Check, Circle, UserPen } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
+import { ShareProfileButton } from "@/components/ShareProfileButton";
+import { TeacherDetails } from "@/components/TeacherDetails";
+import { ifReady } from "@/lib/new-tables";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowButton } from "@/components/FollowButton";
@@ -11,31 +15,12 @@ import { PublicProfileTabsRebuilt } from "@/components/PublicProfileTabsRebuilt"
 import { UserAvatar } from "@/components/UserAvatar";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import prisma from "@/lib/prisma";
-import { getPrivateChatStatuses } from "@/lib/community-access";
+import { getChatState } from "@/lib/community-access";
+import { fullDateLabel } from "@/lib/dates";
 import { requireUserId } from "@/lib/session";
-import { PROFILE, PROFILE_LEVELS } from "@/lib/ui-text";
+import { PROFILE, T } from "@/lib/ui-text";
 
-const PINYIN_DIGITS = ["líng", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
-const PINYIN_MONTHS = ["yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ", "shí", "shí yī", "shí èr"];
-
-function dayInPinyin(day: number) {
-  if (day <= 10) return PINYIN_DIGITS[day];
-  if (day < 20) return `shí ${PINYIN_DIGITS[day - 10]}`;
-  if (day === 20) return "èr shí";
-  if (day < 30) return `èr shí ${PINYIN_DIGITS[day - 20]}`;
-  if (day === 30) return "sān shí";
-  return "sān shí yī";
-}
-
-function formatProfileDate(date: Date) {
-  const year = String(date.getFullYear()).split("").map((digit) => PINYIN_DIGITS[Number(digit)]).join(" ");
-  const month = date.getMonth() + 1;
-  return {
-    py: `${year} nián ${PINYIN_MONTHS[month - 1]} yuè ${dayInPinyin(date.getDate())} rì`,
-    en: date.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" }),
-  };
-}
-
+// The public profile page. Visitors reach it at /people/[id] (see proxy.ts).
 export default async function PublicProfileRebuiltPage({
   params,
 }: {
@@ -55,9 +40,10 @@ export default async function PublicProfileRebuiltPage({
       spokenLanguages: true,
       taughtLanguages: true,
       lessonLinks: true,
-      proficiencyLevel: true,
+      chatInvitesEnabled: true,
       role: true,
       nativeSpeaker: true,
+      proficiencyLevelSetAt: true,
       ownedGroups: {
         select: { id: true, name: true, description: true },
       },
@@ -79,13 +65,12 @@ export default async function PublicProfileRebuiltPage({
   });
   if (!profile) notFound();
 
-  const [viewerFollow, chatStatuses, blocks, posts, voicePosts, voiceResponses, publicPostCount, publicTeacherReplyCount] =
+  const [viewerFollow, blocks, posts, voicePosts, voiceResponses, publicPostCount, publicTeacherReplyCount, savedTeacher] =
     await Promise.all([
       prisma.follow.findUnique({
         where: { followerId_followingId: { followerId: viewerId, followingId: profile.id } },
         select: { id: true },
       }),
-      getPrivateChatStatuses(viewerId, [profile.id]),
       viewerId === profile.id
         ? Promise.resolve([])
         : prisma.userBlock.findMany({
@@ -145,7 +130,12 @@ export default async function PublicProfileRebuiltPage({
       profile.role === "teacher"
         ? prisma.teacherResponse.count({ where: { teacherId: profile.id, question: { groupId: null } } })
         : Promise.resolve(0),
+      profile.role === "teacher"
+        ? ifReady(() => prisma.teacherProfile.findUnique({ where: { userId: profile.id } }), null)
+        : Promise.resolve(null),
     ]);
+  // Only answers the admin approved are public.
+  const teacher = savedTeacher?.publishedAt ? savedTeacher : null;
 
   const groups = [
     ...profile.ownedGroups.map((group) => ({ ...group, role: "owner" as const })),
@@ -158,7 +148,7 @@ export default async function PublicProfileRebuiltPage({
     meaning: post.meaning,
     level: post.level,
     createdAt: post.createdAt.toISOString(),
-    dateLabel: formatProfileDate(post.createdAt),
+    dateLabel: fullDateLabel(post.createdAt),
     audioSrc: post.voiceNoteUrl ? `/api/community/audio/question/${post.id}` : null,
     contentType: "question" as const,
     contentId: post.id,
@@ -177,7 +167,7 @@ export default async function PublicProfileRebuiltPage({
     meaning: response.examplePinyin ? response.text : null,
     level: null,
     createdAt: response.createdAt.toISOString(),
-    dateLabel: formatProfileDate(response.createdAt),
+    dateLabel: fullDateLabel(response.createdAt),
     audioSrc: `/api/community/audio/response/${response.id}`,
     contentType: "response" as const,
     contentId: response.id,
@@ -192,15 +182,25 @@ export default async function PublicProfileRebuiltPage({
   const owner = viewerId === profile.id;
   const blockedBetween = blocks.length > 0;
   const viewerBlockedProfile = blocks.some((block) => block.blockerId === viewerId);
-  const level = PROFILE_LEVELS[profile.proficiencyLevel];
+  const chatState = owner || blockedBetween ? null : await getChatState(viewerId, profile, Boolean(viewerFollow));
   const lessonLinks = profile.lessonLinks.map(normalizeProfileLink).filter((link) => link.value.length > 0);
+
+  const checklist = [
+    { done: Boolean(profile.profileImageUrl), label: { py: "Zhàopiàn", en: "Picture" } },
+    { done: Boolean(profile.pinyinName?.trim()), label: { py: "Pīnyīn míngzi", en: "Pinyin name" } },
+    { done: Boolean(profile.bio?.trim()), label: { py: "Gèrén jièshào", en: "About you" } },
+    { done: profile.spokenLanguages.length > 0, label: { py: "Yǔyán", en: "Languages" } },
+  ];
 
   return (
     <div className="profile-rebuild">
-      <Link href="/community" className="profile-rebuild__back">
-        <ArrowLeft size={17} aria-hidden="true" />
-        <Bi label={PROFILE.backToCommunity} reportable={false} />
-      </Link>
+      <BackLink href="/community" />
+      {owner && (
+        <div className="app-banner">
+          <Bi label={{ py: "Bié rén kàn dào de zīliào", en: "This is your profile as others see it" }} reportable={false} />
+          <Link href="/me#privacy" className="form-link">Privacy settings</Link>
+        </div>
+      )}
 
       <div className="profile-rebuild__layout">
         <aside className="profile-rebuild__sidebar">
@@ -209,15 +209,10 @@ export default async function PublicProfileRebuiltPage({
               <UserAvatar name={profile.name} imageUrl={profile.profileImageUrl} size={94} />
             </div>
             <h1 className="profile-rebuild__name">
-              <Bi label={{ py: profile.pinyinName?.trim() ?? "", en: profile.name }} align="center" reportable={false} />
+              <Bi label={{ py: profile.pinyinName?.trim() ?? "", en: teacher?.displayName ?? profile.name }} align="center" reportable={false} />
             </h1>
             <div className="profile-rebuild__badges">
               <CommunityRoleBadge role={profile.role} nativeSpeaker={profile.nativeSpeaker} />
-              {level && profile.role !== "teacher" && !profile.nativeSpeaker && (
-                <span className="profile-rebuild__level-badge">
-                  <Bi label={level} reportable={false} />
-                </span>
-              )}
             </div>
             <div className="profile-rebuild__stats" aria-label={`${PROFILE.profile.py} — ${PROFILE.profile.en}`}>
               <a href="#profile-rebuilt-tab-posts" className="profile-rebuild__stat">
@@ -237,22 +232,18 @@ export default async function PublicProfileRebuiltPage({
             </div>
             {owner ? (
               <div className="profile-rebuild__actions">
-                <Link href="/me" className="profile-rebuild__button profile-rebuild__button--primary">
-                  <BookOpen size={16} aria-hidden="true" />
-                  <Bi label={{ py: "Gēnggǎi zīliào", en: "Edit profile" }} reportable={false} />
+                <Link href="/me/profile" className="profile-rebuild__button profile-rebuild__button--primary">
+                  <UserPen size={16} aria-hidden="true" />
+                  <Bi label={{ py: "Biānjí zīliào", en: "Edit profile" }} reportable={false} />
                 </Link>
+                <ShareProfileButton userId={profile.id} name={profile.name} />
               </div>
             ) : (
               <>
-                {!blockedBetween && (
+                {chatState && (
                   <div className="profile-rebuild__actions">
-                    <PrivateChatInviteButton
-                      userId={profile.id}
-                      label={PROFILE.chatPrivately}
-                      reportable
-                      initialStatus={chatStatuses[profile.id] ?? null}
-                    />
                     <FollowButton userId={profile.id} initial={Boolean(viewerFollow)} />
+                    <PrivateChatInviteButton userId={profile.id} state={chatState} />
                   </div>
                 )}
                 {blockedBetween && (
@@ -267,13 +258,43 @@ export default async function PublicProfileRebuiltPage({
             )}
           </section>
 
+          {owner && checklist.some((item) => !item.done) && (
+            <section className="profile-rebuild__card form-stack">
+              <h2><Bi label={{ py: "Wánshàn zīliào", en: "Complete your profile" }} reportable={false} /></h2>
+              <ul className="profile-rebuild__checklist">
+                {checklist.map((item) => (
+                  <li key={item.label.en}>
+                    {item.done ? <Check size={16} aria-label="Done" /> : <Circle size={16} aria-label="Not done yet" />}
+                    <Bi label={item.label} reportable={false} />
+                  </li>
+                ))}
+              </ul>
+              <Link href="/me/profile" className="profile-rebuild__button"><Bi label={{ py: "Tiánxiě", en: "Fill it in" }} reportable={false} /></Link>
+            </section>
+          )}
+
+          {teacher && (
+            <section className="profile-rebuild__card form-stack">
+              <h2><Bi label={{ py: "Guānyú lǎoshī", en: "About this teacher" }} /></h2>
+              <TeacherDetails profile={teacher} />
+            </section>
+          )}
+
           <section className="profile-rebuild__card profile-rebuild__about">
             <h2><Bi label={PROFILE.about} align="start" /></h2>
-            <div className="profile-rebuild__about-row">
-              <Bi label={{ py: "Xuéxí zhōng", en: "Learning" }} align="start" />
-              <Bi label={{ py: "Zhōngwén", en: "Mandarin" }} align="end" />
-            </div>
-            {profile.bio?.trim() && (
+            {profile.role !== "teacher" && !profile.nativeSpeaker && (
+              <div className="profile-rebuild__about-row">
+                <Bi label={{ py: "Xuéxí zhōng", en: "Learning" }} align="start" />
+                <Bi label={{ py: "Zhōngwén", en: "Mandarin" }} align="end" />
+              </div>
+            )}
+            {profile.role !== "teacher" && !profile.nativeSpeaker && profile.proficiencyLevelSetAt && (
+              <div className="profile-rebuild__about-row">
+                <Bi label={{ py: "Shuǐpíng gēngxīn", en: "Level updated" }} align="start" />
+                <Bi label={fullDateLabel(profile.proficiencyLevelSetAt)} align="end" reportable={false} />
+              </div>
+            )}
+            {!teacher && profile.bio?.trim() && (
               <div className="profile-rebuild__about-copy">
                 <Bi label={{ py: "Gèrén jièshào", en: "About me" }} align="start" reportable={false} />
                 <p><Bi label={{ py: "", en: profile.bio }} align="start" /></p>
@@ -282,22 +303,16 @@ export default async function PublicProfileRebuiltPage({
             <div className="profile-rebuild__about-row">
               <Bi label={PROFILE.memberSince} align="start" />
               <time dateTime={profile.createdAt.toISOString()}>
-                <Bi label={formatProfileDate(profile.createdAt)} align="end" />
+                <Bi label={fullDateLabel(profile.createdAt)} align="end" />
               </time>
             </div>
-            {profile.nativeSpeaker && (
-              <div className="profile-rebuild__about-row">
-                <Bi label={{ py: "Mǔyǔ zhě", en: "Native Mandarin speaker" }} align="start" />
-                <Bi label={{ py: "Shì", en: "Yes" }} align="end" />
-              </div>
-            )}
-            {profile.spokenLanguages.length > 0 && (
+            {!teacher && profile.spokenLanguages.length > 0 && (
               <div className="profile-rebuild__about-row">
                 <Bi label={{ py: "Shuō de yǔyán", en: "Languages spoken" }} align="start" />
                 <span><Bi label={{ py: "", en: profile.spokenLanguages.join(", ") }} align="start" /></span>
               </div>
             )}
-            {profile.taughtLanguages.length > 0 && (
+            {!teacher && profile.taughtLanguages.length > 0 && (
               <div className="profile-rebuild__about-row">
                 <Bi label={{ py: "Jiāo de yǔyán", en: "Languages taught" }} align="start" />
                 <span><Bi label={{ py: "", en: profile.taughtLanguages.join(", ") }} align="start" /></span>
@@ -309,7 +324,7 @@ export default async function PublicProfileRebuiltPage({
                 <span>{profile._count.phrases}</span>
               </div>
             )}
-            {lessonLinks.length > 0 && (
+            {!teacher && lessonLinks.length > 0 && (
               <div className="profile-rebuild__lesson-list">
                 <Bi label={{ py: "Kèchéng liànjiē", en: "Lesson links" }} align="start" />
                 {lessonLinks.map((link, index) => (
@@ -336,13 +351,8 @@ export default async function PublicProfileRebuiltPage({
             )}
           </section>
 
-          {!owner && (viewerBlockedProfile || !blockedBetween) && (
+          {!owner && (
             <ProfileBlockButton userId={profile.id} initialBlocked={viewerBlockedProfile} />
-          )}
-          {owner && (
-            <Link href="/me" className="profile-rebuild__manage">
-              <Bi label={{ py: "Wǒ de shèzhì", en: "My settings" }} reportable={false} />
-            </Link>
           )}
         </aside>
 
@@ -378,7 +388,8 @@ function normalizeProfileLink(value: string) {
   }
   try {
     const url = new URL(trimmed);
-    if (url.protocol === "http:" || url.protocol === "https:") {
+    // Only secure web links become tappable.
+    if (url.protocol === "https:") {
       return { value: trimmed, href: url.toString(), external: true };
     }
   } catch {

@@ -4,4 +4,8 @@ export const LIMITS = {
   meiPhrasesInPrompt: 30,
   maxIntervalDays: 30,
   reviewBatchSize: 20,
+  // New stories one learner may make in 24 hours, and the phrases they need first.
+  storiesPerDay: 2,
+  storyMinPhrases: 5,
+  storyMaxPhrases: 60,
 } as const;

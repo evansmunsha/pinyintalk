@@ -88,7 +88,7 @@
 .card {
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--card);
   color: var(--text);
 }
@@ -307,6 +307,6 @@
     width: 100%;
     max-width: none;
     margin-inline: 0;
-    padding-inline: 0;
+    padding-inline: 0.875rem;
   }
 }

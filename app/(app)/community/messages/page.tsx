@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { Pinyin } from "@/components/Pinyin";
@@ -56,25 +57,25 @@ export default async function MessagesPage() {
 
   return (
     <div className="space-y-4">
-      <Link href="/community" className="flex min-h-11 items-center text-teal-700">← <Bi label={T.community} className="ml-2" /></Link>
+      <BackLink href="/community" />
       <h1 className="text-2xl"><Bi label={T.messages} align="start" /></h1>
       {threads.size === 0 && (
-        <Link href="/community/people" className="block rounded-2xl bg-white p-6 text-center shadow-sm">
+        <Link href="/community/people" className="block rounded-lg bg-white p-6 text-center shadow-sm">
           <Bi label={T.noMessages} />
           <span className="mt-2 block text-teal-700"><Bi label={T.people} /></span>
         </Link>
       )}
       {[...threads.values()].map((t) => (
-        <article key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
+        <article key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-sm">
           <div className="min-w-0 flex-1">
             <UserProfileLink userId={t.id} name={t.name} imageUrl={t.profileImageUrl} nameClassName="text-xl" />
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <CommunityRoleBadge role={t.role} nativeSpeaker={t.nativeSpeaker} />
-              {t.unread > 0 && <span className="shrink-0 rounded-full bg-teal-600 px-3 py-1 text-sm text-white"><Bi label={T.newBadge} /></span>}
+              {t.unread > 0 && <span className="shrink-0 rounded-lg bg-teal-600 px-3 py-1 text-sm text-white"><Bi label={T.newBadge} /></span>}
             </div>
             <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last} /></p>
           </div>
-          <Link href={`/community/messages/${t.id}`} className="flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-4">
+          <Link href={`/community/messages/${t.id}`} className="flex min-h-11 items-center justify-center rounded-lg border border-stone-300 px-4">
             <Bi label={T.message} />
           </Link>
         </article>

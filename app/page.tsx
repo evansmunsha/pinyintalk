@@ -127,10 +127,10 @@ export default function WelcomePage() {
           <nav className="landing-footer-links" aria-label="Information">
             <Link href="/tone-guide"><Pair py="Shēng diào zhǐ nán" en="Tone guide" /></Link>
             <Link href="/about"><Pair py="Guānyú wǒmen" en="About" /></Link>
-            <Link href="/legal/privacy"><Pair py="Yǐn sī zhèngcè" en="Privacy policy" /></Link>
+            <Link href="/legal/privacy"><Pair py="Yǐnsī zhèngcè" en="Privacy policy" /></Link>
             <Link href="/legal/terms"><Pair py="Fúwù tiáokuǎn" en="Terms of use" /></Link>
             <Link href="/legal/community-rules"><Pair py="Shèqū guīzé" en="Community rules" /></Link>
-            <Link href="/legal/cookies"><Pair py="Qiǎokè biànzhǐ" en="Cookie notice" /></Link>
+            <Link href="/legal/cookies"><Pair py="Qiǎokè shēngmíng" en="Cookie notice" /></Link>
           </nav>
         </footer>
       </div>

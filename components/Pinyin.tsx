@@ -1,6 +1,7 @@
 import { ReportMistake } from "@/components/ReportMistake";
 import { splitPinyinText } from "@/lib/pinyin-tones";
 
+// Pinyin coloured by tone. Its size is --pinyin-size in globals.css.
 export function Pinyin({
   text,
   className = "",
@@ -23,7 +24,7 @@ export function Pinyin({
   };
 
   return (
-    <span className={`align-middle font-bold ${className}`}>
+    <span className={`pinyin-text align-middle font-bold ${className}`}>
       <span>
         {renderToneText(text)}
       </span>

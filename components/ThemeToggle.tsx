@@ -61,7 +61,7 @@ export function ThemeToggle() {
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={theme === "dark"}
       onClick={toggleTheme}
-      className="flex h-9 w-9 items-center justify-center border border-[var(--line)] bg-[var(--card)]"
+      className="flex h-11 w-11 items-center justify-center border border-[var(--line)] bg-[var(--card)]"
       style={{ borderRadius: "8px" }}
     >
       {theme === "dark"

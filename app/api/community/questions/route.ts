@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/lib/auth";
 import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { communityVoiceQuestionSchema } from "@/lib/community-schemas";
+import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
 import prisma from "@/lib/prisma";
 import { deleteAudio, saveAudio } from "@/lib/storage";
 
@@ -16,6 +17,8 @@ export async function POST(request: Request) {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  // New accounts confirm their email before writing to others. See lib/email-check.ts.
+  if (await emailCheckBlocks(userId)) return NextResponse.json({ error: EMAIL_CHECK_ERROR }, { status: 403 });
 
   let form: FormData;
   try {

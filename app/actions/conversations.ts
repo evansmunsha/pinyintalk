@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
-import { deleteAudio } from "@/lib/storage";
+import { deleteOwnAudio } from "@/lib/storage";
 import { requireUserId } from "@/lib/session";
 
 const idSchema = z.string().min(1).max(60);
@@ -23,7 +23,7 @@ export async function deleteConversationAction(id: string): Promise<Result> {
   if (!conversation) return { ok: false, error: "Invalid conversation" };
 
   for (const t of conversation.turns) {
-    await Promise.all([deleteAudio(t.learnerAudioPath), deleteAudio(t.replyZhAudioPath), deleteAudio(t.replyEnAudioPath)]);
+    await Promise.all([deleteOwnAudio(t.learnerAudioPath), deleteOwnAudio(t.replyZhAudioPath), deleteOwnAudio(t.replyEnAudioPath)]);
   }
   await prisma.conversation.delete({ where: { id: conversation.id } });
   revalidatePath("/history");
@@ -39,7 +39,7 @@ export async function deleteTurnAction(id: string): Promise<Result> {
   const turn = await prisma.conversationTurn.findFirst({ where: { id: parsed.data, userId } });
   if (!turn) return { ok: false, error: "Invalid message" };
 
-  await Promise.all([deleteAudio(turn.learnerAudioPath), deleteAudio(turn.replyZhAudioPath), deleteAudio(turn.replyEnAudioPath)]);
+  await Promise.all([deleteOwnAudio(turn.learnerAudioPath), deleteOwnAudio(turn.replyZhAudioPath), deleteOwnAudio(turn.replyEnAudioPath)]);
   await prisma.conversationTurn.delete({ where: { id: turn.id } });
 
   const left = await prisma.conversationTurn.count({ where: { conversationId: turn.conversationId } });

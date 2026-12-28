@@ -15,6 +15,7 @@
 
 .me-title {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   margin-bottom: 0.875rem;
 }
@@ -233,10 +234,6 @@
   min-height: 2.75rem;
 }
 
-.me-footer .pinyin {
-  font-size: 0.75rem;
-}
-
 /* ── Mobile adjustments ──────────────────────────────────────────── */
 
 @media (max-width: 899px) {
@@ -285,3 +282,39 @@
     padding: 0.4375rem 0.625rem;
   }
 }
+
+/* ── Bell and link buttons ───────────────────────────────────────── */
+
+.me-bell {
+  position: relative;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.me-bell-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--red);
+  color: var(--card);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.me-link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 0.875rem;
+}
+
+.me-links > .button { width: 100%; }

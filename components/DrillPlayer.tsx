@@ -7,6 +7,7 @@ import { Pair } from "@/components/pair";
 import { PinyinText } from "@/components/PinyinText";
 import { useMeiVoice } from "@/lib/useMeiVoice";
 import { T, drillScore } from "@/lib/ui-text";
+import { orNetworkError } from "@/lib/safe-action";
 
 type Question = { id: string; text: string; textPinyin: string; options: string[]; optionPinyin: string[] };
 
@@ -32,7 +33,7 @@ export function DrillPlayer({
   function submit() {
     setError("");
     start(async () => {
-      const res = await submitDrillAction({ drillId, answers });
+      const res = await orNetworkError(submitDrillAction({ drillId, answers }));
       if (res.ok) setResult(res.result);
       else setError(res.error);
     });

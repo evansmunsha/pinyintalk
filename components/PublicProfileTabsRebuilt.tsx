@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { FileText, Mic, Users } from "lucide-react";
+import { FileText, Hash, Mic, Users } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { PinyinText } from "@/components/PinyinText";
-import { PublicProfilePostMenu } from "@/components/PublicProfilePostMenu";
+import { PostMenu } from "@/components/PostMenu";
 import { COMMUNITY_LEVEL_LABELS, PROFILE } from "@/lib/ui-text";
 
 export type PublicProfilePost = {
@@ -135,15 +135,16 @@ function PostCard({ post, voice = false, owner }: { post: PublicProfilePost; voi
         <div className="profile-rebuild__post-byline">
           <span className="profile-rebuild__post-author">{post.authorName}</span>
           {post.level && (
-            <span className="profile-rebuild__level">
-              <Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} />
+            <span className="post-topic">
+              <Hash size={14} aria-label="Topic" />
+              <Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} reportable={false} />
             </span>
           )}
           <time className="profile-rebuild__post-date" dateTime={post.createdAt}>
             <Bi label={post.dateLabel} align="start" />
           </time>
         </div>
-        <PublicProfilePostMenu
+        <PostMenu
           contentType={post.contentType}
           contentId={post.contentId}
           questionId={post.questionId}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { GEMINI_LISTEN_MODEL } from "@/lib/ai/config";
 import { aiErrorResponse } from "@/lib/gemini";
+import { rateLimitTake } from "@/lib/db-rate-limit";
 import prisma from "@/lib/prisma";
 import { saveAudio } from "@/lib/storage";
 import { bumpMeiUsage, meiRemaining } from "@/lib/usage";
@@ -20,6 +21,18 @@ export async function POST(request: Request) {
   if (!(await voiceAllowed())) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const started = Date.now();
 
+  // Every signed in person is counted, whether or not the turn is saved, so the daily limit cannot be skipped.
+  const speakerId = await voiceUserId();
+  if (speakerId) {
+    const limit = await rateLimitTake(`voice-listen:${speakerId}`, 15, 60_000);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: "Too many recordings. Please try again in a moment." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
+    }
+    if ((await meiRemaining(speakerId)) <= 0) {
+      return NextResponse.json({ error: "You've used all of today's messages with Mei. Come back tomorrow!" }, { status: 429 });
+    }
+  }
+
   const form = await request.formData().catch(() => null);
   const file = form?.get("audio");
   let rawHistory: unknown = [];
@@ -33,11 +46,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid recording." }, { status: 400 });
   }
 
-  const userId = form?.get("save") === "1" ? await voiceUserId() : null;
+  const userId = form?.get("save") === "1" ? speakerId : null;
   const conversationIdInput = String(form?.get("conversationId") ?? "");
-  if (userId && (await meiRemaining(userId)) <= 0) {
-    return NextResponse.json({ error: "You've used all of today's messages with Mei. Come back tomorrow!" }, { status: 429 });
-  }
 
   try {
     const audio = Buffer.from(await file.arrayBuffer());
@@ -54,7 +64,10 @@ export async function POST(request: Request) {
         { status: 422 }
       );
     }
-    if (!userId) return NextResponse.json(result);
+    if (!userId) {
+      if (speakerId) await bumpMeiUsage(speakerId);
+      return NextResponse.json(result);
+    }
 
     // Save the turn. A failure here must not break the conversation itself.
     try {

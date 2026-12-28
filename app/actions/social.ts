@@ -1,14 +1,19 @@
 "use server";
 
+// Server actions for following, private chat invitations, messages, blocking and reporting people.
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
-import { hasBlockBetweenUsers } from "@/lib/community-access";
+import { Prisma } from "@/generated/prisma/client";
+import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { hasBlockBetweenUsers, INVITES_PER_DAY, inviteWaitUntil } from "@/lib/community-access";
+import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
 
 const idSchema = z.string().min(1).max(60);
 type Result = { ok: true } | { ok: false; error: string };
 
+// Follows a person, or stops following them.
 export async function toggleFollowAction(targetId: string): Promise<Result & { following?: boolean }> {
   const userId = await requireUserId();
   const parsed = idSchema.safeParse(targetId);
@@ -34,6 +39,8 @@ export async function toggleFollowAction(targetId: string): Promise<Result & { f
   return { ok: true, following: !existing };
 }
 
+// Sends a private chat invitation. The rules: follow first, no block, invitations on,
+// five a day, and 14 days of waiting after a decline.
 export async function inviteToPrivateChatAction(input: unknown): Promise<Result> {
   const userId = await requireUserId();
   const parsed = z.object({
@@ -44,6 +51,8 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
   if (!parsed.success || parsed.data.recipientId === userId) {
     return { ok: false, error: "Choose a valid learner to invite." };
   }
+  // New accounts confirm their email before writing to others. See lib/email-check.ts.
+  if (await emailCheckBlocks(userId)) return { ok: false, error: EMAIL_CHECK_ERROR };
 
   const recipient = await prisma.user.findUnique({
     where: { id: parsed.data.recipientId },
@@ -60,101 +69,109 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
   if (!follows) return { ok: false, error: "Follow this learner before sending a private-chat invitation." };
   if (!recipient.chatInvitesEnabled) return { ok: false, error: "This learner is not accepting invitations right now." };
 
-  const accepted = await prisma.directMessageInvitation.findFirst({
-    where: {
-      OR: [
-        { senderId: userId, recipientId: recipient.id, status: "accepted" },
-        { senderId: recipient.id, recipientId: userId, status: "accepted" },
-      ],
-    },
-    select: { id: true },
-  });
-  if (accepted) return { ok: false, error: "You already have an accepted private chat with this learner." };
-
-  const existing = await prisma.directMessageInvitation.findFirst({
-    where: {
-      OR: [
-        { senderId: userId, recipientId: recipient.id, status: "pending" },
-        { senderId: recipient.id, recipientId: userId, status: "pending" },
-      ],
-    },
-    select: { id: true },
-  });
-
-  if (existing) return { ok: false, error: "An invitation is already waiting." };
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const sentToday = await prisma.directMessageInvitation.count({
-    where: { senderId: userId, createdAt: { gte: today } },
-  });
-
-  if (sentToday >= 5) return { ok: false, error: "You can send 5 new invitations a day. Please try again tomorrow." };
-
-  const declinedInvite = await prisma.directMessageInvitation.findFirst({
-    where: { senderId: userId, recipientId: recipient.id, status: "declined" },
-    select: { id: true },
-  });
-  if (declinedInvite) {
-    await prisma.directMessageInvitation.update({
-      where: { id: declinedInvite.id },
-      data: { message: parsed.data.message, status: "pending", createdAt: new Date() },
-    });
-  } else {
-    await prisma.directMessageInvitation.create({
-      data: {
-        senderId: userId,
-        recipientId: recipient.id,
-        message: parsed.data.message,
-        status: "pending",
-      },
-    });
+  // At most five new invitations a day. The count is kept apart from the invitations,
+  // so cancelling one does not give an extra try.
+  const dayKey = `invite:${userId}`;
+  if (!(await rateLimitAllows(dayKey, INVITES_PER_DAY))) {
+    return { ok: false, error: "You can send 5 new invitations a day. Please try again tomorrow." };
   }
 
-  revalidatePath("/community");
+  // Everything below runs as one step in the database. If two invitations arrive at the
+  // same moment, only one is saved.
+  try {
+    const problem = await prisma.$transaction(async (tx) => {
+      const invitations = await tx.directMessageInvitation.findMany({
+        where: { OR: [{ senderId: userId, recipientId: recipient.id }, { senderId: recipient.id, recipientId: userId }] },
+        select: { id: true, senderId: true, status: true, updatedAt: true },
+      });
+      if (invitations.some((item) => item.status === "accepted")) return "You already have an accepted private chat with this person.";
+      if (invitations.some((item) => item.status === "pending")) return "An invitation is already waiting.";
+
+      const declined = invitations.find((item) => item.status === "declined" && item.senderId === userId);
+      const until = inviteWaitUntil(declined?.updatedAt);
+      if (until) return `You can invite this person again after ${until.toLocaleDateString("en", { day: "numeric", month: "long" })}.`;
+
+      if (declined) {
+        await tx.directMessageInvitation.update({
+          where: { id: declined.id },
+          data: { message: parsed.data.message, status: "pending", createdAt: new Date() },
+        });
+      } else {
+        await tx.directMessageInvitation.create({
+          data: { senderId: userId, recipientId: recipient.id, message: parsed.data.message },
+        });
+      }
+      return null;
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    if (problem) return { ok: false, error: problem };
+  } catch (error) {
+    // P2002: the same invitation already exists. P2034: another invitation was saved at the same moment.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2034"].includes(error.code)) {
+      return { ok: false, error: "An invitation is already waiting." };
+    }
+    console.error("[social] could not save invitation:", error);
+    return { ok: false, error: "The invitation could not be sent. Please try again." };
+  }
+  await rateLimitHit(dayKey, 24 * 60 * 60 * 1000);
+
   revalidatePath("/community/inbox");
   return { ok: true };
 }
 
+// Takes back an invitation that has not been answered. Only the sender can do this.
+export async function cancelPrivateChatInviteAction(recipientId: string): Promise<Result> {
+  const userId = await requireUserId();
+  const parsed = idSchema.safeParse(recipientId);
+  if (!parsed.success) return { ok: false, error: "This invitation could not be found." };
+  const removed = await prisma.directMessageInvitation.deleteMany({
+    where: { senderId: userId, recipientId: parsed.data, status: "pending" },
+  });
+  if (!removed.count) return { ok: false, error: "This invitation was already answered." };
+  revalidatePath("/community/inbox");
+  return { ok: true };
+}
+
+// Accepts or declines an invitation. Only the person who received it can do this.
 export async function respondToPrivateChatInviteAction(input: unknown): Promise<Result> {
   const userId = await requireUserId();
-  const parsed = z.object({
-    invitationId: idSchema,
-    accept: z.boolean(),
-  }).safeParse(input);
-
+  const parsed = z.object({ invitationId: idSchema, accept: z.boolean() }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "This invitation could not be updated." };
 
   const invitation = await prisma.directMessageInvitation.findFirst({
     where: { id: parsed.data.invitationId, recipientId: userId, status: "pending" },
-    include: { sender: { select: { id: true, name: true } }, recipient: { select: { id: true, name: true } } },
+    select: { id: true, senderId: true, sender: { select: { name: true } } },
   });
   if (!invitation) return { ok: false, error: "This invitation is no longer pending." };
-  if (parsed.data.accept && await hasBlockBetweenUsers(invitation.senderId, invitation.recipientId)) {
+  if (parsed.data.accept && await hasBlockBetweenUsers(invitation.senderId, userId)) {
     return { ok: false, error: "This invitation cannot be accepted because one of you has blocked the other." };
   }
 
-  await prisma.directMessageInvitation.update({
-    where: { id: invitation.id },
-    data: { status: parsed.data.accept ? "accepted" : "declined" },
-  });
-
-  if (parsed.data.accept) {
-    await prisma.directMessage.create({
-      data: {
-        senderId: userId,
-        recipientId: invitation.senderId,
-        text: `Hi ${invitation.sender.name}! I accepted your private chat invitation.`,
-      },
+  try {
+    const updated = await prisma.$transaction(async (tx) => {
+      // The status check stops a double tap from accepting twice.
+      const result = await tx.directMessageInvitation.updateMany({
+        where: { id: invitation.id, status: "pending" },
+        data: { status: parsed.data.accept ? "accepted" : "declined" },
+      });
+      if (result.count && parsed.data.accept) {
+        await tx.directMessage.create({
+          data: { senderId: userId, recipientId: invitation.senderId, text: `Hi ${invitation.sender.name}! I accepted your private chat invitation.` },
+        });
+      }
+      return result.count;
     });
+    if (!updated) return { ok: false, error: "This invitation is no longer pending." };
+  } catch (error) {
+    console.error("[social] could not answer invitation:", error);
+    return { ok: false, error: "This invitation could not be updated. Please try again." };
   }
 
   revalidatePath("/community/inbox");
-  revalidatePath(`/community/messages/${invitation.senderId}`);
   revalidatePath("/community/messages");
   return { ok: true };
 }
 
+// Turns private chat invitations on or off for the signed in person.
 export async function togglePrivateChatSettingsAction(enabled: boolean): Promise<Result> {
   const userId = await requireUserId();
   await prisma.user.update({ where: { id: userId }, data: { chatInvitesEnabled: enabled } });
@@ -162,6 +179,7 @@ export async function togglePrivateChatSettingsAction(enabled: boolean): Promise
   return { ok: true };
 }
 
+// Blocks a person. Invitations waiting between the two are removed.
 export async function blockUserAction(targetId: string): Promise<Result> {
   const userId = await requireUserId();
   const parsed = idSchema.safeParse(targetId);
@@ -172,10 +190,27 @@ export async function blockUserAction(targetId: string): Promise<Result> {
     update: {},
     create: { blockerId: userId, blockedId: parsed.data },
   });
+  await prisma.directMessageInvitation.deleteMany({
+    where: {
+      status: "pending",
+      OR: [{ senderId: userId, recipientId: parsed.data }, { senderId: parsed.data, recipientId: userId }],
+    },
+  });
   revalidatePath("/community/messages");
   return { ok: true };
 }
 
+// Removes a block. Only the person who made the block can remove it.
+export async function unblockUserAction(targetId: string): Promise<Result> {
+  const userId = await requireUserId();
+  const parsed = idSchema.safeParse(targetId);
+  if (!parsed.success) return { ok: false, error: "Invalid user." };
+  await prisma.userBlock.deleteMany({ where: { blockerId: userId, blockedId: parsed.data } });
+  revalidatePath("/community/messages");
+  return { ok: true };
+}
+
+// Reports a person to the admin.
 export async function reportPrivateThreadAction(input: unknown): Promise<Result> {
   const userId = await requireUserId();
   const parsed = z.object({
@@ -183,6 +218,9 @@ export async function reportPrivateThreadAction(input: unknown): Promise<Result>
     note: z.string().trim().min(1).max(500),
   }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "Write a short note about the problem." };
+  // At most ten reports a day, so nobody can flood the admin.
+  if (!(await rateLimitAllows(`user-report:${userId}`, 10))) return { ok: false, error: "You’ve reached today’s limit of 10 reports." };
+  await rateLimitHit(`user-report:${userId}`, 24 * 60 * 60 * 1000);
 
   await prisma.userReport.create({
     data: {
@@ -207,7 +245,7 @@ const messageSchema = z.object({
     .refine((s) => !/[\u3400-\u9fff]/.test(s), "Please type pinyin, not Chinese characters"),
 });
 
-// You can message a learner after you follow them or after an accepted private-chat invitation.
+// Sends a private message. Only possible after an invitation was accepted.
 export async function sendMessageAction(input: unknown): Promise<Result> {
   const userId = await requireUserId();
   const parsed = messageSchema.safeParse(input);

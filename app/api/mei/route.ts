@@ -5,7 +5,7 @@ import prisma from "@/lib/prisma";
 import { LIMITS } from "@/lib/config";
 import { GEMINI_MODEL } from "@/lib/ai/config";
 import { aiErrorResponse } from "@/lib/gemini";
-import { rateLimitWindow } from "@/lib/rate-limit";
+import { rateLimitTake } from "@/lib/db-rate-limit";
 import { askMei } from "@/lib/mei/reply";
 
 // The client sends ONLY the chat messages. Model and system prompt stay on the server.
@@ -24,12 +24,12 @@ export async function POST(request: Request) {
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 
-  const ipKey = request.headers.get("x-forwarded-for") ?? "local";
-  const meiRateLimit = rateLimitWindow(`mei:${ipKey}`, 30, 60_000);
-  if (!meiRateLimit.allowed) {
+  // At most 20 messages a minute per person, counted in the database.
+  const limit = await rateLimitTake(`mei:${userId}`, 20, 60_000);
+  if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many Mei requests. Please try again in a moment." },
-      { status: 429, headers: { "Retry-After": String(Math.ceil(meiRateLimit.resetMs / 1000)) } }
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
     );
   }
 

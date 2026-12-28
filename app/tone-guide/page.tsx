@@ -28,7 +28,7 @@ export default function ToneGuidePage() {
         <p className="text-lg text-stone-700">Tones change the meaning of a syllable, so listening and speaking carefully matters.</p>
       </header>
 
-      <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-2xl font-semibold">The four tones</h2>
         <ul className="space-y-4 text-stone-700">
           <li>
@@ -50,13 +50,13 @@ export default function ToneGuidePage() {
         </ul>
       </section>
 
-      <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-2xl font-semibold">Why pinyin matters</h2>
         <p className="text-stone-700">Pinyin shows the sound of each syllable. When you read <Pinyin text="nǐ hǎo" />, you can hear the tone order and match your speaking more accurately.</p>
         <p className="text-stone-700">If you say the wrong tone, the meaning changes. For example, <Pinyin text="mā" /> means mother, while <Pinyin text="mà" /> means scold.</p>
       </section>
 
-      <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-2xl font-semibold">Practice tips</h2>
         <ul className="list-disc space-y-2 pl-5 text-stone-700">
           <li>Listen to each syllable before speaking it.</li>
@@ -66,8 +66,8 @@ export default function ToneGuidePage() {
       </section>
 
       <div className="pt-2">
-        <Link href="/signup" className="block min-h-12 rounded-xl bg-teal-600 py-3 text-center text-lg text-white">
-          <Bi label={{ py: "kāishǐ xuéxí", en: "Start learning" }} />
+        <Link href="/signup" className="block min-h-12 rounded-lg bg-teal-600 py-3 text-center text-lg text-white">
+          <Bi label={{ py: "Kāishǐ xuéxí", en: "Start learning" }} />
         </Link>
       </div>
     </main>

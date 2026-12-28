@@ -8,6 +8,7 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Thread, type TurnDTO } from "@/components/Thread";
 import { T } from "@/lib/ui-text";
+import { orNetworkError } from "@/lib/safe-action";
 
 export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[] }) {
   const router = useRouter();
@@ -27,7 +28,7 @@ export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[
   function doDeleteTurn(turnId: string) {
     setConfirmTurnId(null);
     start(async () => {
-      const res = await deleteTurnAction(turnId);
+      const res = await orNetworkError(deleteTurnAction(turnId));
       if (!res.ok) return setError(res.error);
       if (res.conversationDeleted) router.replace("/history");
       else router.refresh();
@@ -37,7 +38,7 @@ export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[
   function doDeleteConversation() {
     setConfirmConversation(false);
     start(async () => {
-      const res = await deleteConversationAction(id);
+      const res = await orNetworkError(deleteConversationAction(id));
       if (!res.ok) return setError(res.error);
       router.replace("/history");
     });

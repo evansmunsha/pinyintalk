@@ -34,7 +34,7 @@
   width: 100%;
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--card);
   color: var(--text);
   text-align: left;
@@ -140,7 +140,7 @@
   align-items: flex-start;
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--text);
 }
 

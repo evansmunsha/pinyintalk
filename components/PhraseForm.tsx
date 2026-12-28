@@ -6,6 +6,7 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { STARTER_PHRASES } from "@/lib/data/starterPhrases";
 import { T } from "@/lib/ui-text";
+import { orNetworkError } from "@/lib/safe-action";
 
 // Add-one-phrase form plus tap-to-add starter phrases.
 export function PhraseForm({ existing, showStarters }: { existing: string[]; showStarters?: boolean }) {
@@ -22,7 +23,7 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
     e.preventDefault();
     setError("");
     start(async () => {
-      const res = await addPhraseAction({ pinyin, meaning });
+      const res = await orNetworkError(addPhraseAction({ pinyin, meaning }));
       if (res.ok) {
         setAdded((a) => [...a, pinyin]);
         setPinyin("");
@@ -33,7 +34,7 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
 
   function addStarter(p: (typeof STARTER_PHRASES)[number]) {
     start(async () => {
-      const res = await addPhraseAction(p);
+      const res = await orNetworkError(addPhraseAction(p));
       if (res.ok) setAdded((a) => [...a, p.pinyin]);
       else setError(res.error);
     });
@@ -50,7 +51,6 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
           <ToneTextInput
             value={pinyin}
             onChange={setPinyin}
-            defaultOpen
             inputProps={{ id: pinyinInputId, className: input, placeholder: "Pinyin phrase", autoCapitalize: "none" }}
           />
         </div>
@@ -61,7 +61,6 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
           <ToneTextInput
             value={meaning}
             onChange={setMeaning}
-            defaultOpen={false}
             inputProps={{ id: meaningInputId, className: input, placeholder: "hello" }}
           />
         </div>

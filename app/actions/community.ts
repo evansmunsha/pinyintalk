@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { communityQuestionSchema } from "@/lib/community-schemas";
+import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
@@ -15,6 +16,8 @@ export async function postQuestionAction(input: unknown): Promise<{ ok: true } |
   const userId = await requireUserId();
   const parsed = communityQuestionSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  // New accounts confirm their email before writing to others. See lib/email-check.ts.
+  if (await emailCheckBlocks(userId)) return { ok: false, error: EMAIL_CHECK_ERROR };
 
   try {
     const result = await prisma.$transaction(async (tx) => {

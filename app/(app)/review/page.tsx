@@ -17,9 +17,10 @@ const select = {
 
 export default async function ReviewPage() {
   const userId = await requireUserId();
+  const now = new Date();
   const [due, all] = await Promise.all([
     prisma.phrase.findMany({
-      where: { userId, nextReviewAt: { lte: new Date() } },
+      where: { userId, nextReviewAt: { lte: now } },
       orderBy: { nextReviewAt: "asc" },
       take: LIMITS.reviewBatchSize,
       select,
@@ -80,5 +81,5 @@ export default async function ReviewPage() {
   }
 
   /* ── Review game ───────────────────────────────────────────────── */
-  return <ReviewGame due={due} all={all} />;
+  return <ReviewGame due={due} all={all} seed={now.getTime()} />;
 }

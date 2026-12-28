@@ -5,7 +5,7 @@ import { TalkConversation } from "@/components/TalkConversation";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { toTurnDTO } from "@/lib/turns";
-import { T, messagesLeft } from "@/lib/ui-text";
+import { T } from "@/lib/ui-text";
 import { meiRemaining } from "@/lib/usage";
 import "./mei.css";
 
@@ -73,16 +73,6 @@ export default async function MeiPage({
             <Bi label={T.typeMode} />
           </Link>
         </div>
-        <div className="pt-mei-control">
-          <Link href="/mei" className="button pt-mei-new">
-            <Bi label={T.newConversation} />
-          </Link>
-        </div>
-      </div>
-
-      {/* Messages remaining */}
-      <div className="pt-mei-count">
-        <Bi label={messagesLeft(remaining)} />
       </div>
 
       {/* Conversation area — real actions wired inside each component */}

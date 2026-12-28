@@ -2,78 +2,94 @@
 
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
-import { inviteToPrivateChatAction } from "@/app/actions/social";
-import { Bi } from "@/components/Bi";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { MessageCircle } from "lucide-react";
+import { cancelPrivateChatInviteAction, inviteToPrivateChatAction } from "@/app/actions/social";
+import { Bi, ErrorBox } from "@/components/Bi";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Dialog } from "@/components/Dialog";
+import { DialogButtons } from "@/components/DialogButtons";
 import { ToneTextInput } from "@/components/ToneTextInput";
-import type { PrivateChatStatus } from "@/lib/community-access";
+import type { ChatState } from "@/lib/community-access";
+import { showToast } from "@/lib/toast";
 import { PROFILE, T } from "@/lib/ui-text";
 
-export function PrivateChatInviteButton({
-  userId,
-  label,
-  initialStatus = null,
-  reportable = false,
-}: {
-  userId: string;
-  label?: { py: string; en: string };
-  initialStatus?: PrivateChatStatus | null;
-  reportable?: boolean;
-}) {
-  const [chatStatus, setChatStatus] = useState<PrivateChatStatus | null>(initialStatus);
-  const [composing, setComposing] = useState(false);
-  const [message, setMessage] = useState("Hi! Can we chat privately?");
+const SEND = { py: "Fāsòng yāoqǐng", en: "Send invite" };
+
+// The chat button on a profile page. It shows the right step for this pair of people:
+// invite, invitation sent (tap to cancel), answer an invitation, wait after a decline, or open the chat.
+export function PrivateChatInviteButton({ userId, state }: { userId: string; state: ChatState }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState("Nǐ hǎo! Can we chat privately?");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  const messageInputId = useId();
+  const messageId = useId();
 
-  function invite(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function run(action: () => Promise<{ ok: true } | { ok: false; error: string }>, done: { py: string; en: string }) {
     setError("");
     start(async () => {
-      const result = await inviteToPrivateChatAction({ recipientId: userId, message });
-      if (result.ok) {
-        setChatStatus("pending");
-        setComposing(false);
+      try {
+        const result = await action();
+        if (!result.ok) return setError(result.error);
+        setOpen(false);
+        showToast({ type: "success", ...done });
+        router.refresh();
+      } catch (error) {
+        // Moving to another page is not a network problem.
+        unstable_rethrow(error);
+        setError("Network problem. Please try again.");
       }
-      else setError(result.error);
     });
   }
 
+  if (state.kind === "accepted") {
+    return <Link href={`/community/messages/${userId}`} className="button"><MessageCircle size={16} aria-hidden="true" /><Bi label={T.message} reportable={false} /></Link>;
+  }
+  if (state.kind === "received") {
+    return <Link href="/community/inbox" className="button primary"><Bi label={{ py: "Huídá yāoqǐng", en: "Answer invitation" }} reportable={false} /></Link>;
+  }
+  if (state.kind === "wait") {
+    return <Bi label={{ py: "Xiànzài bù néng yāoqǐng", en: `You can invite again after ${state.until}` }} reportable={false} />;
+  }
+  if (state.kind === "off") {
+    return <Bi label={{ py: "Xiànzài bù jiēshòu yāoqǐng", en: "Not accepting chat invitations" }} reportable={false} />;
+  }
+  if (state.kind === "follow") {
+    return <Bi label={{ py: "Xiān guānzhù, zài liáotiān", en: "Follow first to chat privately" }} reportable={false} />;
+  }
+
   return (
-    <div className="space-y-1">
-      {chatStatus && (
-        <Link href={`/community/messages/${userId}`} className="flex min-h-11 items-center justify-center border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
-          <Bi label={T.message} reportable={reportable} />
-        </Link>
+    <>
+      <button type="button" className="button" onClick={() => { setError(""); setOpen(true); }}>
+        <MessageCircle size={16} aria-hidden="true" />
+        <Bi label={state.kind === "sent" ? { py: "Yǐ fāchū yāoqǐng", en: "Invitation sent" } : PROFILE.chatPrivately} reportable={false} />
+      </button>
+      {open && state.kind === "sent" && (
+        <ConfirmDialog
+          title={{ py: "Qǔxiāo yāoqǐng", en: "Cancel invitation" }}
+          message={error ? { py: "Chū cuò le", en: error } : { py: "Yào qǔxiāo zhège yāoqǐng ma?", en: "Take back the invitation you sent?" }}
+          confirmLabel={{ py: "Qǔxiāo yāoqǐng", en: "Cancel invitation" }}
+          danger
+          onCancel={() => setOpen(false)}
+          onConfirm={() => { if (!pending) run(() => cancelPrivateChatInviteAction(userId), { py: "Yāoqǐng yǐ qǔxiāo", en: "Invitation cancelled" }); }}
+        />
       )}
-      {!chatStatus && !composing && (
-        <button type="button" onClick={() => setComposing(true)} className="min-h-11 border border-teal-600 bg-white px-4 text-sm text-teal-800" style={{ borderRadius: "8px" }}>
-          <Bi label={label ?? PROFILE.chatPrivately} reportable={reportable} />
-        </button>
+      {open && state.kind === "invite" && (
+        <Dialog title={PROFILE.chatPrivately} onClose={() => setOpen(false)} busy={pending}>
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            run(() => inviteToPrivateChatAction({ recipientId: userId, message }), { py: "Yǐ fāchū yāoqǐng", en: "Invitation sent" });
+          }}>
+            <div className="app-dialog-field">
+              <label htmlFor={messageId}><Bi label={{ py: "Yāoqǐng xiāoxi", en: "Invitation message" }} reportable={false} /></label>
+              <ToneTextInput as="textarea" value={message} onChange={setMessage} inputProps={{ id: messageId, required: true, maxLength: 500, rows: 3 }} />
+            </div>
+            <ErrorBox message={error} />
+            <DialogButtons pending={pending} disabled={!message.trim()} label={SEND} onCancel={() => setOpen(false)} />
+          </form>
+        </Dialog>
       )}
-      {composing && !chatStatus && (
-        <form onSubmit={invite} className="space-y-2 border border-stone-200 bg-white p-3" style={{ borderRadius: "8px" }}>
-          <label htmlFor={messageInputId}>
-            <Bi label={{ py: "yāoqǐng xiāoxi", en: "Invitation message" }} align="start" />
-          </label>
-          <ToneTextInput
-            as="textarea"
-            value={message}
-            onChange={setMessage}
-            defaultOpen={false}
-            inputProps={{ id: messageInputId, required: true, maxLength: 500, rows: 2, className: "w-full border border-stone-300 bg-white p-2", style: { borderRadius: "8px" } }}
-          />
-          <div className="flex gap-2">
-            <button type="button" disabled={pending} onClick={() => setComposing(false)} className="min-h-11 flex-1 border border-stone-300 disabled:opacity-60" style={{ borderRadius: "8px" }}>
-              <Bi label={{ py: "qǔxiāo", en: "Cancel" }} />
-            </button>
-            <button type="submit" disabled={pending || !message.trim()} className="min-h-11 flex-1 bg-teal-700 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
-              <Bi label={{ py: pending ? "zhèngzài fāsòng" : "fāsòng yāoqǐng", en: pending ? "Sending…" : "Send invite" }} />
-            </button>
-          </div>
-        </form>
-      )}
-      {error && <p className="text-xs text-red-700">{error}</p>}
-    </div>
+    </>
   );
 }

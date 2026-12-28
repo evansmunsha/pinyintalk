@@ -145,7 +145,7 @@ export function PublicProfilePostMenu({
                 </button>
               )}
               <button type="button" className="profile-rebuild__menu-action" onClick={close}>
-                <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
+                <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
               </button>
             </div>
           )}
@@ -154,7 +154,7 @@ export function PublicProfilePostMenu({
               <div className="profile-rebuild__menu-stack" role="status">
                 <Bi label={PROFILE.reportSent} align="start" />
                 <button type="button" className="profile-rebuild__menu-action" onClick={close}>
-                  <Bi label={{ py: "wánchéng", en: "Done" }} align="start" />
+                  <Bi label={{ py: "Wánchéng", en: "Done" }} align="start" />
                 </button>
               </div>
             ) : (
@@ -165,8 +165,7 @@ export function PublicProfilePostMenu({
                 <ToneTextInput
                   as="textarea"
                   value={note}
-                  onChange={setNote}
-                  defaultOpen={false}
+                  onChange={setNote}
                   inputProps={{
                     id: `profile-report-${contentId}`,
                     maxLength: 500,
@@ -177,7 +176,7 @@ export function PublicProfilePostMenu({
                 {message && <p role="alert" className="profile-rebuild__menu-error">{message}</p>}
                 <div className="profile-rebuild__menu-row">
                   <button type="button" className="profile-rebuild__menu-action" onClick={() => setView("menu")}>
-                    <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
+                    <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
                   </button>
                   <button type="submit" disabled={pending} className="profile-rebuild__menu-action">
                     <Bi label={pending ? PROFILE.sending : PROFILE.sendReport} align="start" />
@@ -194,8 +193,7 @@ export function PublicProfilePostMenu({
               <ToneTextInput
                 as="textarea"
                 value={editedText}
-                onChange={setEditedText}
-                defaultOpen={false}
+                onChange={setEditedText}
                 inputProps={{
                   id: `profile-edit-text-${contentId}`,
                   required: true,
@@ -213,8 +211,7 @@ export function PublicProfilePostMenu({
                   <ToneTextInput
                     as="textarea"
                     value={editedMeaning}
-                    onChange={setEditedMeaning}
-                    defaultOpen={false}
+                    onChange={setEditedMeaning}
                     inputProps={{
                       id: `profile-edit-meaning-${contentId}`,
                       required: contentType === "response",
@@ -228,7 +225,7 @@ export function PublicProfilePostMenu({
               {message && <p role="alert" className="profile-rebuild__menu-error">{message}</p>}
               <div className="profile-rebuild__menu-row">
                 <button type="button" className="profile-rebuild__menu-action" onClick={() => setView("menu")}>
-                  <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
+                  <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
                 </button>
                 <button type="submit" disabled={pending} className="profile-rebuild__menu-action">
                   <Bi label={pending ? PROFILE.saving : PROFILE.save} align="start" />
@@ -245,7 +242,7 @@ export function PublicProfilePostMenu({
               {message && <p role="alert" className="profile-rebuild__menu-error">{message}</p>}
               <div className="profile-rebuild__menu-row">
                 <button type="button" disabled={pending} className="profile-rebuild__menu-action" onClick={() => setView("menu")}>
-                  <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
+                  <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
                 </button>
                 <button type="button" disabled={pending} className="profile-rebuild__menu-action" onClick={deleteContent}>
                   <Bi label={pending ? PROFILE.deleting : PROFILE.deletePost} align="start" />

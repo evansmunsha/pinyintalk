@@ -38,13 +38,11 @@ export default function SignUpPage() {
             </label>
             <ToneTextInput
               value={name}
-              onChange={setName}
-              defaultOpen={false}
-              wrapperClassName="auth-name-input-wrapper"
-              toneKeyboardAppearance="v0"
+              onChange={setName}
+              wrapperClassName="auth-name-input-wrapper"
               belowInput={
                 <p id={nameHelpId} className="auth-name-help muted">
-                  Use your name in any language. For pinyin tone marks, open the tone keyboard below.
+                  Use your name in any language. For pinyin tone marks, tap the keyboard icon.
                 </p>
               }
               inputProps={{

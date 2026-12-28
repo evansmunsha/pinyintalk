@@ -4,7 +4,7 @@ import { z } from "zod";
 import { GEMINI_TTS_MODEL } from "@/lib/ai/config";
 import { aiErrorResponse } from "@/lib/gemini";
 import prisma from "@/lib/prisma";
-import { rateLimitWindow } from "@/lib/rate-limit";
+import { rateLimitTake } from "@/lib/db-rate-limit";
 import { readAudio } from "@/lib/storage";
 import { speechCacheKey, speechCachePath, synthesize } from "@/lib/voice";
 import { voiceAllowed, voiceUserId } from "@/lib/voiceAuth";
@@ -17,7 +17,8 @@ const bodySchema = z.object({
   turnId: z.string().min(1).max(60).optional(),
 });
 
-const CACHE_WAIT_MS = 60_000;
+// How long to wait while another request makes the same clip. Waiting costs server time, so keep it short.
+const CACHE_WAIT_MS = 30_000;
 const GENERATION_LEASE_MS = 5 * 60_000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -60,12 +61,13 @@ function quotaResponse(blockedUntil: Date) {
 export async function POST(request: Request) {
   if (!(await voiceAllowed())) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 
-  const ipKey = request.headers.get("x-forwarded-for") ?? "local";
-  const speechRateLimit = rateLimitWindow(`voice-speak:${ipKey}`, 20, 60_000);
-  if (!speechRateLimit.allowed) {
+  // At most 40 clips a minute per person, counted in the database.
+  const userId = await voiceUserId();
+  const limit = await rateLimitTake(`voice-speak:${userId ?? "local"}`, 40, 60_000);
+  if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many voice requests. Please try again in a moment." },
-      { status: 429, headers: { "Retry-After": String(Math.ceil(speechRateLimit.resetMs / 1000)) } }
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
     );
   }
 
@@ -73,7 +75,6 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid text." }, { status: 400 });
 
   const { text, lang, turnId } = parsed.data;
-  const userId = turnId ? await voiceUserId() : null;
   if (turnId && !userId) return NextResponse.json({ error: "Please sign in to save this clip." }, { status: 401 });
 
   const turn = turnId && userId
@@ -100,11 +101,7 @@ export async function POST(request: Request) {
   while (!ownsGeneration) {
     const savedAudio = await readAudio(audioPath);
     if (savedAudio && isCompleteWav(savedAudio)) {
-      await prisma.speechClip.upsert({
-        where: { cacheKey },
-        create: { cacheKey, text, lang, audioPath, status: "ready" },
-        update: { audioPath, status: "ready" },
-      });
+      // A replay needs no database write, so nothing is saved here.
       await attachToTurn();
       console.log("[voice] saved clip used");
       return cachedAudioResponse(savedAudio, true);
@@ -160,7 +157,7 @@ export async function POST(request: Request) {
         { status: 503, headers: { "Retry-After": "2" } },
       );
     }
-    await sleep(400);
+    await sleep(1500);
   }
 
   if (!clipId) throw new Error("Voice clip generation was claimed without a cache row.");

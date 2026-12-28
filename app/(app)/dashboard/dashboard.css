@@ -31,6 +31,6 @@
   .pt-dashboard-empty {
     padding: 16px;
     border-inline: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 8px;
   }
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createCommunityGroupAction } from "@/app/actions/community-groups";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ToneTextInput } from "@/components/ToneTextInput";
+import { orNetworkError } from "@/lib/safe-action";
 
 export function CommunityGroupForm() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function CommunityGroupForm() {
     event.preventDefault();
     setError("");
     start(async () => {
-      const result = await createCommunityGroupAction({ name, description });
+      const result = await orNetworkError(createCommunityGroupAction({ name, description }));
       if (result.ok && result.groupId) router.push(`/community/groups/${result.groupId}`);
       else if (!result.ok) setError(result.error);
     });
@@ -27,27 +28,25 @@ export function CommunityGroupForm() {
 
   return (
     <form onSubmit={submit} className="space-y-3 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
-      <h2 className="text-lg font-semibold"><Bi label={{ py: "chuàngjiàn xuéxí xiǎozǔ", en: "Create a group" }} align="start" /></h2>
+      <h2 className="text-lg font-semibold"><Bi label={{ py: "Chuàngjiàn xuéxí xiǎozǔ", en: "Create a group" }} align="start" /></h2>
       <div className="block">
         <label htmlFor={nameInputId}>
-          <Bi label={{ py: "xiǎozǔ míngchēng", en: "Group name" }} align="start" className="mb-1" />
+          <Bi label={{ py: "Xiǎozǔ míngchēng", en: "Group name" }} align="start" className="mb-1" />
         </label>
         <ToneTextInput
           value={name}
           onChange={setName}
-          defaultOpen={false}
           inputProps={{ id: nameInputId, required: true, minLength: 2, maxLength: 80, className: "min-h-12 w-full border border-stone-300 px-3", style: { borderRadius: "8px" } }}
         />
       </div>
       <div className="block">
         <label htmlFor={descriptionInputId}>
-          <Bi label={{ py: "jièshào", en: "Description" }} align="start" className="mb-1" />
+          <Bi label={{ py: "Jièshào", en: "Description" }} align="start" className="mb-1" />
         </label>
         <ToneTextInput
           as="textarea"
           value={description}
           onChange={setDescription}
-          defaultOpen={false}
           inputProps={{ id: descriptionInputId, required: true, minLength: 10, maxLength: 500, rows: 3, className: "w-full border border-stone-300 p-3", style: { borderRadius: "8px" } }}
         />
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Mic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi, ErrorBox } from "@/components/Bi";
@@ -89,7 +90,6 @@ export function TalkConversation({
   async function send() {
     if (!preview) return;
     const blob = preview;
-    clearPreview();
     setBusy(true);
     setError("");
     try {
@@ -130,6 +130,7 @@ export function TalkConversation({
           hasEn: false,
         },
       ]);
+      clearPreview();
       setBusy(false);
 
       // The server saves each clip to this turn while it is generated.
@@ -167,7 +168,7 @@ export function TalkConversation({
 
       <div className="flex-1 space-y-4">
         {turns.length === 0 && (
-          <div className="rounded-2xl bg-white p-4 text-center text-lg text-stone-700 shadow-sm">
+          <div className="rounded-lg bg-white p-4 text-center text-lg text-stone-700 shadow-sm">
             <Bi label={T.startTalking} />
           </div>
         )}
@@ -200,7 +201,7 @@ export function TalkConversation({
           <div className="space-y-3 bg-white p-3 shadow-sm" style={{ borderRadius: "8px" }}>
             <AudioClip src={previewUrl} label={T.previewTitle} />
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => setPreview(null)} className="min-h-12 border border-stone-300 bg-white" style={{ borderRadius: "8px" }}><Bi label={T.reRecord} /></button>
+              <button onClick={clearPreview} className="min-h-12 border border-stone-300 bg-white" style={{ borderRadius: "8px" }}><Bi label={T.reRecord} /></button>
               <button onClick={send} className="min-h-12 bg-teal-600 text-white" style={{ borderRadius: "8px" }}><Bi label={T.send} /></button>
             </div>
           </div>
@@ -208,7 +209,7 @@ export function TalkConversation({
           <div className="flex flex-col items-center gap-2">
             <button onClick={toggle} disabled={busy || remaining <= 0} aria-label="Microphone"
               className={`flex h-20 w-20 items-center justify-center rounded-full text-4xl text-white shadow-lg disabled:opacity-60 ${status === "recording" ? "animate-pulse bg-red-600" : "bg-teal-600"}`}>
-              🎤
+              <Mic size={34} aria-hidden="true" />
             </button>
             <div className="flex items-center gap-2 text-stone-700" role="status" aria-live="polite">
               <Bi label={label} />

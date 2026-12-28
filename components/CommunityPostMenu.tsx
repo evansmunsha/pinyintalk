@@ -111,7 +111,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
                 </button>
               )}
               <button type="button" className={styles.postMenuAction} onClick={close}>
-                <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
+                <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
               </button>
             </div>
           )}
@@ -120,7 +120,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
               <div role="status" className="space-y-2">
                 <Bi label={PROFILE.reportSent} align="start" />
                 <button type="button" className={styles.postMenuAction} onClick={close}>
-                  <Bi label={{ py: "wánchéng", en: "Done" }} align="start" />
+                  <Bi label={{ py: "Wánchéng", en: "Done" }} align="start" />
                 </button>
               </div>
             ) : (
@@ -131,14 +131,13 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
                 <ToneTextInput
                   as="textarea"
                   value={note}
-                  onChange={setNote}
-                  defaultOpen={false}
+                  onChange={setNote}
                   inputProps={{ id: `post-report-${contentId}`, maxLength: 500, rows: 3, className: "w-full rounded-lg border border-stone-300 bg-white p-2" }}
                 />
                 {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
                 <div className="flex gap-2">
                   <button type="button" className={styles.postMenuAction} onClick={() => setView("menu")}>
-                    <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
+                    <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
                   </button>
                   <button type="submit" disabled={pending} className={styles.postMenuAction}>
                     <Bi label={pending ? PROFILE.sending : PROFILE.sendReport} align="start" />
@@ -153,8 +152,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
               <ToneTextInput
                 as="textarea"
                 value={editedText}
-                onChange={setEditedText}
-                defaultOpen={false}
+                onChange={setEditedText}
                 inputProps={{ id: `post-edit-text-${contentId}`, required: true, minLength: 3, maxLength: 1000, rows: 3, className: "w-full rounded-lg border border-stone-300 bg-white p-2" }}
               />
               {(contentType === "question" || meaning !== null) && (
@@ -174,7 +172,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
               {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
               <div className="flex gap-2">
                 <button type="button" className={styles.postMenuAction} onClick={() => setView("menu")}>
-                  <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
+                  <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
                 </button>
                 <button type="submit" disabled={pending} className={styles.postMenuAction}>
                   <Bi label={pending ? PROFILE.saving : PROFILE.save} align="start" />
@@ -188,7 +186,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
               {message && <p role="alert" className="text-sm text-amber-800">{message}</p>}
               <div className="flex gap-2">
                 <button type="button" disabled={pending} className={styles.postMenuAction} onClick={() => setView("menu")}>
-                  <Bi label={{ py: "qǔxiāo", en: "Cancel" }} align="start" />
+                  <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
                 </button>
                 <button type="button" disabled={pending} className={styles.postMenuAction} onClick={deleteContent}>
                   <Bi label={pending ? PROFILE.deleting : PROFILE.deletePost} align="start" />

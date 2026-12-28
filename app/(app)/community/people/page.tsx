@@ -1,19 +1,22 @@
 import Link from "next/link";
+import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowButton } from "@/components/FollowButton";
-import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T, followerCounts } from "@/lib/ui-text";
-import { getPrivateChatStatuses } from "@/lib/community-access";
+import { getAcceptedChatIds, getBlockedIds } from "@/lib/community-access";
 
+// The list of other learners. Private chat starts on a person's own profile, not here.
 export default async function PeoplePage() {
   const me = await requireUserId();
+  // People with a block between them do not see each other here.
+  const blockedIds = await getBlockedIds(me);
   // Only names are shown. Emails are never exposed.
   const people = await prisma.user.findMany({
-    where: { id: { not: me } },
+    where: { id: { notIn: [me, ...blockedIds] } },
     orderBy: { createdAt: "desc" },
     take: 50,
     select: {
@@ -26,15 +29,15 @@ export default async function PeoplePage() {
       followers: { where: { followerId: me }, select: { id: true } },
     },
   });
-  const chatStatuses = await getPrivateChatStatuses(me, people.map((person) => person.id));
+  const chatIds = await getAcceptedChatIds(me, people.map((person) => person.id));
 
   return (
     <div className="space-y-4">
-      <Link href="/community" className="flex min-h-11 items-center text-teal-700">← <Bi label={T.community} className="ml-2" /></Link>
+      <BackLink href="/community" />
       <h1 className="text-2xl"><Bi label={T.people} align="start" /></h1>
-      {people.length === 0 && <p className="rounded-2xl bg-white p-6 text-center shadow-sm"><Bi label={T.noPeople} /></p>}
+      {people.length === 0 && <p className="rounded-lg bg-white p-6 text-center shadow-sm"><Bi label={T.noPeople} /></p>}
       {people.map((p) => (
-        <div key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
+        <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-sm">
           <div className="flex min-w-0 items-center gap-3">
             <div className="min-w-0">
             <UserProfileLink userId={p.id} name={p.name} imageUrl={p.profileImageUrl} nameClassName="text-xl" />
@@ -44,11 +47,7 @@ export default async function PeoplePage() {
           </div>
           <div className="flex shrink-0 flex-col gap-2">
             <FollowButton userId={p.id} initial={p.followers.length > 0} />
-            {chatStatuses[p.id] ? (
-              <Link href={`/community/messages/${p.id}`} className="flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-4"><Bi label={T.message} /></Link>
-            ) : (
-              <PrivateChatInviteButton userId={p.id} />
-            )}
+            {chatIds.has(p.id) && <Link href={`/community/messages/${p.id}`} className="button"><Bi label={T.message} reportable={false} /></Link>}
           </div>
         </div>
       ))}

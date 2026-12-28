@@ -3,10 +3,9 @@ import { AskQuestion } from "@/components/AskQuestion";
 import { Bi } from "@/components/Bi";
 import { CommunityPost } from "@/components/CommunityPost";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
-import { getPrivateChatStatuses } from "@/lib/community-access";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
-import { T, turnCount } from "@/lib/ui-text";
+import { T, postCount } from "@/lib/ui-text";
 import "./community.css";
 
 export default async function CommunityPage() {
@@ -64,20 +63,13 @@ export default async function CommunityPage() {
     }),
   ]);
 
-  const chatStatuses = await getPrivateChatStatuses(
-    userId,
-    questions.flatMap((q) => [
-      q.userId,
-      ...q.responses.flatMap((r) => (r.teacherId ? [r.teacherId] : [])),
-    ])
-  );
-
   const navLinks = [
+    { href: "/community/teachers", label: { py: "Zhǎo lǎoshī", en: "Find a teacher" } },
     { href: "/community/people", label: T.people },
     { href: "/community/messages", label: T.messages },
     {
       href: "/community/inbox",
-      label: { py: "Xìnxiǎn", en: "Inbox" },
+      label: { py: "Shōujiànxiāng", en: "Inbox" },
       badge: pendingInvites > 0 ? pendingInvites : 0,
     },
     {
@@ -86,7 +78,7 @@ export default async function CommunityPage() {
     },
     {
       href: "/community/teacher-application",
-      label: { py: "Shēnqǐng jiàoxué", en: "Apply to teach" },
+      label: user?.role === "teacher" ? { py: "Wǒ de jiāoxué", en: "My teaching" } : { py: "Shēnqǐng jiāoxué", en: "Apply to teach" },
     },
   ];
 
@@ -131,7 +123,7 @@ export default async function CommunityPage() {
               <span
                 style={{
                   marginLeft: "0.375rem",
-                  borderRadius: "9999px",
+                  borderRadius: "8px",
                   background: "var(--green)",
                   color: "var(--bg)",
                   fontSize: "0.6875rem",
@@ -184,10 +176,15 @@ export default async function CommunityPage() {
             </h2>
             <span>
               <Bi
-                label={turnCount(questions.length)}
+                label={postCount(questions.length)}
                 className="pair--small"
               />
             </span>
+          </div>
+
+          {/* Said once here, so it is not repeated on every post. Rules: lib/reply-permission.ts */}
+          <div className="pt-community-description">
+            <Bi label={{ py: "Lǎoshī huì huídá nǐ de wèntí", en: "Teachers answer here. You can also reply to your own posts." }} reportable={false} />
           </div>
 
           {/* Post list */}
@@ -207,8 +204,7 @@ export default async function CommunityPage() {
                   key={question.id}
                   question={question}
                   currentUserId={userId}
-                  canReply={user?.role === "teacher"}
-                  chatStatuses={chatStatuses}
+                  currentUserRole={user?.role}
                 />
               ))}
             </div>

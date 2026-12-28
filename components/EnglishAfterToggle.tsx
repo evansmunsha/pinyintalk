@@ -20,7 +20,7 @@ export function EnglishAfterToggle({ initial }: { initial: boolean }) {
 
   return (
     <button role="switch" aria-checked={on} onClick={toggle} disabled={pending}
-      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl bg-white p-4 text-left shadow-sm">
+      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-white p-4 text-left shadow-sm">
       <Bi label={T.englishAfter} align="start" />
       <span className="flex shrink-0 items-center gap-2" aria-hidden="true">
         <span className="min-w-8 text-right text-xs font-bold">{on ? "ON" : "OFF"}</span>

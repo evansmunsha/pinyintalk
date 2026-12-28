@@ -12,26 +12,36 @@ import { useSpeech } from "@/lib/useSpeech";
 import type { PhraseDTO } from "@/lib/types";
 import { T, progress, sessionScore } from "@/lib/ui-text";
 
-function shuffle<T>(arr: T[]): T[] {
+// Mixes a list. The same seed always gives the same order, on the server and on the phone.
+function shuffle<T>(arr: T[], seed: string): T[] {
+  let state = 2166136261;
+  for (const letter of seed) state = Math.imul(state ^ letter.charCodeAt(0), 16777619);
+  const random = () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 }
 
-function buildOptions(current: PhraseDTO, all: PhraseDTO[]) {
+// The right meaning and three wrong ones, in a mixed order.
+function buildOptions(current: PhraseDTO, all: PhraseDTO[], seed: string) {
   const pool = [
     ...new Set([
       ...all.filter((p) => p.id !== current.id).map((p) => p.meaning),
       ...FILLER_MEANINGS,
     ]),
   ].filter((m) => m.toLowerCase() !== current.meaning.toLowerCase());
-  return shuffle([current.meaning, ...shuffle(pool).slice(0, 3)]);
+  return shuffle([current.meaning, ...shuffle(pool, `${seed}a`).slice(0, 3)], `${seed}b`);
 }
 
-export function ReviewGame({ due, all }: { due: PhraseDTO[]; all: PhraseDTO[] }) {
+export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDTO[]; seed: number }) {
   const [queue, setQueue] = useState(due);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -43,8 +53,8 @@ export function ReviewGame({ due, all }: { due: PhraseDTO[]; all: PhraseDTO[] })
 
   const current = queue[index];
   const options = useMemo(
-    () => (current ? buildOptions(current, all) : []),
-    [current, all]
+    () => (current ? buildOptions(current, all, `${seed}-${index}-${current.id}`) : []),
+    [current, all, seed, index]
   );
 
   /* ── Session complete ──────────────────────────────────────────── */

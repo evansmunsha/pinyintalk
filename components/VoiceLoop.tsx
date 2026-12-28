@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Mic } from "lucide-react";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -79,7 +80,7 @@ export function VoiceLoop() {
       <div className="flex flex-col items-center gap-3">
         <button onClick={toggle} disabled={busy} aria-label="Microphone"
           className={`flex h-28 w-28 items-center justify-center rounded-full text-5xl text-white shadow-lg ${status === "recording" ? "animate-pulse bg-red-600" : "bg-teal-600"} disabled:opacity-60`}>
-          🎤
+          <Mic size={34} aria-hidden="true" />
         </button>
         <div className="flex items-center gap-2 text-lg text-stone-700" role="status" aria-live="polite">
           <Bi label={label} />

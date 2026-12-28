@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { getSiteUrl } from "@/lib/site";
+import { LabelProvider } from "@/components/LabelProvider";
+import { getLabelOverrides } from "@/lib/label-overrides";
+import { Toaster } from "@/components/Toaster";
 import "./globals.css";
 
 const siteUrl = getSiteUrl();
@@ -37,7 +40,7 @@ export const viewport: Viewport = {
   themeColor: "#0f766e",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
@@ -47,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full"><LabelProvider overrides={await getLabelOverrides()}>{children}<Toaster /></LabelProvider></body>
     </html>
   );
 }

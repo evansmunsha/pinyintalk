@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { PinyinText } from "@/components/PinyinText";
 import { CommunityGroupForm } from "@/components/CommunityGroupForm";
@@ -24,12 +25,12 @@ export default async function CommunityGroupsPage() {
   ]);
   return (
     <div className="space-y-4">
-      <Link href="/community" className="flex min-h-11 items-center text-teal-700">← <Bi label={{ py: "dàjiā de xuéxí shèqū", en: "Community" }} className="ml-2" /></Link>
-      <h1 className="text-2xl"><Bi label={{ py: "xuéxí xiǎozǔ", en: "Learning groups" }} align="start" /></h1>
+      <BackLink href="/community" />
+      <h1 className="text-2xl"><Bi label={{ py: "Xuéxí xiǎozǔ", en: "Learning groups" }} align="start" /></h1>
       {user?.role === "teacher" && <CommunityGroupForm />}
-      {groups.length === 0 && <p className="rounded-2xl bg-white p-4"><Bi label={{ py: "xiànzài hái méiyǒu xiǎozǔ.", en: "There are no groups yet." }} align="start" /></p>}
+      {groups.length === 0 && <p className="rounded-lg bg-white p-4"><Bi label={{ py: "Xiànzài hái méiyǒu xiǎozǔ.", en: "There are no groups yet." }} align="start" /></p>}
       {groups.map((group) => (
-        <article key={group.id} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+        <article key={group.id} className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
           <Link href={`/community/groups/${group.id}`} className="block">
             <h2 className="text-xl font-semibold">{group.name}</h2>
             <p className="mt-1 text-stone-700"><PinyinText text={group.description} /></p>

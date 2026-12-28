@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { LessonVocab } from "@/components/LessonVocab";
 import type { Vocab } from "@/lib/data/lessons";
@@ -37,10 +38,7 @@ export default async function LessonPage({
       aria-labelledby="lesson-title"
     >
       {/* Back link */}
-      <Link href="/learn/lessons" className="pt-lessons-back">
-        <ArrowLeft size={16} aria-hidden="true" />
-        <Bi label={{ py: "Fǎnhuí kèchéng", en: "Back to lessons" }} />
-      </Link>
+      <BackLink href="/learn/lessons" />
 
       {/* Title */}
       <h1 id="lesson-title" className="pt-lesson-detail-title">

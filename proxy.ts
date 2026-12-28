@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { applySecurityHeaders } from "@/lib/security-headers";
 
+// Pages anyone may open without signing in. People must be able to read the rules before they join,
+// and other sites must be able to fetch the share image.
+const PUBLIC_PAGES = new Set(["/", "/about", "/tone-guide", "/opengraph-image", "/verify-email"]);
+
+// Runs before every page: sends visitors to sign in when needed and adds security headers.
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const publicProfileMatch = /^\/people\/([^/]+)$/.exec(pathname);
@@ -11,18 +16,18 @@ export function proxy(request: NextRequest) {
                       request.cookies.get("__Secure-authjs.session-token")?.value;
 
   const isLoggedIn = !!sessionToken;
+  // Someone already signed in may still open a password link from their email.
+  const isPasswordPage = pathname.startsWith("/forgot-password") || pathname.startsWith("/reset-password");
   const isAuthPage =
     pathname.startsWith("/signin") ||
-    pathname.startsWith("/signup") ||
-    pathname.startsWith("/forgot-password") ||
-    pathname.startsWith("/reset-password");
-  const isPublicPage = pathname === "/" || pathname === "/test-ai" || pathname === "/test-voice";
+    pathname.startsWith("/signup");
+  const isPublicPage = PUBLIC_PAGES.has(pathname) || pathname.startsWith("/legal/");
 
   let response: NextResponse;
 
   if (isAuthPage && isLoggedIn) {
     response = NextResponse.redirect(new URL("/dashboard", request.url));
-  } else if (!pathname.startsWith("/api/") && !isLoggedIn && !isPublicPage && !isAuthPage) {
+  } else if (!pathname.startsWith("/api/") && !isLoggedIn && !isPublicPage && !isAuthPage && !isPasswordPage) {
     response = NextResponse.redirect(new URL("/signin", request.url));
   } else if (publicProfileMatch) {
     const destination = request.nextUrl.clone();

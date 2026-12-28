@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PrivateChatInviteActions } from "@/components/PrivateChatInviteActions";
@@ -42,21 +43,21 @@ export default async function CommunityInboxPage() {
 
   return (
     <div className="space-y-5">
-      <Link href="/community" className="flex min-h-11 items-center text-teal-700">← <Bi label={{ py: "shèqū", en: "Community" }} className="ml-2" /></Link>
-      <h1 className="text-2xl"><Bi label={{ py: "xìnxiǎn", en: "Inbox" }} align="start" /></h1>
+      <BackLink href="/community" />
+      <h1 className="text-2xl"><Bi label={{ py: "Shōujiànxiāng", en: "Inbox" }} align="start" /></h1>
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="rounded-lg bg-white p-4 shadow-sm">
         <PrivateChatSettingsToggle initial={user?.chatInvitesEnabled ?? true} />
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold"><Bi label={{ py: "tiězi xiūzhèng", en: "Post corrections" }} align="start" /></h2>
+        <h2 className="text-lg font-semibold"><Bi label={{ py: "Tiězi xiūzhèng", en: "Post corrections" }} align="start" /></h2>
         {postCorrections.length === 0 ? (
-          <div className="rounded-2xl bg-white p-4 text-stone-600 shadow-sm">
-            <Bi label={{ py: "méiyǒu tiězi xiūzhèng.", en: "No post corrections yet." }} align="start" />
+          <div className="rounded-lg bg-white p-4 text-stone-600 shadow-sm">
+            <Bi label={{ py: "Méiyǒu tiězi xiūzhèng.", en: "No post corrections yet." }} align="start" />
           </div>
         ) : postCorrections.map((report) => (
-          <article key={report.id} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+          <article key={report.id} className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
             <UserProfileLink
               userId={report.user.id}
               name={report.user.name}
@@ -65,7 +66,7 @@ export default async function CommunityInboxPage() {
             />
             <p className="text-xs text-stone-500">{report.page} · {report.createdAt.toLocaleString()}</p>
             <div className="rounded-lg bg-stone-50 p-3">
-              <p className="mb-1 text-xs font-semibold text-stone-500"><Bi label={{ py: "bèi biāojì de wénzì", en: "Flagged text" }} align="start" /></p>
+              <p className="mb-1 text-xs font-semibold text-stone-500"><Bi label={{ py: "Bèi biāojì de wénzì", en: "Flagged text" }} align="start" /></p>
               <Pinyin text={report.exactText} reportable={false} />
             </div>
             <p className="whitespace-pre-wrap break-words">{report.note}</p>
@@ -73,21 +74,21 @@ export default async function CommunityInboxPage() {
               href={`/people/${encodeURIComponent(userId)}#profile-post-${encodeURIComponent(report.targetId ?? "")}`}
               className="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-3"
             >
-              <Bi label={{ py: "chákàn tiězi", en: "View post" }} />
+              <Bi label={{ py: "Chákàn tiězi", en: "View post" }} />
             </Link>
           </article>
         ))}
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold"><Bi label={{ py: "dāi chǔlǐ de yāoqǐng", en: "Pending invitations" }} align="start" /></h2>
+        <h2 className="text-lg font-semibold"><Bi label={{ py: "Dài chǔlǐ de yāoqǐng", en: "Pending invitations" }} align="start" /></h2>
         {pendingInvites.length === 0 ? (
-          <div className="rounded-2xl bg-white p-4 text-stone-600 shadow-sm">
-            <Bi label={{ py: "méiyǒu xīn de yāoqǐng", en: "No new invitations" }} align="start" />
+          <div className="rounded-lg bg-white p-4 text-stone-600 shadow-sm">
+            <Bi label={{ py: "Méiyǒu xīn de yāoqǐng", en: "No new invitations" }} align="start" />
           </div>
         ) : (
           pendingInvites.map((invitation) => (
-            <article key={invitation.id} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+            <article key={invitation.id} className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
               <div className="flex items-center gap-3">
                 <UserProfileLink userId={invitation.sender.id} name={invitation.sender.name} imageUrl={invitation.sender.profileImageUrl} size={40} />
                 <div className="min-w-0 flex-1">
@@ -104,16 +105,16 @@ export default async function CommunityInboxPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold"><Bi label={{ py: "yǐ jiēshòu de liáotiān", en: "Accepted chats" }} align="start" /></h2>
+        <h2 className="text-lg font-semibold"><Bi label={{ py: "Yǐ jiēshòu de liáotiān", en: "Accepted chats" }} align="start" /></h2>
         {acceptedInvites.length === 0 ? (
-          <div className="rounded-2xl bg-white p-4 text-stone-600 shadow-sm">
-            <Bi label={{ py: "hái méi yǒu de liáotiān", en: "No active private chats yet" }} align="start" />
+          <div className="rounded-lg bg-white p-4 text-stone-600 shadow-sm">
+            <Bi label={{ py: "Hái méiyǒu liáotiān", en: "No active private chats yet" }} align="start" />
           </div>
         ) : (
           acceptedInvites.map((invitation) => {
             const other = invitation.senderId === userId ? invitation.recipient : invitation.sender;
             return (
-              <article key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm">
+              <article key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-sm">
                 <div className="flex min-w-0 items-center gap-3">
                   <UserProfileLink userId={other.id} name={other.name} imageUrl={other.profileImageUrl} size={38} />
                   <div className="min-w-0">
@@ -121,7 +122,7 @@ export default async function CommunityInboxPage() {
                   </div>
                 </div>
                 <CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} />
-                <Link href={`/community/messages/${other.id}`} className="flex min-h-11 items-center justify-center rounded-full bg-teal-100 px-3 text-xs font-medium text-teal-900">
+                <Link href={`/community/messages/${other.id}`} className="flex min-h-11 items-center justify-center rounded-lg bg-teal-100 px-3 text-xs font-medium text-teal-900">
                   <Bi label={PROFILE.openChat} />
                 </Link>
               </article>

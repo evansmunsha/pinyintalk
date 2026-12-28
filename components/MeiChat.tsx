@@ -11,6 +11,7 @@ import type { TurnDTO } from "@/components/Thread";
 import { useMeiVoice, type Part } from "@/lib/useMeiVoice";
 import type { MeiReply } from "@/lib/types";
 import { T, messagesLeft } from "@/lib/ui-text";
+import { orNetworkError } from "@/lib/safe-action";
 
 type Msg = { role: "user" | "model"; text: string; reply?: MeiReply; turnId?: string; added?: boolean; help?: boolean };
 type MeiResponse = { reply: MeiReply; remaining: number; conversationId: string; turnId: string };
@@ -76,6 +77,9 @@ export function MeiChat({
       const data = (await res.json()) as MeiResponse & { error?: string };
       if (!res.ok) {
         setError(data.error ?? "Something went wrong.");
+        // Give the typed words back so nothing is lost.
+        setMsgs(msgs);
+        setInput(text);
         if (typeof data.remaining === "number") setRemaining(data.remaining);
       } else {
         setConversationId(data.conversationId);
@@ -86,6 +90,8 @@ export function MeiChat({
       }
     } catch {
       setError("Network problem. Please try again.");
+      setMsgs(msgs);
+      setInput(text);
     } finally {
       setLoading(false);
       setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
@@ -95,7 +101,7 @@ export function MeiChat({
   async function addNew(i: number) {
     const np = msgs[i].reply?.newPhrase;
     if (!np) return;
-    const res = await addPhraseAction({ pinyin: np.pinyin, meaning: np.meaning, speechText: np.speech });
+    const res = await orNetworkError(addPhraseAction({ pinyin: np.pinyin, meaning: np.meaning, speechText: np.speech }));
     if (!res.ok && !res.error.includes("already")) return setError(res.error);
     setMsgs((m) => m.map((x, j) => (j === i ? { ...x, added: true } : x)));
   }
@@ -105,7 +111,7 @@ export function MeiChat({
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-500"><Bi label={messagesLeft(remaining)} align="start" /></p>
         <Link href="/mei?mode=type" className="flex min-h-11 items-center border border-stone-300 bg-white px-4 text-sm text-stone-800" style={{ borderRadius: "8px" }}>
-          <Bi label={{ py: "xīn duìhuà", en: "New chat" }} />
+          <Bi label={{ py: "Xīn duìhuà", en: "New chat" }} />
         </Link>
       </div>
       <div className="flex-1 space-y-3">
@@ -172,7 +178,7 @@ export function MeiChat({
                   className="min-h-11 border border-stone-300 px-4"
                   style={{ borderRadius: "8px" }}
                 >
-                  <Bi label={m.help ? { py: "yǐncáng yīngwén bāngzhù", en: "Hide English help" } : T.helpEnglish} />
+                  <Bi label={m.help ? { py: "Yǐncáng yīngwén bāngzhù", en: "Hide English help" } : T.helpEnglish} />
                 </button>
               </div>
             </div>
@@ -196,7 +202,6 @@ export function MeiChat({
           <ToneTextInput
             value={input}
             onChange={setInput}
-            defaultOpen
             wrapperClassName="min-w-0 flex-1"
             inputProps={{
               maxLength: 500,

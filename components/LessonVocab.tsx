@@ -10,6 +10,7 @@ import { PinyinText } from "@/components/PinyinText";
 import { PlayButton } from "@/components/PlayButton";
 import type { Vocab } from "@/lib/data/lessons";
 import { T, phrasesAdded, type Label } from "@/lib/ui-text";
+import { orNetworkError } from "@/lib/safe-action";
 
 // Vocabulary of one lesson. Each phrase plays with Mei's voice and shows its hint cards.
 export function LessonVocab({ lessonId, vocabulary }: { lessonId: string; vocabulary: Vocab[] }) {
@@ -20,7 +21,7 @@ export function LessonVocab({ lessonId, vocabulary }: { lessonId: string; vocabu
   function addAll() {
     setError("");
     start(async () => {
-      const res = await addLessonPhrasesAction(lessonId);
+      const res = await orNetworkError(addLessonPhrasesAction(lessonId));
       if (res.ok) setDone(phrasesAdded(res.added));
       else setError(res.error);
     });

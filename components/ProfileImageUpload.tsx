@@ -202,14 +202,14 @@ export function ProfileImageUpload({
   }
 
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+    <section className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
       <h2 className="text-lg font-semibold">
-        <Bi label={{ py: "zhàopiàn", en: "Profile picture" }} align="start" />
+        <Bi label={{ py: "Zhàopiàn", en: "Profile picture" }} align="start" />
       </h2>
       <div className="flex items-center gap-3">
         <UserAvatar name={name} imageUrl={imageUrl} size={64} />
         <p className="text-sm text-stone-600">
-          <Bi label={{ py: "shàngchuán JPG, PNG huò WebP, zuìdà 2 MB.", en: "Upload JPG, PNG, or WebP, up to 2 MB." }} align="start" />
+          <Bi label={{ py: "Shàngchuán JPG, PNG huò WebP, zuìdà 2 MB.", en: "Upload JPG, PNG, or WebP, up to 2 MB." }} align="start" />
         </p>
       </div>
       <form ref={formRef} onSubmit={upload} className="space-y-3">
@@ -222,7 +222,7 @@ export function ProfileImageUpload({
           className="sr-only"
         />
         {selectedFile && previewUrl ? (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-300 bg-white p-3">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-300 bg-white p-3">
             <Image src={previewUrl} alt="Selected profile picture preview" width={64} height={64} unoptimized className="h-16 w-16 shrink-0 rounded-full object-cover" />
             <button type="button" disabled={pending || shrinking} onClick={() => inputRef.current?.click()} className="min-h-11 px-3 disabled:opacity-60">
               Change
@@ -275,7 +275,7 @@ export function ProfileImageUpload({
             type="button"
             disabled={pending}
             onClick={() => formRef.current?.requestSubmit()}
-            className="min-h-11 rounded-xl border border-stone-400 px-4 disabled:opacity-60"
+            className="min-h-11 rounded-lg border border-stone-400 px-4 disabled:opacity-60"
           >
             Retry upload
           </button>}

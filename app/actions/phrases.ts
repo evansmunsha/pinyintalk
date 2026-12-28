@@ -55,9 +55,15 @@ export async function updatePhraseAction(id: string, input: unknown): Promise<Ac
   const parsed = phraseSchema.omit({ speechText: true }).safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
   const d = parsed.data;
+  const current = await prisma.phrase.findFirst({ where: { id, userId }, select: { pinyin: true } });
+  if (!current) return { ok: false, error: "This phrase was not found" };
   await prisma.phrase.updateMany({
     where: { id, userId },
-    data: { pinyin: d.pinyin, meaning: d.meaning, note: d.note || null, hintKey: hintKeyFor(d.pinyin) },
+    data: {
+      // The hidden audio text belongs to the old words. Clear it when the words change.
+      ...(current.pinyin === d.pinyin ? {} : { speechText: null }),
+      pinyin: d.pinyin, meaning: d.meaning, note: d.note || null, hintKey: hintKeyFor(d.pinyin),
+    },
   });
   revalidatePath("/", "layout");
   return { ok: true };

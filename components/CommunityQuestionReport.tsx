@@ -49,8 +49,7 @@ export function CommunityQuestionReport({ questionId, compact = false }: { quest
             <ToneTextInput
               as="textarea"
               value={note}
-              onChange={setNote}
-              defaultOpen={false}
+              onChange={setNote}
               inputProps={{ id: noteInputId, maxLength: 500, rows: 2, className: "w-full rounded-lg border border-stone-300 bg-white p-2" }}
             />
           </div>

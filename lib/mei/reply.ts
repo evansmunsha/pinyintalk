@@ -47,11 +47,11 @@ export async function askMei(
     try {
       r = replySchema.parse(JSON.parse(lastRaw.replace(/^```(?:json)?\s*|\s*```$/g, "")));
     } catch {
-      console.error(`[gemini] Mei reply unreadable (attempt ${attempt}) | model=${GEMINI_MODEL} | raw=${lastRaw.slice(0, 300)}`);
+      console.error(`[gemini] Mei reply unreadable (attempt ${attempt}) | model=${GEMINI_MODEL} | ${lastRaw.length} characters`);
     }
   }
   if (!r) {
-    throw new Error(`Mei's answer was not valid JSON after 2 tries. Raw start: ${lastRaw.slice(0, 120) || "(empty)"}`);
+    throw new Error(`Mei's answer was not valid JSON after 2 tries. (${lastRaw.length} characters)`);
   }
   const english = stripHanzi(r.english);
   return {

@@ -3,20 +3,31 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { teacherResponseSchema } from "@/lib/community-schemas";
+import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
+import { canReplyToPost } from "@/lib/reply-permission";
 import { deleteAudio, saveAudio } from "@/lib/storage";
 
+// Saves a reply to a community post, with an optional voice note.
 export async function POST(request: Request, { params }: { params: Promise<{ questionId: string }> }) {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  // New accounts confirm their email before writing to others. See lib/email-check.ts.
+  if (await emailCheckBlocks(userId)) return NextResponse.json({ error: EMAIL_CHECK_ERROR }, { status: 403 });
 
-  const teacher = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, role: true } });
-  if (teacher?.role !== "teacher") return NextResponse.json({ error: "Only approved teachers can reply." }, { status: 403 });
+  const author = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, role: true } });
+  if (!author) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
   const { questionId } = await params;
-  const question = await prisma.communityQuestion.findUnique({ where: { id: questionId }, select: { id: true, groupId: true } });
+  const question = await prisma.communityQuestion.findUnique({ where: { id: questionId }, select: { id: true, userId: true, groupId: true } });
   if (!question) return NextResponse.json({ error: "Question not found." }, { status: 404 });
+  // Who may reply is decided in one place: lib/reply-permission.ts.
+  const isOwner = question.userId === userId;
+  if (!canReplyToPost({ role: author.role, isOwner })) {
+    return NextResponse.json({ error: "Only teachers and the person who posted can reply." }, { status: 403 });
+  }
   if (question.groupId) {
     const membership = await prisma.communityGroupMember.findUnique({
       where: { groupId_userId: { groupId: question.groupId, userId } },
@@ -48,7 +59,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
       data: {
         questionId,
         teacherId: userId,
-        teacherName: teacher.name,
+        teacherName: author.name,
         text: parsed.data.text,
         examplePinyin: parsed.data.examplePinyin || null,
       },
@@ -64,12 +75,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
           where: { id: response.id },
           data: { voiceNoteUrl: audioPath },
         }),
-        prisma.communityQuestion.update({ where: { id: questionId }, data: { status: "answered" } }),
+        prisma.communityQuestion.update({ where: { id: questionId }, data: author.role === "teacher" ? { status: "answered" } : {} }),
       ]);
     } else {
-      await prisma.communityQuestion.update({ where: { id: questionId }, data: { status: "answered" } });
+      await prisma.communityQuestion.update({ where: { id: questionId }, data: author.role === "teacher" ? { status: "answered" } : {} });
     }
 
+    if (!isOwner) {
+      await notify({ userId: question.userId, type: "post_reply", message: `${author.name} replied to your post.`, link: question.groupId ? `/community/groups/${question.groupId}` : `/community#post-${questionId}` });
+    }
     revalidatePath("/community");
     if (question.groupId) revalidatePath(`/community/groups/${question.groupId}`);
     return NextResponse.json({ ok: true, id: response.id });

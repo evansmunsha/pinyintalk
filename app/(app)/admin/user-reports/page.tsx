@@ -1,24 +1,22 @@
-// PATH: app/(app)/admin/user-reports/page.tsx
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { UserRoundX } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { UserReportAdminActions } from "@/components/UserReportAdminActions";
-import { isMistakeReportAdmin } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin-log";
 import prisma from "@/lib/prisma";
-import { requireUserId } from "@/lib/session";
 import "../admin.css";
 
 // Reports that one learner filed about another learner.
 // Newest first. The status column is a plain string: "open" by default,
 // "dismissed" after the admin closes it. No schema change is needed.
 export default async function UserReportsPage() {
-  const userId = await requireUserId();
-  if (!(await isMistakeReportAdmin(userId))) notFound();
+  await requireAdmin();
 
   const reports = await prisma.userReport.findMany({
     orderBy: { createdAt: "desc" },
+    take: 100,
     include: {
       reporter: { select: { id: true, name: true, email: true, profileImageUrl: true } },
       reportedUser: { select: { id: true, name: true, email: true, profileImageUrl: true } },
@@ -29,6 +27,7 @@ export default async function UserReportsPage() {
 
   return (
     <section className="admin-reports" aria-labelledby="user-reports-title">
+      <BackLink href="/admin" />
 
       {/* Heading */}
       <div className="teacher-heading">
@@ -92,7 +91,7 @@ export default async function UserReportsPage() {
                   <dd>{report.reportedUser.name} ({report.reportedUser.email})</dd>
                 </div>
                 <div className="teacher-detail">
-                  <dt><Bi label={{ py: "Bào gào rén", en: "Reported by" }} /></dt>
+                  <dt><Bi label={{ py: "Bàogào rén", en: "Reported by" }} /></dt>
                   <dd>
                     <Link href={`/people/${encodeURIComponent(report.reporter.id)}`} style={{ color: "var(--green)", textDecoration: "underline" }}>
                       {report.reporter.name}

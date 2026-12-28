@@ -19,10 +19,17 @@ export const COMMON_PARTS: Part[] = [
   { text: "I said, my name is Mei.", lang: "en" },
 ];
 
+// Clips already downloaded on this visit. A replay uses these and does not call the server.
+const clipUrls = new Map<string, Promise<string>>();
+const MAX_CLIPS = 60;
+
+// Gets one clip from the server, or from the list above.
 function loadClip(part: Part): Promise<string> {
-  const text = part.lang === "zh" ? part.speechText || part.text : part.text;
-  const started = performance.now();
-  return (async () => {
+  const text = speakText(part);
+  const key = `${part.lang}|${part.turnId ?? ""}|${text}`;
+  const known = clipUrls.get(key);
+  if (known) return known;
+  const clip = (async () => {
     const res = await fetch("/api/voice/speak", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -32,14 +39,20 @@ function loadClip(part: Part): Promise<string> {
       const body = await res.json().catch(() => ({}));
       throw new Error([body.error ?? "Voice failed", body.detail].filter(Boolean).join(" — "));
     }
-    const url = URL.createObjectURL(await res.blob());
-    console.log(`[timing] speak ${part.lang}: ${Math.round(performance.now() - started)}ms`);
-    return url;
+    return URL.createObjectURL(await res.blob());
   })();
+  clipUrls.set(key, clip);
+  clip.catch(() => clipUrls.delete(key));
+  if (clipUrls.size > MAX_CLIPS) {
+    const [oldestKey, oldest] = clipUrls.entries().next().value!;
+    clipUrls.delete(oldestKey);
+    oldest.then(URL.revokeObjectURL, () => undefined);
+  }
+  return clip;
 }
 
 export function warmUpCommonClips() {
-  COMMON_PARTS.forEach((p) => loadClip(p).then(URL.revokeObjectURL, () => undefined));
+  COMMON_PARTS.forEach((p) => loadClip(p).catch(() => undefined));
 }
 
 // Plays Mei's voice from /api/voice/speak. Falls back to the browser voice (zh-CN) if Gemini fails.
@@ -92,23 +105,17 @@ export function useMeiVoice() {
       clips.forEach((clip) => clip.catch(() => undefined));
       for (let i = 0; i < parts.length; i++) {
         if (id !== run.current) {
-          clips.forEach((clip) => clip.then(URL.revokeObjectURL, () => undefined));
           return;
         }
-        let url: string | null = null;
         try {
-          url = await clips[i];
-          await playUrl(url, id, slow);
+          await playUrl(await clips[i], id, slow);
         } catch (e) {
           if (id !== run.current) {
-            clips.slice(i + 1).forEach((clip) => clip.then((url) => URL.revokeObjectURL(url), () => undefined));
             return;
           }
           setError(e instanceof Error ? e.message : "Voice failed");
           setFallbackUsed(true);
           await browserVoice(parts[i], slow);
-        } finally {
-          if (url) URL.revokeObjectURL(url);
         }
         if (i < parts.length - 1) await new Promise((r) => setTimeout(r, 300));
       }
@@ -117,5 +124,13 @@ export function useMeiVoice() {
     [browserVoice, fetchClip]
   );
 
-  return { play, speaking, fallbackUsed, error };
+  // Stops the voice at once. The run number tells the loop above to end.
+  const stop = useCallback(() => {
+    run.current += 1;
+    audio.current?.pause();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setSpeaking(false);
+  }, []);
+
+  return { play, stop, speaking, fallbackUsed, error };
 }

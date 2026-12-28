@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { reviewCommunityReportAction } from "@/app/actions/community-feedback";
 import { Bi } from "@/components/Bi";
+import { orNetworkError } from "@/lib/safe-action";
 
 export function CommunityReportReviewButtons({
   reportId,
@@ -17,7 +18,7 @@ export function CommunityReportReviewButtons({
   function decide(status: "fixed" | "rejected") {
     setError("");
     start(async () => {
-      const result = await reviewCommunityReportAction(reportId, status);
+      const result = await orNetworkError(reviewCommunityReportAction(reportId, status));
       if (result.ok) router.refresh();
       else setError(result.error);
     });

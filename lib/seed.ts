@@ -3,11 +3,23 @@ import prisma from "@/lib/prisma";
 import { DRILLS, LESSONS } from "@/lib/data/lessons";
 
 // Saves missing lessons and drills, and fills only empty pinyin fields on existing rows.
-export async function ensureContentSeeded() {
+// Checking takes many small database reads, so each server does it once and remembers.
+let seeded: Promise<void> | null = null;
+
+export function ensureContentSeeded(): Promise<void> {
+  seeded ??= seedContent().catch((error) => {
+    seeded = null;
+    throw error;
+  });
+  return seeded;
+}
+
+async function seedContent() {
   const ids = new Map<string, string>();
   for (const l of LESSONS) {
     const existing = await prisma.lesson.findFirst({
-      where: { title: l.title, theme: l.theme },
+      // The admin may correct a title, so the hidden title is used to find the lesson too.
+      where: { theme: l.theme, OR: [{ title: l.title }, { titleChinese: l.titleChinese }] },
       select: { id: true, descriptionPinyin: true, objectivesPinyin: true },
     });
     const needsDescriptionPinyin = !existing?.descriptionPinyin?.trim();

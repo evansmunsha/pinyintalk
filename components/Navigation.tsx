@@ -15,7 +15,8 @@ const TABS = [
   { href: "/me", label: T.me, icon: UserRound, match: ["/me"] },
 ];
 
-export default function Navigation({ pendingInvitationCount }: { pendingInvitationCount: number }) {
+// The menu: a fixed bar at the bottom on phones, a side bar on computers.
+export default function Navigation({ pendingInvitationCount, unreadNotifications }: { pendingInvitationCount: number; unreadNotifications: number }) {
   const pathname = usePathname();
   return (
     <nav
@@ -24,7 +25,7 @@ export default function Navigation({ pendingInvitationCount }: { pendingInvitati
     >
       <span className="pt-brand hidden px-3 py-4 text-xl font-bold text-teal-700 md:block">Pinyin Talk</span>
       {TABS.map((t) => {
-        const active = t.match.some((m) => pathname.startsWith(m));
+        const active = t.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
         const Icon = t.icon;
         return (
           <Link
@@ -40,8 +41,13 @@ export default function Navigation({ pendingInvitationCount }: { pendingInvitati
             <span className="pt-nav-label">
               <Bi label={t.label} className="md:items-start md:text-left" />
             </span>
+            {t.href === "/me" && unreadNotifications > 0 && (
+              <span className="pt-invitation-badge absolute right-2 top-1 px-2 py-0.5 text-xs md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${unreadNotifications} new notifications`}>
+                {unreadNotifications > 9 ? "9+" : unreadNotifications}
+              </span>
+            )}
             {t.href === "/community" && pendingInvitationCount > 0 && (
-              <span className="pt-invitation-badge absolute right-2 top-1 rounded-full bg-teal-600 px-2 py-0.5 text-xs text-white md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${pendingInvitationCount} pending invitations`}>
+              <span className="pt-invitation-badge absolute right-2 top-1 px-2 py-0.5 text-xs md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${pendingInvitationCount} pending invitations`}>
                 {pendingInvitationCount}
               </span>
             )}

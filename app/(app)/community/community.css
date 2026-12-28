@@ -127,7 +127,7 @@
 .pt-community-post,
 .pt-community-tip {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--card);
   color: var(--text);
   padding: 1.25rem;
@@ -175,8 +175,11 @@
   margin-right: 0.125rem;
 }
 
-.pt-community-topic-label .pinyin,
 .pt-community-topic-label .english {
+  /* font-size handled by shared Pair component */
+}
+
+.pt-community-topic-label .pinyin {
   /* font-size handled by shared Pair component */
 }
 
@@ -190,8 +193,11 @@
   cursor: pointer;
 }
 
-.pt-community-chip .pinyin,
 .pt-community-chip .english {
+  /* font-size handled by shared Pair component */
+}
+
+.pt-community-chip .pinyin {
   /* font-size handled by shared Pair component */
 }
 
@@ -280,10 +286,6 @@
 
 .pt-community-post-title {
   margin-top: 0.875rem;
-}
-
-.pt-community-post-title .pinyin {
-  font-size: 1.125rem;
 }
 
 .pt-community-post-title .english {

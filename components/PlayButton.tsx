@@ -21,7 +21,7 @@ export function PlayButton({
       type="button"
       onClick={() => play([{ text, lang: "zh" }])}
       aria-label={label}
-      className={`flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-white active:bg-teal-700 ${speaking ? "animate-pulse bg-teal-500" : "bg-teal-600"} ${className}`}
+      className={`flex h-11 min-w-11 items-center justify-center rounded-lg px-3 text-white active:bg-teal-700 ${speaking ? "animate-pulse bg-teal-500" : "bg-teal-600"} ${className}`}
     >
       {children}
     </button>

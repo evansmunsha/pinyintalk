@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -16,10 +17,7 @@ export default async function LessonsPage() {
 
   return (
     <section className="pt-lessons-page" aria-labelledby="lessons-title">
-      <Link href="/learn" className="pt-lessons-back">
-        <ArrowLeft size={16} aria-hidden="true" />
-        <Bi label={{ py: "Fǎnhuí xuéxí", en: "Back to Learn" }} />
-      </Link>
+      <BackLink href="/learn" />
 
       <div className="pt-lessons-title-row">
         <h1 id="lessons-title"><Bi label={T.lessons} align="start" /></h1>

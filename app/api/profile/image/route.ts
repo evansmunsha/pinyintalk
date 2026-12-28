@@ -3,7 +3,7 @@ import { put, del } from "@vercel/blob";
 import sharp from "sharp";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { rateLimitWindow } from "@/lib/rate-limit";
+import { rateLimitTake } from "@/lib/db-rate-limit";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const MIME_FORMATS: Record<string, string> = {
@@ -19,10 +19,10 @@ export async function POST(request: Request) {
   const userId = session?.user?.id;
   if (!userId) return Response.json({ error: "Your session expired. Sign in and try again." }, { status: 401 });
 
-  const ipKey = request.headers.get("x-forwarded-for") ?? "local";
-  const rateLimit = rateLimitWindow(`profile-image:${ipKey}`, 10, 60_000);
-  if (!rateLimit.allowed) {
-    return Response.json({ error: "Too many image uploads. Please wait a moment." }, { status: 429, headers: { "Retry-After": String(Math.ceil(rateLimit.resetMs / 1000)) } });
+  // At most 10 uploads a minute per person, counted in the database.
+  const limit = await rateLimitTake(`profile-image:${userId}`, 10, 60_000);
+  if (!limit.allowed) {
+    return Response.json({ error: "Too many image uploads. Please wait a moment." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
   }
 
   const contentLength = Number(request.headers.get("content-length"));

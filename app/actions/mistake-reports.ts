@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
+import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
@@ -27,13 +28,13 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
   const userId = await requireUserId();
   const parsed = reportSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: { py: "qǐng jiǎnchá nǐ de bàogào.", en: "Please check your report and try again." } };
+    return { ok: false, error: { py: "Qǐng jiǎnchá nǐ de bàogào.", en: "Please check your report and try again." } };
   }
 
   let targetOwnerId: string | null = null;
   if (parsed.data.targetType === "post_owner") {
     if (!parsed.data.targetId) {
-      return { ok: false, error: { py: "wúxiào de tiězi.", en: "This post could not be found." } };
+      return { ok: false, error: { py: "Wúxiào de tiězi.", en: "This post could not be found." } };
     }
 
     const [question, response] = await Promise.all([
@@ -62,7 +63,7 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
         post.texts.some((value) => value?.includes(line))
       )
     ) {
-      return { ok: false, error: { py: "wénzì yǐjīng gēnggǎi huò wúxiào.", en: "That text is no longer available to report." } };
+      return { ok: false, error: { py: "Wénzì yǐjīng gēnggǎi huò wúxiào.", en: "That text is no longer available to report." } };
     }
     targetOwnerId = post.ownerId;
   }
@@ -89,18 +90,21 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
     }, { isolationLevel: "Serializable" });
 
     if (!created) {
-      return { ok: false, error: { py: "nǐ jīntiān yǐjīng fā le shí tiáo bàogào.", en: "You’ve reached today’s limit of 10 reports." } };
+      return { ok: false, error: { py: "Nǐ jīntiān yǐjīng fā le shí tiáo bàogào.", en: "You’ve reached today’s limit of 10 reports." } };
     }
 
+    if (targetOwnerId && targetOwnerId !== userId) {
+      await notify({ userId: targetOwnerId, type: "mistake_report", message: `Someone suggested a correction: ${parsed.data.note.slice(0, 200)}`, link: "/community/inbox" });
+    }
     if (parsed.data.targetType === "app_label") revalidatePath("/admin/reports");
     else revalidatePath("/community/inbox");
     return { ok: true };
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2034") {
-      return { ok: false, error: { py: "nǐ jīntiān yǐjīng fā le shí tiáo bàogào.", en: "You’ve reached today’s limit of 10 reports." } };
+      return { ok: false, error: { py: "Nǐ jīntiān yǐjīng fā le shí tiáo bàogào.", en: "You’ve reached today’s limit of 10 reports." } };
     }
     console.error("[mistake-report] could not save report:", error);
-    return { ok: false, error: { py: "bàogào wèi néng bǎocún.", en: "Your report could not be saved. Please try again." } };
+    return { ok: false, error: { py: "Bàogào wèi néng bǎocún.", en: "Your report could not be saved. Please try again." } };
   }
 }
 
@@ -110,7 +114,7 @@ export async function updateMistakeReportStatus(
 ): Promise<MistakeReportResult> {
   const userId = await requireUserId();
   if (!(await isMistakeReportAdmin(userId))) {
-    return { ok: false, error: { py: "wúquán cāozuò.", en: "You are not allowed to do that." } };
+    return { ok: false, error: { py: "Wúquán cāozuò.", en: "You are not allowed to do that." } };
   }
 
   const parsed = z.object({
@@ -118,7 +122,7 @@ export async function updateMistakeReportStatus(
     status: z.enum(["fixed", "rejected"]),
   }).safeParse({ reportId, status });
   if (!parsed.success) {
-    return { ok: false, error: { py: "wúxiào de bàogào.", en: "Invalid report." } };
+    return { ok: false, error: { py: "Wúxiào de bàogào.", en: "Invalid report." } };
   }
 
   const result = await prisma.mistakeReport.updateMany({
@@ -126,7 +130,7 @@ export async function updateMistakeReportStatus(
     data: { status: parsed.data.status },
   });
   if (result.count === 0) {
-    return { ok: false, error: { py: "bàogào yǐjīng gēngxīn huò wèi zhǎodào.", en: "Report was already updated or not found." } };
+    return { ok: false, error: { py: "Bàogào yǐjīng gēngxīn huò wèi zhǎodào.", en: "Report was already updated or not found." } };
   }
 
   revalidatePath("/admin/reports");

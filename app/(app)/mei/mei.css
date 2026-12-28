@@ -76,7 +76,7 @@
   max-width: min(100%, 25.125rem);
   padding: 0.875rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--card);
   color: var(--text);
 }
@@ -164,7 +164,7 @@
 
 .pt-mei-empty {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 1rem;
   color: var(--muted);
 }

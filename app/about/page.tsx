@@ -22,11 +22,11 @@ export default function AboutPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 text-stone-700">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-teal-700"><Bi label={{ py: "guànyú Pinyin Talk", en: "About Pinyin Talk" }} /></h1>
-        <p className="text-sm text-stone-500"><Bi label={{ py: "wǒ shi Evans Munsha", en: "Created by Evans Munsha" }} /></p>
+        <h1 className="text-3xl font-bold text-teal-700"><Bi label={{ py: "Guānyú Pinyin Talk", en: "About Pinyin Talk" }} /></h1>
+        <p className="text-sm text-stone-500"><Bi label={{ py: "Wǒ shì Evans Munsha", en: "Created by Evans Munsha" }} /></p>
       </header>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
+      <section className="rounded-lg bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center gap-4">
           {/*
             PHOTO SLOT — replace the div below with an <Image> tag when ready.
@@ -41,7 +41,7 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-2xl font-semibold text-stone-800">Our story</h2>
         <p className="leading-7">
           It began as a tool for himself: a place to keep the Chinese he already knows, and to hear it spoken back to him so he does not forget it. It is his everyday partner for remembering and understanding everything he has learned from other teachers. He comes back to the app, adds the phrases he knows, writes them down, and hears them spoken to him again and again.
@@ -51,7 +51,7 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-2xl font-semibold text-stone-800">Who it is for</h2>
         <p className="leading-7">
           It is for people who study Chinese on their own and have no partner or teacher to speak with. For those who want company, the app lets them find other learners and teachers who can help. For those who would rather not talk to anyone, the app is still there, as a patient partner for learners who study alone, just like the creator.

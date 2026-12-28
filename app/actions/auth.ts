@@ -2,17 +2,20 @@
 
 import { createHash, randomBytes } from "crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { hash } from "bcryptjs";
 import prisma from "@/lib/prisma";
-import { signIn, signOut } from "@/lib/auth";
+import { AccountSuspended, signIn, signOut, TooManyTries } from "@/lib/auth";
 import { AuthError } from "next-auth";
 import { z } from "zod";
-import { rateLimitAllows, rateLimitClear, rateLimitHit } from "@/lib/db-rate-limit";
+import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
 import { sendPasswordResetEmail } from "@/lib/email";
+import { endOldSessions } from "@/lib/account-state";
+import { sendEmailLink } from "@/lib/email-check";
+import { isMissingTable } from "@/lib/new-tables";
 import { getSiteUrl } from "@/lib/site";
 
 const RESET_WINDOW_MS = 60 * 60 * 1000; // one hour
-const SIGNIN_WINDOW_MS = 15 * 60 * 1000; // fifteen minutes
 
 async function clientIp(): Promise<string> {
   const store = await headers();
@@ -22,7 +25,7 @@ async function clientIp(): Promise<string> {
 const signUpSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
   email: z.string().trim().toLowerCase().email("Invalid email address").max(254),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: z.string().min(8, "Password must be at least 8 characters").max(200),
   acceptTerms: z.preprocess(
     (value) => (value === "on" || value === true ? "on" : undefined),
     z.literal("on")
@@ -100,13 +103,21 @@ export async function signUpAction(
 
     const hashedPassword = await hash(password, 12);
 
-    await prisma.user.create({
+    const created = await prisma.user.create({
       data: {
         name,
         email,
         password: hashedPassword,
       },
       select: { id: true },
+    });
+    // The "confirm your email" link is sent after the page answers, so sign up stays fast.
+    after(async () => {
+      try {
+        await sendEmailLink(created.id, email, "verify");
+      } catch (error) {
+        if (!isMissingTable(error)) console.error("[auth] could not send email check:", error);
+      }
     });
   } catch (error) {
     logAuthError("[auth] Account creation failed", error);
@@ -174,19 +185,7 @@ export async function signInAction(
   }
 
   const { email, password } = validatedFields.data;
-  const emailKey = `signin:email:${email}`;
-  const ipKey = `signin:ip:${await clientIp()}`;
-
-  // Database-backed limits: 5 wrong tries per email, 20 per network address,
-  // both inside a 15 minute window. A successful sign-in clears the email counter.
-  const [emailAllowed, ipAllowed] = await Promise.all([
-    rateLimitAllows(emailKey, 5),
-    rateLimitAllows(ipKey, 20),
-  ]);
-  if (!emailAllowed || !ipAllowed) {
-    return { error: "Too many tries. Please wait a few minutes and try again." };
-  }
-
+  // The limit on wrong tries is checked in lib/auth.ts, inside the sign in itself.
   try {
     await signIn("credentials", {
       email,
@@ -194,15 +193,16 @@ export async function signInAction(
       redirectTo: "/dashboard",
     });
 
-    await rateLimitClear(emailKey);
     return { success: true };
   } catch (error) {
     if (error instanceof AuthError) {
+      if (error instanceof TooManyTries) {
+        return { error: "Too many tries. Please wait a few minutes and try again." };
+      }
+      if (error instanceof AccountSuspended) {
+        return { error: "This account is suspended. Please contact us if you think this is a mistake." };
+      }
       logAuthError("[auth] Sign-in failed", error);
-      await Promise.all([
-        rateLimitHit(emailKey, SIGNIN_WINDOW_MS),
-        rateLimitHit(ipKey, SIGNIN_WINDOW_MS),
-      ]);
       switch (error.type) {
         case "CredentialsSignin":
           return { error: "Invalid email or password" };
@@ -272,8 +272,11 @@ export async function requestPasswordResetAction(
         },
       });
 
-      const sent = await sendPasswordResetEmail(email, `${getSiteUrl()}/reset-password?token=${token}`);
-      if (!sent.ok) console.error("[auth] reset email not sent:", sent.error);
+      // Sent after the answer. Otherwise a slower answer would show that the email has an account.
+      after(async () => {
+        const sent = await sendPasswordResetEmail(email, `${getSiteUrl()}/reset-password?token=${token}`);
+        if (!sent.ok) console.error("[auth] reset email not sent:", sent.error);
+      });
     }
   } catch (error) {
     console.error("[auth] password reset request failed:", error);
@@ -322,6 +325,9 @@ export async function resetPasswordAction(
       });
     });
 
+
+    // Security step: after a reset, every device must sign in again.
+    await endOldSessions(record.userId);
     return { success: true };
   } catch (error) {
     console.error("[auth] password reset failed:", error);

@@ -5,9 +5,9 @@ import { updateCommunityProfileAction } from "@/app/actions/community-roles";
 import { Bi } from "@/components/Bi";
 
 const ROLES = [
-  { value: "beginner", label: { py: "chūjí", en: "Beginner" } },
-  { value: "learner", label: { py: "xuéxí zhě", en: "Learner" } },
-  { value: "advanced", label: { py: "jìnjí", en: "Advanced" } },
+  { value: "beginner", label: { py: "Chūjí", en: "Beginner" } },
+  { value: "learner", label: { py: "Xuéxí zhě", en: "Learner" } },
+  { value: "advanced", label: { py: "Jìnjí", en: "Advanced" } },
 ] as const;
 
 export function CommunityProfileForm({
@@ -32,9 +32,9 @@ export function CommunityProfileForm({
 
   return (
     <section className="space-y-3 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
-      <h2 className="text-lg font-semibold"><Bi label={{ py: "shèjiāo zīliào", en: "Community profile" }} align="start" /></h2>
+      <h2 className="text-lg font-semibold"><Bi label={{ py: "Shèjiāo zīliào", en: "Community profile" }} align="start" /></h2>
       <label className="block space-y-1">
-        <span className="text-sm"><Bi label={{ py: "nǐ de xuéxí juésè", en: "Your learner role" }} align="start" /></span>
+        <span className="text-sm"><Bi label={{ py: "Nǐ de xuéxí juésè", en: "Your learner role" }} align="start" /></span>
         <select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)} disabled={role === "teacher"}
           className="min-h-12 w-full border border-stone-300 bg-white px-3" style={{ borderRadius: "8px" }}>
           {ROLES.map((item) => <option key={item.value} value={item.value}>{item.label.py} — {item.label.en}</option>)}
@@ -42,7 +42,7 @@ export function CommunityProfileForm({
       </label>
       <label className="flex min-h-11 items-center gap-3">
         <input type="checkbox" checked={isNative} onChange={(event) => setIsNative(event.target.checked)} className="h-5 w-5" />
-        <Bi label={{ py: "wǒ shì hànyǔ mǔyǔ zhě", en: "I am a native Mandarin speaker" }} align="start" />
+        <Bi label={{ py: "Wǒ shì hànyǔ mǔyǔ zhě", en: "I am a native Mandarin speaker" }} align="start" />
       </label>
       <button type="button" onClick={save} disabled={pending} className="min-h-11 bg-teal-700 px-5 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
         <Bi label={{ py: pending ? "zhèngzài bǎocún" : "bǎocún", en: pending ? "Saving…" : "Save" }} />

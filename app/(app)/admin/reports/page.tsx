@@ -1,16 +1,23 @@
-import { notFound } from "next/navigation";
+import Link from "next/link";
+import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { ReportStatusButtons } from "@/components/ReportStatusButtons";
-import { isMistakeReportAdmin } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin-log";
+import { labelKey } from "@/lib/label-key";
+import labelList from "@/lib/data/label-list.json";
 import prisma from "@/lib/prisma";
-import { requireUserId } from "@/lib/session";
 import "../admin.css";
 
 export default async function MistakeReportsPage() {
-  const userId = await requireUserId();
-  if (!(await isMistakeReportAdmin(userId))) notFound();
+  await requireAdmin();
 
+  const editable = new Set(labelList.map((label) => labelKey(label.py, label.en)));
+  // New reports carry the label's key. For older ones it is worked out from the reported words.
+  const correctionKey = (report: { targetId: string | null; exactText: string }) => {
+    const [py = "", ...en] = report.exactText.split(/\r?\n/);
+    return [report.targetId ?? "", labelKey(py, en.join("\n"))].find((key) => editable.has(key));
+  };
   const reports = await prisma.mistakeReport.findMany({
     where: { status: "open", targetType: "app_label" },
     orderBy: { createdAt: "asc" },
@@ -19,6 +26,7 @@ export default async function MistakeReportsPage() {
 
   return (
     <section className="admin-reports" aria-labelledby="reports-title">
+      <BackLink href="/admin" />
 
       {/* Heading */}
       <div className="teacher-heading">
@@ -82,6 +90,10 @@ export default async function MistakeReportsPage() {
                 <div className="admin-report-note">{report.note}</div>
               )}
 
+              {/* Labels from the code can be corrected right away. Lesson words are corrected under Lessons. */}
+              {correctionKey(report) && (
+                <Link href={`/admin/labels?key=${encodeURIComponent(correctionKey(report)!)}`} className="button"><Bi label={{ py: "Gǎi biāoqiān", en: "Correct this label" }} reportable={false} /></Link>
+              )}
               {/* Mark fixed / Reject */}
               <ReportStatusButtons reportId={report.id} />
             </article>

@@ -182,10 +182,10 @@ export async function talk(
     try {
       parsed = JSON.parse(raw) as Partial<Talked>;
     } catch {
-      console.error(`[gemini] talk unreadable (attempt ${attempt}) | raw=${raw.slice(0, 300)}`);
+      console.error(`[gemini] talk unreadable (attempt ${attempt}) | ${raw.length} characters`);
     }
   }
-  if (!parsed) throw new Error(`Gemini answer was not valid JSON after 2 tries. Raw start: ${raw.slice(0, 120) || "(empty)"}`);
+  if (!parsed) throw new Error(`Gemini answer was not valid JSON after 2 tries. (${raw.length} characters)`);
   const heard = parsed.heard;
   const reply = parsed.reply;
   if (!heard?.pinyin?.trim() || !reply?.pinyin?.trim()) return null;

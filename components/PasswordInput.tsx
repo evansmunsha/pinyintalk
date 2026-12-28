@@ -33,11 +33,15 @@ export function PasswordInput({
         aria-pressed={visible}
         style={{
           position: "absolute",
-          right: "0.5rem",
+          right: "0.125rem",
           top: "50%",
           transform: "translateY(-50%)",
           display: "inline-flex",
-          padding: "0.375rem",
+          width: "2.5rem",
+          height: "2.5rem",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 0,
           border: 0,
           background: "transparent",
           color: "var(--muted)",

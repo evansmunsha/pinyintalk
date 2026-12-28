@@ -76,6 +76,13 @@ export async function audioExists(relPath: string): Promise<boolean> {
   }
 }
 
+// Mei's voice clips live in tts/ and are shared by everyone who hears the same words.
+// Deleting one person's chat must not delete them, or they would have to be made and paid for again.
+export async function deleteOwnAudio(relPath: string | null | undefined) {
+  if (relPath && !relPath.startsWith("tts/")) await deleteAudio(relPath);
+}
+
+// Deletes one stored audio file.
 export async function deleteAudio(relPath: string | null | undefined) {
   if (!relPath) return;
   if (USE_BLOB_STORAGE) {

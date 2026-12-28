@@ -11,7 +11,8 @@ export function ReportStatusButtons({ reportId }: { reportId: string }) {
   function update(status: "fixed" | "rejected") {
     setError(null);
     start(async () => {
-      const result = await updateMistakeReportStatus(reportId, status);
+      const result = await updateMistakeReportStatus(reportId, status)
+        .catch(() => ({ ok: false as const, error: { py: "Wǎngluò yǒu wèntí", en: "Network problem. Please try again." } }));
       if (!result.ok) setError(result.error);
     });
   }

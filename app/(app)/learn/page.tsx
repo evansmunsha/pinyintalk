@@ -13,6 +13,7 @@ export default function LearnPage() {
     },
     { href: "/review", title: T.review, help: T.reviewHelp },
     { href: "/phrases", title: T.myPhrases, help: T.phrasesHelp },
+    { href: "/learn/story", title: { py: "Wǒ de gùshi", en: "My Story" }, help: { py: "Tīng nǐ de duǎnyǔ biànchéng gùshi", en: "Hear your phrases become a story" } },
   ];
   return (
     <section className="pt-learn-page" aria-labelledby="learn-title">

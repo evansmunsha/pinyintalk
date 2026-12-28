@@ -10,6 +10,7 @@ import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { T } from "@/lib/ui-text";
+import { orNetworkError } from "@/lib/safe-action";
 
 export type DirectMessageDTO = {
   id: string;
@@ -32,9 +33,12 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
   const endRef = useRef<HTMLDivElement>(null);
   const messageInputId = useId();
 
-  // New messages appear without leaving the page.
+  // New messages appear without leaving the page. Each check costs server time,
+  // so it runs every 20 seconds and only while the page is on screen.
   useEffect(() => {
-    const timer = setInterval(() => router.refresh(), 10000);
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") router.refresh();
+    }, 20000);
     return () => clearInterval(timer);
   }, [router]);
 
@@ -46,7 +50,7 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
     e.preventDefault();
     setError("");
     start(async () => {
-      const res = await sendMessageAction({ recipientId, text });
+      const res = await orNetworkError(sendMessageAction({ recipientId, text }));
       if (res.ok) {
         setText("");
         router.refresh();
@@ -76,7 +80,7 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
             {m.hasVoiceNote && (
               <AudioClip
                 src={`/api/community/messages/${m.id}/audio`}
-                label={{ py: "lùyīn xiāoxi", en: "Voice message" }}
+                label={{ py: "Lùyīn xiāoxi", en: "Voice message" }}
               />
             )}
             <time dateTime={m.createdAt} suppressHydrationWarning className="mt-1 block text-xs text-stone-400">
@@ -93,7 +97,6 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
             <ToneTextInput
               value={text}
               onChange={setText}
-              defaultOpen={false}
               wrapperClassName="min-w-0 flex-1"
               inputProps={{
                 id: messageInputId,

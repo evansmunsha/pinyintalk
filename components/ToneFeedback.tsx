@@ -10,8 +10,8 @@ const STATUS_LABELS = {
 
 export function ToneFeedback({ feedback }: { feedback: ToneFeedbackData }) {
   return (
-    <section className="space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-3" aria-label="Tone feedback">
-      <Bi label={{ py: "shēngdiào fǎnkuì", en: "Tone feedback · AI estimate" }} align="start" />
+    <section className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3" aria-label="Tone feedback">
+      <Bi label={{ py: "Shēngdiào fǎnkuì", en: "Tone feedback · AI estimate" }} align="start" />
       <p className="text-sm text-stone-700">{feedback.summary}</p>
       {feedback.syllables.length > 0 && (
         <ul className="space-y-2">
@@ -20,7 +20,7 @@ export function ToneFeedback({ feedback }: { feedback: ToneFeedbackData }) {
             return (
               <li key={`${item.pinyin}-${index}`} className="flex flex-wrap items-center gap-2 text-sm">
                 <Pinyin text={item.pinyin} className="font-semibold" />
-                <span className={`rounded-full px-2 py-0.5 text-xs ${status.style}`}>{status.text}</span>
+                <span className={`rounded-lg px-2 py-0.5 text-xs ${status.style}`}>{status.text}</span>
                 {item.tip && <span className="text-stone-600">{item.tip}</span>}
               </li>
             );

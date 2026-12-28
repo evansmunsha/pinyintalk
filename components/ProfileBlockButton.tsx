@@ -1,88 +1,80 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Ban } from "lucide-react";
-import { blockUserAction } from "@/app/actions/social";
-import { Pair } from "@/components/pair";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { Ban, Flag } from "lucide-react";
+import { blockUserAction, reportPrivateThreadAction, unblockUserAction } from "@/app/actions/social";
+import { Bi, ErrorBox } from "@/components/Bi";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Dialog } from "@/components/Dialog";
+import { DialogButtons } from "@/components/DialogButtons";
+import { ToneTextInput } from "@/components/ToneTextInput";
+import { showToast } from "@/lib/toast";
 
-export function ProfileBlockButton({
-  userId,
-  initialBlocked,
-}: {
-  userId: string;
-  initialBlocked: boolean;
-}) {
+type Result = { ok: true } | { ok: false; error: string };
+
+// Block, unblock and report a person. Used on profiles and in private chats.
+// The confirm and report forms open in popups.
+export function ProfileBlockButton({ userId, initialBlocked }: { userId: string; initialBlocked: boolean }) {
   const router = useRouter();
-  const [blocked, setBlocked] = useState(initialBlocked);
-  const [confirming, setConfirming] = useState(false);
-  const [message, setMessage] = useState("");
+  const [popup, setPopup] = useState<"none" | "block" | "report">("none");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  const blockLabel = initialBlocked ? { py: "Jiěchú lāhēi", en: "Unblock" } : { py: "Lāhēi", en: "Block" };
 
-  function block() {
-    setMessage("");
+  function run(action: () => Promise<Result>, done: { py: string; en: string }) {
+    if (pending) return;
+    setError("");
     start(async () => {
-      const result = await blockUserAction(userId);
-      if (result.ok) {
-        setBlocked(true);
-        setConfirming(false);
-        setMessage("This learner is blocked.");
+      try {
+        const result = await action();
+        if (!result.ok) return setError(result.error);
+        setPopup("none");
+        setNote("");
+        showToast({ type: "success", ...done });
         router.refresh();
-      } else {
-        setMessage(result.error);
+      } catch (error) {
+        // Moving to another page is not a network problem.
+        unstable_rethrow(error);
+        setError("Network problem. Please try again.");
       }
     });
   }
 
   return (
-    <div className="profile-rebuild__block">
-      <button
-        type="button"
-        className="profile-rebuild__manage"
-        disabled={blocked || pending}
-        onClick={() => {
-          setMessage("");
-          setConfirming((current) => !current);
-        }}
-      >
-        <Ban size={16} aria-hidden="true" />
-        <Pair
-          py={blocked ? "Yǐ lāhēi" : "Lāhēi"}
-          en={blocked ? "Blocked" : "Block learner"}
-          reportable={false}
-        />
+    <div className="flex flex-wrap gap-2">
+      <button type="button" className="button" onClick={() => { setError(""); setPopup("block"); }}>
+        <Ban size={16} aria-hidden="true" /><Bi label={blockLabel} reportable={false} />
       </button>
-      {confirming && !blocked && (
-        <div className="profile-rebuild__block-confirm" role="group" aria-label="Confirm blocking learner">
-          <Pair
-            py="Lāhēi zhège xuéxí zhě?"
-            en="Block this learner? They will not be able to contact you."
-            reportable={false}
-          />
-          <div className="profile-rebuild__menu-row">
-            <button
-              type="button"
-              className="profile-rebuild__menu-action"
-              disabled={pending}
-              onClick={() => setConfirming(false)}
-            >
-              <Pair py="Qǔxiāo" en="Cancel" reportable={false} />
-            </button>
-            <button
-              type="button"
-              className="profile-rebuild__menu-action"
-              disabled={pending}
-              onClick={block}
-            >
-              <Pair py={pending ? "Zhèngzài lāhēi" : "Lāhēi"} en={pending ? "Blocking…" : "Block"} reportable={false} />
-            </button>
-          </div>
-        </div>
+      <button type="button" className="button" onClick={() => { setError(""); setPopup("report"); }}>
+        <Flag size={16} aria-hidden="true" /><Bi label={{ py: "Jǔbào", en: "Report" }} reportable={false} />
+      </button>
+      {popup === "block" && (
+        <ConfirmDialog
+          title={blockLabel}
+          message={error ? { py: "Chū cuò le", en: error } : initialBlocked
+            ? { py: "Yào jiěchú lāhēi ma?", en: "They will be able to follow and invite you again." }
+            : { py: "Yào lāhēi zhège rén ma?", en: "They will not be able to follow, invite or message you." }}
+          confirmLabel={blockLabel}
+          danger={!initialBlocked}
+          onCancel={() => setPopup("none")}
+          onConfirm={() => initialBlocked
+            ? run(() => unblockUserAction(userId), { py: "Yǐ jiěchú lāhēi", en: "Unblocked" })
+            : run(() => blockUserAction(userId), { py: "Yǐ lāhēi", en: "Blocked" })}
+        />
       )}
-      {message && (
-        <p className="profile-rebuild__block-message" role="status">
-          <Pair py={blocked ? "Yǐ lāhēi" : "Wèi néng wánchéng"} en={message} reportable={false} />
-        </p>
+      {popup === "report" && (
+        <Dialog title={{ py: "Jǔbào zhège rén", en: "Report this person" }} onClose={() => setPopup("none")} busy={pending}>
+          <form onSubmit={(event) => { event.preventDefault(); run(() => reportPrivateThreadAction({ targetUserId: userId, note }), { py: "Bàogào yǐ fāsòng", en: "Report sent" }); }}>
+            <div className="app-dialog-field">
+              <label htmlFor={`report-${userId}`}><Bi label={{ py: "Yǒu shénme wèntí?", en: "What is the problem?" }} reportable={false} /></label>
+              <ToneTextInput as="textarea" value={note} onChange={setNote} inputProps={{ id: `report-${userId}`, required: true, minLength: 3, maxLength: 500, rows: 3 }} />
+            </div>
+            <ErrorBox message={error} />
+            <DialogButtons pending={pending} label={{ py: "Fāsòng bàogào", en: "Send report" }} onCancel={() => setPopup("none")} />
+          </form>
+        </Dialog>
       )}
     </div>
   );

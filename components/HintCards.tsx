@@ -13,7 +13,7 @@ export function HintCards({ pinyin }: { pinyin: string }) {
   return (
     <div className="mt-3 space-y-2">
       {hints.map((h) => (
-        <details key={h.key} className="rounded-xl bg-amber-50 p-3 text-amber-950">
+        <details key={h.key} className="rounded-lg bg-amber-50 p-3 text-amber-950">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2">
             <span aria-hidden>💡</span>
             <Bi label={{ py: `${T.hint.py}: ${h.titlePinyin}`, en: `${T.hint.en}: ${h.title}` }} align="start" />

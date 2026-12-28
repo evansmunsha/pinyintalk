@@ -13,3 +13,6 @@ export type MeiReply = {
   note: string;
   newPhrase?: { pinyin: string; meaning: string; speech?: string } | null;
 };
+
+// One line of a story. "speech" is hidden text for the voice and must never be shown.
+export type StoryLine = { pinyin: string; english: string; speech: string };

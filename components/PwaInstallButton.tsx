@@ -74,7 +74,7 @@ export function PwaInstallButton() {
       </button>
       {showIosInstructions && (
         <div className="absolute right-0 top-11 max-w-xs border border-[var(--line)] bg-[var(--card)] p-3 text-xs shadow-sm" style={{ borderRadius: "8px" }}>
-          <Bi label={{ py: "shǐyòng fēnxiǎng, ránhòu xuǎnzé jiā dào zhǔyèmiàn", en: "Use Share, then Add to Home Screen" }} align="start" />
+          <Bi label={{ py: "Shǐyòng fēnxiǎng, ránhòu xuǎnzé jiā dào zhǔyèmiàn", en: "Use Share, then Add to Home Screen" }} align="start" />
         </div>
       )}
     </div>
