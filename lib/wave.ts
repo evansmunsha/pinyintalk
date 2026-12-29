@@ -41,12 +41,14 @@ export function localClip(src: string, init?: RequestInit, limit = Infinity): Pr
       void response.body?.cancel();
       throw new ClipProblem("too big", 0);
     }
-    const url = URL.createObjectURL(await response.blob());
-    if (clips.get(src) === clip) here.set(src, url);
-    return url;
+    return URL.createObjectURL(await response.blob());
   })();
   clips.set(src, clip);
-  clip.catch(() => { if (clips.get(src) === clip) clips.delete(src); });
+  // Runs before anybody who waits for the clip goes on. Not when the clip was forgotten in the meantime.
+  clip.then(
+    (url) => { if (clips.get(src) === clip) here.set(src, url); },
+    () => { if (clips.get(src) === clip) clips.delete(src); },
+  );
   while (clips.size > MAX_CLIPS) {
     // Forget the oldest one. The page may still play it, so its memory is given back a little later.
     const [oldSrc, old] = clips.entries().next().value!;
