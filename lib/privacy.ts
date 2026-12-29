@@ -5,8 +5,9 @@ import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 
 // Private profiles. This is the only place that decides who may see what, so every page follows the same rules:
-// - The owner, the admin and people who follow the owner see everything.
-// - Everybody else sees the name, the picture and one line. The picture can be hidden too.
+// - The owner, the admin and followers the owner accepted see everything (accepting is in lib/follow.ts).
+// - Everybody else sees the name, the badge, the picture and one line. The picture can be hidden too.
+// - An age, if the app ever saves one, is a private detail like the country.
 // - Teachers and the admin always have a public profile.
 // - A follower with a block between the two counts as a stranger until the block is gone.
 
@@ -44,6 +45,12 @@ export async function privacyFor(viewerId: string, personIds: Array<string | nul
     limited: new Set(strangers.map((person) => person.id)),
     noPicture: new Set(strangers.filter((person) => person.hidePicture).map((person) => person.id)),
   };
+}
+
+// True when following this person needs a request. False for everybody before the database push.
+export async function isPrivateProfile(personId: string): Promise<boolean> {
+  const row = await ifReady(() => prisma.user.findFirst({ where: { id: personId, privateProfile: true, role: { not: "teacher" } }, select: { id: true } }), null);
+  return row !== null && (await adminUserId()) !== personId;
 }
 
 // Takes the picture address away on the server when the viewer may not see it.

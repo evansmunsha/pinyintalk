@@ -10,6 +10,11 @@ export const SWITCHES = {
     help: "On: everybody can reply to any post. Off: only teachers and the person who wrote the post can reply.",
     defaultOn: true,
   },
+  showFounderPhoto: {
+    label: { py: "Zài guānyú yè hé shǒuyè xiǎnshì wǒ de zhàopiàn", en: "Show my own profile picture on About and the first page" },
+    help: "On: both pages show the profile picture of your admin account. Off: they show a simple drawn person.",
+    defaultOn: false,
+  },
 } as const;
 
 export type SwitchKey = keyof typeof SWITCHES;

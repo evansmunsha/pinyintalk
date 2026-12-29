@@ -7,7 +7,7 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { DialogButtons } from "@/components/DialogButtons";
 import { CheckField, ToneField } from "@/components/FormParts";
-import { FEEDBACK_KINDS, FEEDBACK_MAX, type FeedbackKind } from "@/lib/feedback";
+import { FEEDBACK_KINDS, FEEDBACK_MAX, SHOW_NAME_MAX, type FeedbackKind } from "@/lib/feedback";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
 import { T } from "@/lib/ui-text";
@@ -15,12 +15,14 @@ import { T } from "@/lib/ui-text";
 const TITLE = { py: "Fāsòng fǎnkuì", en: "Send feedback" };
 const KINDS = Object.keys(FEEDBACK_KINDS) as FeedbackKind[];
 
-// The small message icon that opens "Send feedback". It is on the Me page and in the help menu at the top.
-export function FeedbackButton() {
+// The button that opens "Send feedback". It is in Settings under Feedback and help (with words),
+// and a small icon in the help menu at the top.
+export function FeedbackButton({ withWords = false }: { withWords?: boolean }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<FeedbackKind | null>(null);
   const [text, setText] = useState("");
   const [mayShow, setMayShow] = useState(false);
+  const [showName, setShowName] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
@@ -30,20 +32,22 @@ export function FeedbackButton() {
     if (!kind) return setError("Please choose Problem, Idea or Kind word first.");
     setError("");
     start(async () => {
-      const result = await orNetworkError(sendFeedbackAction({ kind, text, mayShow: kind === "kind" && mayShow }));
+      const result = await orNetworkError(sendFeedbackAction({ kind, text, mayShow: kind === "kind" && mayShow, showName }));
       if (!result.ok) return setError(result.error);
       setOpen(false);
       setKind(null);
       setText("");
       setMayShow(false);
+      setShowName("");
       showToast({ type: "success", py: "Xièxie nǐ! Wǒmen huì kàn de.", en: "Thank you! We will read your message." });
     });
   }
 
   return (
     <>
-      <button type="button" className="app-icon-button app-icon-button--boxed" title={TITLE.en} aria-label={TITLE.en} aria-haspopup="dialog" onClick={() => { setError(""); setOpen(true); }}>
+      <button type="button" className={withWords ? "button" : "app-icon-button app-icon-button--boxed"} title={TITLE.en} aria-label={withWords ? undefined : TITLE.en} aria-haspopup="dialog" onClick={() => { setError(""); setOpen(true); }}>
         <MessageSquareHeart size={20} aria-hidden="true" />
+        {withWords && <Bi label={TITLE} reportable={false} />}
       </button>
       {open && (
         <Dialog title={TITLE} onClose={() => setOpen(false)} busy={pending}>
@@ -57,9 +61,17 @@ export function FeedbackButton() {
             </div>
             <ToneField label={{ py: "Nǐ xiǎng shuō shénme?", en: "Your message, in pinyin or English" }} value={text} onChange={setText} min={3} max={FEEDBACK_MAX} rows={5} counter required />
             {kind === "kind" && (
-              <CheckField checked={mayShow} onChange={setMayShow}>
-                <Bi label={{ py: "Nǐ kěyǐ zài shǒuyè xiǎnshì wǒ de huà hé míngzi", en: "You may show my words on the first page, with my first name" }} reportable={false} />
-              </CheckField>
+              <>
+                <CheckField checked={mayShow} onChange={setMayShow}>
+                  <Bi label={{ py: "Nǐ kěyǐ zài shǒuyè xiǎnshì wǒ de huà", en: "You may show my words on the first page, with a name" }} reportable={false} />
+                </CheckField>
+                {mayShow && (
+                  <>
+                    <ToneField label={{ py: "Gēn wǒ de huà yìqǐ xiǎnshì de míngzi", en: "The name to show with my words (a first name or a nickname)" }} value={showName} onChange={setShowName} max={SHOW_NAME_MAX} />
+                    <p className="form-help">If you leave it empty, we show the first word of your name.</p>
+                  </>
+                )}
+              </>
             )}
             <ErrorBox message={error} />
             <DialogButtons pending={pending} label={T.send} onCancel={() => setOpen(false)} />

@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { put, del } from "@vercel/blob";
+import { revalidateTag } from "next/cache";
+import { adminUserId } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
+import { FOUNDER_PHOTO_TAG } from "@/lib/founder-photo";
 import { deleteOldPictures, pictureFolder, pictureToken } from "@/lib/profile-picture";
 import sharp from "sharp";
 import { auth } from "@/lib/auth";
@@ -122,6 +125,13 @@ export async function POST(request: Request) {
     // The new file is not used by anybody, so it is taken away. The old picture stays as it was.
     await del(blob.url, { token: profileToken }).catch(() => undefined);
     return Response.json({ error: "The image uploaded, but your profile could not be updated. Retry or contact support." }, { status: 500 });
+  }
+
+  // The first page and About may show the admin's picture. They must forget the old one, because its file is deleted below.
+  try {
+    if ((await adminUserId()) === userId) revalidateTag(FOUNDER_PHOTO_TAG, { expire: 0 });
+  } catch (error) {
+    console.error("[profile-image] the first page could not be refreshed:", error);
   }
 
   // The upload is already good here. A problem with the old file only goes into the admin log.

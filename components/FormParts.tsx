@@ -8,7 +8,7 @@ import type { Label } from "@/lib/ui-text";
 // Small form pieces shared by the teacher form, the profile form and the admin pages.
 
 // A text field with its label and the tone keyboard icon.
-export function ToneField({ label, value, onChange, max, min, rows, required, counter = false, placeholder }: {
+export function ToneField({ label, value, onChange, max, min, rows, required, counter = false, placeholder, help }: {
   label: Label;
   value: string;
   onChange: (value: string) => void;
@@ -20,6 +20,8 @@ export function ToneField({ label, value, onChange, max, min, rows, required, co
   /** Shows how many characters are used. */
   counter?: boolean;
   placeholder?: string;
+  /** A short line under the box, for example "Example: Wáng Měilì". */
+  help?: string;
 }) {
   const id = useId();
   const shared = { id, required, maxLength: max, minLength: min, placeholder };
@@ -30,12 +32,13 @@ export function ToneField({ label, value, onChange, max, min, rows, required, co
       {rows
         ? <ToneTextInput as="textarea" value={value} onChange={onChange} inputProps={{ ...shared, rows }} belowInput={belowInput} />
         : <ToneTextInput value={value} onChange={onChange} inputProps={shared} belowInput={belowInput} />}
+      {help && <p className="form-help">{help}</p>}
     </div>
   );
 }
 
 // A group of choices where more than one can be picked.
-export function ChoiceField({ label, options, value, onChange }: { label: Label; options: Record<string, Label>; value: string[]; onChange: (value: string[]) => void }) {
+export function ChoiceField({ label, options, value, onChange, help }: { label: Label; help?: string; options: Record<string, Label>; value: string[]; onChange: (value: string[]) => void }) {
   return (
     <fieldset className="form-field">
       <legend><Bi label={label} reportable={false} /></legend>
@@ -47,6 +50,7 @@ export function ChoiceField({ label, options, value, onChange }: { label: Label;
           </label>
         ))}
       </div>
+      {help && <p className="form-help">{help}</p>}
     </fieldset>
   );
 }

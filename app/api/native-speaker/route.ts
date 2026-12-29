@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     console.error("[native-speaker] could not save request:", error);
     return fail("Your request could not be sent. Please try again.", 500);
   }
-  revalidatePath("/me");
+  revalidatePath("/me", "layout");
   revalidatePath("/admin", "layout");
   return Response.json({ ok: true });
 }

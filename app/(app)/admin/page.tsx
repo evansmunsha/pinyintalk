@@ -114,7 +114,7 @@ export default async function AdminHomePage() {
   return (
     <section className="admin-home" aria-labelledby="admin-title">
 
-      <BackLink href="/me" />
+      <BackLink href="/me/settings" />
       {/* Heading */}
       <div className="teacher-heading">
         <h1 id="admin-title">

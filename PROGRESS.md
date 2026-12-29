@@ -4,11 +4,11 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Where I stopped
 
-The code of the round after the six parts (ten answers, blocking and private profiles, feedback, badges and glow) is written and read again. Nothing was built, type checked, linted or tested, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error.
+The code of the round "Evans's answers" (follow requests, likes, page for one post, Settings, teaching profile, account, bell) is written and read again. Nothing was built, type checked, linted or tested, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
 
 Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. On this computer 16.4.0 is still installed. Do not run `pnpm install` without asking Evans.
 
-Next: Evans pushes the database and the code, tests on Vercel, and answers the list under "Things I found and need Evans to decide".
+Next: Evans pushes the database, then the code, tests on Vercel with the test lists below, and answers the list under "Things I found and need Evans to decide".
 
 ## How the app works (simple summary)
 
@@ -21,14 +21,123 @@ Next: Evans pushes the database and the code, tests on Vercel, and answers the l
 - **Admin** is one person. `lib/admin.ts` compares your email with the `ADMIN_EMAIL` setting.
 - **Labels**: `Bi` and `Pair` show pinyin on top and English below. Most labels are in `lib/ui-text.ts`.
 - **Mei and voice** use Gemini. Made voice clips are saved in Vercel Blob, so each clip is only paid for once.
-- **Two level fields exist** on a person: `role` (beginner, learner, advanced, teacher) and `proficiencyLevel`. The Me page only changes `role`. `role` is the one shown.
+- **Two level fields exist** on a person: `role` (beginner, learner, advanced, teacher) and `proficiencyLevel`. Settings, Profile only changes `role`. `role` is the one shown.
 - **Teachers**: the answers live in the `TeacherProfile` table. Learners see them only after the admin approves.
+- **Settings** are in `app/(app)/me/settings`, one folder for each card. A new setting goes into one of these, and only there.
+- **Notifications**: always send them with `notify` in `lib/notify.ts`. The kinds with a switch are in `lib/notification-kinds.ts`. New posts and likes are in `lib/post-notices.ts`.
+- **Follow requests** are in `lib/follow.ts`.
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
 
-Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work after the database push. For many tests you need two accounts: call them A and B. Use two browsers.
+Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push. You need two accounts, A and B, in two browsers. Neither may be a teacher or the admin, because their profiles are always public.
+
+### Step A: follow requests (push)
+
+- **Public profile**: Follow works at once, as before.
+- **Private profile**: Follow sends a request. The button says "Request sent". A tap on it takes the request back.
+- **Follow requests page**: Me, Settings, People and privacy, Follow requests. Newest first, with Accept and Decline.
+- **Decline**: the other person is not told. They can ask again after 7 days. If they try sooner, they read the date.
+- **Private off**: all waiting requests are accepted. The same happens when a private person becomes a teacher.
+- **Private on**: people who already follow stay followers.
+- **Block**: both people stop following each other, and waiting requests go away. The blocked person reads "This person has blocked you. You cannot follow."
+- **Chat invitations**: the server first checks the switch, then checks that the person is a follower. With the switch off, nobody can invite.
+
+Test:
+1. As A: Me, Settings, People and privacy. Switch on Private profile.
+2. As B: open A's profile (Community, Learners, tap A). You see the name, badge, picture and "This person is private". Tap Follow. The button says "Request sent".
+3. As A: tap the bell. Tap "B wants to follow you". Tap Accept.
+4. As B: tap the bell. You see "Your request was accepted". Tap it. You see A's full profile.
+5. As B: tap Following, so you do not follow any more. Tap Follow again. As A: tap Decline. As B: open A's profile and tap Follow. You read when you can ask again.
+6. As A: block B on B's profile. As B: open A's profile and tap Follow. You read "This person has blocked you".
+
+### Steps B to H: your other answers
+
+- **Private profile** (B): strangers now also see the badge and its colour. Nothing else changed: no About, country, posts, voice notes, groups, followers or phrases. A hidden picture opens nothing.
+- **Places** (C): the teacher form asks for the country from a list, so nobody can type a street. I put the hint "Country or city only. Never your home address." under both lists. The Edit profile page does not ask for a place. The app does not save or show an age anywhere.
+- **Your photo** (D): About and the first page show a drawn person. Admin room, Settings has the new switch "Show my own profile picture on About and the first page". It is off at the start.
+- **Kind words name** (E, push): after the tick, a second box asks for the name to show, up to 30 letters. Empty means the first word of the name. The admin Feedback page shows which name will appear.
+- **Picture addresses** (F): not changed. See "Later".
+- **Email addresses and phone numbers** (G): now refused in private messages and chat invitations too. Groups have only posts, which were already covered. Feedback to you may have them, but not kind words that may go on the first page. The admin may write them everywhere.
+- **Colours and glow** (H): not changed.
+
+Test:
+1. As admin: Me, Settings, Admin room, Settings. Switch on "Show my own profile picture…". Open About. Your picture shows. Switch it off. The drawn person shows.
+2. As B: tap the ? at the top, then the message icon. Choose Kind word, write something, tick the box, write a nickname, tap Send. As admin: Admin room, Feedback. The line under the words names the nickname. Tap Show on the first page. Open the first page signed out. Only the nickname shows.
+3. In a private chat, as A, write "my number is 0977 123 456". You see the friendly message and your words stay.
+
+### Step I: a page for each post, likes, and more notifications (push)
+
+- **Post page** (new): every post has its own page with its replies and the people who like it. Notifications, "View post" in the Inbox and "Open post" on a profile open it. The time on a post opens it too. A removed post shows a friendly line. A post in a group is only for members.
+- **Like** (new, the app had no likes): a heart button on every post. A second tap takes the like away. You cannot like your own post. A block stops likes.
+- **Notifications for**: a like, a follow request, an accepted request, a new post of a person you follow, a new post in your group.
+- **No flood**: all likes on one post are one line ("Ann and 2 others liked your post"). New posts of followed people: 20 lines a day, then one line with a number. A group: one line a day with a number. A teacher's post in a group gets its own line.
+- Nobody hears about their own actions, or about a person with a block between them.
+
+Test:
+1. As A: write a post in the Community. As B: tap the heart under it.
+2. As A: tap the bell. You see "B liked your post". Tap it. The page of that post opens.
+3. As B: follow A. As A: write another post. As B: tap the bell. You see "A made a new post".
+4. As A and B: join the same group. As A: write two posts there. As B: the bell shows one line: "2 new posts in … today".
+
+### Me and Settings (Part 1, A)
+
+- **Me page**: only the picture, name, badge, "View my profile" and "Settings".
+- **Settings page** (new): one card for each part: Profile, Teaching profile, Account and security, Notifications, People and privacy, Voice, Feedback and help. "Admin room" and "Sign out" are at the bottom.
+- After saving, a message shows and you stay on the page. Every page has "Back to Settings".
+- **What moved**:
+  - "Who may invite me to a chat": from Inbox to People and privacy. The Inbox now only has the invitations with yes and no.
+  - Private profile, hide my picture and blocked people: to People and privacy.
+  - Level and Native speaker badge: to Profile.
+  - English after Chinese: to Voice. I added this card, because it fits in no other card.
+  - Feedback, badges, About and rules: to Feedback and help.
+  - The dark mode switch on Me is gone. The sun and moon icon at the top does the same.
+- The old addresses (/me/profile, /me/account, /community/teacher-application) send you to the new pages.
+
+### Teaching profile (Part 1, B)
+
+- At the top: what the page is for, in pinyin and English, and a card with the state: not sent, waiting for the admin, published, not approved, or more information needed.
+- **See how learners see my profile**: opens your public profile. Before the admin says yes it is a preview. Only you can open it, and a note says it is not public yet. The button comes after the form was sent once.
+- Easier names for the boxes, and an example under each box.
+- After saving you stay on the page, and the card says what happens next.
+- The code has no test words in the form. If you still see some, they are saved in the database. Change them in the form and tap Save.
+
+### Account and security (Part 1, C)
+
+- **Email**: only shown, with "This is the email you signed up with. It cannot be changed." and Confirmed or Not confirmed yet.
+- **Confirm my email**: says what will happen. When emails are not set up, it says "Emails are not switched on yet. Please try later."
+- **My data** (new page): profile, phrases, stories, posts and replies, messages, chats with Mei, feedback. You can read it, print it or save it as a PDF. Under the button is a small link: "For developers: the raw file".
+- Password and Delete account work as before.
+- **Not used now**: `changeEmailAction` in `app/actions/account.ts`, `sendEmailChangeLink` in `lib/email.ts`, and the "change" links in the email token table. Nothing was deleted.
+
+### The bell (Part 1, D) (switches need the push)
+
+- **Bell**: at the top of every page, left of the sun and moon icon, with a small number. It is gone from the Me page and the menu.
+- **Panel**: the newest 10. Under the bell on a computer, from the bottom on a phone. A tap opens the right page and marks that line as read. At the bottom: "Mark all as read" and "See all".
+- **Notifications page**: the same list, longer. Opening it no longer marks everything as read. Only a tap does.
+- **Settings, Notifications** (push): one switch for each kind, and one for each of your groups. The group page has the same switch.
+- Messages from the admin always arrive.
+- The bell asks for a new number at most once a minute. This saves internet and money.
+
+### Test list for Part 1
+
+How to find your own profile: tap **Me** in the menu (last icon at the bottom of a phone). Tap **View my profile**. This is what other people see.
+
+1. **Me**: tap Me. You see your picture, name, badge and two big buttons.
+2. **Settings**: tap Settings. You see the cards. Open each one, then tap Back to Settings.
+3. **Profile**: tap Settings, Profile. Change About you, tap Save. A message shows and you stay on the page.
+4. **Inbox**: tap Community, Inbox. There is no switch any more, only a link to People and privacy.
+5. **Teaching profile, new person**: as A, tap Community, Apply to teach. The card says "Not sent yet". Send the form. The card says "Waiting for the admin". Tap See how learners see my profile. The note says it is not public yet.
+6. **Teaching profile, teacher**: as admin, approve A in the Admin room. As A, tap Me, Settings, Teaching profile. The card says "Published".
+7. **Account**: tap Settings, Account and security. The email cannot be changed. Tap See and save my data, then Print or save as PDF.
+8. **Bell**: as B, reply to a post of A. As A, open any page after a minute, or load the page again. The bell shows a number. Tap it, then tap the line. The post opens and the number goes down.
+9. **Switches** (after the push): as A, tap Settings, Notifications. Switch off "Someone likes my post". As B, like a post of A. A hears nothing.
+10. **Phone**: do 1, 2 and 8 on a phone. Nothing may be cut off at the sides.
+
+## Changes in the round before
+
+Written and read again in the code. **Not yet looked at on a screen**. Parts marked (push) needed the database push of that round.
 
 ### Community and groups
 
@@ -102,24 +211,24 @@ The light is 7px wide. The teacher's is 10px and stronger. Nothing moves.
 
 This was reading the code, not looking at the screen.
 
-- Every place where a block matters: posts, groups, voice feedback, corrections, editing an old reply, follow, invitations, messages.
+- Every place where a block matters: posts, groups, likes, corrections, follow, requests, invitations, messages, notifications.
 - Every place where a picture of another person shows, for the "hide my picture" rule. Admin pages always show it.
-- Every admin page and admin file: other people get "not found".
+- Every link to an old settings page. The old addresses send people to the new ones.
 - That every import in the changed files points to something that exists.
 
 ## Things I found and need Evans to decide
 
-1. **Private profile and Follow**: anybody can press Follow and then sees everything at once. So "private" only stops people who do not follow. I suggest that the owner must accept a follower first. Not built.
-2. **Blocked follower**: on a private profile, a follower with a block counts as a stranger until the block is gone. I chose the safe way. Is that right?
-3. **Your photo**: please send one if you want it on About and the first page. The text there says "he" and "him" about you. Is that right?
-4. **Colours and glow**: please look at the table above. Do you like them?
-5. **First name on kind words**: the app takes the first word of the name. For a Chinese name that can be the family name. Is that fine?
-6. **Badge of a private person**: their profile hides the badge, but their posts still show it and its colour. Is that fine?
-7. **Saved picture addresses**: a profile picture has an open address. Somebody who saved it before can still open it after the picture is hidden. Changing this is bigger work.
-8. **Private messages**: email addresses and phone numbers are still allowed there, because you did not name them. Shall I block them there too?
-9. **Notifications to old posts**: a notice about a post that is not in the newest 30 opens Community, but does not jump to the post. I suggest a page for one post.
+1. **Colours and glow**: please look at the table under "Chosen colours". Do you like them?
+2. **Messages on the phone when the app is closed** (push messages): not built. It needs two secret keys, a table for the phones, and new code in the part of the app that works in the background. Each person must say yes on their phone. On an iPhone it works only after the app is put on the home screen. The service itself is free. I suggest to wait until people use the bell every week, and then start with replies and follow requests only.
+3. **The raw file for developers** also has the messages other people wrote to you. The readable page has only your own words. I suggest to take the others out of the raw file too. Shall I?
+4. **Who likes a post**: every signed in person who can read the post can see the names. Is that fine?
+5. **Asking to follow again**: after a "no", a person can ask again after 7 days, and is not told about the "no". Is 7 days right?
 
-## Changes in the round before
+## Later
+
+- **Picture addresses**: a profile picture has an open address. Somebody who saved it can still open it after the picture is hidden. To change this, pictures move to a private store, the app gives each picture out itself after a check, and old pictures are copied over. Every page would then ask the server for each picture, so it is slower and costs a little more. The risk is low, because nobody can guess the address. I suggest to wait.
+
+## Changes two rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
 
@@ -263,7 +372,7 @@ Not run on the final code yet. See Where I stopped.
 
 ## Database changes waiting for Evans to push
 
-The changes of the round before are already in the database. Waiting now: two new fields and two new tables. They are already in `prisma/schema.prisma`. Nothing is deleted and nothing old is changed. Run this in the project folder:
+All changes are already in `prisma/schema.prisma`. Nothing is deleted and nothing old is changed. One command does everything, also the changes of the round before, if they were not pushed yet. Run this in the project folder:
 
 ```
 pnpm prisma db push
@@ -271,7 +380,68 @@ pnpm prisma db push
 
 If it ever warns about losing data, stop and answer no. This change should not give that warning.
 
-Before the push, old pages keep working. Nobody is private, and the new parts say "not switched on yet".
+Before the push, old pages keep working. Nobody is private, there is no Like button, and the new parts say "not switched on yet".
+
+**New in this round:**
+
+```prisma
+enum NotificationType {
+  // new choices:
+  post_like
+  follow_request
+  follow_accepted
+  followed_post
+  group_post
+}
+
+model Notification {
+  // new, both may be empty:
+  groupKey   String?
+  groupCount Int?
+  @@index([userId, groupKey])
+}
+
+model Feedback {
+  // new, may be empty:
+  showName String?
+}
+
+// New table: notifications a person switched off. A row means off.
+model NotificationMute {
+  userId    String
+  kind      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId, kind])
+}
+
+// New table: likes. One row for each person and post.
+model PostLike {
+  questionId String
+  userId     String
+  createdAt  DateTime          @default(now())
+  question   CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([questionId, userId])
+  @@index([userId])
+}
+
+// New table: requests to follow a private profile. "waiting" or "declined".
+model FollowRequest {
+  id          String    @id @default(cuid())
+  requesterId String
+  ownerId     String
+  status      String    @default("waiting")
+  createdAt   DateTime  @default(now())
+  answeredAt  DateTime?
+  requester   User      @relation("FollowRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  owner       User      @relation("FollowRequestOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  @@unique([requesterId, ownerId])
+  @@index([ownerId, status, createdAt])
+}
+```
+
+**From the round before** (nothing happens again if you already pushed them):
 
 ```prisma
 model User {
@@ -339,7 +509,8 @@ Things to create:
 4. **Pinyin**: please ask a native speaker to read the new labels and the headings on the legal pages. You can correct them in the admin room under Labels.
 5. **Long English texts** (legal pages, help lines, admin pages): they have no full pinyin. I did not guess long translations. Is English alone fine there?
 6. **Files nobody uses now**. I did not delete them. May I?
-   - In `components`: PublicProfileTabs, CommunityPostMenu, ProfileDotsMenu, PublicProfilePostMenu, CommunityQuestionReport, CommunityReportReviewButtons, TeacherReplyForm, TeacherApplicationForm, TeacherApplicationReviewButtons, PrivateThreadModeration, CommunityProfileForm, ProfileImageUpload, EnglishAfterToggle.
+   - In `components`: PublicProfileTabs, CommunityPostMenu, ProfileDotsMenu, PublicProfilePostMenu, CommunityQuestionReport, CommunityReportReviewButtons, TeacherReplyForm, TeacherApplicationForm, TeacherApplicationReviewButtons, PrivateThreadModeration, CommunityProfileForm, ProfileImageUpload.
+   - `app/(app)/me/me.css`.
    - `app/(app)/people/[id]/profile.module.css` and `lib/rate-limit.ts`.
    - The old copies that end in `.new`, `profile.css`, `profile.js` in the main folder, and the `_restored` folder.
 

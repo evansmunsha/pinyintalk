@@ -12,7 +12,7 @@ import { showToast } from "@/lib/toast";
 
 const REMOVE = { py: "Qùdiào biāozhì", en: "Remove my badge" };
 
-// The Native speaker part on the Me page. Ticking the box opens a request with a short voice note.
+// The Native speaker part under Settings, Profile. Ticking the box opens a request with a short voice note.
 // The badge shows only after the admin approves it.
 export function NativeSpeakerRequest({ step, message, until }: { step: "ask" | "waiting" | "wait" | "badge"; /** The admin's words after a no. */ message: string | null; until: string | null }) {
   const router = useRouter();

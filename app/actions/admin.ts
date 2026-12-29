@@ -7,12 +7,15 @@ import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
 import { SWITCHES, type SwitchKey } from "@/lib/app-settings";
+import { acceptRequests } from "@/lib/follow";
+import { FOUNDER_PHOTO_TAG } from "@/lib/founder-photo";
 import { KIND_WORDS_MAX, KIND_WORDS_TAG } from "@/lib/kind-words";
 import { labelKey } from "@/lib/label-key";
 import { LABELS_TAG } from "@/lib/label-overrides";
 import labelList from "@/lib/data/label-list.json";
 import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
+import { postPage } from "@/lib/post-notices";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { deleteAudio } from "@/lib/storage";
@@ -84,7 +87,7 @@ export async function moderatePostAction(input: unknown): Promise<Result> {
       select: {
         questionId: true, responseId: true,
         question: { select: { userId: true, text: true, voiceNoteUrl: true, responses: { select: { voiceNoteUrl: true } } } },
-        response: { select: { teacherId: true, text: true, voiceNoteUrl: true } },
+        response: { select: { teacherId: true, questionId: true, text: true, voiceNoteUrl: true } },
       },
     });
     const post = report?.question ?? report?.response;
@@ -105,7 +108,9 @@ export async function moderatePostAction(input: unknown): Promise<Result> {
     }
     if (ownerId && action !== "dismiss") {
       const start = action === "remove" ? `Your post was removed: "${shortText}".` : `A warning about your post "${shortText}".`;
-      await notify({ userId: ownerId, type: "admin_message", message: `${start} ${message}`.trim(), link: "/legal/community-rules" });
+      // A warning opens the post itself. A removed post is gone, so that message opens the rules.
+      const warnedPost = report.questionId ?? report.response?.questionId;
+      await notify({ userId: ownerId, type: "admin_message", message: `${start} ${message}`.trim(), link: action === "warn" && warnedPost ? postPage(warnedPost) : "/legal/community-rules" });
     }
     await logAdmin({ remove: "Post removed", warn: "Owner warned", dismiss: "Post report dismissed" }[action], shortText);
   });
@@ -135,6 +140,8 @@ export async function setUserRoleAction(input: unknown): Promise<Result> {
     if (!user) return "This person could not be found.";
     if (user.role === role) return "This person already has that role.";
     await prisma.user.update({ where: { id: userId }, data: { role, isTeacher: role === "teacher" }, select: { id: true } });
+    // A teacher's profile is always public, so people who asked to follow become followers.
+    if (role === "teacher") await acceptRequests(userId);
     await notify({ userId, type: "admin_message", message: `The admin changed your role to ${role}.`, link: `/people/${userId}` });
     await logAdmin("Role changed", `${user.name}: ${user.role} → ${role}`);
   });
@@ -153,7 +160,7 @@ export async function decideNativeAction(input: unknown): Promise<Result> {
       return tx.user.update({ where: { id: userId }, data: approve ? { nativeSpeaker: true } : {}, select: { name: true } });
     });
     if (!done) return "This request was already answered.";
-    await notify({ userId, type: "admin_message", message: approve ? "You now have the Native speaker badge. Thank you for helping learners!" : `Your request for the Native speaker badge was not approved. Reason: ${message}`, link: approve ? `/people/${userId}` : "/me" });
+    await notify({ userId, type: "admin_message", message: approve ? "You now have the Native speaker badge. Thank you for helping learners!" : `Your request for the Native speaker badge was not approved. Reason: ${message}`, link: approve ? `/people/${userId}` : "/me/settings/profile" });
     await logAdmin(approve ? "Native badge given" : "Native badge request declined", done.name);
   });
 }
@@ -167,7 +174,7 @@ export async function removeNativeBadgeAction(input: unknown): Promise<Result> {
     // Remembered like a "no", so the person waits two weeks before asking again.
     const answer = { status: "declined", message, reviewedAt: new Date() };
     await ifReady(() => prisma.nativeSpeakerRequest.upsert({ where: { userId }, create: { userId, ...answer }, update: answer }), null);
-    await notify({ userId, type: "admin_message", message: `The Native speaker badge was taken away. Reason: ${message}`, link: "/me" });
+    await notify({ userId, type: "admin_message", message: `The Native speaker badge was taken away. Reason: ${message}`, link: "/me/settings/profile" });
     await logAdmin("Native badge removed", `${user.name}: ${message}`);
   });
 }
@@ -246,6 +253,8 @@ export async function setSwitchAction(input: unknown): Promise<Result> {
   return asAdmin(z.object({ key: z.enum(Object.keys(SWITCHES) as [SwitchKey, ...SwitchKey[]]), on: z.boolean() }), input, async ({ key, on }) => {
     const value = on ? "on" : "off";
     await prisma.appSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+    // The first page and About remember the picture, so they are told about the change.
+    updateTag(FOUNDER_PHOTO_TAG);
     await logAdmin("Setting changed", `${SWITCHES[key].label.en}: ${value}`);
   });
 }

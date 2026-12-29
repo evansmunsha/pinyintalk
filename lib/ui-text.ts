@@ -267,7 +267,9 @@ export const COMMUNITY_ROLE_LABELS: Record<string, Label> = {
 
 // Shown when something is not possible because of a block. The server sends the same English words.
 export const BLOCKED_NOTICE = L("Nǐmen zhōng yǒu yí gè rén lāhēi le duìfāng, suǒyǐ bù kěyǐ", "One of you has blocked the other, so this is not possible.");
-export const PRIVATE_PROFILE = L("Zhège zīliào shì sīrén de", "This profile is private");
+// Shown to a blocked person instead of Follow. The server sends the same English words.
+export const FOLLOW_BLOCKED_NOTICE = L("Zhège rén lāhēi le nǐ, suǒyǐ nǐ bù néng guānzhù", "This person has blocked you. You cannot follow.");
+export const PRIVATE_PROFILE = L("Zhège rén de zīliào shì sīrén de", "This person is private");
 
 // Counts and names are built here so the pinyin and English stay together.
 export const hello = (name: string): Label => L(`Nǐ hǎo, ${name}!`, `Hello, ${name}!`);
@@ -291,6 +293,9 @@ export const progress = (i: number, n: number, streak: number): Label =>
 // Known error messages (English from the server) get a pinyin headline. Anything else uses "Chū cuò le".
 const ERRORS: [RegExp, string][] = [
   [/has blocked the other/i, BLOCKED_NOTICE.py],
+  [/has blocked you/i, FOLLOW_BLOCKED_NOTICE.py],
+  [/ask this person again/i, "Qǐng guò jǐ tiān zài wèn"],
+  [/emails are not switched on/i, "Yóujiàn hái méi kāifàng, qǐng shāohòu zài shì"],
   [/email addresses or phone numbers/i, "Qǐng bú yào xiě yóuxiāng huò diànhuà hàomǎ"],
   [/30 replies today/i, "Nǐ jīntiān yǐjīng huífù le sānshí cì, míngtiān zài lái"],
   [/5 messages today/i, "Nǐ jīntiān yǐjīng fā le wǔ tiáo xiāoxi, míngtiān zài lái"],

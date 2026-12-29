@@ -10,6 +10,7 @@ import { LIMITS } from "@/lib/config";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
 import { textProblem } from "@/lib/link-permission";
 import { notify } from "@/lib/notify";
+import { postPage } from "@/lib/post-notices";
 import prisma from "@/lib/prisma";
 import { canReplyToPost } from "@/lib/reply-permission";
 import { deleteAudio, saveAudio } from "@/lib/storage";
@@ -99,7 +100,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
     }
 
     if (!isOwner) {
-      await notify({ userId: question.userId, type: "post_reply", message: `${author.name} replied to your post.`, link: question.groupId ? `/community/groups/${question.groupId}` : `/community#post-${questionId}` });
+      // A teacher's answer has its own switch in Settings, so a person can keep only those.
+      const byTeacher = author.role === "teacher";
+      await notify({ userId: question.userId, type: "post_reply", kind: byTeacher ? "teacher_answer" : "reply", message: byTeacher ? `Teacher ${author.name} answered your post.` : `${author.name} replied to your post.`, link: postPage(questionId) });
     }
     revalidatePath("/community");
     if (question.groupId) revalidatePath(`/community/groups/${question.groupId}`);

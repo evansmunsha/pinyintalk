@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, useTransition, type ReactNode } from "react";
-import { Download } from "lucide-react";
-import { changeEmailAction, changePasswordAction, deleteAccountAction, sendEmailCheckAction } from "@/app/actions/account";
+import { FileText } from "lucide-react";
+import { changePasswordAction, deleteAccountAction, sendEmailCheckAction } from "@/app/actions/account";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { DialogButtons } from "@/components/DialogButtons";
@@ -51,35 +52,31 @@ export function SendEmailCheckButton() {
   return (
     <>
       <button type="button" className="button" disabled={pending} onClick={() => run(sendEmailCheckAction, () => setSent(true))}>
-        <Bi label={pending ? { py: "Qǐng shāo děng…", en: "Please wait…" } : { py: "Fāsòng liànjiē", en: "Send me the link" }} reportable={false} />
+        <Bi label={pending ? { py: "Qǐng shāo děng…", en: "Please wait…" } : { py: "Quèrèn wǒ de yóuxiāng", en: "Confirm my email" }} reportable={false} />
       </button>
       {error && <p role="alert" className="form-error">{error}</p>}
     </>
   );
 }
 
-// Shows the current email, whether it is confirmed, and a form to change it.
-export function EmailCard({ email, status }: { email: string; status: "checked" | "unchecked" | "off" }) {
-  const { error, pending, run } = useAction();
-  const [next, setNext] = useState("");
-  const [password, setPassword] = useState("");
-  const [sentTo, setSentTo] = useState("");
-  const id = useId();
+// Shows the email a person signed up with, and if it is confirmed. The email cannot be changed.
+// (The old code for changing it is still in app/actions/account.ts, but no page uses it.)
+export function EmailCard({ email, confirmed, canSend }: { email: string; confirmed: boolean; /** False while emails are not set up on the server. */ canSend: boolean }) {
   return (
     <Card title={T.email}>
-      <p>{email} {status === "checked" && <strong>· Confirmed</strong>}</p>
-      {status === "unchecked" && <SendEmailCheckButton />}
-      {sentTo ? <p role="status">Open the link we sent to {sentTo}. Your old email stays until then.</p> : (
-        <form className="form-stack" onSubmit={(event) => { event.preventDefault(); run(() => changeEmailAction({ email: next, password }), () => { setSentTo(next); setPassword(""); }); }}>
-          <div className="form-field">
-            <label htmlFor={id}><Bi label={{ py: "Xīn yóuxiāng", en: "New email" }} reportable={false} /></label>
-            <input id={id} type="email" required maxLength={254} autoComplete="email" value={next} onChange={(event) => setNext(event.target.value)} />
-          </div>
-          <PasswordField label={{ py: "Xiànzài de mìmǎ", en: "Current password" }} value={password} onChange={setPassword} />
-          <ErrorBox message={error} />
-          <button className="button" disabled={pending}><Bi label={{ py: "Gēnggǎi yóuxiāng", en: "Change email" }} reportable={false} /></button>
-        </form>
-      )}
+      <div>
+        <p className="[overflow-wrap:anywhere]"><strong>{email}</strong></p>
+        <p className="form-help">This is the email you signed up with. It cannot be changed.</p>
+      </div>
+      <Bi label={confirmed ? { py: "Yǐ quèrèn", en: "Confirmed" } : { py: "Hái méi quèrèn", en: "Not confirmed yet" }} reportable={false} />
+      {!confirmed && (canSend
+        ? (
+          <>
+            <p className="form-help">We will send you a message. Tap the link in it to prove this address is yours.</p>
+            <SendEmailCheckButton />
+          </>
+        )
+        : <Bi label={{ py: "Yóujiàn hái méi kāifàng, qǐng shāohòu zài shì", en: "Emails are not switched on yet. Please try later." }} reportable={false} />)}
     </Card>
   );
 }
@@ -109,8 +106,9 @@ export function DataCard() {
   return (
     <>
       <Card title={{ py: "Wǒ de shùjù", en: "My data" }}>
-        <p>Get a file with your profile, phrases, chats, posts and messages.</p>
-        <a href="/api/account/export" download="pinyin-talk-my-data.json" className="button"><Download size={16} aria-hidden="true" /><Bi label={{ py: "Xiàzài wǒ de shùjù", en: "Download my data" }} reportable={false} /></a>
+        <p>You get one page with your profile, phrases, posts, messages and chats. You can read it, print it or save it as a PDF.</p>
+        <Link href="/me/settings/account/my-data" prefetch={false} className="button"><FileText size={16} aria-hidden="true" /><Bi label={{ py: "Kàn wǒ de shùjù", en: "See and save my data" }} reportable={false} /></Link>
+        <a href="/api/account/export" download="pinyin-talk-my-data.json" className="form-link form-help">For developers: the raw file</a>
       </Card>
       <Card title={{ py: "Shānchú zhànghào", en: "Delete account" }}>
         <p>This removes your account and everything in it for good.</p>

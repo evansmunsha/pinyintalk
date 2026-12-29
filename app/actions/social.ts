@@ -3,41 +3,81 @@
 // Server actions for following, private chat invitations, messages, blocking and reporting people.
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { textProblem } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { Prisma } from "@/generated/prisma/client";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
-import { BLOCK_ERROR, hasBlockBetweenUsers, INVITES_PER_DAY, inviteWaitUntil } from "@/lib/community-access";
+import { BLOCK_ERROR, getBlockers, hasBlockBetweenUsers, INVITES_PER_DAY, inviteWaitUntil } from "@/lib/community-access";
 import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
+import { acceptRequests, askToFollow, cancelRequest, declineRequest, type FollowState, removeFollowsBetween } from "@/lib/follow";
+import { isMissingTable, NOT_READY } from "@/lib/new-tables";
+import { isPrivateProfile } from "@/lib/privacy";
+import { FOLLOW_BLOCKED_NOTICE } from "@/lib/ui-text";
 
 const idSchema = z.string().min(1).max(60);
 type Result = { ok: true } | { ok: false; error: string };
 
-// Follows a person, or stops following them.
-export async function toggleFollowAction(targetId: string): Promise<Result & { following?: boolean }> {
+// Follows a person (follow = true), or stops following and takes a waiting request back (follow = false).
+// A public profile is followed at once. A private profile gets a request, and its owner must accept it.
+export async function setFollowAction(targetId: string, follow: boolean): Promise<{ ok: true; state: FollowState } | { ok: false; error: string }> {
   const userId = await requireUserId();
-  const parsed = idSchema.safeParse(targetId);
-  if (!parsed.success || parsed.data === userId) return { ok: false, error: "Invalid input" };
+  const parsed = z.object({ targetId: idSchema, follow: z.boolean() }).safeParse({ targetId, follow });
+  if (!parsed.success || parsed.data.targetId === userId) return { ok: false, error: "Invalid input" };
+  const target = await prisma.user.findUnique({ where: { id: parsed.data.targetId }, select: { id: true } });
+  if (!target) return { ok: false, error: "This person could not be found." };
 
-  const target = await prisma.user.findUnique({ where: { id: parsed.data }, select: { id: true } });
-  if (!target) return { ok: false, error: "Invalid input" };
-
-  const existing = await prisma.follow.findUnique({
-    where: { followerId_followingId: { followerId: userId, followingId: target.id } },
-    select: { id: true },
-  });
-  if (existing) await prisma.follow.delete({ where: { id: existing.id } });
-  else {
-    if (await hasBlockBetweenUsers(userId, target.id)) {
-      return { ok: false, error: BLOCK_ERROR };
+  let state: FollowState = "none";
+  try {
+    if (!parsed.data.follow) {
+      await cancelRequest(userId, target.id);
+      await prisma.follow.deleteMany({ where: { followerId: userId, followingId: target.id } });
+    } else {
+      // Permission check: a block in either direction stops following. The blocked person gets clear words.
+      if ((await getBlockers(userId)).has(target.id)) return { ok: false, error: FOLLOW_BLOCKED_NOTICE.en };
+      if (await hasBlockBetweenUsers(userId, target.id)) return { ok: false, error: BLOCK_ERROR };
+      const pair = { followerId: userId, followingId: target.id };
+      const already = await prisma.follow.findUnique({ where: { followerId_followingId: pair }, select: { id: true } });
+      if (already) state = "following";
+      else if (await isPrivateProfile(target.id)) {
+        // At most 30 requests a day, so nobody can flood other people.
+        const dayKey = `follow-request:${userId}`;
+        if (!(await rateLimitAllows(dayKey, 30))) return { ok: false, error: "You can send 30 follow requests a day. Please try again tomorrow." };
+        const problem = await askToFollow(userId, target.id);
+        if (problem) return { ok: false, error: problem };
+        await rateLimitHit(dayKey, 24 * 60 * 60 * 1000);
+        state = "waiting";
+      } else {
+        await prisma.follow.upsert({ where: { followerId_followingId: pair }, create: pair, update: {}, select: { id: true } });
+        state = "following";
+      }
     }
-    await prisma.follow.create({ data: { followerId: userId, followingId: target.id } });
+  } catch (error) {
+    // Before the database push a private profile cannot be asked. It stays closed.
+    if (isMissingTable(error)) return { ok: false, error: NOT_READY };
+    console.error("[social] could not change follow:", error);
+    return { ok: false, error: "This could not be saved. Please try again." };
   }
+  revalidatePath("/", "layout");
+  return { ok: true, state };
+}
 
-  revalidatePath("/community/people");
-  revalidatePath(`/community/messages/${target.id}`);
-  return { ok: true, following: !existing };
+// The owner's answer to a follow request. Only the owner's own requests are searched.
+export async function answerFollowRequestAction(input: unknown): Promise<Result> {
+  const userId = await requireUserId();
+  const parsed = z.object({ requesterId: idSchema, accept: z.boolean() }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "This request could not be found." };
+  const { requesterId, accept } = parsed.data;
+  try {
+    const done = accept ? (await acceptRequests(userId, requesterId)) > 0 : await declineRequest(userId, requesterId);
+    if (!done) return { ok: false, error: "This request is no longer waiting." };
+  } catch (error) {
+    if (isMissingTable(error)) return { ok: false, error: NOT_READY };
+    console.error("[social] could not answer follow request:", error);
+    return { ok: false, error: "This could not be saved. Please try again." };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
 
 // Sends a private chat invitation. The rules: follow first, no block, invitations on,
@@ -55,8 +95,9 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
   // New accounts confirm their email before writing to others. See lib/email-check.ts.
   if (await emailCheckBlocks(userId)) return { ok: false, error: EMAIL_CHECK_ERROR };
 
-  // Only teachers and the admin may share links.
-  if (await linksBlocked(userId, [parsed.data.message])) return { ok: false, error: LINK_ERROR };
+  // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
+  const written = await textProblem(userId, [parsed.data.message]);
+  if (written) return { ok: false, error: written };
 
   const recipient = await prisma.user.findUnique({
     where: { id: parsed.data.recipientId },
@@ -66,12 +107,14 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
   if (await hasBlockBetweenUsers(userId, recipient.id)) {
     return { ok: false, error: BLOCK_ERROR };
   }
+  // Permission check: when the switch is off, nobody can invite this person, not even followers.
+  if (!recipient.chatInvitesEnabled) return { ok: false, error: "This learner is not accepting invitations right now." };
+  // Permission check: only followers can invite. With a private profile, that means the owner accepted them.
   const follows = await prisma.follow.findUnique({
     where: { followerId_followingId: { followerId: userId, followingId: recipient.id } },
     select: { id: true },
   });
   if (!follows) return { ok: false, error: "Follow this learner before sending a private-chat invitation." };
-  if (!recipient.chatInvitesEnabled) return { ok: false, error: "This learner is not accepting invitations right now." };
 
   // At most five new invitations a day. The count is kept apart from the invitations,
   // so cancelling one does not give an extra try.
@@ -179,11 +222,11 @@ export async function respondToPrivateChatInviteAction(input: unknown): Promise<
 export async function togglePrivateChatSettingsAction(enabled: boolean): Promise<Result> {
   const userId = await requireUserId();
   await prisma.user.update({ where: { id: userId }, data: { chatInvitesEnabled: enabled }, select: { id: true } });
-  revalidatePath("/me");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
-// Blocks a person. Invitations waiting between the two are removed.
+// Blocks a person. Follows in both directions, follow requests and waiting invitations between the two are removed.
 export async function blockUserAction(targetId: string): Promise<Result> {
   const userId = await requireUserId();
   const parsed = idSchema.safeParse(targetId);
@@ -200,6 +243,7 @@ export async function blockUserAction(targetId: string): Promise<Result> {
       OR: [{ senderId: userId, recipientId: parsed.data }, { senderId: parsed.data, recipientId: userId }],
     },
   });
+  await removeFollowsBetween(userId, parsed.data);
   // Buttons on posts, profiles and lists change at once.
   revalidatePath("/", "layout");
   return { ok: true };
@@ -273,8 +317,9 @@ export async function sendMessageAction(input: unknown): Promise<Result> {
   });
   if (!acceptedInvite) return { ok: false, error: "A private-chat invitation must be accepted before you can send messages." };
 
-  // Only teachers and the admin may share links.
-  if (await linksBlocked(userId, [parsed.data.text])) return { ok: false, error: LINK_ERROR };
+  // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
+  const problem = await textProblem(userId, [parsed.data.text]);
+  if (problem) return { ok: false, error: problem };
 
   await prisma.directMessage.create({ data: { senderId: userId, recipientId: parsed.data.recipientId, text: parsed.data.text } });
   revalidatePath(`/community/messages/${parsed.data.recipientId}`);

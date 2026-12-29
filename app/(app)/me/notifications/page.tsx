@@ -1,47 +1,38 @@
 import Link from "next/link";
+import { Settings } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
-import { timeAgoLabel } from "@/lib/dates";
-import { ifReady } from "@/lib/new-tables";
-import prisma from "@/lib/prisma";
+import { NoticeList } from "@/components/NoticeList";
+import { listNotices, unreadCount } from "@/lib/notify";
 import { requireUserId } from "@/lib/session";
-import "../me.css";
 
-const TITLES: Record<string, { py: string; en: string }> = {
-  teacher_application_approved: { py: "Lǎoshī shēnqǐng", en: "Teacher application" },
-  teacher_application_rejected: { py: "Lǎoshī shēnqǐng", en: "Teacher application" },
-  teacher_application_more_information: { py: "Lǎoshī shēnqǐng", en: "Teacher application" },
-  post_reply: { py: "Xīn huífù", en: "New reply" },
-  mistake_report: { py: "Tiězi xiūzhèng", en: "Post correction" },
-  admin_message: { py: "Guǎnlǐyuán xiāoxi", en: "Message from the admin" },
-};
+const STEP = 50;
+const MOST = 300;
 
-// The notification list. Opened from the bell on the Me page.
-export default async function NotificationsPage() {
+// All notifications. Opened with "See all" in the bell. A line stays new until the person taps it or marks all as read.
+export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ show?: string | string[] }> }) {
   const userId = await requireUserId();
-  const notifications = await ifReady(
-    () => prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, type: true, message: true, link: true, readAt: true, createdAt: true } }),
-    [],
-  );
+  const wanted = Number((await searchParams).show);
+  const show = Number.isInteger(wanted) ? Math.min(MOST, Math.max(STEP, wanted)) : STEP;
+  // One more than we show tells us if there are older ones.
+  const [found, unread] = await Promise.all([listNotices(userId, show + 1), unreadCount(userId)]);
+  const items = found.slice(0, show);
 
   return (
-    <section className="pt-me stack-page">
+    <section className="stack-page">
       <BackLink href="/me" />
       <h1><Bi label={{ py: "Tōngzhī", en: "Notifications" }} /></h1>
-      {notifications.length === 0 ? (
-        <div className="card"><Bi label={{ py: "Hái méiyǒu tōngzhī", en: "Nothing yet. Replies to your posts will appear here." }} /></div>
-      ) : notifications.map((item) => (
-        <article key={item.id} className={`card notice-card${item.readAt ? "" : " notice-card--new"}`}>
-          <div className="notice-head">
-            <Bi label={TITLES[item.type] ?? TITLES.admin_message} reportable={false} />
-            <Bi label={timeAgoLabel(item.createdAt)} reportable={false} />
-          </div>
-          <p className="app-quote">{item.message}</p>
-          {item.link?.startsWith("/") && <Link href={item.link} className="button"><Bi label={{ py: "Dǎkāi", en: "Open" }} reportable={false} /></Link>}
-        </article>
-      ))}
-      {notifications.some((item) => !item.readAt) && <MarkNotificationsRead />}
+      <div className="flex flex-wrap gap-2">
+        {unread > 0 && <MarkNotificationsRead />}
+        <Link href="/me/settings/notifications" className="button"><Settings size={16} aria-hidden="true" /><Bi label={{ py: "Tōngzhī shèzhì", en: "Choose what you hear about" }} reportable={false} /></Link>
+      </div>
+      {items.length === 0
+        ? <div className="card"><Bi label={{ py: "Hái méiyǒu tōngzhī", en: "Nothing yet. Replies to your posts will appear here." }} /></div>
+        : <NoticeList items={items} />}
+      {found.length > show && show < MOST && (
+        <Link href={`/me/notifications?show=${show + STEP}`} scroll={false} className="button"><Bi label={{ py: "Kàn gèng duō", en: "Show more" }} reportable={false} /></Link>
+      )}
     </section>
   );
 }

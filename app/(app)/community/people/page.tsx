@@ -8,11 +8,12 @@ import { UserProfileLink } from "@/components/UserProfileLink";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
-import { PRIVATE_PROFILE, T, followerCounts } from "@/lib/ui-text";
-import { getAcceptedChatIds, getBlockedIds } from "@/lib/community-access";
+import { FOLLOW_BLOCKED_NOTICE, PRIVATE_PROFILE, T, followerCounts } from "@/lib/ui-text";
+import { getAcceptedChatIds, getBlockedIds, getBlockers } from "@/lib/community-access";
+import { followStates } from "@/lib/follow";
 
 // The list of other learners. Private chat starts on a person's own profile, not here.
-// Private people show only the name, the picture and one line. Blocked people stay in the list.
+// Private people show only the name, the badge, the picture and one line. Blocked people stay in the list.
 export default async function PeoplePage() {
   const me = await requireUserId();
   // Only names are shown. Emails are never exposed.
@@ -27,11 +28,10 @@ export default async function PeoplePage() {
       role: true,
       nativeSpeaker: true,
       _count: { select: { followers: true, following: true } },
-      followers: { where: { followerId: me }, select: { id: true } },
     },
   });
   const ids = found.map((person) => person.id);
-  const [chatIds, blocked, privacy] = await Promise.all([getAcceptedChatIds(me, ids), getBlockedIds(me), privacyFor(me, ids)]);
+  const [chatIds, blocked, blockers, privacy, follows] = await Promise.all([getAcceptedChatIds(me, ids), getBlockedIds(me), getBlockers(me), privacyFor(me, ids), followStates(me, ids)]);
   const blockedIds = new Set(blocked);
   const people = found.map((person) => hidePicture(privacy, person));
 
@@ -44,19 +44,15 @@ export default async function PeoplePage() {
         <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-sm">
           <div className="min-w-0 space-y-2">
             <UserProfileLink userId={p.id} name={p.name} imageUrl={p.profileImageUrl} nameClassName="text-xl" />
-            {privacy.limited.has(p.id) ? (
-              <Bi label={PRIVATE_PROFILE} reportable={false} />
-            ) : (
-              <>
-                <CommunityRoleBadge role={p.role} nativeSpeaker={p.nativeSpeaker} />
-                <p className="text-sm text-stone-500"><Bi label={followerCounts(p._count.followers, p._count.following)} align="start" /></p>
-              </>
-            )}
+            <CommunityRoleBadge role={p.role} nativeSpeaker={p.nativeSpeaker} />
+            {privacy.limited.has(p.id)
+              ? <Bi label={PRIVATE_PROFILE} reportable={false} />
+              : <p className="text-sm text-stone-500"><Bi label={followerCounts(p._count.followers, p._count.following)} align="start" /></p>}
           </div>
           <div className="flex shrink-0 flex-col gap-2">
-            {blockedIds.has(p.id) ? <BlockedButton label={T.follow} /> : (
+            {blockedIds.has(p.id) ? <BlockedButton label={T.follow} notice={blockers.has(p.id) ? FOLLOW_BLOCKED_NOTICE : undefined} /> : (
               <>
-                <FollowButton userId={p.id} initial={p.followers.length > 0} />
+                <FollowButton userId={p.id} initial={follows.get(p.id) ?? "none"} />
                 {chatIds.has(p.id) && <Link href={`/community/messages/${p.id}`} className="button"><Bi label={T.message} reportable={false} /></Link>}
               </>
             )}

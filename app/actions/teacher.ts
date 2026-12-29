@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
+import { acceptRequests } from "@/lib/follow";
 import { textProblem } from "@/lib/link-permission";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
@@ -15,7 +16,7 @@ import { REAPPLY_DAYS, teacherFormSchema } from "@/lib/teacher-options";
 import { deleteAllVideos, isOwnVideo, videoToken } from "@/lib/video";
 
 type Result = { ok: true } | { ok: false; error: string };
-const FORM_PAGE = "/community/teacher-application";
+const FORM_PAGE = "/me/settings/teaching";
 
 // Sends an application, or saves changes for someone who already teaches.
 export async function saveTeacherProfileAction(input: unknown): Promise<Result> {
@@ -89,9 +90,7 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
     console.error("[teacher] could not save teaching profile:", error);
     return { ok: false, error: "Your answers could not be saved. Please try again." };
   }
-  revalidatePath(FORM_PAGE);
-  revalidatePath("/admin", "layout");
-  revalidatePath(`/people-rebuilt/${userId}`);
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -118,6 +117,9 @@ export async function decideTeacherAction(input: unknown): Promise<Result> {
       return row;
     });
     if (!application) return { ok: false, error: "This application was already reviewed." };
+
+    // A teacher's profile is always public, so people who asked to follow become followers.
+    if (decision === "approved") await acceptRequests(application.userId).catch((error) => console.error("[teacher] follow requests were not accepted:", error));
 
     const notice = {
       approved: { type: "teacher_application_approved", message: `You are now a teacher on Pinyin Talk. ${message}`.trim(), link: `/people/${application.userId}` },

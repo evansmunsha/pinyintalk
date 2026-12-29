@@ -17,7 +17,7 @@ const TABS = [
 ];
 
 // The menu: a fixed bar at the bottom on phones, a side bar on computers.
-export default function Navigation({ pendingInvitationCount, unreadNotifications }: { pendingInvitationCount: number; unreadNotifications: number }) {
+export default function Navigation({ pendingInvitationCount }: { pendingInvitationCount: number }) {
   const pathname = usePathname();
   return (
     <nav
@@ -45,11 +45,6 @@ export default function Navigation({ pendingInvitationCount, unreadNotifications
             <span className="pt-nav-label">
               <Bi label={t.label} className="md:items-start md:text-left" />
             </span>
-            {t.href === "/me" && unreadNotifications > 0 && (
-              <span className="pt-invitation-badge absolute right-2 top-1 px-2 py-0.5 text-xs md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${unreadNotifications} new notifications`}>
-                {unreadNotifications > 9 ? "9+" : unreadNotifications}
-              </span>
-            )}
             {t.href === "/community" && pendingInvitationCount > 0 && (
               <span className="pt-invitation-badge absolute right-2 top-1 px-2 py-0.5 text-xs md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${pendingInvitationCount} pending invitations`}>
                 {pendingInvitationCount}

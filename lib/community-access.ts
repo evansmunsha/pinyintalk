@@ -39,6 +39,12 @@ export async function getBlockedIds(userId: string): Promise<string[]> {
   return blocks.map((block) => (block.blockerId === userId ? block.blockedId : block.blockerId));
 }
 
+// Which of these people blocked this person. Used for the words "This person has blocked you".
+export async function getBlockers(userId: string): Promise<Set<string>> {
+  const blocks = await prisma.userBlock.findMany({ where: { blockedId: userId }, select: { blockerId: true } });
+  return new Set(blocks.map((block) => block.blockerId));
+}
+
 // When a declined invitation may be sent again, or null if there is nothing to wait for.
 export function inviteWaitUntil(declinedAt: Date | undefined): Date | null {
   if (!declinedAt) return null;
@@ -55,8 +61,9 @@ export async function getChatState(viewerId: string, target: { id: string; chatI
   if (invitations.some((item) => item.status === "accepted")) return { kind: "accepted" };
   const pending = invitations.find((item) => item.status === "pending");
   if (pending) return { kind: pending.senderId === viewerId ? "sent" : "received" };
-  if (!follows) return { kind: "follow" };
+  // Invitations switched off counts for everybody, also for followers, so it is said first.
   if (!target.chatInvitesEnabled) return { kind: "off" };
+  if (!follows) return { kind: "follow" };
   const until = inviteWaitUntil(invitations.find((item) => item.status === "declined" && item.senderId === viewerId)?.updatedAt);
   if (until) return { kind: "wait", until: until.toLocaleDateString("en", { day: "numeric", month: "long" }) };
   return { kind: "invite" };

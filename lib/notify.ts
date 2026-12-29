@@ -1,16 +1,67 @@
 import "server-only";
-import { ifReady } from "@/lib/new-tables";
+import { ifReady, isMissingTable } from "@/lib/new-tables";
+import { timeAgoLabel } from "@/lib/dates";
+import { noticeLabel, noticeLink, type NoticeItem, type NoticeKind } from "@/lib/notification-kinds";
 import prisma from "@/lib/prisma";
 import type { NotificationType } from "@/generated/prisma/client";
 
-// Puts one message in a person's notification list (the bell on the Me page).
+type Notice = {
+  userId: string;
+  type: NotificationType;
+  message: string;
+  link: string;
+  /** The switch in Settings that can stop it. Without a kind it always arrives, for example a message from the admin. */
+  kind?: NoticeKind;
+  /** Notifications with the same key are kept in one line, for example all likes on one post. */
+  key?: string;
+  /** How many things are in that one line. */
+  count?: number;
+  teacherApplicationId?: string;
+};
+
+// Which of these people switched off one of these kinds. Nobody, before the database push.
+export async function mutedPeople(userIds: string[], kinds: string[]): Promise<Set<string>> {
+  const rows = await ifReady(() => prisma.notificationMute.findMany({ where: { userId: { in: userIds }, kind: { in: kinds } }, select: { userId: true } }), []);
+  return new Set(rows.map((row) => row.userId));
+}
+
+// Puts one message in a person's notification list (the bell at the top of every page).
 // A failed notification never stops the thing that caused it, so errors are only logged.
-export async function notify(input: { userId: string; type: NotificationType; message: string; link: string; teacherApplicationId?: string }): Promise<void> {
+export async function notify({ userId, type, message, link, kind, key, count, teacherApplicationId }: Notice): Promise<void> {
   try {
-    await prisma.notification.create({ data: input, select: { id: true } });
+    if (kind && (await mutedPeople([userId], [kind])).has(userId)) return;
+    if (!key) {
+      await prisma.notification.create({ data: { userId, type, message, link, teacherApplicationId }, select: { id: true } });
+      return;
+    }
+    // One line for each key: the old line gets the new words, moves to the top and is unread again.
+    const old = await prisma.notification.findFirst({ where: { userId, groupKey: key }, select: { id: true } });
+    const fresh = { message, link, groupCount: count ?? null, readAt: null, createdAt: new Date() };
+    if (old) await prisma.notification.update({ where: { id: old.id }, data: fresh, select: { id: true } });
+    else await prisma.notification.create({ data: { userId, type, groupKey: key, ...fresh }, select: { id: true } });
   } catch (error) {
+    // Before the database push the new kinds of notifications do not exist. Then nothing is sent.
+    if (isMissingTable(error)) return;
     console.error("[notify] could not save notification:", error instanceof Error ? error.name : "unknown");
   }
+}
+
+// Takes a line away again, for example when somebody cancels a follow request.
+export async function removeNotice(userId: string, key: string): Promise<void> {
+  try {
+    await ifReady(() => prisma.notification.deleteMany({ where: { userId, groupKey: key } }), null);
+  } catch (error) {
+    console.error("[notify] could not remove notification:", error instanceof Error ? error.name : "unknown");
+  }
+}
+
+// The newest notifications of one person, ready to show in the bell or on the Notifications page.
+export async function listNotices(userId: string, take: number): Promise<NoticeItem[]> {
+  const rows = await ifReady(
+    () => prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take, select: { id: true, type: true, message: true, link: true, readAt: true, createdAt: true } }),
+    [],
+  );
+  return rows.map((row) => ({ id: row.id, label: noticeLabel(row.type, row.message), time: timeAgoLabel(row.createdAt).en, href: noticeLink(row.link), unread: !row.readAt }));
 }
 
 // How many notifications are still unread.

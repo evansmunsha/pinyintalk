@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { saveTeacherProfileAction } from "@/app/actions/teacher";
 import { Bi, ErrorBox } from "@/components/Bi";
@@ -10,7 +11,11 @@ import { ProfilePictureInput } from "@/components/ProfilePictureInput";
 import { TeacherVideoInput } from "@/components/TeacherVideoInput";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { orNetworkError } from "@/lib/safe-action";
+import { showToast } from "@/lib/toast";
 import { BIO_MAX, BIO_MIN, COUNTRIES, LANGUAGE_LEVELS, TEACHER_LEVELS, TEACHER_TOPICS, type TeacherFormValues } from "@/lib/teacher-options";
+
+// The same hint under both country lists. People choose from a list, so nobody can type a street.
+const PLACE_HINT = "Country or city only. Never your home address.";
 
 // The teacher application. Approved teachers use the same form to change their answers.
 export function TeacherProfileForm({ userId, imageUrl, initial, teaching, videoReady }: {
@@ -22,11 +27,11 @@ export function TeacherProfileForm({ userId, imageUrl, initial, teaching, videoR
   /** False while the video store is not connected, and for people who already teach. The video part is then hidden. */
   videoReady: boolean;
 }) {
+  const router = useRouter();
   const [form, setForm] = useState(initial);
   const [years, setYears] = useState(initial.yearsTeaching ? String(initial.yearsTeaching) : "");
   const [videoBusy, setVideoBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
   const countryId = useId();
   const livingId = useId();
@@ -42,50 +47,45 @@ export function TeacherProfileForm({ userId, imageUrl, initial, teaching, videoR
     start(async () => {
       const result = await orNetworkError(saveTeacherProfileAction({ ...form, yearsTeaching: Number(years || 0) }));
       if (!result.ok) return setError(result.error);
-      setDone(true);
+      // The person stays on this page. The status card at the top says what happens next.
+      showToast({ type: "success", ...(teaching
+        ? { py: "Bǎocún le", en: "Saved. Learners can see your changes now. A new country waits for the admin." }
+        : { py: "Xièxie nǐ de shēnqǐng!", en: "Sent. The admin will read it. The answer comes to your notifications." }) });
+      router.refresh();
       window.scrollTo({ top: 0 });
     });
-  }
-
-  if (done) {
-    return (
-      <div className="card form-stack" role="status">
-        <Bi label={teaching ? { py: "Bǎocún le", en: "Saved" } : { py: "Xièxie nǐ de shēnqǐng!", en: "Thank you for applying!" }} reportable={false} />
-        <p>{teaching
-          ? "Learners can see your changes now. A new country is shown after the admin checks it."
-          : "The admin will read your answers. You will find the answer under Notifications on your Me page."}</p>
-        <Link href={teaching ? `/people/${userId}` : "/community"} className="button primary"><Bi label={{ py: "Jìxù", en: "Continue" }} reportable={false} /></Link>
-      </div>
-    );
   }
 
   return (
     <form onSubmit={submit} className="card form-stack">
       <div className="form-field">
-        <Bi label={{ py: "Nǐ de zhàopiàn", en: "A clear photo of your face" }} reportable={false} />
+        <Bi label={{ py: "Nǐ de zhàopiàn", en: "Your photo" }} reportable={false} />
         <ProfilePictureInput name={form.displayName || "?"} imageUrl={imageUrl} />
+        <p className="form-help">Example: a clear photo of your face, only you in it.</p>
       </div>
-      <ToneField label={{ py: "Xiǎnshì de míngzi", en: "Name learners will see" }} value={form.displayName} onChange={(value) => set("displayName", value)} min={2} max={60} required />
+      <ToneField label={{ py: "Nǐ de míngzi", en: "Your name, as learners will see it" }} value={form.displayName} onChange={(value) => set("displayName", value)} min={2} max={60} required help="Example: Wáng Měilì" />
       <div className="form-field">
-        <label htmlFor={countryId}><Bi label={{ py: "Nǐ láizì nǎge guójiā?", en: "Your country" }} reportable={false} /></label>
+        <label htmlFor={countryId}><Bi label={{ py: "Nǐ de guójiā", en: "The country you come from" }} reportable={false} /></label>
         <select id={countryId} required value={form.country} onChange={(event) => set("country", event.target.value)}>
           <option value="">Choose…</option>
           {COUNTRIES.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
         </select>
+        <p className="form-help">Example: China. {PLACE_HINT}</p>
       </div>
       <div className="form-field">
-        <label htmlFor={livingId}><Bi label={{ py: "Nǐ zhù zài nǎge guójiā?", en: "Where you live now (optional)" }} reportable={false} /></label>
+        <label htmlFor={livingId}><Bi label={{ py: "Nǐ xiànzài zhù de guójiā", en: "The country you live in now (optional)" }} reportable={false} /></label>
         <select id={livingId} value={form.livingIn} onChange={(event) => set("livingIn", event.target.value)}>
-          <option value="">Same, or do not show</option>
+          <option value="">Do not show</option>
           {COUNTRIES.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
         </select>
+        <p className="form-help">Example: Zambia. {PLACE_HINT}</p>
       </div>
 
       <fieldset className="form-field">
-        <legend><Bi label={{ py: "Nǐ huì shuō shénme yǔyán?", en: "Languages you speak" }} reportable={false} /></legend>
+        <legend><Bi label={{ py: "Nǐ shuō de yǔyán", en: "Languages you speak" }} reportable={false} /></legend>
         {form.languages.map((language, index) => (
           <div key={index} className="form-language">
-            <ToneTextInput value={language.name} onChange={(name) => setLanguage(index, { name })} inputProps={{ "aria-label": `Language ${index + 1}`, required: true, maxLength: 40, placeholder: "English" }} />
+            <ToneTextInput value={language.name} onChange={(name) => setLanguage(index, { name })} inputProps={{ "aria-label": `Language ${index + 1}`, required: true, maxLength: 40 }} />
             <div className="form-actions">
               <select aria-label={`Level of language ${index + 1}`} value={language.level} onChange={(event) => setLanguage(index, { level: event.target.value })}>
                 {Object.entries(LANGUAGE_LEVELS).map(([key, label]) => <option key={key} value={key}>{label.py} — {label.en}</option>)}
@@ -98,6 +98,7 @@ export function TeacherProfileForm({ userId, imageUrl, initial, teaching, videoR
             </div>
           </div>
         ))}
+        <p className="form-help">Example: Mandarin, Native. Then add English, Good.</p>
         {form.languages.length < 8 && (
           <button type="button" className="button" onClick={() => set("languages", [...form.languages, { name: "", level: "good" }])}>
             <Plus size={16} aria-hidden="true" /><Bi label={{ py: "Jiā yì zhǒng yǔyán", en: "Add a language" }} reportable={false} />
@@ -105,20 +106,21 @@ export function TeacherProfileForm({ userId, imageUrl, initial, teaching, videoR
         )}
       </fieldset>
       <CheckField checked={form.nativeMandarin} onChange={(value) => set("nativeMandarin", value)}>
-        <Bi label={{ py: "Wǒ de mǔyǔ shì Pǔtōnghuà", en: "Mandarin is my native language" }} reportable={false} />
+        <Bi label={{ py: "Wǒ de mǔyǔ shì Pǔtōnghuà", en: "Mandarin is my first language" }} reportable={false} />
       </CheckField>
-      <ToneField label={{ py: "Jièshào nǐ zìjǐ", en: "About you and how you teach" }} value={form.bio} onChange={(value) => set("bio", value)} min={BIO_MIN} max={BIO_MAX} rows={6} counter required />
+      <ToneField label={{ py: "Guānyú nǐ", en: "About you and your lessons" }} value={form.bio} onChange={(value) => set("bio", value)} min={BIO_MIN} max={BIO_MAX} rows={6} counter required help="Example: I come from Kūnmíng and I have taught Mandarin for three years. My lessons are slow and friendly. We speak a lot, and I help you with the tones." />
       <div className="form-field">
-        <label htmlFor={yearsId}><Bi label={{ py: "Nǐ jiāo le jǐ nián?", en: "Years of teaching" }} reportable={false} /></label>
+        <label htmlFor={yearsId}><Bi label={{ py: "Jiāoxué niánshù", en: "Years of teaching" }} reportable={false} /></label>
         <input id={yearsId} type="number" inputMode="numeric" min={0} max={70} required value={years} onChange={(event) => setYears(event.target.value)} />
+        <p className="form-help">Example: 3. Write 0 if you are new.</p>
       </div>
-      <ChoiceField label={{ py: "Nǐ jiāo shénme?", en: "What you teach" }} options={TEACHER_TOPICS} value={form.topics} onChange={(value) => set("topics", value)} />
-      <ChoiceField label={{ py: "Nǐ jiāo shénme shuǐpíng?", en: "Levels you teach" }} options={TEACHER_LEVELS} value={form.levelsTaught} onChange={(value) => set("levelsTaught", value)} />
+      <ChoiceField label={{ py: "Nǐ jiāo de nèiróng", en: "What you teach" }} options={TEACHER_TOPICS} value={form.topics} onChange={(value) => set("topics", value)} help="Example: Speaking and Tones. Choose one or more." />
+      <ChoiceField label={{ py: "Nǐ jiāo de shuǐpíng", en: "Levels you teach" }} options={TEACHER_LEVELS} value={form.levelsTaught} onChange={(value) => set("levelsTaught", value)} help="Example: Beginner. Choose one or more." />
       {videoReady && <TeacherVideoInput userId={userId} value={form.videoPath} onChange={(value) => set("videoPath", value)} onBusy={setVideoBusy} />}
       <div className="form-field">
-        <label htmlFor={linkId}><Bi label={{ py: "Fùfèi kèchéng liànjiē", en: "Link to your paid lessons (optional)" }} reportable={false} /></label>
-        <input id={linkId} type="url" inputMode="url" maxLength={300} placeholder="https://" value={form.lessonUrl} onChange={(event) => set("lessonUrl", event.target.value)} />
-        <p className="form-help">It must start with https://. Payment happens on your own page, not in Pinyin Talk.</p>
+        <label htmlFor={linkId}><Bi label={{ py: "Nǐ de kèchéng liànjiē", en: "Link to your lessons (optional)" }} reportable={false} /></label>
+        <input id={linkId} type="url" inputMode="url" maxLength={300} value={form.lessonUrl} onChange={(event) => set("lessonUrl", event.target.value)} />
+        <p className="form-help">Example: https://www.example.com/my-lessons. It must start with https://. Payment happens on your own page, not in Pinyin Talk.</p>
       </div>
       <CheckField checked={form.agreed} onChange={(value) => set("agreed", value)}>
         <Bi label={{ py: "Wǒ tóngyì guīzé", en: "I agree to the community rules, and my answers are true" }} reportable={false} />

@@ -199,6 +199,7 @@ function PostCard({ post, voice = false, owner, kind, blocked }: { post: PublicP
       )}
       {post.help && <p className="post-help"><HeartHandshake size={18} aria-hidden="true" /><Bi label={post.help} reportable={false} /></p>}
       <div className="profile-rebuild__post-footer">
+        <Link href={`/community/posts/${post.questionId}`} prefetch={false} className="form-link"><Bi label={{ py: "Dǎkāi tiězi", en: "Open post" }} reportable={false} /></Link>
         {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" />}
         {voice && post.feedbackCount !== null && <Bi label={PROFILE.feedback(post.feedbackCount)} align="start" />}
       </div>

@@ -29,10 +29,10 @@ export default function PrivacyPage() {
           <li>Profile data: profile picture, role, native speaker flag, and settings such as English-after-Chinese preferences.</li>
           <li>Learning data: phrases, review records, lesson progress, and saved conversation history.</li>
           <li>Voice data: voice recordings, generated audio clips, and transcripts used for speech recognition or playback.</li>
-          <li>Community data: posts, replies, reports, teacher applications with country, notifications, group data, and moderation actions.</li>
+          <li>Community data: posts, replies, reports, likes, follows and follow requests, teacher applications with country, notifications, group data, and moderation actions. Other signed in people can see who liked a post.</li>
           <li>Teacher application videos: a private video from people who apply to teach. Only the admin can watch it, to check the application. It is never shown to other users, and the admin can delete it after the decision.</li>
           <li>Native speaker proof: one short voice note from people who ask for the Native speaker badge. Only the admin can hear it.</li>
-          <li>Feedback: the messages you send with the Send feedback button. A kind word is shown on our first page and About page with your first name only when you tick the box and the admin chooses it.</li>
+          <li>Feedback: the messages you send with the Send feedback button. A kind word is shown on our first page and About page with the name you choose (or your first name) only when you tick the box and the admin chooses it.</li>
           <li>Private chat data: one-to-one messages, invitations, blocks, and safety notice logs.</li>
         </ul>
       </section>
@@ -54,8 +54,8 @@ export default function PrivacyPage() {
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Nǐ de xuǎnzé", en: "Your choices" }} /></h2>
-        <p>You can make your profile private on the Edit profile page. Then only people who follow you, and the admin, see your full profile. Your posts in the Community stay visible.</p>
-        <p>You can download your data and delete your account at any time in the app: open Me, then Account and security. Deleting your account removes your profile, phrases, chats, recordings, pictures, videos, posts, replies, messages and feedback. Kind words leave the first page too. You can also contact us by email.</p>
+        <p>You can make your profile private: open Me, Settings, People and privacy. Then only followers you accepted, and the admin, see your full profile. Other people see your name, your badge and, if you allow it, your picture. Your posts in the Community stay visible.</p>
+        <p>You can download your data and delete your account at any time in the app: open Me, Settings, then Account and security. Deleting your account removes your profile, phrases, chats, recordings, pictures, videos, posts, replies, messages and feedback. Kind words leave the first page too. You can also contact us by email.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">

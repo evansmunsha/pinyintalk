@@ -7,6 +7,7 @@ import { FollowButton } from "@/components/FollowButton";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { adminUserId } from "@/lib/admin";
+import { followStates } from "@/lib/follow";
 import { mayShareLinks } from "@/lib/link-permission";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
@@ -23,8 +24,8 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
   // The picture may be hidden from people who do not follow.
   const other = hidePicture(await privacyFor(me, [found.id]), found);
 
-  const [follows, acceptedInvite, pendingInvite, blocks] = await Promise.all([
-    prisma.follow.findUnique({ where: { followerId_followingId: { followerId: me, followingId: other.id } }, select: { id: true } }),
+  const [followState, acceptedInvite, pendingInvite, blocks] = await Promise.all([
+    followStates(me, [other.id]).then((states) => states.get(other.id) ?? "none"),
     prisma.directMessageInvitation.findFirst({
       where: {
         OR: [
@@ -60,6 +61,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
     take: 300,
     include: { sender: { select: { name: true, profileImageUrl: true, role: true, nativeSpeaker: true } } },
   }) : [];
+  const follows = followState === "following";
   const adminId = await adminUserId();
 
   return (
@@ -73,7 +75,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {!blocked && <FollowButton userId={other.id} initial={!!follows} />}
+          {!blocked && <FollowButton userId={other.id} initial={followState} />}
           <ProfileBlockButton userId={other.id} initialBlocked={blockedByMe} />
         </div>
       </div>

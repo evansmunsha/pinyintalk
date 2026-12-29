@@ -5,12 +5,15 @@ import { Bi } from "@/components/Bi";
 import { LinkedText } from "@/components/LinkedText";
 import { CommunityPost } from "@/components/CommunityPost";
 import { JoinGroupButton } from "@/components/JoinGroupButton";
+import { NoticeSwitches } from "@/components/NoticeSwitches";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { adminUserId } from "@/lib/admin";
 import { isSwitchOn } from "@/lib/app-settings";
 import { getBlockedIds } from "@/lib/community-access";
 import { loadPosts } from "@/lib/community-posts";
 import { mayShareLinks } from "@/lib/link-permission";
+import { ifReady } from "@/lib/new-tables";
+import { groupMuteKind } from "@/lib/notification-kinds";
 import { PROFILE } from "@/lib/ui-text";
 import prisma from "@/lib/prisma";
 import { hidePicture, privacyFor } from "@/lib/privacy";
@@ -38,6 +41,10 @@ export default async function CommunityGroupPage({ params }: { params: Promise<{
   const isMember = group.members.length > 0;
   const posts = isMember ? await loadPosts(userId, { groupId: group.id }, 50) : [];
 
+  // A member can make this one group quiet. The same switch is under Settings, Notifications.
+  const muteKind = groupMuteKind(group.id);
+  const quiet = isMember && Boolean(await ifReady(() => prisma.notificationMute.findUnique({ where: { userId_kind: { userId, kind: muteKind } }, select: { kind: true } }), null));
+
   // The person who runs the group may have hidden their picture.
   const owner = hidePicture(await privacyFor(userId, [group.owner.id]), group.owner);
 
@@ -52,6 +59,7 @@ export default async function CommunityGroupPage({ params }: { params: Promise<{
           <Bi label={PROFILE.groupTeacher} align="start" />
         </div>
         <JoinGroupButton groupId={group.id} isMember={isMember} />
+        {isMember && <NoticeSwitches rows={[{ kind: muteKind, label: { py: "Xiǎozǔ tōngzhī", en: "Notifications from this group" }, on: !quiet }]} />}
       </section>
       {isMember && <AskQuestion groupId={group.id} />}
       {!isMember && <p className="rounded-lg bg-amber-50 p-3"><Bi label={{ py: "Jiārù xiǎozǔ hòu kěyǐ kànjiàn hé fābiǎo tiězi.", en: "Join the group to see and post in its feed." }} align="start" /></p>}

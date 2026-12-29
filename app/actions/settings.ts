@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
+import { acceptRequests } from "@/lib/follow";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -18,6 +19,8 @@ export async function savePrivacyAction(input: unknown): Promise<{ ok: true } | 
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
     if (!user || user.role === "teacher" || (await isMistakeReportAdmin(userId))) return { ok: false, error: "A teacher profile is always public." };
     await prisma.user.update({ where: { id: userId }, data: parsed.data, select: { id: true } });
+    // A public profile needs no requests, so everybody who waits becomes a follower.
+    if (!parsed.data.privateProfile) await acceptRequests(userId);
   } catch (error) {
     if (isMissingTable(error)) return { ok: false, error: NOT_READY };
     console.error("[settings] could not save privacy:", error);
@@ -33,6 +36,6 @@ export async function setEnglishAfterAction(value: boolean) {
   const parsed = z.boolean().safeParse(value);
   if (!parsed.success) return { ok: false as const, error: "Invalid input" };
   await prisma.user.update({ where: { id: userId }, data: { englishAfterChinese: parsed.data }, select: { id: true } });
-  revalidatePath("/me");
+  revalidatePath("/", "layout");
   return { ok: true as const };
 }

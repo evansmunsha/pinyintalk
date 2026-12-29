@@ -9,3 +9,5 @@ export const FEEDBACK_KINDS = {
 
 export type FeedbackKind = keyof typeof FEEDBACK_KINDS;
 export const FEEDBACK_MAX = 1000;
+// The longest name a person can choose to show under their kind words.
+export const SHOW_NAME_MAX = 30;

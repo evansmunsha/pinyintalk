@@ -3,7 +3,7 @@ import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { REAPPLY_DAYS } from "@/lib/teacher-options";
 
-// The Native speaker badge. A person asks for it on the Me page with one short voice note.
+// The Native speaker badge. A person asks for it under Settings, Profile, with one short voice note.
 // Only the admin can give it (see app/actions/admin.ts). Until then the person keeps the level badge.
 
 // Where the voice note is kept in the private audio store. One file for each person; a new one replaces the old one.
@@ -18,7 +18,7 @@ export type NativeState = {
   until: string | null;
 };
 
-// Works out what to show on the Me page. The server uses the same answer before it accepts a request.
+// Works out what to show under Settings, Profile. The server uses the same answer before it accepts a request.
 export async function nativeState(userId: string, hasBadge: boolean): Promise<NativeState> {
   if (hasBadge) return { step: "badge", message: null, until: null };
   const request = await ifReady(() => prisma.nativeSpeakerRequest.findUnique({ where: { userId }, select: { status: true, message: true, reviewedAt: true } }), null);

@@ -7,7 +7,7 @@ import { getSiteUrl } from "@/lib/site";
 
 // Email checking: proving that an email address really belongs to the person.
 
-export const EMAIL_CHECK_ERROR = "Please confirm your email first. Open the Me page to get the link.";
+export const EMAIL_CHECK_ERROR = "Please confirm your email first. Open Me, Settings, Account and security.";
 const LINK_HOURS = 24;
 
 // Only a hash is stored, so a stolen database does not give working links.

@@ -1,0 +1,47 @@
+import "server-only";
+import { ifReady } from "@/lib/new-tables";
+import prisma from "@/lib/prisma";
+import { ownPrivacy } from "@/lib/privacy";
+
+// Everything one person saved in the app. Used by the readable page and by the raw file for developers.
+// Always call it with the id of the signed in person. The password is never read.
+export async function readMyData(userId: string) {
+  const [account, teacherProfile, savedStories, privacy, nativeSpeakerRequest, feedback, feedbackNames, likes, followRequests, mutes] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        email: true, name: true, pinyinName: true, bio: true, createdAt: true, role: true, nativeSpeaker: true, profileImageUrl: true, spokenLanguages: true, taughtLanguages: true, lessonLinks: true,
+        phrases: { orderBy: { createdAt: "asc" }, select: { pinyin: true, meaning: true, note: true, createdAt: true, correctCount: true, wrongCount: true } },
+        conversations: { orderBy: { createdAt: "asc" }, select: { createdAt: true, turns: { orderBy: { createdAt: "asc" }, select: { createdAt: true, heardPinyin: true, heardEnglish: true, replyPinyin: true, replyEnglish: true } } } },
+        sessions: { select: { mode: true, startedAt: true, completedAt: true, questionsAnswered: true, correctAnswers: true } },
+        communityQuestions: { orderBy: { createdAt: "asc" }, select: { text: true, meaning: true, level: true, createdAt: true } },
+        teacherResponses: { orderBy: { createdAt: "asc" }, select: { text: true, examplePinyin: true, createdAt: true } },
+        voiceFeedback: { select: { rating: true, comment: true, createdAt: true } },
+        sentMessages: { orderBy: { createdAt: "asc" }, select: { text: true, createdAt: true, recipient: { select: { name: true } } } },
+        receivedMessages: { orderBy: { createdAt: "asc" }, select: { text: true, createdAt: true, sender: { select: { name: true } } } },
+        following: { select: { createdAt: true, following: { select: { name: true } } } },
+        groupMemberships: { select: { createdAt: true, group: { select: { name: true } } } },
+        mistakeReports: { select: { exactText: true, note: true, createdAt: true } },
+        teacherApplications: { select: { note: true, status: true, createdAt: true, reviewMessage: true } },
+      },
+    }),
+    ifReady(() => prisma.teacherProfile.findUnique({ where: { userId }, omit: { videoPath: true, pendingVideoPath: true } }), null),
+    ifReady(() => prisma.story.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { lines: true, createdAt: true } }), []),
+    ownPrivacy(userId),
+    ifReady(() => prisma.nativeSpeakerRequest.findUnique({ where: { userId }, select: { status: true, message: true, createdAt: true, reviewedAt: true } }), null),
+    ifReady(() => prisma.feedback.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { kind: true, text: true, mayShow: true, createdAt: true } }), []),
+    // The name shown with a kind word is a newer field, so it is read alone. Then the feedback above never goes missing.
+    ifReady(() => prisma.feedback.findMany({ where: { userId, showName: { not: null } }, select: { showName: true, createdAt: true } }), []),
+    ifReady(() => prisma.postLike.findMany({ where: { userId }, select: { questionId: true, createdAt: true } }), []),
+    ifReady(() => prisma.followRequest.findMany({ where: { requesterId: userId, status: "waiting" }, select: { createdAt: true, owner: { select: { name: true } } } }), []),
+    ifReady(() => prisma.notificationMute.findMany({ where: { userId }, select: { kind: true } }), []),
+  ]);
+  if (!account) return null;
+
+  // "speech" is hidden text used only to make audio, so it is left out.
+  const stories = savedStories.map((story) => ({
+    createdAt: story.createdAt,
+    lines: Array.isArray(story.lines) ? story.lines.map((line) => { const { pinyin, english } = line as { pinyin?: string; english?: string }; return { pinyin, english }; }) : [],
+  }));
+  return { account, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, likes, followRequests, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
+}

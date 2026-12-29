@@ -15,7 +15,7 @@ type Result = { ok: true } | { ok: false; error: string };
 
 // Block, unblock and report a person. Used on profiles and in private chats.
 // The confirm and report forms open in popups.
-export function ProfileBlockButton({ userId, initialBlocked, showReport = true }: { userId: string; initialBlocked: boolean; /** The list on the Me page shows only Unblock. */ showReport?: boolean }) {
+export function ProfileBlockButton({ userId, initialBlocked, showReport = true }: { userId: string; initialBlocked: boolean; /** The list under People and privacy shows only Unblock. */ showReport?: boolean }) {
   const router = useRouter();
   const [popup, setPopup] = useState<"none" | "block" | "report">("none");
   const [note, setNote] = useState("");
@@ -56,8 +56,8 @@ export function ProfileBlockButton({ userId, initialBlocked, showReport = true }
         <ConfirmDialog
           title={blockLabel}
           message={error ? { py: "Chū cuò le", en: error } : initialBlocked
-            ? { py: "Yào jiěchú lāhēi ma?", en: "You two can write, reply, follow and give feedback again." }
-            : { py: "Yào lāhēi zhège rén ma?", en: "You two cannot message, reply, follow, give voice feedback or send corrections to each other. You both still see each other's posts." }}
+            ? { py: "Yào jiěchú lāhēi ma?", en: "You two can write, reply, follow and give feedback again. To follow each other, you need to tap Follow again." }
+            : { py: "Yào lāhēi zhège rén ma?", en: "You two stop following each other. You cannot message, reply, like, follow, give voice feedback or send corrections to each other. You both still see each other's posts." }}
           confirmLabel={blockLabel}
           danger={!initialBlocked}
           onCancel={() => setPopup("none")}

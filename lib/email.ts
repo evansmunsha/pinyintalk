@@ -5,6 +5,13 @@ import { getSiteUrl } from "@/lib/site";
 // Sends the app's emails through Resend.
 // Settings: RESEND_API_KEY, EMAIL_FROM (for example "Pinyin Talk <hello@pinyintalk.com>") and NEXT_PUBLIC_SITE_URL.
 
+const NOT_ON = "Emails are not switched on yet. Please try later.";
+
+// True when all settings for emails are there. Pages ask this first, so nobody taps a button that cannot work.
+export function emailsReady(): boolean {
+  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim() && process.env.NEXT_PUBLIC_SITE_URL?.trim() && !getSiteUrl().includes("://localhost"));
+}
+
 type SendResult = { ok: true } | { ok: false; error: string };
 
 // Sends one email with a heading, a few lines, and one button.
@@ -13,12 +20,12 @@ async function sendLinkEmail(to: string, mail: { subject: string; lines: string[
   const from = process.env.EMAIL_FROM?.trim();
   if (!apiKey || !from) {
     console.error("[email] RESEND_API_KEY or EMAIL_FROM is not set. The email was NOT sent.");
-    return { ok: false, error: "Email settings are missing." };
+    return { ok: false, error: NOT_ON };
   }
   // Without the real address, the link would point to a computer nobody else can open.
   if (!process.env.NEXT_PUBLIC_SITE_URL?.trim() || getSiteUrl().includes("://localhost")) {
     console.error("[email] NEXT_PUBLIC_SITE_URL is not set to the real address. The email was NOT sent.");
-    return { ok: false, error: "The site address setting is missing." };
+    return { ok: false, error: NOT_ON };
   }
 
   try {

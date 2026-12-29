@@ -8,6 +8,7 @@ import { UserProfileLink } from "@/components/UserProfileLink";
 import { requireAdmin } from "@/lib/admin-log";
 import { fullDateLabel } from "@/lib/dates";
 import { FEEDBACK_KINDS, type FeedbackKind } from "@/lib/feedback";
+import { chosenNames, shownName } from "@/lib/kind-words";
 import { ifReady, NOT_READY } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import type { Label } from "@/lib/ui-text";
@@ -48,6 +49,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
     take: PER_PAGE + 1,
     select: { id: true, kind: true, text: true, mayShow: true, status: true, createdAt: true, user: { select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } } },
   }), null);
+  const names = await chosenNames((rows ?? []).map((row) => row.id));
 
   return (
     <section className="teacher-applications" aria-labelledby="feedback-title">
@@ -80,7 +82,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
             <span className="post-topic"><Bi label={STATES[row.status] ?? STATES.new} reportable={false} /></span>
           </div>
           <p className="app-quote whitespace-pre-wrap"><PinyinText text={row.text} /></p>
-          {row.kind === "kind" && <p className="form-help">{row.mayShow ? "This person allows you to show these words with the first name." : "This person did not allow you to show these words."}</p>}
+          {row.kind === "kind" && <p className="form-help">{row.mayShow ? `This person allows you to show these words. The name under them will be: ${shownName(names.get(row.id), row.user.name)}` : "This person did not allow you to show these words."}</p>}
           <FeedbackButtons id={row.id} status={row.status} mayShow={row.kind === "kind" && row.mayShow} />
         </article>
       ))}

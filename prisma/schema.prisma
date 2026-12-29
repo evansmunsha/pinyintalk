@@ -73,6 +73,10 @@ model User {
   stories                     Story[]
   nativeSpeakerRequest        NativeSpeakerRequest?
   feedback                    Feedback[]
+  followRequestsMade          FollowRequest[]          @relation("FollowRequester")
+  followRequestsReceived      FollowRequest[]          @relation("FollowRequestOwner")
+  postLikes                   PostLike[]
+  notificationMutes           NotificationMute[]
 
   @@index([email])
 }
@@ -253,6 +257,11 @@ enum NotificationType {
   post_reply
   mistake_report
   admin_message
+  post_like
+  follow_request
+  follow_accepted
+  followed_post
+  group_post
 }
 
 enum VoiceFeedbackRating {
@@ -288,6 +297,7 @@ model CommunityQuestion {
   group          CommunityGroup?          @relation(fields: [groupId], references: [id], onDelete: SetNull)
   voiceFeedback  CommunityVoiceFeedback[]
   contentReports CommunityContentReport[]
+  likes          PostLike[]
 
   @@index([level, status])
   @@index([createdAt])
@@ -340,6 +350,10 @@ model Notification {
   message              String
   // The page to open when the person taps the notification.
   link                 String?
+  // Only on notifications that are put together, for example all likes on one post ("like:<post id>"). See lib/notify.ts.
+  groupKey             String?
+  // How many things are in it, for example 3 new posts in a group today. Empty means one.
+  groupCount           Int?
   readAt               DateTime?
   createdAt            DateTime         @default(now())
   user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -347,6 +361,30 @@ model Notification {
 
   @@index([userId, readAt, createdAt])
   @@index([teacherApplicationId])
+  @@index([userId, groupKey])
+}
+
+// Notifications a person switched off. A row means OFF, no row means ON.
+// kind is a name from lib/notification-kinds.ts, for example "like", or "group:<group id>" for one quiet group.
+model NotificationMute {
+  userId    String
+  kind      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind])
+}
+
+// "I like this post". One row for each person and post.
+model PostLike {
+  questionId String
+  userId     String
+  createdAt  DateTime          @default(now())
+  question   CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, userId])
+  @@index([userId])
 }
 
 model CommunityGroup {
@@ -479,6 +517,23 @@ model Follow {
 
   @@unique([followerId, followingId])
   @@index([followingId])
+}
+
+// Somebody wants to follow a person with a private profile. See lib/follow.ts.
+// status: "waiting", or "declined". A declined row only remembers the day, so the person can ask again after 7 days.
+// When the owner accepts, the row is removed and a Follow row is made.
+model FollowRequest {
+  id          String    @id @default(cuid())
+  requesterId String
+  ownerId     String
+  status      String    @default("waiting")
+  createdAt   DateTime  @default(now())
+  answeredAt  DateTime?
+  requester   User      @relation("FollowRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  owner       User      @relation("FollowRequestOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, ownerId])
+  @@index([ownerId, status, createdAt])
 }
 
 model DirectMessage {
@@ -706,8 +761,10 @@ model Feedback {
   userId    String
   kind      String
   text      String
-  // The person allows the admin to show these words on the first page with their first name.
+  // The person allows the admin to show these words on the first page.
   mayShow   Boolean  @default(false)
+  // The name the person wants under the words, for example a nickname. Empty means the first word of the account name.
+  showName  String?
   status    String   @default("new")
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)

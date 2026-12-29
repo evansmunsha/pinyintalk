@@ -6,6 +6,7 @@ import { isMistakeReportAdmin } from "@/lib/admin";
 import { hasBlockBetweenUsers } from "@/lib/community-access";
 import { textProblem } from "@/lib/link-permission";
 import { notify } from "@/lib/notify";
+import { postPage } from "@/lib/post-notices";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { BLOCKED_NOTICE, errorLabel } from "@/lib/ui-text";
@@ -36,6 +37,8 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
   }
 
   let targetOwnerId: string | null = null;
+  // The post the words are in. For a reply, this is the post it answers.
+  let postId = "";
   if (parsed.data.targetType === "post_owner") {
     if (!parsed.data.targetId) {
       return { ok: false, error: { py: "Wúxiào de tiězi.", en: "This post could not be found." } };
@@ -48,7 +51,7 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
       }),
       prisma.teacherResponse.findUnique({
         where: { id: parsed.data.targetId },
-        select: { id: true, teacherId: true, text: true, examplePinyin: true },
+        select: { id: true, teacherId: true, text: true, examplePinyin: true, questionId: true },
       }),
     ]);
     const post = question
@@ -70,6 +73,7 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
       return { ok: false, error: { py: "Wénzì yǐjīng gēnggǎi huò wúxiào.", en: "That text is no longer available to report." } };
     }
     targetOwnerId = post.ownerId;
+    postId = question?.id ?? response?.questionId ?? "";
     // Permission check: a block in either direction stops corrections to the owner. Reports to the admin always work.
     if (post.ownerId !== userId && (await hasBlockBetweenUsers(userId, post.ownerId))) return { ok: false, error: BLOCKED_NOTICE };
     // The owner of the post reads this note, so the rules for links and contact details count here too.
@@ -103,7 +107,7 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
     }
 
     if (targetOwnerId && targetOwnerId !== userId) {
-      await notify({ userId: targetOwnerId, type: "mistake_report", message: `Someone suggested a correction: ${parsed.data.note.slice(0, 200)}`, link: "/community/inbox" });
+      await notify({ userId: targetOwnerId, type: "mistake_report", kind: "correction", message: `Someone suggested a correction: ${parsed.data.note.slice(0, 200)}`, link: postPage(postId) });
     }
     if (parsed.data.targetType === "app_label") revalidatePath("/admin/reports");
     else revalidatePath("/community/inbox");

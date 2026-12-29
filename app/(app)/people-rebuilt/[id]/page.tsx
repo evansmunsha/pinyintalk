@@ -22,19 +22,22 @@ import { personKind } from "@/lib/person-kind";
 import { hidePicture, ownPrivacy, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { getChatState } from "@/lib/community-access";
+import { followStates } from "@/lib/follow";
 import { adminUserId } from "@/lib/admin";
 import { fullDateLabel } from "@/lib/dates";
 import { mayShareLinks } from "@/lib/link-permission";
 import { isSafeLink } from "@/lib/links";
 import { postTopic } from "@/lib/post-topic";
 import { requireUserId } from "@/lib/session";
-import { BLOCKED_NOTICE, PRIVATE_PROFILE, PROFILE, T } from "@/lib/ui-text";
+import { BLOCKED_NOTICE, FOLLOW_BLOCKED_NOTICE, PRIVATE_PROFILE, PROFILE, T } from "@/lib/ui-text";
 
 // The public profile page. Visitors reach it at /people/[id] (see proxy.ts).
 export default async function PublicProfileRebuiltPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
   const viewerId = await requireUserId();
@@ -77,18 +80,17 @@ export default async function PublicProfileRebuiltPage({
   });
   if (!profile) notFound();
   const owner = viewerId === profile.id;
+  // "See how learners see my profile" in Settings adds ?preview=teaching. Only the owner can use it.
+  const wantsPreview = owner && (await searchParams).preview === "teaching";
   // Only the owner sees how many people answered and listened.
   const helpers = { take: owner ? 200 : 0, select: { id: true, teacherId: true } } as const;
   // People in the two lists may have hidden their picture.
   const connections = await privacyFor(viewerId, [...profile.followers.map((item) => item.follower.id), ...profile.following.map((item) => item.following.id)]);
   const privacySwitches = owner ? await ownPrivacy(profile.id) : null;
 
-  const [viewerFollow, blocks, posts, voicePosts, voiceResponses, publicPostCount, publicTeacherReplyCount, savedTeacher, adminId] =
+  const [followState, blocks, posts, voicePosts, voiceResponses, publicPostCount, publicTeacherReplyCount, savedTeacher, adminId] =
     await Promise.all([
-      prisma.follow.findUnique({
-        where: { followerId_followingId: { followerId: viewerId, followingId: profile.id } },
-        select: { id: true },
-      }),
+      followStates(viewerId, [profile.id]).then((states) => states.get(profile.id) ?? "none"),
       viewerId === profile.id
         ? Promise.resolve([])
         : prisma.userBlock.findMany({
@@ -150,7 +152,7 @@ export default async function PublicProfileRebuiltPage({
       profile.role === "teacher"
         ? prisma.teacherResponse.count({ where: { teacherId: profile.id, question: { groupId: null } } })
         : Promise.resolve(0),
-      profile.role === "teacher"
+      profile.role === "teacher" || wantsPreview
         ? ifReady(() => prisma.teacherProfile.findUnique({ where: { userId: profile.id } }), null)
         : Promise.resolve(null),
       adminUserId(),
@@ -158,8 +160,12 @@ export default async function PublicProfileRebuiltPage({
   const isAdminProfile = adminId === profile.id;
   // Only teachers and the admin may share links. For others, a saved link is plain text.
   const links = mayShareLinks({ role: profile.role, isAdmin: isAdminProfile });
-  // Only answers the admin approved are public.
-  const teacher = savedTeacher?.publishedAt ? savedTeacher : null;
+  // Only answers the admin approved are public. The owner may look at them earlier, as a preview.
+  const published = profile.role === "teacher" && Boolean(savedTeacher?.publishedAt);
+  const teacher = published || wantsPreview ? savedTeacher : null;
+  const previewOnly = wantsPreview && teacher !== null && !published;
+  // In the preview the person already has the Teacher badge, because that is what learners will see.
+  const shownRole = previewOnly ? "teacher" : profile.role;
 
   const groups = [
     ...profile.ownedGroups.map((group) => ({ ...group, role: "owner" as const })),
@@ -207,10 +213,12 @@ export default async function PublicProfileRebuiltPage({
     ...voicePosts.map(formatVoicePost),
     ...voiceResponses.map(formatVoiceResponse),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
-  const kind = personKind(profile.role, profile.nativeSpeaker);
+  const kind = personKind(shownRole, profile.nativeSpeaker);
   const blockedBetween = blocks.length > 0;
   const viewerBlockedProfile = blocks.some((block) => block.blockerId === viewerId);
-  const chatState = owner || blockedBetween ? null : await getChatState(viewerId, profile, Boolean(viewerFollow));
+  // A person who was blocked reads who did it. The words are the same as on the server.
+  const blockNotice = blocks.some((block) => block.blockerId === profile.id) ? FOLLOW_BLOCKED_NOTICE : BLOCKED_NOTICE;
+  const chatState = owner || blockedBetween ? null : await getChatState(viewerId, profile, followState === "following");
   const lessonLinks = profile.lessonLinks.map((link) => link.trim()).filter(Boolean);
 
   const checklist = [
@@ -222,11 +230,16 @@ export default async function PublicProfileRebuiltPage({
 
   return (
     <div className="profile-rebuild">
-      <BackLink href="/community" />
-      {owner && (
+      <BackLink href={wantsPreview ? "/me/settings/teaching" : "/community"} />
+      {previewOnly && (
+        <div className="app-banner" role="status">
+          <Bi label={{ py: "Zhè shì yùlǎn, hái méi gōngkāi", en: "This is a preview. Your teaching profile is not public yet. Only you can see it." }} reportable={false} />
+        </div>
+      )}
+      {owner && !previewOnly && (
         <div className="app-banner">
-          <Bi label={{ py: "Bié rén kàn dào de zīliào", en: privacySwitches?.privateProfile ? "Your profile is private. Only people who follow you see it like this." : "This is your profile as others see it" }} reportable={false} />
-          <Link href="/me/profile" className="form-link">Edit profile and privacy</Link>
+          <Bi label={{ py: "Bié rén kàn dào de zīliào", en: privacySwitches?.privateProfile ? "Your profile is private. Only followers you accepted see it like this." : "This is your profile as others see it" }} reportable={false} />
+          <Link href="/me/settings" className="form-link">Open Settings</Link>
         </div>
       )}
 
@@ -240,7 +253,7 @@ export default async function PublicProfileRebuiltPage({
               <Bi label={{ py: profile.pinyinName?.trim() ?? "", en: teacher?.displayName ?? profile.name }} align="center" reportable={false} />
             </h1>
             <div className="profile-rebuild__badges">
-              <CommunityRoleBadge role={profile.role} nativeSpeaker={profile.nativeSpeaker} />
+              <CommunityRoleBadge role={shownRole} nativeSpeaker={profile.nativeSpeaker} />
             </div>
             <div className="profile-rebuild__stats" aria-label={`${PROFILE.profile.py} — ${PROFILE.profile.en}`}>
               <a href="#profile-rebuilt-tab-posts" className="profile-rebuild__stat">
@@ -260,7 +273,7 @@ export default async function PublicProfileRebuiltPage({
             </div>
             {owner ? (
               <div className="profile-rebuild__actions">
-                <Link href="/me/profile" className="profile-rebuild__button profile-rebuild__button--primary">
+                <Link href="/me/settings/profile" className="profile-rebuild__button profile-rebuild__button--primary">
                   <UserPen size={16} aria-hidden="true" />
                   <Bi label={{ py: "Biānjí zīliào", en: "Edit profile" }} reportable={false} />
                 </Link>
@@ -270,15 +283,15 @@ export default async function PublicProfileRebuiltPage({
               <>
                 {chatState && (
                   <div className="profile-rebuild__actions">
-                    <FollowButton userId={profile.id} initial={Boolean(viewerFollow)} />
+                    <FollowButton userId={profile.id} initial={followState} />
                     <PrivateChatInviteButton userId={profile.id} state={chatState} />
                   </div>
                 )}
                 {blockedBetween && (
                   <div className="profile-rebuild__actions">
-                    <BlockedButton label={T.follow} />
+                    <BlockedButton label={T.follow} notice={blockNotice} />
                     <BlockedButton label={T.message} />
-                    <Bi label={BLOCKED_NOTICE} reportable={false} />
+                    <Bi label={blockNotice} reportable={false} />
                   </div>
                 )}
               </>
@@ -296,7 +309,7 @@ export default async function PublicProfileRebuiltPage({
                   </li>
                 ))}
               </ul>
-              <Link href="/me/profile" className="profile-rebuild__button"><Bi label={{ py: "Tiánxiě", en: "Fill it in" }} reportable={false} /></Link>
+              <Link href="/me/settings/profile" className="profile-rebuild__button"><Bi label={{ py: "Tiánxiě", en: "Fill it in" }} reportable={false} /></Link>
             </section>
           )}
 
@@ -393,27 +406,30 @@ export default async function PublicProfileRebuiltPage({
   );
 }
 
-// What a stranger sees of a private profile: the name, the picture (if allowed) and one line.
-// Only these fields are read from the database. Following opens the full profile.
+// What a stranger sees of a private profile: the name, the badge, the picture (if allowed) and one line.
+// Only these fields are read from the database. The full profile opens after the owner accepts the follow request.
 async function PrivateProfile({ viewerId, id }: { viewerId: string; id: string }) {
-  const [found, privacy, blocks, follow] = await Promise.all([
-    prisma.user.findUnique({ where: { id }, select: { id: true, name: true, profileImageUrl: true } }),
+  const [found, privacy, blocks, followState] = await Promise.all([
+    prisma.user.findUnique({ where: { id }, select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } }),
     privacyFor(viewerId, [id]),
     prisma.userBlock.findMany({ where: { OR: [{ blockerId: viewerId, blockedId: id }, { blockerId: id, blockedId: viewerId }] }, select: { blockerId: true } }),
-    prisma.follow.findUnique({ where: { followerId_followingId: { followerId: viewerId, followingId: id } }, select: { id: true } }),
+    followStates(viewerId, [id]).then((states) => states.get(id) ?? "none"),
   ]);
   if (!found) notFound();
   const person = hidePicture(privacy, found);
+  const blockNotice = blocks.some((block) => block.blockerId === id) ? FOLLOW_BLOCKED_NOTICE : BLOCKED_NOTICE;
   return (
     <div className="profile-rebuild">
       <BackLink href="/community" />
-      <section className="profile-rebuild__card profile-rebuild__identity">
-        <div className="profile-rebuild__avatar"><ProfilePicture name={person.name} imageUrl={person.profileImageUrl} size={94} /></div>
+      <section className="profile-rebuild__card profile-rebuild__identity kind-glow" data-kind={personKind(person.role, person.nativeSpeaker)}>
+        <div className="profile-rebuild__avatar kind-ring"><ProfilePicture name={person.name} imageUrl={person.profileImageUrl} size={94} /></div>
         <h1 className="profile-rebuild__name">{person.name}</h1>
+        <div className="profile-rebuild__badges"><CommunityRoleBadge role={person.role} nativeSpeaker={person.nativeSpeaker} /></div>
         <Bi label={PRIVATE_PROFILE} align="center" reportable={false} />
         <div className="profile-rebuild__actions">
-          {blocks.length > 0 ? <><BlockedButton label={T.follow} /><Bi label={BLOCKED_NOTICE} reportable={false} /></> : <FollowButton userId={person.id} initial={Boolean(follow)} />}
+          {blocks.length > 0 ? <><BlockedButton label={T.follow} notice={blockNotice} /><Bi label={blockNotice} reportable={false} /></> : <FollowButton userId={person.id} initial={followState} />}
         </div>
+        {blocks.length === 0 && <p className="form-help">{followState === "waiting" ? "Your request is waiting. When this person accepts, you see the full profile." : "Tap Follow to send a request. When this person accepts, you see the full profile."}</p>}
       </section>
       <div className="profile-private-actions">
         <ProfileBlockButton userId={person.id} initialBlocked={blocks.some((block) => block.blockerId === viewerId)} />

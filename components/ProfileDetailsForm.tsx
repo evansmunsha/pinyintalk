@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveProfileAction } from "@/app/actions/profile";
 import { Bi, ErrorBox } from "@/components/Bi";
@@ -11,8 +10,8 @@ import { showToast } from "@/lib/toast";
 import { T } from "@/lib/ui-text";
 
 // Picture, names, short text and languages for the public profile.
-export function ProfileDetailsForm({ userId, imageUrl, initial }: { userId: string; imageUrl: string | null; initial: { name: string; pinyinName: string; bio: string; languages: string } }) {
-  const router = useRouter();
+// After saving, the person stays on the page.
+export function ProfileDetailsForm({ imageUrl, initial }: { imageUrl: string | null; initial: { name: string; pinyinName: string; bio: string; languages: string } }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -25,8 +24,7 @@ export function ProfileDetailsForm({ userId, imageUrl, initial }: { userId: stri
       const languages = form.languages.split(",").map((item) => item.trim()).filter(Boolean);
       const result = await orNetworkError(saveProfileAction({ ...form, languages }));
       if (!result.ok) return setError(result.error);
-      showToast({ type: "success", py: "Bǎocún le", en: "Saved" });
-      router.push(`/people/${userId}`);
+      showToast({ type: "success", py: "Bǎocún le", en: "Saved. Other people see it now." });
     });
   }
 

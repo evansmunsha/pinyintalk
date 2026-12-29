@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { communityQuestionSchema } from "@/lib/community-schemas";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
 import { textProblem } from "@/lib/link-permission";
+import { tellAboutNewPost } from "@/lib/post-notices";
 import { topicToSave } from "@/lib/post-topic";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -38,19 +40,21 @@ export async function postQuestionAction(input: unknown): Promise<{ ok: true } |
       const count = await tx.communityQuestion.count({ where: { userId, createdAt: { gte: dayStartUtc() } } });
       if (count >= 10) return "limit" as const;
 
-      await tx.communityQuestion.create({
+      const post = await tx.communityQuestion.create({
         data: {
           userId,
           text: parsed.data.text,
           level: topicToSave(parsed.data.level),
           groupId: parsed.data.groupId ?? null,
         },
+        select: { id: true },
       });
-      return "created" as const;
+      return { id: post.id };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     if (result === "limit") return { ok: false, error: "You’ve reached today’s limit of 10 community posts." };
     if (result === "not-member") return { ok: false, error: "Join this group before posting." };
+    after(() => tellAboutNewPost(result.id));
     revalidatePath("/community");
     if (parsed.data.groupId) revalidatePath(`/community/groups/${parsed.data.groupId}`);
     return { ok: true };

@@ -2531,9 +2531,155 @@ button.app-icon-button.app-icon-button--boxed {
   object-fit: cover;
 }
 
-/* Two small icons side by side at the top of the Me page. */
-.me-title-buttons { display: flex; align-items: center; gap: 8px; }
+/* The drawn person that shows while the admin's own photo is switched off. */
+.founder-photo--demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--muted);
+}
 
 /* Block and Report under a private profile. */
 .profile-private-actions { margin-top: 14px; }
 @media (max-width: 760px) { .profile-private-actions { margin-inline: 16px; } }
+
+/* ---------- Me page and Settings ---------- */
+
+.me-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.me-name { font-size: 1.25rem; overflow-wrap: anywhere; }
+.me-big { width: 100%; max-width: 360px; min-height: 52px; }
+
+.settings-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
+.settings-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-card > svg { flex: none; }
+.settings-card > svg:first-child { color: var(--pt-accent); }
+.settings-card:hover { border-color: var(--pt-accent); }
+
+.settings-card-words {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+}
+
+/* ---------- The bell and the list of notifications ---------- */
+
+.bell-button {
+  position: relative;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.bell-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--red);
+  color: var(--card);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* On a computer the panel hangs under the bell. On a phone it rises from the bottom, like every popup. */
+@media (min-width: 640px) {
+  .app-dialog-overlay--under {
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: var(--under-top) var(--under-right) 16px 16px;
+    background: transparent;
+  }
+
+  .app-dialog-overlay--under .app-dialog {
+    max-width: 400px;
+    max-height: calc(100dvh - var(--under-top) - 16px);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+  }
+}
+
+.bell-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bell-actions > .button { flex: 1 1 auto; }
+
+.notice-list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.notice-line {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.notice-line--new { border-left: 4px solid var(--pt-accent); }
+.notice-line small { color: var(--muted); }
+
+/* ---------- My data, and printing ---------- */
+
+.my-data dl { display: flex; margin: 0; flex-direction: column; gap: 10px; }
+.my-data dt { color: var(--muted); font-size: 0.875rem; }
+.my-data dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.my-data-item { overflow-wrap: anywhere; }
+.my-data-item + .my-data-item { padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* On paper there is only the page itself, in dark letters on white. */
+@media print {
+  .pt-sidebar,
+  .pt-topbar,
+  .app-banner,
+  .app-toast,
+  .no-print { display: none !important; }
+
+  .pt-main { margin: 0 !important; padding: 0 !important; }
+  .my-data .card { border-width: 0 0 1px; box-shadow: none; }
+  .my-data-item { break-inside: avoid; }
+}

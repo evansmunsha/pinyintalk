@@ -1,33 +1,34 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Bi } from "@/components/Bi";
 import { togglePrivateChatSettingsAction } from "@/app/actions/social";
+import { ErrorBox } from "@/components/Bi";
+import { SwitchRow } from "@/components/SwitchRow";
 import { orNetworkError } from "@/lib/safe-action";
+import { showToast } from "@/lib/toast";
 
+// "Allow private chat invitations", under Settings, People and privacy. The server checks it before every invitation.
 export function PrivateChatSettingsToggle({ initial }: { initial: boolean }) {
   const [on, setOn] = useState(initial);
+  const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  function toggle() {
-    const next = !on;
+  function change(next: boolean) {
+    setError("");
     setOn(next);
     start(async () => {
-      const res = await orNetworkError(togglePrivateChatSettingsAction(next));
-      if (!res.ok) setOn(!next);
+      const result = await orNetworkError(togglePrivateChatSettingsAction(next));
+      if (result.ok) return showToast({ type: "success", py: "Bǎocún le", en: "Saved" });
+      setOn(!next);
+      setError(result.error);
     });
   }
 
   return (
-    <button role="switch" aria-checked={on} onClick={toggle} disabled={pending}
-      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-white p-4 text-left shadow-sm">
-      <Bi label={{ py: "Sīxiàng yāoqǐng", en: "Private-chat invitations" }} align="start" />
-      <span className="flex shrink-0 items-center gap-2" aria-hidden="true">
-        <span className="min-w-8 text-right text-xs font-bold">{on ? "ON" : "OFF"}</span>
-        <span className="pt-switch-track" data-state={on ? "on" : "off"}>
-          <span className="pt-switch-thumb" />
-        </span>
-      </span>
-    </button>
+    <section className="card form-stack" aria-label="Private chat invitations">
+      <SwitchRow label={{ py: "Yǔnxǔ sīxiàng liáotiān yāoqǐng", en: "Allow private chat invitations" }} on={on} disabled={pending} onChange={change} />
+      <p className="form-help">On: people who follow you can invite you to a private chat. Off: nobody can invite you, not even your followers. Chats you already have stay open.</p>
+      <ErrorBox message={error} />
+    </section>
   );
 }

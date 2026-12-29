@@ -4,7 +4,6 @@ import { Bi } from "@/components/Bi";
 import { BlockedButton } from "@/components/BlockedButton";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PrivateChatInviteActions } from "@/components/PrivateChatInviteActions";
-import { PrivateChatSettingsToggle } from "@/components/PrivateChatSettingsToggle";
 import { Pinyin } from "@/components/Pinyin";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { getBlockedIds } from "@/lib/community-access";
@@ -18,11 +17,7 @@ import { PROFILE } from "@/lib/ui-text";
 export default async function CommunityInboxPage() {
   const userId = await requireUserId();
 
-  const [user, pendingInvites, postCorrections, acceptedInvites] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: { chatInvitesEnabled: true },
-    }),
+  const [pendingInvites, postCorrections, acceptedInvites] = await Promise.all([
     prisma.directMessageInvitation.findMany({
       where: { recipientId: userId, status: "pending" },
       orderBy: { createdAt: "desc" },
@@ -48,6 +43,9 @@ export default async function CommunityInboxPage() {
 
   // A chat with a block stays in the list, but it cannot be opened until the block is gone.
   const blockedIds = new Set(await getBlockedIds(userId));
+  // A correction can be about a reply. Then the post it answers is opened.
+  const replies = await prisma.teacherResponse.findMany({ where: { id: { in: postCorrections.flatMap((item) => item.targetId ?? []) } }, select: { id: true, questionId: true } });
+  const postOfReply = new Map(replies.map((reply) => [reply.id, reply.questionId]));
   // Takes out pictures this viewer may not see.
   const privacy = await privacyFor(userId, [
     ...pendingInvites.map((item) => item.senderId),
@@ -60,9 +58,8 @@ export default async function CommunityInboxPage() {
       <BackLink href="/community" />
       <h1 className="text-2xl"><Bi label={{ py: "Shōujiànxiāng", en: "Inbox" }} align="start" /></h1>
 
-      <div className="rounded-lg bg-white p-4 shadow-sm">
-        <PrivateChatSettingsToggle initial={user?.chatInvitesEnabled ?? true} />
-      </div>
+      {/* Who may invite this person is a setting, so it is in Settings and not here. */}
+      <Link href="/me/settings/people" className="button"><Bi label={{ py: "Shéi kěyǐ yāoqǐng wǒ", en: "Choose who can invite me" }} reportable={false} /></Link>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold"><Bi label={{ py: "Tiězi xiūzhèng", en: "Post corrections" }} align="start" /></h2>
@@ -85,7 +82,7 @@ export default async function CommunityInboxPage() {
             </div>
             <p className="whitespace-pre-wrap break-words">{report.note}</p>
             <Link
-              href={`/people/${encodeURIComponent(userId)}#profile-post-${encodeURIComponent(report.targetId ?? "")}`}
+              href={`/community/posts/${encodeURIComponent(postOfReply.get(report.targetId ?? "") ?? report.targetId ?? "")}`}
               className="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-3"
             >
               <Bi label={{ py: "Chákàn tiězi", en: "View post" }} />

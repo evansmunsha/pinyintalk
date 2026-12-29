@@ -1,9 +1,11 @@
-import { Hash, HeartHandshake, Reply, Users } from "lucide-react";
+import Link from "next/link";
+import { Hash, Heart, HeartHandshake, Reply, Users } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { BlockedButton } from "@/components/BlockedButton";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { CommunityVoiceFeedback } from "@/components/CommunityVoiceFeedback";
+import { LikeButton } from "@/components/LikeButton";
 import { LinkedText } from "@/components/LinkedText";
 import { Pinyin } from "@/components/Pinyin";
 import { PostMenu } from "@/components/PostMenu";
@@ -39,10 +41,16 @@ type CommunityPostData = {
     createdAt: Date;
     teacher: Person | null;
   }>;
+  /** Null while likes are not in the database yet. */
+  likes: { count: number; mine: boolean } | null;
   voiceFeedback: Array<{ id: string; rating: string; comment: string | null; user: Person & { id: string } }>;
 };
 
 const VOICE_NOTE = { py: "Yǔyīn", en: "Voice note" };
+const LIKE = { py: "Xǐhuan", en: "Like" };
+const LIKES = { py: "Xǐhuan de rén", en: "Likes" };
+// Every post has its own page. Notifications open it too.
+const postPage = (id: string) => `/community/posts/${id}`;
 
 // One community post: who, when, the words, the voice note, the replies and a short row of actions.
 // Anything personal (follow, invite, message) belongs on the person's profile page, never here.
@@ -74,9 +82,12 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
           <div className="post-card-author">
             <UserProfileLink userId={question.userId} name={question.user.name} imageUrl={question.user.profileImageUrl} />
             <CommunityRoleBadge role={question.user.role} nativeSpeaker={question.user.nativeSpeaker} single reportable={false} />
-            <time className="post-card-time" dateTime={question.createdAt.toISOString()}>
-              <Bi label={timeAgoLabel(question.createdAt)} reportable={false} />
-            </time>
+            {/* A tap on the time opens the page of this post. */}
+            <Link href={postPage(question.id)} prefetch={false} aria-label={`Open this post, ${timeAgoLabel(question.createdAt).en}`}>
+              <time className="post-card-time" dateTime={question.createdAt.toISOString()}>
+                <Bi label={timeAgoLabel(question.createdAt)} reportable={false} />
+              </time>
+            </Link>
           </div>
           <PostMenu contentType="question" contentId={question.id} questionId={question.id} text={question.text} meaning={question.meaning} owner={isOwner} blocked={blocked} />
         </div>
@@ -132,9 +143,15 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
         })}
       </div>
 
-      {(canReply || question.voiceNoteUrl) && (
+      {(canReply || question.voiceNoteUrl || question.likes) && (
         <div className="post-card-actions">
           {canReply && (blocked ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} /> : <ReplyButton questionId={question.id} />)}
+          {/* The owner cannot like their own post. They see how many people do, and a tap shows who. */}
+          {question.likes && (isOwner
+            ? question.likes.count > 0 && <Link href={`${postPage(question.id)}#likes`} prefetch={false} className="button"><Heart size={16} aria-hidden="true" /><Bi label={LIKES} reportable={false} /><strong>{question.likes.count}</strong></Link>
+            : blocked
+              ? <BlockedButton label={LIKE} icon={<Heart size={16} aria-hidden="true" />} />
+              : <LikeButton questionId={question.id} likes={question.likes} />)}
           {question.voiceNoteUrl && (
             <CommunityVoiceFeedback questionId={question.id} votes={question.voiceFeedback} currentUserId={currentUserId} isOwner={isOwner} blocked={blocked} />
           )}

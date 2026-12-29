@@ -56,7 +56,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
       label: { py: "Xuéxí xiǎozǔ", en: "Learning groups" },
     },
     {
-      href: "/community/teacher-application",
+      href: "/me/settings/teaching",
       label: user?.role === "teacher" ? { py: "Wǒ de jiāoxué", en: "My teaching" } : { py: "Shēnqǐng jiāoxué", en: "Apply to teach" },
     },
   ];

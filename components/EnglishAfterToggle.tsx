@@ -1,33 +1,35 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Bi } from "@/components/Bi";
 import { setEnglishAfterAction } from "@/app/actions/settings";
+import { ErrorBox } from "@/components/Bi";
+import { SwitchRow } from "@/components/SwitchRow";
+import { orNetworkError } from "@/lib/safe-action";
+import { showToast } from "@/lib/toast";
 import { T } from "@/lib/ui-text";
 
+// "English after Chinese", under Settings, Voice.
 export function EnglishAfterToggle({ initial }: { initial: boolean }) {
   const [on, setOn] = useState(initial);
+  const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  function toggle() {
-    const next = !on;
+  function change(next: boolean) {
+    setError("");
     setOn(next);
     start(async () => {
-      const res = await setEnglishAfterAction(next);
-      if (!res.ok) setOn(!next);
+      const result = await orNetworkError(setEnglishAfterAction(next));
+      if (result.ok) return showToast({ type: "success", py: "Bǎocún le", en: "Saved" });
+      setOn(!next);
+      setError(result.error);
     });
   }
 
   return (
-    <button role="switch" aria-checked={on} onClick={toggle} disabled={pending}
-      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-white p-4 text-left shadow-sm">
-      <Bi label={T.englishAfter} align="start" />
-      <span className="flex shrink-0 items-center gap-2" aria-hidden="true">
-        <span className="min-w-8 text-right text-xs font-bold">{on ? "ON" : "OFF"}</span>
-        <span className="pt-switch-track" data-state={on ? "on" : "off"}>
-          <span className="pt-switch-thumb" />
-        </span>
-      </span>
-    </button>
+    <section className="card form-stack" aria-label="English after Chinese">
+      <SwitchRow label={T.englishAfter} on={on} disabled={pending} onChange={change} />
+      <p className="form-help">On: after the Chinese you hear the English meaning. Off: you hear only the Chinese.</p>
+      <ErrorBox message={error} />
+    </section>
   );
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { containsContact } from "@/lib/contact-details";
 import { containsLink } from "@/lib/links";
+import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 
 // Kind words from users on the first page and the About page. Only words that the person allowed (the tick)
@@ -11,10 +12,19 @@ export const KIND_WORDS_TAG = "kind-words";
 export const KIND_WORDS_MAX = 6;
 export type KindWord = { id: string; text: string; firstName: string };
 
-// Only the first name leaves the server. Strange names (a link, an email) are replaced.
-function firstNameOf(name: string): string {
-  const first = name.trim().split(/\s+/)[0] ?? "";
-  return !first || containsLink(name) || containsContact(name) ? "A learner" : first;
+// The name under kind words: the one the person chose, or else the first word of the account name.
+// Nothing else leaves the server. Strange names (a link, an email) are replaced.
+export function shownName(chosen: string | null | undefined, accountName: string): string {
+  const name = chosen?.trim() || (accountName.trim().split(/\s+/)[0] ?? "");
+  return !name || containsLink(chosen || accountName) || containsContact(chosen || accountName) ? "A learner" : name;
+}
+
+// The chosen names of these messages. They are read apart, because the field is not there before the database push.
+export async function chosenNames(feedbackIds: string[]): Promise<Map<string, string>> {
+  const rows = await ifReady(() => prisma.feedback.findMany({ where: { id: { in: feedbackIds }, showName: { not: null } }, select: { id: true, showName: true } }), []);
+  const names = new Map<string, string>();
+  for (const row of rows) if (row.showName) names.set(row.id, row.showName);
+  return names;
 }
 
 // Remembered until the admin changes something or a person deletes their account.
@@ -26,7 +36,8 @@ const readKindWords = unstable_cache(
       take: KIND_WORDS_MAX,
       select: { id: true, text: true, user: { select: { name: true } } },
     });
-    return rows.map((row) => ({ id: row.id, text: row.text, firstName: firstNameOf(row.user.name) }));
+    const names = await chosenNames(rows.map((row) => row.id));
+    return rows.map((row) => ({ id: row.id, text: row.text, firstName: shownName(names.get(row.id), row.user.name) }));
   },
   ["kind-words"],
   { tags: [KIND_WORDS_TAG] },

@@ -1,11 +1,12 @@
 import { revalidatePath } from "next/cache";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/lib/auth";
 import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { communityVoiceQuestionSchema } from "@/lib/community-schemas";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
 import { textProblem } from "@/lib/link-permission";
+import { tellAboutNewPost } from "@/lib/post-notices";
 import { topicToSave } from "@/lib/post-topic";
 import prisma from "@/lib/prisma";
 import { deleteAudio, saveAudio } from "@/lib/storage";
@@ -82,6 +83,9 @@ export async function POST(request: Request) {
       data: { voiceNoteUrl: audioPath },
     });
 
+    // Followers or group members hear about it after the answer was sent. See lib/post-notices.ts.
+    const newId = question.question.id;
+    after(() => tellAboutNewPost(newId));
     revalidatePath("/community");
     if (parsed.data.groupId) revalidatePath(`/community/groups/${parsed.data.groupId}`);
     return NextResponse.json({ ok: true, id: question.question.id });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Pair } from "@/components/pair";
@@ -13,12 +13,15 @@ export function Dialog({
   onClose,
   children,
   busy = false,
+  under,
 }: {
   title: { py: string; en: string };
   onClose: () => void;
   children: ReactNode;
   /** While something is being sent, the popup cannot be closed by accident. */
   busy?: boolean;
+  /** On a computer the popup hangs under this place, like a menu. On a phone it still rises from the bottom. */
+  under?: { top: number; right: number };
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
@@ -61,7 +64,8 @@ export function Dialog({
 
   return createPortal(
     <div
-      className="app-dialog-overlay"
+      className={`app-dialog-overlay${under ? " app-dialog-overlay--under" : ""}`}
+      style={under ? ({ "--under-top": `${under.top}px`, "--under-right": `${under.right}px` } as CSSProperties) : undefined}
       role="presentation"
       onClick={(event) => {
         event.stopPropagation();
