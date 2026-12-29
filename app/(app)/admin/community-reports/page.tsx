@@ -1,4 +1,4 @@
-import { BackLink } from "@/components/BackLink";
+import { PageHeader } from "@/components/PageHeader";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -44,18 +44,7 @@ export default async function CommunityReportsPage() {
 
   return (
     <section className="admin-reports" aria-labelledby="community-reports-title">
-      <BackLink href="/admin" />
-
-      {/* Heading */}
-      <div className="teacher-heading">
-        <h1 id="community-reports-title">
-          <Bi
-            label={{ py: "Dàjiā de bàogào", en: "Community post reports" }}
-            align="start"
-          />
-        </h1>
-        <p>Posts and replies flagged by learners or teachers.</p>
-      </div>
+      <PageHeader id="community-reports-title" back="/admin" title={{ py: "Dàjiā de bàogào", en: "Community post reports" }} help={{ py: "Bèi bàogào de tiězi hé huífù", en: "Posts and replies that people reported." }} />
 
       {/* Empty state */}
       {reports.length === 0 ? (
@@ -113,7 +102,7 @@ export default async function CommunityReportsPage() {
                 <div className="admin-report-text">
                   <Pinyin text={postText} reportable={false} />
                   {postMeaning && (
-                    <p style={{ marginTop: "0.25rem", color: "var(--muted)", fontSize: "0.875rem" }}>
+                    <p className="text-help" style={{ marginTop: "0.25rem", color: "var(--muted)" }}>
                       <PinyinText text={postMeaning} />
                     </p>
                   )}

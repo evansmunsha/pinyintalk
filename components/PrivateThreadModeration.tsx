@@ -43,7 +43,7 @@ export function PrivateThreadModeration({ targetUserId }: { targetUserId: string
           type="button"
           disabled={pending}
           onClick={handleBlock}
-          className="min-h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-medium text-stone-700 disabled:opacity-60"
+          className="min-h-10 rounded-lg border border-stone-300 bg-white px-3 text-help font-medium text-stone-700 disabled:opacity-60"
         >
           <Bi label={{ py: "Zhǎng", en: "Block" }} />
         </button>
@@ -51,7 +51,7 @@ export function PrivateThreadModeration({ targetUserId }: { targetUserId: string
           type="button"
           disabled={pending}
           onClick={() => setOpen((current) => !current)}
-          className="min-h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-medium text-stone-700 disabled:opacity-60"
+          className="min-h-10 rounded-lg border border-stone-300 bg-white px-3 text-help font-medium text-stone-700 disabled:opacity-60"
         >
           <Bi label={{ py: "Bàogào", en: "Report" }} />
         </button>
@@ -59,32 +59,32 @@ export function PrivateThreadModeration({ targetUserId }: { targetUserId: string
 
       {open && (
         <form onSubmit={submitReport} className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
-          <label htmlFor={noteInputId} className="block text-sm font-medium text-stone-700">
+          <label htmlFor={noteInputId} className="block text-help font-medium text-stone-700">
             <Bi label={{ py: "Bàogào míngxiàn", en: "What is the problem?" }} align="start" />
           </label>
           <ToneTextInput
             as="textarea"
             value={note}
-            onChange={setNote}
+            onChange={setNote}
             inputProps={{
               id: noteInputId,
               rows: 3,
               maxLength: 500,
               placeholder: "Describe the issue in pinyin or English…",
-              className: "min-h-24 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm",
+              className: "min-h-24 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-help",
             }}
           />
           <button
             type="submit"
             disabled={pending || note.trim().length < 3}
-            className="min-h-10 rounded-lg bg-teal-600 px-3 text-sm font-medium text-white disabled:opacity-60"
+            className="min-h-10 rounded-lg bg-teal-600 px-3 text-help font-medium text-white disabled:opacity-60"
           >
             <Bi label={{ py: "Fāsòng bàogào", en: "Send report" }} />
           </button>
         </form>
       )}
 
-      {message && <p className="text-sm text-stone-700">{message}</p>}
+      {message && <p className="text-help text-stone-700">{message}</p>}
     </div>
   );
 }

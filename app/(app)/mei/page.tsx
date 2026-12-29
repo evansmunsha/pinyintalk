@@ -7,8 +7,9 @@ import { requireUserId } from "@/lib/session";
 import { toTurnDTO } from "@/lib/turns";
 import { T } from "@/lib/ui-text";
 import { meiRemaining } from "@/lib/usage";
-import "./mei.css";
 
+// Talk with Mei. The layout is a chat: the list scrolls by itself, and the bar with the microphone or the text box stays at the bottom.
+// The styles are under "Chat with Mei" in app/globals.css.
 export default async function MeiPage({
   searchParams,
 }: {
@@ -43,36 +44,13 @@ export default async function MeiPage({
     : "/mei?mode=type";
 
   return (
-    <section className="pt-mei" aria-labelledby="mei-title">
-      {/* Page heading */}
-      <div className="pt-mei-heading">
-        <h1 id="mei-title">
-          <Bi label={{ py: "Mei", en: "Talk with Mei" }} align="start" />
-        </h1>
-      </div>
+    <section className="chat-page" aria-labelledby="mei-title">
+      <h1 id="mei-title"><Bi label={{ py: "Mei", en: "Talk with Mei" }} align="start" /></h1>
 
       {/* Mode tabs — Talk and Type */}
-      <div className="pt-mei-controls" role="tablist" aria-label="Conversation mode">
-        <div className="pt-mei-control">
-          <Link
-            href={talkHref}
-            role="tab"
-            aria-selected={!typing}
-            className={`button${!typing ? " pt-mei-selected" : ""}`}
-          >
-            <Bi label={T.talkMode} />
-          </Link>
-        </div>
-        <div className="pt-mei-control">
-          <Link
-            href={typeHref}
-            role="tab"
-            aria-selected={typing}
-            className={`button${typing ? " pt-mei-selected" : ""}`}
-          >
-            <Bi label={T.typeMode} />
-          </Link>
-        </div>
+      <div className="tab-row" role="tablist" aria-label="Conversation mode">
+        <Link href={talkHref} role="tab" aria-selected={!typing} className="button"><Bi label={T.talkMode} /></Link>
+        <Link href={typeHref} role="tab" aria-selected={typing} className="button"><Bi label={T.typeMode} /></Link>
       </div>
 
       {/* Conversation area — real actions wired inside each component */}

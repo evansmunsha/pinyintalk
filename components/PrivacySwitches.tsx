@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { savePrivacyAction } from "@/app/actions/settings";
 import { ErrorBox } from "@/components/Bi";
+import { Help } from "@/components/Help";
 import { SwitchRow } from "@/components/SwitchRow";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
@@ -32,11 +33,12 @@ export function PrivacySwitches({ initial }: { initial: Privacy }) {
   return (
     <section className="card form-stack" id="private" aria-label="Private profile">
       <SwitchRow label={{ py: "Sīrén zīliào", en: "Private profile" }} on={shown.privateProfile} disabled={pending} onChange={(on) => change({ ...saved, privateProfile: on })} />
-      <p className="form-help">Only followers you accept see your profile. Everybody else sees your name, your badge and your picture. Your posts in the Community stay visible. If you switch this off, all waiting follow requests are accepted.</p>
+      <Help label={{ py: "Zhǐyǒu nǐ jiēshòu de rén kàndào nǐ de zīliào. Nǐ de tiězi dàjiā dōu kàndào", en: "Only followers you accept see your profile. Your posts stay visible." }} />
+      {shown.privateProfile && <Help label={{ py: "Guāndiào yǐhòu, suǒyǒu qǐngqiú dōu huì tōngguò", en: "Switching it off accepts all waiting requests." }} />}
       {shown.privateProfile && (
         <>
           <SwitchRow label={{ py: "Duì méi guānzhù wǒ de rén yǐncáng zhàopiàn", en: "Hide my picture from people who do not follow me" }} on={shown.hidePicture} disabled={pending} onChange={(on) => change({ ...saved, hidePicture: on })} />
-          <p className="form-help">They see the first letter of your name instead.</p>
+          <Help label={{ py: "Tāmen zhǐ kàndào nǐ míngzi de dì yī gè zìmǔ", en: "They see the first letter of your name." }} />
         </>
       )}
       <ErrorBox message={error} />

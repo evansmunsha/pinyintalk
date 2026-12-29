@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { ArrowRight } from "lucide-react";
-import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -18,20 +18,7 @@ export default async function DrillsPage() {
 
   return (
     <section className="pt-lessons-page" aria-labelledby="drills-title">
-      {/* Back link */}
-      <BackLink href="/learn" />
-
-      {/* Title */}
-      <div className="pt-lessons-title-row">
-        <h1 id="drills-title">
-          <Bi label={T.drills} align="start" />
-        </h1>
-      </div>
-
-      {/* Intro */}
-      <p className="pt-lessons-intro">
-        <Bi label={T.drillsHelp} />
-      </p>
+      <PageHeader id="drills-title" back="/learn" title={T.drills} help={T.drillsHelp} />
 
       {/* Grid of drill cards */}
       {drills.length > 0 ? (

@@ -102,7 +102,7 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
 
         <div className="break-words">
           <MainWords text={question.text} links={ownerLinks} />
-          {question.meaning && <p className="mt-1 text-sm text-stone-600"><LinkedText text={question.meaning} links={ownerLinks} /></p>}
+          {question.meaning && <p className="mt-1 text-help text-stone-600"><LinkedText text={question.meaning} links={ownerLinks} /></p>}
         </div>
 
         {question.voiceNoteUrl && <AudioClip src={`/api/community/audio/question/${question.id}`} label={VOICE_NOTE} />}

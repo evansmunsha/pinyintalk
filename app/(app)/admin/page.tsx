@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Activity, BookOpen, FileWarning, Globe, GraduationCap, Languages, Megaphone, MessageSquareHeart, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
-import { BackLink } from "@/components/BackLink";
+import { Activity, BookOpen, Clapperboard, FileWarning, Globe, GraduationCap, Languages, ListChecks, Megaphone, MessageSquareHeart, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
 import { Bi } from "@/components/Bi";
+import { PageHeader } from "@/components/PageHeader";
+import { RowCard, RowCards } from "@/components/RowCard";
 import { requireAdmin } from "@/lib/admin-log";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
@@ -28,6 +29,7 @@ export default async function AdminHomePage() {
     voiceToday,
     newFeedback,
     nativeWaiting,
+    reportedVideos,
   ] = await Promise.all([
     prisma.teacherApplication.count({ where: { status: "pending" } }),
     prisma.mistakeReport.count({ where: { status: "open", targetType: "app_label" } }),
@@ -42,6 +44,7 @@ export default async function AdminHomePage() {
     prisma.geminiVoiceUsage.findUnique({ where: { day: today }, select: { count: true } }),
     ifReady(() => prisma.feedback.count({ where: { status: "new" } }), 0),
     ifReady(() => prisma.nativeSpeakerRequest.count({ where: { status: "waiting" } }), 0),
+    ifReady(() => prisma.teachingVideo.count({ where: { reports: { some: { status: "open" } } } }), 0),
   ]);
 
   const cards = [
@@ -93,16 +96,26 @@ export default async function AdminHomePage() {
       countLabel: { py: "Děngdài shěnchá", en: "Pending" },
       urgent: nativeWaiting > 0,
     },
+    {
+      href: "/admin/teacher-videos",
+      icon: <Clapperboard size={22} aria-hidden="true" />,
+      label: { py: "Jǔbào de shìpín", en: "Reported videos" },
+      count: reportedVideos,
+      countLabel: { py: "Wèi chǔlǐ", en: "Open" },
+      urgent: reportedVideos > 0,
+    },
   ];
 
   const tools = [
-    { href: "/admin/labels", icon: <Languages size={18} aria-hidden="true" />, label: { py: "Biāoqiān", en: "Labels" } },
-    { href: "/admin/users", icon: <Users size={18} aria-hidden="true" />, label: { py: "Yònghù", en: "People" } },
-    { href: "/admin/lessons", icon: <BookOpen size={18} aria-hidden="true" />, label: { py: "Kèchéng", en: "Lessons" } },
-    { href: "/admin/announcement", icon: <Megaphone size={18} aria-hidden="true" />, label: { py: "Gōnggào", en: "Announcement" } },
-    { href: "/admin/settings", icon: <Settings size={18} aria-hidden="true" />, label: { py: "Shèzhì", en: "Settings" } },
-    { href: "/admin/videos", icon: <Video size={18} aria-hidden="true" />, label: { py: "Duōyú de shìpín", en: "Loose videos" } },
-    { href: "/admin/log", icon: <Activity size={18} aria-hidden="true" />, label: { py: "Cāozuò jìlù", en: "Activity log" } },
+    { href: "/admin/setup", icon: ListChecks, label: { py: "Jiǎnchá shèzhì", en: "Setup check" }, help: { py: "Kàn shénme hái méi zhǔnbèi hǎo", en: "See which setting or store is missing." } },
+    { href: "/admin/users", icon: Users, label: { py: "Yònghù", en: "People" }, help: { py: "Zhǎo rén, gǎi juésè, tíngyòng", en: "Find people, change a role, suspend." } },
+    { href: "/admin/teacher-videos", icon: Clapperboard, label: { py: "Lǎoshī de shìpín", en: "Teacher videos" }, help: { py: "Yǐncáng huò shānchú shìpín", en: "Hide or delete teaching videos." } },
+    { href: "/admin/videos", icon: Video, label: { py: "Duōyú de shìpín", en: "Loose videos" }, help: { py: "Méiyǒu shēnqǐng yòng de shìpín", en: "Application videos nobody uses." } },
+    { href: "/admin/labels", icon: Languages, label: { py: "Biāoqiān", en: "Labels" }, help: { py: "Gǎi pīnyīn huò Yīngwén", en: "Correct the pinyin or English in the app." } },
+    { href: "/admin/lessons", icon: BookOpen, label: { py: "Kèchéng", en: "Lessons" }, help: { py: "Gǎi kèchéng de zì", en: "Change the words of a lesson." } },
+    { href: "/admin/announcement", icon: Megaphone, label: { py: "Gōnggào", en: "Announcement" }, help: { py: "Gěi suǒyǒu rén de xiāoxi", en: "A message for everybody." } },
+    { href: "/admin/settings", icon: Settings, label: { py: "Shèzhì", en: "Settings" }, help: { py: "Kāiguān, duì suǒyǒu rén yǒuxiào", en: "Switches for the whole app." } },
+    { href: "/admin/log", icon: Activity, label: { py: "Cāozuò jìlù", en: "Activity log" }, help: { py: "Nǐ zuò guo shénme", en: "What you did and when." } },
   ];
   const stats = [
     ["People", people], ["New this week", newPeople], ["Active this week", activePeople],
@@ -114,18 +127,12 @@ export default async function AdminHomePage() {
   return (
     <section className="admin-home" aria-labelledby="admin-title">
 
-      <BackLink href="/me/settings" />
-      {/* Heading */}
-      <div className="teacher-heading">
-        <h1 id="admin-title">
-          <Bi label={{ py: "Guǎnlǐ zhōngxīn", en: "Admin" }} align="start" />
-        </h1>
-        <p>
-          {totalUrgent === 0
-            ? "Everything is clear."
-            : `${totalUrgent} area${totalUrgent === 1 ? "" : "s"} need${totalUrgent === 1 ? "s" : ""} attention.`}
-        </p>
-      </div>
+      <PageHeader
+        back="/me/settings"
+        id="admin-title"
+        title={{ py: "Guǎnlǐ zhōngxīn", en: "Admin room" }}
+        help={totalUrgent === 0 ? { py: "Dōu chǔlǐ hǎo le", en: "Everything is clear." } : { py: `Yǒu ${totalUrgent} gè dìfang yào kàn`, en: `${totalUrgent} ${totalUrgent === 1 ? "part needs" : "parts need"} you.` }}
+      />
 
       {/* Count cards */}
       <div className="admin-home-grid">
@@ -147,11 +154,9 @@ export default async function AdminHomePage() {
         ))}
       </div>
 
-      <div className="admin-home-grid">
-        {tools.map((tool) => (
-          <Link key={tool.href} href={tool.href} className="button">{tool.icon}<Bi label={tool.label} reportable={false} /></Link>
-        ))}
-      </div>
+      <RowCards label="Admin tools">
+        {tools.map((tool) => <RowCard key={tool.href} href={tool.href} icon={tool.icon} title={tool.label} help={tool.help} />)}
+      </RowCards>
 
       <dl className="card admin-stats">
         {stats.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}

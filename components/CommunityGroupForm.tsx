@@ -29,7 +29,7 @@ export function CommunityGroupForm() {
 
   return (
     <form onSubmit={submit} className="space-y-3 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
-      <h2 className="text-lg font-semibold"><Bi label={{ py: "Chuàngjiàn xuéxí xiǎozǔ", en: "Create a group" }} align="start" /></h2>
+      <h2 className="text-section font-semibold"><Bi label={{ py: "Chuàngjiàn xuéxí xiǎozǔ", en: "Create a group" }} align="start" /></h2>
       <div className="block">
         <label htmlFor={nameInputId}>
           <Bi label={{ py: "Xiǎozǔ míngchēng", en: "Group name" }} align="start" className="mb-1" />

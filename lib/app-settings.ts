@@ -1,21 +1,27 @@
 import "server-only";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
+import type { Label } from "@/lib/ui-text";
 
 // Switches the admin can change in the admin room under Settings. They are saved in the AppSetting table.
 // To add a switch, add it to this list. It then shows on the Settings page by itself.
 export const SWITCHES = {
   learnersCanReply: {
     label: { py: "Xuéxí zhě kěyǐ huífù", en: "Learners can reply to posts" },
-    help: "On: everybody can reply to any post. Off: only teachers and the person who wrote the post can reply.",
+    help: { py: "Guāndiào: zhǐyǒu lǎoshī hé xiě tiězi de rén kěyǐ huífù", en: "Off: only teachers and the writer of the post can reply." },
     defaultOn: true,
   },
   showFounderPhoto: {
     label: { py: "Zài guānyú yè hé shǒuyè xiǎnshì wǒ de zhàopiàn", en: "Show my own profile picture on About and the first page" },
-    help: "On: both pages show the profile picture of your admin account. Off: they show a simple drawn person.",
+    help: { py: "Guāndiào: xiǎnshì yí gè huà de rén", en: "Off: both pages show a simple drawn person." },
     defaultOn: false,
   },
-} as const;
+  phoneAlerts: {
+    label: { py: "Shǒujī tíxǐng", en: "Phone alerts for everybody" },
+    help: { py: "Guāndiào: méiyǒu rén shōudào shǒujī tíxǐng", en: "Off: nobody gets phone alerts. The bell still works." },
+    defaultOn: true,
+  },
+} as const satisfies Record<string, { label: Label; help: Label; defaultOn: boolean }>;
 
 export type SwitchKey = keyof typeof SWITCHES;
 
@@ -23,4 +29,11 @@ export type SwitchKey = keyof typeof SWITCHES;
 export async function isSwitchOn(key: SwitchKey): Promise<boolean> {
   const row = await ifReady(() => prisma.appSetting.findUnique({ where: { key }, select: { value: true } }), null);
   return row ? row.value === "on" : SWITCHES[key].defaultOn;
+}
+
+// How many teaching videos one teacher can post in a day. The admin can choose 1, 2 or 3. It is 1 at the start.
+export async function teachingVideosPerDay(): Promise<number> {
+  const row = await ifReady(() => prisma.appSetting.findUnique({ where: { key: "teachingVideosPerDay" }, select: { value: true } }), null);
+  const count = Number(row?.value);
+  return [1, 2, 3].includes(count) ? count : 1;
 }

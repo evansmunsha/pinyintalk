@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { togglePrivateChatSettingsAction } from "@/app/actions/social";
 import { ErrorBox } from "@/components/Bi";
+import { Help } from "@/components/Help";
 import { SwitchRow } from "@/components/SwitchRow";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
@@ -27,7 +28,7 @@ export function PrivateChatSettingsToggle({ initial }: { initial: boolean }) {
   return (
     <section className="card form-stack" aria-label="Private chat invitations">
       <SwitchRow label={{ py: "Yǔnxǔ sīxiàng liáotiān yāoqǐng", en: "Allow private chat invitations" }} on={on} disabled={pending} onChange={change} />
-      <p className="form-help">On: people who follow you can invite you to a private chat. Off: nobody can invite you, not even your followers. Chats you already have stay open.</p>
+      <Help label={on ? { py: "Guānzhù nǐ de rén kěyǐ yāoqǐng nǐ", en: "People who follow you can invite you." } : { py: "Méiyǒu rén kěyǐ yāoqǐng nǐ. Jiù de liáotiān hái zài", en: "Nobody can invite you. Your open chats stay." }} />
       <ErrorBox message={error} />
     </section>
   );

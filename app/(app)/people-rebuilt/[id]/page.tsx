@@ -9,6 +9,7 @@ import { ifReady } from "@/lib/new-tables";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowButton } from "@/components/FollowButton";
+import { Help } from "@/components/Help";
 import { LeavingLink } from "@/components/LeavingLink";
 import { LinkedText } from "@/components/LinkedText";
 import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
@@ -16,6 +17,7 @@ import { BlockedButton } from "@/components/BlockedButton";
 import { ProfilePicture } from "@/components/ProfilePicture";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
 import { PublicProfileTabsRebuilt } from "@/components/PublicProfileTabsRebuilt";
+import { toVideoCard } from "@/components/VideoCard";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { countHelpers, helpLine } from "@/lib/help-line";
 import { personKind } from "@/lib/person-kind";
@@ -29,6 +31,7 @@ import { mayShareLinks } from "@/lib/link-permission";
 import { isSafeLink } from "@/lib/links";
 import { postTopic } from "@/lib/post-topic";
 import { requireUserId } from "@/lib/session";
+import { mayPostVideos, videosOf } from "@/lib/teaching-videos";
 import { BLOCKED_NOTICE, FOLLOW_BLOCKED_NOTICE, PRIVATE_PROFILE, PROFILE, T } from "@/lib/ui-text";
 
 // The public profile page. Visitors reach it at /people/[id] (see proxy.ts).
@@ -213,6 +216,10 @@ export default async function PublicProfileRebuiltPage({
     ...voicePosts.map(formatVoicePost),
     ...voiceResponses.map(formatVoiceResponse),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
+  // The Videos tab shows for people who may post videos, and for teachers who already have some.
+  const viewerIsAdmin = viewerId === adminId;
+  const videos = profile.role === "teacher" || isAdminProfile ? await videosOf(profile.id, owner || viewerIsAdmin) : [];
+  const showVideos = videos.length > 0 || (owner && (await mayPostVideos(profile.id)));
   const kind = personKind(shownRole, profile.nativeSpeaker);
   const blockedBetween = blocks.length > 0;
   const viewerBlockedProfile = blocks.some((block) => block.blockerId === viewerId);
@@ -239,7 +246,7 @@ export default async function PublicProfileRebuiltPage({
       {owner && !previewOnly && (
         <div className="app-banner">
           <Bi label={{ py: "Bié rén kàn dào de zīliào", en: privacySwitches?.privateProfile ? "Your profile is private. Only followers you accepted see it like this." : "This is your profile as others see it" }} reportable={false} />
-          <Link href="/me/settings" className="form-link">Open Settings</Link>
+          <Link href="/me/settings" className="button"><Bi label={{ py: "Shèzhì", en: "Settings" }} reportable={false} /></Link>
         </div>
       )}
 
@@ -396,6 +403,7 @@ export default async function PublicProfileRebuiltPage({
             posts={posts.map(formatPost)}
             voicePosts={voiceItems}
             groups={groups}
+            videos={showVideos ? videos.map((video) => toVideoCard(video)) : null}
             owner={owner}
             kind={kind}
             blocked={blockedBetween}
@@ -429,7 +437,7 @@ async function PrivateProfile({ viewerId, id }: { viewerId: string; id: string }
         <div className="profile-rebuild__actions">
           {blocks.length > 0 ? <><BlockedButton label={T.follow} notice={blockNotice} /><Bi label={blockNotice} reportable={false} /></> : <FollowButton userId={person.id} initial={followState} />}
         </div>
-        {blocks.length === 0 && <p className="form-help">{followState === "waiting" ? "Your request is waiting. When this person accepts, you see the full profile." : "Tap Follow to send a request. When this person accepts, you see the full profile."}</p>}
+        {blocks.length === 0 && <Help label={followState === "waiting" ? { py: "Děng zhège rén jiēshòu nǐ de qǐngqiú", en: "Your request is waiting for an answer." } : { py: "Diǎn “Guānzhù”, fāsòng qǐngqiú", en: "Tap Follow to ask. After a yes, you see the profile." }} />}
       </section>
       <div className="profile-private-actions">
         <ProfileBlockButton userId={person.id} initialBlocked={blocks.some((block) => block.blockerId === viewerId)} />

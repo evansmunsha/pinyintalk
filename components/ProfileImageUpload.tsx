@@ -203,12 +203,12 @@ export function ProfileImageUpload({
 
   return (
     <section className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
-      <h2 className="text-lg font-semibold">
+      <h2 className="text-section font-semibold">
         <Bi label={{ py: "Zhàopiàn", en: "Profile picture" }} align="start" />
       </h2>
       <div className="flex items-center gap-3">
         <UserAvatar name={name} imageUrl={imageUrl} size={64} />
-        <p className="text-sm text-stone-600">
+        <p className="text-help text-stone-600">
           <Bi label={{ py: "Shàngchuán JPG, PNG huò WebP, zuìdà 2 MB.", en: "Upload JPG, PNG, or WebP, up to 2 MB." }} align="start" />
         </p>
       </div>
@@ -235,14 +235,14 @@ export function ProfileImageUpload({
         )}
         {tooLarge && selectedFile && (
           <div className="space-y-2" role="status">
-            <p className="text-sm">This image is over 2 MB. Shrink it in your browser before uploading.</p>
+            <p className="text-help">This image is over 2 MB. Shrink it in your browser before uploading.</p>
             <button type="button" disabled={shrinking || pending} onClick={shrinkSelectedImage} className="min-h-11 px-4 disabled:opacity-60">
               {shrinking ? "Shrinking image…" : "Shrink image"}
             </button>
             {shrinking && (
               <div role="status" className="space-y-1">
                 <progress aria-label="Optimizing profile picture" className="h-2 w-full" />
-                <p className="text-sm">Optimizing your picture in this browser…</p>
+                <p className="text-help">Optimizing your picture in this browser…</p>
               </div>
             )}
           </div>
@@ -260,16 +260,16 @@ export function ProfileImageUpload({
         {pending && (
           <div>
             <progress aria-label="Profile picture upload progress" value={progress} max={100} className="h-2 w-full" />
-            <p role="status" className="text-sm">{progress}% uploaded</p>
+            <p role="status" className="text-help">{progress}% uploaded</p>
           </div>
         )}
-        {success && <p role="status" className="text-sm text-green-700">{success}</p>}
+        {success && <p role="status" className="text-help text-green-700">{success}</p>}
         {!selectedFile && !success && (
           <span className="sr-only">Choose a picture first to enable upload.</span>
         )}
       </form>
       {error && (
-        <div role="alert" className="space-y-2 text-sm text-red-700">
+        <div role="alert" className="space-y-2 text-help text-red-700">
           <p>{error}</p>
           {retryable && <button
             type="button"

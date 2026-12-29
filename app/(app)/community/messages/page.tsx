@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BackLink } from "@/components/BackLink";
+import { PageHeader } from "@/components/PageHeader";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { Pinyin } from "@/components/Pinyin";
@@ -60,8 +60,7 @@ export default async function MessagesPage() {
 
   return (
     <div className="space-y-4">
-      <BackLink href="/community" />
-      <h1 className="text-2xl"><Bi label={T.messages} align="start" /></h1>
+      <PageHeader back="/community" title={T.messages} help={{ py: "Nǐ de sīrén liáotiān", en: "Your private chats. A chat opens when an invitation is accepted." }} />
       {threads.length === 0 && (
         <Link href="/community/people" className="block rounded-lg bg-white p-6 text-center shadow-sm">
           <Bi label={T.noMessages} />
@@ -71,10 +70,10 @@ export default async function MessagesPage() {
       {threads.map((t) => (
         <article key={t.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-sm">
           <div className="min-w-0 flex-1">
-            <UserProfileLink userId={t.id} name={t.name} imageUrl={t.profileImageUrl} nameClassName="text-xl" />
+            <UserProfileLink userId={t.id} name={t.name} imageUrl={t.profileImageUrl} nameClassName="text-section" />
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <CommunityRoleBadge role={t.role} nativeSpeaker={t.nativeSpeaker} />
-              {t.unread && <span className="shrink-0 rounded-lg bg-teal-600 px-3 py-1 text-sm text-white"><Bi label={T.newBadge} /></span>}
+              {t.unread && <span className="shrink-0 rounded-lg bg-teal-600 px-3 py-1 text-help text-white"><Bi label={T.newBadge} /></span>}
             </div>
             {/* A message with only a voice note has no words. */}
             {t.last?.text ? <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last.text} reportable={false} /></p> : <div className="mt-1"><Bi label={t.last ? { py: "Yǔyīn", en: "Voice note" } : NO_MESSAGE_YET} reportable={false} /></div>}

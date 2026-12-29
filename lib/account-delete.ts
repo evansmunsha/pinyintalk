@@ -3,6 +3,7 @@ import { nativeProofPath } from "@/lib/native-speaker";
 import prisma from "@/lib/prisma";
 import { deleteAllPictures } from "@/lib/profile-picture";
 import { deleteOwnAudio } from "@/lib/storage";
+import { removeAllTeachingVideos } from "@/lib/teaching-videos";
 import { deleteAllVideos } from "@/lib/video";
 
 // Deletes a person and everything they made. The database removes most rows by itself,
@@ -33,6 +34,8 @@ export async function deleteAccountAndFiles(userId: string): Promise<void> {
     ...audio.map(deleteOwnAudio),
     deleteAllVideos(userId),
     deleteAllPictures(userId),
+    // The rows are gone already. This removes the files.
+    removeAllTeachingVideos(userId),
   ]);
   const failed = results.filter((result) => result.status === "rejected").length;
   if (failed) console.error(`[account] account deleted, but ${failed} stored files could not be removed.`);

@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, Snail } from "lucide-react";
 import { Bi } from "@/components/Bi";
+import { Help } from "@/components/Help";
+import { VoiceWave } from "@/components/VoiceWave";
 import type { StoryLine } from "@/lib/types";
 import { useMeiVoice } from "@/lib/useMeiVoice";
 import { T } from "@/lib/ui-text";
 
 // Reads a story aloud line by line and marks the line being read. Tap a line to hear only that line.
 export function StoryPlayer({ lines }: { lines: StoryLine[] }) {
-  const { play, stop, error } = useMeiVoice();
+  const voice = useMeiVoice();
+  const { play, stop, error } = voice;
   const [current, setCurrent] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
@@ -47,7 +50,8 @@ export function StoryPlayer({ lines }: { lines: StoryLine[] }) {
           </li>
         ))}
       </ol>
-      {error && <p role="status" className="form-help">Mei&apos;s voice is busy, so your device reads the story.</p>}
+      <VoiceWave voice={voice} />
+      {error && <div role="status"><Help label={{ py: "Xiànzài yòng shǒujī zìdài de yǔyīn", en: "Mei's voice is busy, so your phone reads the story." }} /></div>}
       <div className="form-actions">
         {playing
           ? <button type="button" className="button primary" onClick={pause}><Pause size={16} aria-hidden="true" /><Bi label={{ py: "Zàntíng", en: "Pause" }} reportable={false} /></button>

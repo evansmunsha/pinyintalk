@@ -28,14 +28,15 @@ export async function isOwnVideo(userId: string, path: string): Promise<boolean>
   }
 }
 
-// A private link to play one video. It stops working after 15 minutes.
-export async function videoPlayUrl(path: string): Promise<string | null> {
-  const token = videoToken();
+// A private link to play one file of a store. It stops working after 15 minutes. The teaching videos use it with their own store.
+export async function signedPlayUrl(path: string, token: string | undefined): Promise<string | null> {
   if (!token) return null;
   const validUntil = Date.now() + 15 * 60 * 1000;
   const signed = await issueSignedToken({ token, pathname: path, operations: ["get"], validUntil });
   return (await presignUrl(signed, { access: "private", operation: "get", pathname: path, validUntil })).presignedUrl;
 }
+
+export const videoPlayUrl = (path: string) => signedPlayUrl(path, videoToken());
 
 // True for a path that this app made itself. Checked before the admin opens or deletes a file by its path.
 export const isVideoPath = (path: string) => /^teacher-videos\/[\w-]{1,60}\/[\w-]{8,60}\.(mp4|webm|mov)$/.test(path);
@@ -65,10 +66,12 @@ export async function deleteVideoFile(path: string): Promise<void> {
 
 // Removes every application video of one person from the store. There is no backup.
 // Call it only when the admin pressed "Delete video", or when a person deletes the whole account.
-// All files are removed, because an older video can still be there after someone applied again.
-export async function deleteAllVideos(userId: string): Promise<void> {
+// "keep" is a video in an unfinished form that must stay.
+// All other files are removed, because an older video can still be there after someone applied again.
+export async function deleteAllVideos(userId: string, keep?: string | null): Promise<void> {
   const token = videoToken();
   if (!token) return;
   const { blobs } = await list({ prefix: videoFolder(userId), token });
-  if (blobs.length) await del(blobs.map((blob) => blob.pathname), { token });
+  const paths = blobs.map((blob) => blob.pathname).filter((path) => path !== keep);
+  if (paths.length) await del(paths, { token });
 }

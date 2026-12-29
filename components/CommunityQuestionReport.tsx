@@ -21,7 +21,7 @@ export function CommunityQuestionReport({ questionId, compact = false }: { quest
           onClick={() => setOpen(!open)}
           aria-label={compact ? `${PROFILE.reportPost.py} — ${PROFILE.reportPost.en}` : undefined}
           title={compact ? `${PROFILE.reportPost.py} — ${PROFILE.reportPost.en}` : undefined}
-          className={`${compact ? "profile-report-trigger" : "min-h-9 rounded-lg px-2 text-xs text-stone-600 hover:bg-amber-50"}`}
+          className={`${compact ? "profile-report-trigger" : "min-h-9 rounded-lg px-2 text-small text-stone-600 hover:bg-amber-50"}`}
         >
           {compact ? (
             <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -44,12 +44,12 @@ export function CommunityQuestionReport({ questionId, compact = false }: { quest
         }} className="space-y-2 rounded-lg bg-amber-50 p-3">
           <div className="block">
             <label htmlFor={noteInputId}>
-              <Bi label={PROFILE.reportNote} align="start" className="mb-1 text-sm" />
+              <Bi label={PROFILE.reportNote} align="start" className="mb-1 text-help" />
             </label>
             <ToneTextInput
               as="textarea"
               value={note}
-              onChange={setNote}
+              onChange={setNote}
               inputProps={{ id: noteInputId, maxLength: 500, rows: 2, className: "w-full rounded-lg border border-stone-300 bg-white p-2" }}
             />
           </div>
@@ -59,7 +59,7 @@ export function CommunityQuestionReport({ questionId, compact = false }: { quest
           </button>
         </form>
       )}
-      {sent && <p role="status" className="text-xs text-emerald-800"><Bi label={PROFILE.reportSent} align="start" /></p>}
+      {sent && <p role="status" className="text-small text-emerald-800"><Bi label={PROFILE.reportSent} align="start" /></p>}
     </div>
   );
 }

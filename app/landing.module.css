@@ -20,7 +20,7 @@
   color-scheme: dark;
   background: var(--bg);
   color: var(--text);
-  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+  font: var(--size-body)/1.5 system-ui, -apple-system, sans-serif;
 }
 
 .landing,
@@ -39,7 +39,7 @@
 }
 
 .brand {
-  font-size: 20px;
+  font-size: var(--size-section-heading);
   font-weight: 800;
   letter-spacing: -0.04em;
   white-space: nowrap;
@@ -122,7 +122,7 @@
 
 .hero h1 {
   margin: 12px 0;
-  font-size: clamp(34px, 4vw, 48px);
+  font-size: var(--size-number);
   line-height: 1.12;
   letter-spacing: -0.04em;
 }
@@ -171,7 +171,7 @@
 }
 
 .caption {
-  font-size: 12px;
+  font-size: var(--size-small);
 }
 
 .landingSection {
@@ -181,7 +181,7 @@
 
 .landingSection h2 {
   margin: 0 0 16px;
-  font-size: 23px;
+  font-size: var(--size-page-heading);
 }
 
 .features {
@@ -198,7 +198,7 @@
 
 .features h3 {
   margin: 11px 0 7px;
-  font-size: 15px;
+  font-size: var(--size-body);
 }
 
 .features p,
@@ -238,7 +238,7 @@
   gap: 10px 18px;
   margin-top: 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--size-small);
 }
 
 .footerLinks a:hover {
@@ -298,7 +298,7 @@
   }
 
   .hero h1 {
-    font-size: 34px;
+    font-size: var(--size-number);
   }
 }
 

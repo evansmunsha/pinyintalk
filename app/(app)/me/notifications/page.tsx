@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { Settings } from "lucide-react";
-import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
 import { NoticeList } from "@/components/NoticeList";
@@ -21,8 +21,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
   return (
     <section className="stack-page">
-      <BackLink href="/me" />
-      <h1><Bi label={{ py: "Tōngzhī", en: "Notifications" }} /></h1>
+      <PageHeader back="/me" title={{ py: "Tōngzhī", en: "Notifications" }} help={{ py: "Huífù, diǎnzàn hé xīn de guānzhù zhě", en: "Replies, likes and new followers. Tap a line to open it." }} />
       <div className="flex flex-wrap gap-2">
         {unread > 0 && <MarkNotificationsRead />}
         <Link href="/me/settings/notifications" className="button"><Settings size={16} aria-hidden="true" /><Bi label={{ py: "Tōngzhī shèzhì", en: "Choose what you hear about" }} reportable={false} /></Link>

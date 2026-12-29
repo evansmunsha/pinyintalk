@@ -7,6 +7,7 @@ import { changePasswordAction, deleteAccountAction, sendEmailCheckAction } from 
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { DialogButtons } from "@/components/DialogButtons";
+import { Help } from "@/components/Help";
 import { PasswordInput } from "@/components/PasswordInput";
 import { clearOfflineCopies } from "@/lib/offline-copies";
 import { orNetworkError } from "@/lib/safe-action";
@@ -48,13 +49,13 @@ function Card({ title, children }: { title: Label; children: ReactNode }) {
 export function SendEmailCheckButton() {
   const { error, pending, run } = useAction();
   const [sent, setSent] = useState(false);
-  if (sent) return <p role="status">We sent a link. Please check your email, also the spam folder.</p>;
+  if (sent) return <div role="status"><Bi label={{ py: "Yǐ fāsòng. Qǐng kàn nǐ de yóuxiāng", en: "We sent a link. Please check your email, also the spam folder." }} reportable={false} /></div>;
   return (
     <>
       <button type="button" className="button" disabled={pending} onClick={() => run(sendEmailCheckAction, () => setSent(true))}>
         <Bi label={pending ? { py: "Qǐng shāo děng…", en: "Please wait…" } : { py: "Quèrèn wǒ de yóuxiāng", en: "Confirm my email" }} reportable={false} />
       </button>
-      {error && <p role="alert" className="form-error">{error}</p>}
+      <ErrorBox message={error} />
     </>
   );
 }
@@ -66,13 +67,13 @@ export function EmailCard({ email, confirmed, canSend }: { email: string; confir
     <Card title={T.email}>
       <div>
         <p className="[overflow-wrap:anywhere]"><strong>{email}</strong></p>
-        <p className="form-help">This is the email you signed up with. It cannot be changed.</p>
+        <Help label={{ py: "Bù néng gǎi", en: "It cannot be changed." }} />
       </div>
       <Bi label={confirmed ? { py: "Yǐ quèrèn", en: "Confirmed" } : { py: "Hái méi quèrèn", en: "Not confirmed yet" }} reportable={false} />
       {!confirmed && (canSend
         ? (
           <>
-            <p className="form-help">We will send you a message. Tap the link in it to prove this address is yours.</p>
+            <Help label={{ py: "Wǒmen fā yóujiàn, nǐ diǎn lǐmiàn de liànjiē", en: "We send you an email. Tap the link in it." }} />
             <SendEmailCheckButton />
           </>
         )
@@ -106,18 +107,18 @@ export function DataCard() {
   return (
     <>
       <Card title={{ py: "Wǒ de shùjù", en: "My data" }}>
-        <p>You get one page with your profile, phrases, posts, messages and chats. You can read it, print it or save it as a PDF.</p>
+        <Help label={{ py: "Kàn, dǎyìn huò bǎocún nǐ de shùjù", en: "Read, print or save everything you wrote." }} />
         <Link href="/me/settings/account/my-data" prefetch={false} className="button"><FileText size={16} aria-hidden="true" /><Bi label={{ py: "Kàn wǒ de shùjù", en: "See and save my data" }} reportable={false} /></Link>
-        <a href="/api/account/export" download="pinyin-talk-my-data.json" className="form-link form-help">For developers: the raw file</a>
+        <a href="/api/account/export" download="pinyin-talk-my-data.json" className="form-link form-help"><Bi label={{ py: "Yuánshǐ wénjiàn, gěi kāifāzhě", en: "The raw file, for developers" }} reportable={false} /></a>
       </Card>
       <Card title={{ py: "Shānchú zhànghào", en: "Delete account" }}>
-        <p>This removes your account and everything in it for good.</p>
+        <Help label={{ py: "Nǐ de zhànghào hé suǒyǒu nèiróng huì yǒngyuǎn shānchú", en: "Removes your account and everything in it for good." }} />
         <button type="button" className="button danger" onClick={() => setOpen(true)}><Bi label={{ py: "Shānchú wǒ de zhànghào", en: "Delete my account" }} reportable={false} /></button>
       </Card>
       {open && (
         <Dialog title={{ py: "Shānchú zhànghào", en: "Delete your account?" }} onClose={() => setOpen(false)} busy={pending}>
-          <form onSubmit={(event) => { event.preventDefault(); void clearOfflineCopies(); run(() => deleteAccountAction(password), () => window.location.assign("/")); }}>
-            <p>This deletes your profile, phrases, chats, recordings, pictures, posts, replies and messages. Groups you run are deleted too. Nobody can bring them back.</p>
+          <form onSubmit={(event) => { event.preventDefault(); run(() => deleteAccountAction(password), () => { void clearOfflineCopies(); window.location.assign("/"); }); }}>
+            <Bi label={{ py: "Nǐ de zīliào, liáotiān, tiězi, lùyīn hé xiǎozǔ dōu huì shānchú, bù néng huīfù", en: "Your profile, chats, posts, recordings and the groups you run are deleted. Nobody can bring them back." }} reportable={false} />
             <PasswordField label={{ py: "Mìmǎ", en: "Type your password to confirm" }} value={password} onChange={setPassword} />
             <ErrorBox message={error} />
             <DialogButtons pending={pending} label={{ py: "Yǒngjiǔ shānchú", en: "Delete for good" }} onCancel={() => setOpen(false)} />

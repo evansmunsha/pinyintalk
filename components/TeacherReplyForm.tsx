@@ -44,19 +44,19 @@ export function TeacherReplyForm({ questionId }: { questionId: string }) {
     <form onSubmit={submit} className="space-y-3 border border-teal-200 bg-white p-3" style={{ borderRadius: "8px" }}>
       <h3 className="font-semibold"><Bi label={{ py: "Lǎoshī huífù", en: "Teacher reply" }} align="start" /></h3>
       <div className="block">
-        <label htmlFor={replyInputId} className="mb-1 block text-sm text-stone-700">Reply in English</label>
+        <label htmlFor={replyInputId} className="mb-1 block text-help text-stone-700">Reply in English</label>
         <ToneTextInput
           as="textarea"
           value={text}
-          onChange={setText}
+          onChange={setText}
           inputProps={{ id: replyInputId, rows: 3, maxLength: 1000, required: true, className: "w-full border border-stone-300 p-3", style: { borderRadius: "8px" } }}
         />
       </div>
       <div className="block">
-        <label htmlFor={exampleInputId} className="mb-1 block text-sm text-stone-700">Optional pinyin example</label>
+        <label htmlFor={exampleInputId} className="mb-1 block text-help text-stone-700">Optional pinyin example</label>
         <ToneTextInput
           value={examplePinyin}
-          onChange={setExamplePinyin}
+          onChange={setExamplePinyin}
           inputProps={{ id: exampleInputId, maxLength: 240, className: "w-full border border-stone-300 p-3", style: { borderRadius: "8px" } }}
         />
       </div>

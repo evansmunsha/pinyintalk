@@ -19,6 +19,7 @@ import { postPage } from "@/lib/post-notices";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { deleteAudio } from "@/lib/storage";
+import { removeAllTeachingVideos } from "@/lib/teaching-videos";
 import { deleteVideoFile, isVideoPath, videoToken } from "@/lib/video";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -142,6 +143,8 @@ export async function setUserRoleAction(input: unknown): Promise<Result> {
     await prisma.user.update({ where: { id: userId }, data: { role, isTeacher: role === "teacher" }, select: { id: true } });
     // A teacher's profile is always public, so people who asked to follow become followers.
     if (role === "teacher") await acceptRequests(userId);
+    // A person who stops being a teacher loses their teaching videos and the permission. The admin keeps their own.
+    if (user.role === "teacher" && !(await isMistakeReportAdmin(userId))) await removeAllTeachingVideos(userId);
     await notify({ userId, type: "admin_message", message: `The admin changed your role to ${role}.`, link: `/people/${userId}` });
     await logAdmin("Role changed", `${user.name}: ${user.role} → ${role}`);
   });
@@ -202,12 +205,17 @@ export async function feedbackAction(input: unknown): Promise<Result> {
 // ---------- Loose videos ----------
 
 // Deletes one video file that no application uses. It runs only when the admin pressed Delete and confirmed.
+// "draft" is true for a video in an unfinished form. Then it is taken out of that form first.
 export async function deleteLooseVideoAction(input: unknown): Promise<Result> {
-  return asAdmin(z.object({ path: z.string().max(200).refine(isVideoPath, "This video could not be found.") }), input, async ({ path }) => {
+  return asAdmin(z.object({ path: z.string().max(200).refine(isVideoPath, "This video could not be found."), draft: z.boolean() }), input, async ({ path, draft }) => {
     if (!videoToken()) return "The video store is not connected. Please check the setting in Vercel.";
     // Checked again here, because the person may have sent the application a moment ago.
     const used = await prisma.teacherProfile.findFirst({ where: { OR: [{ videoPath: path }, { pendingVideoPath: path }] }, select: { userId: true } });
     if (used) return "An application uses this video now. Please look under Teacher applications.";
+    const unfinished = await ifReady(() => prisma.teacherDraft.findFirst({ where: { videoPath: path }, select: { userId: true, updatedAt: true } }), null);
+    if (unfinished && !draft) return "This video is in an unfinished form now. Please reload the page.";
+    // The date of the last change stays, because the person did not change anything.
+    if (unfinished) await prisma.teacherDraft.updateMany({ where: { userId: unfinished.userId, videoPath: path }, data: { videoPath: null, updatedAt: unfinished.updatedAt } });
     await deleteVideoFile(path);
     await logAdmin("Loose video deleted", path);
   });

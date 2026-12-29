@@ -1,28 +1,49 @@
 import Link from "next/link";
-import { Settings, UserRound } from "lucide-react";
+import { Bell, Camera, MessageSquareHeart, Settings, ShieldBan, UserPlus, UserRound } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
+import { PageHeader } from "@/components/PageHeader";
+import { RowCard, RowCards } from "@/components/RowCard";
 import { UserAvatar } from "@/components/UserAvatar";
-import { T } from "@/lib/ui-text";
+import { personKind } from "@/lib/person-kind";
+import { HELP, T } from "@/lib/ui-text";
 
-// The Me page: who you are, and two buttons. Everything a person can change is under Settings (app/(app)/me/settings).
-export function MeShell({ userId, name, imageUrl, role, nativeSpeaker }: { userId: string; name: string; imageUrl: string | null; role: string; nativeSpeaker: boolean }) {
+// The Me page: who you are, two big buttons, and shortcuts to the Settings pages people need most.
+// Nothing can be changed here. Every setting is in one place only, under Settings (app/(app)/me/settings).
+export function MeShell({ userId, name, imageUrl, role, nativeSpeaker, waitingRequests }: { userId: string; name: string; imageUrl: string | null; role: string; nativeSpeaker: boolean; /** People who wait for a yes to follow. */ waitingRequests: number }) {
   return (
     <section className="stack-page" aria-labelledby="me-title">
-      <h1 id="me-title"><Bi label={T.me} /></h1>
-      <div className="card me-top">
-        <UserAvatar name={name} imageUrl={imageUrl} size={88} />
-        <strong className="me-name">{name}</strong>
-        <CommunityRoleBadge role={role} nativeSpeaker={nativeSpeaker} reportable={false} />
-        <Link href={`/people/${encodeURIComponent(userId)}`} className="button primary me-big">
+      <PageHeader id="me-title" title={T.me} help={HELP.me} />
+
+      {/* The picture on the left. The name and the badges are under each other on the right. */}
+      <div className="card me-card">
+        <div className="me-picture" data-kind={personKind(role, nativeSpeaker)}>
+          <span className="me-picture-ring"><UserAvatar name={name} imageUrl={imageUrl} size={88} /></span>
+          <Link href="/me/settings/profile" className="me-picture-edit" aria-label="Change your picture" title="Change your picture"><Camera size={18} aria-hidden="true" /></Link>
+        </div>
+        <div className="me-words">
+          <strong className="me-name">{name}</strong>
+          <CommunityRoleBadge role={role} nativeSpeaker={nativeSpeaker} reportable={false} />
+        </div>
+      </div>
+
+      <div className="me-buttons">
+        <Link href={`/people/${encodeURIComponent(userId)}`} className="button primary">
           <UserRound size={20} aria-hidden="true" />
           <Bi label={{ py: "Kàn wǒ de zīliào", en: "View my profile" }} reportable={false} />
         </Link>
-        <Link href="/me/settings" className="button me-big">
+        <Link href="/me/settings" className="button">
           <Settings size={20} aria-hidden="true" />
           <Bi label={T.settings} reportable={false} />
         </Link>
       </div>
+
+      <RowCards label="Shortcuts">
+        <RowCard href="/me/settings/people/requests" icon={UserPlus} title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={HELP.shortcutRequests} count={waitingRequests} />
+        <RowCard href="/me/settings/notifications" icon={Bell} title={{ py: "Tōngzhī", en: "Notifications" }} help={HELP.settingsNotifications} />
+        <RowCard href="/me/settings/people#blocked" icon={ShieldBan} title={{ py: "Lāhēi de rén", en: "Blocked people" }} help={HELP.shortcutBlocked} />
+        <RowCard href="/me/settings/help" icon={MessageSquareHeart} title={{ py: "Fāsòng fǎnkuì", en: "Send feedback" }} help={HELP.shortcutFeedback} />
+      </RowCards>
     </section>
   );
 }

@@ -11,12 +11,12 @@
 
 .pt-history-title h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--size-page-heading);
   line-height: 1.2;
 }
 
 .pt-history-title h1 .english {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .pt-history-list {
@@ -56,7 +56,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .pt-history-card .pinyin {
@@ -64,7 +64,7 @@
 }
 
 .pt-history-card .english {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 /* ── History detail ───────────────────────────────────────────────── */
@@ -87,12 +87,12 @@
 
 .pt-history-detail-title h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--size-page-heading);
   line-height: 1.2;
 }
 
 .pt-history-detail-title h1 .english {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .pt-history-back {
@@ -104,7 +104,7 @@
 .pt-history-date {
   margin: 0.75rem 0 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .pt-history-detail-actions {

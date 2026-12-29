@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -28,11 +29,7 @@ export default async function HistoryPage() {
   return (
     <section className="pt-history" aria-labelledby="history-title">
       {/* Title row */}
-      <div className="pt-history-title">
-        <h1 id="history-title">
-          <Bi label={T.history} align="start" />
-        </h1>
-      </div>
+      <PageHeader id="history-title" title={T.history} help={{ py: "Nǐ hé Mei yǐqián de liáotiān", en: "Your old talks with Mei. Tap one to open it." }} />
 
       {/* Empty state */}
       {conversations.length === 0 ? (

@@ -1,7 +1,7 @@
-import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowRequestButtons } from "@/components/FollowRequestButtons";
+import { PageHeader } from "@/components/PageHeader";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { ifReady } from "@/lib/new-tables";
 import { hidePicture, privacyFor } from "@/lib/privacy";
@@ -22,9 +22,7 @@ export default async function FollowRequestsPage() {
 
   return (
     <section className="stack-page">
-      <BackLink href="/me/settings/people" />
-      <h1><Bi label={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} /></h1>
-      <p className="form-help">These people want to see your private profile. If you decline, they are not told. They can ask again after 7 days.</p>
+      <PageHeader back="/me/settings/people" title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={{ py: "Nǐ jùjué, tāmen bú huì zhīdào", en: "If you decline, they are not told. They can ask again after 7 days." }} />
       {requests.length === 0 && <div className="card"><Bi label={{ py: "Méiyǒu guānzhù qǐngqiú", en: "Nobody is waiting. New requests will appear here." }} reportable={false} /></div>}
       {requests.map(({ id, requester }) => (
         <article key={id} className="card form-stack">

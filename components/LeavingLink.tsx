@@ -9,7 +9,7 @@ import { T } from "@/lib/ui-text";
 export function LeavingDialog({ url, onClose, children }: { url: string; onClose: () => void; children: ReactNode }) {
   return (
     <Dialog title={{ py: "Líkāi Pinyin Talk", en: "Leaving Pinyin Talk" }} onClose={onClose}>
-      <p>{children}</p>
+      {children}
       <p className="app-quote">{new URL(url).hostname}</p>
       <div className="app-dialog-actions">
         <button type="button" className="button" onClick={onClose}><Bi label={T.cancel} reportable={false} /></button>
@@ -25,7 +25,7 @@ export function LeavingLink({ url, children }: { url: string; children: ReactNod
   return (
     <>
       <button type="button" className="text-link" onClick={() => setOpen(true)}>{children}</button>
-      {open && <LeavingDialog url={url} onClose={() => setOpen(false)}>This link opens a page outside Pinyin Talk. We do not check that page.</LeavingDialog>}
+      {open && <LeavingDialog url={url} onClose={() => setOpen(false)}><Bi label={{ py: "Zhège yèmiàn bú shì wǒmen de", en: "This page is outside Pinyin Talk. We do not check it." }} reportable={false} /></LeavingDialog>}
     </>
   );
 }

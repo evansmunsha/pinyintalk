@@ -77,6 +77,13 @@ model User {
   followRequestsReceived      FollowRequest[]          @relation("FollowRequestOwner")
   postLikes                   PostLike[]
   notificationMutes           NotificationMute[]
+  teacherDraft                TeacherDraft?
+  teacherPermission           TeacherPermission?
+  teachingVideos              TeachingVideo[]
+  teachingVideoLikes          TeachingVideoLike[]
+  teachingVideoReports        TeachingVideoReport[]
+  pushPhones                  PushPhone[]
+  seenCards                   SeenCard[]
 
   @@index([email])
 }
@@ -262,6 +269,9 @@ enum NotificationType {
   follow_accepted
   followed_post
   group_post
+  followed_video
+  video_like
+  private_message
 }
 
 enum VoiceFeedbackRating {
@@ -823,4 +833,98 @@ model AdminLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ---------- Teacher form draft, teaching videos and phone alerts ----------
+
+// A teacher form that is not sent yet, so nobody loses their work. One for each person. Removed when the form is sent.
+// "answers" is the form as it was, also when it is not complete. videoPath is a file in the private application video store.
+model TeacherDraft {
+  userId    String   @id
+  answers   Json
+  videoPath String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// What the admin allows one teacher to do. No row means: not allowed.
+// Only the admin changes it now. Later a payment could switch it on in the same place (lib/teaching-videos.ts).
+model TeacherPermission {
+  userId        String   @id
+  canPostVideos Boolean  @default(false)
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// A short teaching video that learners can watch. This is not the private application video.
+// "path" is a file in the store of TEACHING_VIDEO_READ_WRITE_TOKEN.
+model TeachingVideo {
+  id          String                 @id @default(cuid())
+  teacherId   String
+  title       String
+  description String                 @default("")
+  path        String                 @unique
+  bytes       Int
+  seconds     Int
+  // The admin can hide a video. Then only the teacher and the admin still see it.
+  hidden      Boolean                @default(false)
+  createdAt   DateTime               @default(now())
+  teacher     User                   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  likes       TeachingVideoLike[]
+  reports     TeachingVideoReport[]
+
+  @@index([teacherId, createdAt])
+  @@index([hidden, createdAt])
+}
+
+// One like for each person and video.
+model TeachingVideoLike {
+  videoId   String
+  userId    String
+  createdAt DateTime      @default(now())
+  video     TeachingVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([videoId, userId])
+  @@index([userId])
+}
+
+// A report about a teaching video for the admin. status: "open" or "closed".
+model TeachingVideoReport {
+  id         String        @id @default(cuid())
+  videoId    String
+  reporterId String
+  note       String        @default("")
+  status     String        @default("open")
+  createdAt  DateTime      @default(now())
+  video      TeachingVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  reporter   User          @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, reporterId])
+  @@index([status, createdAt])
+}
+
+// A phone or computer that gets phone alerts. The browser makes the endpoint and the two keys.
+model PushPhone {
+  id           String    @id @default(cuid())
+  userId       String
+  endpoint     String    @unique
+  p256dh       String
+  auth         String
+  createdAt    DateTime  @default(now())
+  lastWorkedAt DateTime?
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// A card a person closed and must not see again, for example "teacher-welcome" or "phone-alerts".
+model SeenCard {
+  userId String
+  card   String
+  seenAt DateTime @default(now())
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, card])
 }

@@ -79,10 +79,10 @@ export function VoiceLoop() {
     <div className="space-y-5">
       <div className="flex flex-col items-center gap-3">
         <button onClick={toggle} disabled={busy} aria-label="Microphone"
-          className={`flex h-28 w-28 items-center justify-center rounded-full text-5xl text-white shadow-lg ${status === "recording" ? "animate-pulse bg-red-600" : "bg-teal-600"} disabled:opacity-60`}>
+          className={`flex h-28 w-28 items-center justify-center rounded-full text-number text-white shadow-lg ${status === "recording" ? "animate-pulse bg-red-600" : "bg-teal-600"} disabled:opacity-60`}>
           <Mic size={34} aria-hidden="true" />
         </button>
-        <div className="flex items-center gap-2 text-lg text-stone-700" role="status" aria-live="polite">
+        <div className="flex items-center gap-2 text-section text-stone-700" role="status" aria-live="polite">
           <Bi label={label} />
           {status === "thinking" && (
             <span className="flex gap-1" aria-hidden>
@@ -104,17 +104,17 @@ export function VoiceLoop() {
 
       {heard && (
         <div className="bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
-          <p className="text-sm text-stone-500"><Bi label={T.youSaid} align="start" /></p>
-          <p className="text-2xl font-semibold"><Pinyin text={heard.pinyin} /></p>
-          <p className="text-sm text-stone-600"><PinyinText text={heard.english} /></p>
+          <p className="text-help text-stone-500"><Bi label={T.youSaid} align="start" /></p>
+          <p className="text-page font-semibold"><Pinyin text={heard.pinyin} /></p>
+          <p className="text-help text-stone-600"><PinyinText text={heard.english} /></p>
         </div>
       )}
 
       {said && (
         <div className="space-y-2 bg-teal-50 p-4" style={{ borderRadius: "8px" }}>
-          <p className="text-sm text-teal-800"><Bi label={T.meiSaid} align="start" /></p>
-          <p className="break-words text-3xl font-semibold text-teal-950"><Pinyin text={said.pinyin} /></p>
-          <p className="text-sm text-stone-700"><PinyinText text={said.english} /></p>
+          <p className="text-help text-teal-800"><Bi label={T.meiSaid} align="start" /></p>
+          <p className="break-words text-page font-semibold text-teal-950"><Pinyin text={said.pinyin} /></p>
+          <p className="text-help text-stone-700"><PinyinText text={said.english} /></p>
           <div className="flex flex-wrap gap-2 pt-1">
             <button onClick={() => voice.play([partsOf(said)[0]])} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.replay} className="inline-flex" /></button>
             <button onClick={() => voice.play([partsOf(said)[0]], true)} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" /></button>

@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { updateCommunityProfileAction } from "@/app/actions/community-roles";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { Help } from "@/components/Help";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
 import { T } from "@/lib/ui-text";
@@ -35,8 +36,9 @@ export function LevelForm({ role, lockedUntil }: { role: string; /** The day a c
         </select>
       </div>
       <ErrorBox message={error} />
+      {!lockedUntil && <Help label={{ py: "Měi liùshí tiān kěyǐ gǎi yí cì", en: "You can change it once every 60 days." }} />}
       {lockedUntil
-        ? <p className="form-help">You can change your level again after {lockedUntil}.</p>
+        ? <Help label={{ py: "Yǐhòu kěyǐ zài gǎi", en: `You can change your level again after ${lockedUntil}.` }} />
         : <button className="button" disabled={pending || level === role}><Bi label={pending ? { py: "Zhèngzài bǎocún", en: "Saving…" } : T.save} reportable={false} /></button>}
     </form>
   );

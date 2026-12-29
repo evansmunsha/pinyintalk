@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { setEnglishAfterAction } from "@/app/actions/settings";
 import { ErrorBox } from "@/components/Bi";
+import { Help } from "@/components/Help";
 import { SwitchRow } from "@/components/SwitchRow";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
@@ -28,7 +29,7 @@ export function EnglishAfterToggle({ initial }: { initial: boolean }) {
   return (
     <section className="card form-stack" aria-label="English after Chinese">
       <SwitchRow label={T.englishAfter} on={on} disabled={pending} onChange={change} />
-      <p className="form-help">On: after the Chinese you hear the English meaning. Off: you hear only the Chinese.</p>
+      <Help label={on ? { py: "Xiān tīng Zhōngwén, zài tīng Yīngwén", en: "You hear the Chinese, then the English." } : { py: "Zhǐ tīng Zhōngwén", en: "You hear only the Chinese." }} />
       <ErrorBox message={error} />
     </section>
   );

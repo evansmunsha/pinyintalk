@@ -1,0 +1,82 @@
+import "server-only";
+import prisma from "@/lib/prisma";
+import type { Label } from "@/lib/ui-text";
+
+// The list behind Admin room, Setup check. It only says set or missing, and never shows a value.
+// A new setting or a new table must be added here, in .env.example and in PROGRESS.md.
+
+export type SetupItem = {
+  name: string;
+  /** "empty" is a setting that may stay empty. */
+  state: "ok" | "missing" | "wrong" | "empty";
+  /** True when the app cannot work without it. */
+  must: boolean;
+  /** What it is for, and what stops working without it. */
+  about: Label;
+};
+
+const filled = (...values: Array<string | undefined>) => values.some((value) => Boolean(value?.trim()));
+
+// The address must be the real one: https, with www, and no slash at the end.
+function address(value: string | undefined): SetupItem["state"] {
+  if (!filled(value)) return "missing";
+  return value!.trim() === "https://www.pinyintalk.com" ? "ok" : "wrong";
+}
+
+// Reads the settings of the running app. Settings that start with NEXT_PUBLIC_ are fixed when the app is built, so they need a redeploy.
+export function settingsCheck(): SetupItem[] {
+  const env = process.env;
+  const item = (name: string, state: boolean | SetupItem["state"], must: boolean, py: string, en: string): SetupItem =>
+    ({ name, state: state === true ? "ok" : state === false ? "missing" : state, must, about: { py, en } });
+  return [
+    item("DATABASE_URL", filled(env.DATABASE_URL), true, "Shùjùkù", "The database. Without it nothing works."),
+    item("NEXTAUTH_SECRET", filled(env.NEXTAUTH_SECRET, env.AUTH_SECRET), true, "Bǎohù dēnglù", "Protects sign in. Without it nobody can sign in."),
+    item("NEXTAUTH_URL", address(env.NEXTAUTH_URL ?? env.AUTH_URL), true, "Dēnglù yòng de wǎngzhǐ", "The address for sign in: https://www.pinyintalk.com"),
+    item("NEXT_PUBLIC_SITE_URL", address(process.env.NEXT_PUBLIC_SITE_URL), true, "Liànjiē yòng de wǎngzhǐ", "The address in emails and shared links: https://www.pinyintalk.com"),
+    item("GEMINI_API_KEY", filled(env.GEMINI_API_KEY), true, "Mei hé shēngyīn", "Mei, voices and stories. Without it they do not work."),
+    item("ADMIN_EMAIL", filled(env.ADMIN_EMAIL), true, "Guǎnlǐyuán de yóuxiāng", "The email of the admin. Without it nobody can open this room."),
+    item("PROFILE_READ_WRITE_TOKEN", filled(env.PROFILE_READ_WRITE_TOKEN, env.PROFILE_BLOB_READ_WRITE_TOKEN), true, "Gèrén zhàopiàn", "The store for profile pictures. Without it nobody can add a picture."),
+    item("AUDIO_READ_WRITE_TOKEN", filled(env.AUDIO_READ_WRITE_TOKEN, env.AUDIO_BLOB_READ_WRITE_TOKEN), true, "Lùyīn", "The store for voices. Without it voice notes and saved clips do not work."),
+    item("RESEND_API_KEY", filled(env.RESEND_API_KEY), false, "Fā yóujiàn", "Sends emails. Without it nobody can reset a forgotten password."),
+    item("EMAIL_FROM", filled(env.EMAIL_FROM), false, "Yóujiàn de fāsòng rén", "The sender of the emails. Without it no email is sent."),
+    item("VIDEO_READ_WRITE_TOKEN", filled(env.VIDEO_READ_WRITE_TOKEN), false, "Shēnqǐng shìpín", "The store for application videos. Without it the video part of the teacher form is hidden."),
+    item("TEACHING_VIDEO_READ_WRITE_TOKEN", filled(env.TEACHING_VIDEO_READ_WRITE_TOKEN), false, "Jiāoxué shìpín", "The store for teaching videos. Without it teachers cannot post videos."),
+    item("NEXT_PUBLIC_VAPID_PUBLIC_KEY", filled(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY), false, "Shǒujī tíxǐng", "Phone alerts, the public key. Without it phone alerts are hidden."),
+    item("VAPID_PRIVATE_KEY", filled(env.VAPID_PRIVATE_KEY), false, "Shǒujī tíxǐng", "Phone alerts, the private key. Without it phone alerts are hidden."),
+    item("VAPID_SUBJECT", filled(env.VAPID_SUBJECT), false, "Shǒujī tíxǐng", "Phone alerts, your contact: mailto: and an email. Without it phone alerts are hidden."),
+    item("NEXT_PUBLIC_CONTACT_EMAIL", filled(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ? "ok" : "empty", false, "Liánxì yóuxiāng", "The email people can write to. When it is empty, hello@pinyintalk.com is shown."),
+    item("EMAIL_CHECK_REQUIRED", filled(env.EMAIL_CHECK_REQUIRED) ? "ok" : "empty", false, "Bìxū quèrèn yóuxiāng", "Write true to make people confirm their email. Empty is fine: then only a banner asks for it."),
+  ];
+}
+
+// The newest tables, columns and choices. When one is not there, the database push was not done yet.
+const TABLES = [
+  "NativeSpeakerRequest", "Feedback", "NotificationMute", "PostLike", "FollowRequest",
+  "TeacherDraft", "TeacherPermission", "TeachingVideo", "TeachingVideoLike", "TeachingVideoReport", "PushPhone", "SeenCard",
+];
+const COLUMNS = ["User.privateProfile", "User.hidePicture", "Notification.groupKey", "Notification.groupCount", "Feedback.showName"];
+const NOTICE_KINDS = ["post_like", "follow_request", "follow_accepted", "followed_post", "group_post", "followed_video", "video_like", "private_message"];
+
+// What is missing in the database. An empty list means ready. null means the database did not answer.
+export async function missingInDatabase(): Promise<string[] | null> {
+  try {
+    const [columns, kinds] = await Promise.all([
+      prisma.$queryRaw<Array<{ table_name: string; column_name: string }>>`
+        SELECT table_name::text AS table_name, column_name::text AS column_name
+        FROM information_schema.columns WHERE table_schema = current_schema()`,
+      prisma.$queryRaw<Array<{ label: string }>>`
+        SELECT e.enumlabel::text AS label FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typname = 'NotificationType'`,
+    ]);
+    const tables = new Set(columns.map((row) => row.table_name));
+    const known = new Set(columns.map((row) => `${row.table_name}.${row.column_name}`));
+    const labels = new Set(kinds.map((row) => row.label));
+    return [
+      ...TABLES.filter((name) => !tables.has(name)),
+      ...COLUMNS.filter((name) => tables.has(name.split(".")[0]) && !known.has(name)),
+      ...NOTICE_KINDS.filter((name) => !labels.has(name)).map((name) => `NotificationType.${name}`),
+    ];
+  } catch (error) {
+    console.error("[setup] the database could not be checked:", error);
+    return null;
+  }
+}

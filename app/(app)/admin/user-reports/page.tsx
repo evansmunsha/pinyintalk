@@ -1,7 +1,8 @@
 import Image from "next/image";
+import { Help } from "@/components/Help";
+import { PageHeader } from "@/components/PageHeader";
 import Link from "next/link";
 import { UserRoundX } from "lucide-react";
-import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { UserReportAdminActions } from "@/components/UserReportAdminActions";
 import { requireAdmin } from "@/lib/admin-log";
@@ -27,22 +28,14 @@ export default async function UserReportsPage() {
 
   return (
     <section className="admin-reports" aria-labelledby="user-reports-title">
-      <BackLink href="/admin" />
-
-      {/* Heading */}
-      <div className="teacher-heading">
-        <h1 id="user-reports-title">
-          <Bi label={{ py: "Yònghù bàogào", en: "User reports" }} align="start" />
-        </h1>
-        <p>Reports learners filed about other learners. {openCount} still open.</p>
-      </div>
+      <PageHeader id="user-reports-title" back="/admin" title={{ py: "Yònghù bàogào", en: "User reports" }} help={{ py: `Hái yǒu ${openCount} gè méi chǔlǐ`, en: `Reports about people. ${openCount} still open.` }} />
 
       {/* Empty state */}
       {reports.length === 0 ? (
         <div className="card teacher-empty">
           <UserRoundX size={24} aria-hidden="true" />
           <Bi label={{ py: "Hái méiyǒu yònghù bàogào.", en: "No user reports yet." }} align="start" />
-          <p>When someone reports another learner, the report will appear here.</p>
+          <Help label={{ py: "Xīn de bàogào huì zài zhèlǐ", en: "A new report will appear here." }} />
         </div>
       ) : (
         <div className="teacher-list">

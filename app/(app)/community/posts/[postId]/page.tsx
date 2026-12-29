@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Help } from "@/components/Help";
+import { PageHeader } from "@/components/PageHeader";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { CommunityPost } from "@/components/CommunityPost";
@@ -42,7 +44,7 @@ export default async function PostPage({ params }: { params: Promise<{ postId: s
   return (
     <section className="pt-community stack-page" aria-labelledby="post-title">
       <BackLink href={place.groupId ? `/community/groups/${place.groupId}` : "/community"} />
-      <h1 id="post-title"><Bi label={{ py: "Tiězi", en: "Post" }} /></h1>
+      <PageHeader id="post-title" title={{ py: "Tiězi", en: "Post" }} help={{ py: "Yí gè tiězi hé suǒyǒu huífù", en: "One post, with all replies and likes." }} />
       {post && <CommunityPost question={post} currentUserId={userId} currentUserRole={viewer?.role} learnersCanReply={learnersCanReply} adminId={adminId} blockedIds={blockedIds} />}
 
       {post?.likes && (
@@ -58,7 +60,7 @@ export default async function PostPage({ params }: { params: Promise<{ postId: s
               </li>
             ))}
           </ul>
-          {post.likes.count > likers.length && <p className="form-help">The newest {likers.length} people are shown.</p>}
+          {post.likes.count > likers.length && <Help label={{ py: `Zhèlǐ shì zuì xīn de ${likers.length} gè rén`, en: `The newest ${likers.length} people are shown.` }} />}
         </section>
       )}
     </section>

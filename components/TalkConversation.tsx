@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Mic, Plus, Snail } from "lucide-react";
+import { Mic, Plus, Snail, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AudioClip } from "@/components/AudioClip";
+import { Help } from "@/components/Help";
+import { LiveWave } from "@/components/LiveWave";
+import { MicProblem } from "@/components/MicProblem";
+import { VoiceWave } from "@/components/VoiceWave";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Thread, type TurnDTO } from "@/components/Thread";
 import type { ToneFeedback } from "@/lib/tone-analysis";
@@ -44,7 +48,7 @@ export function TalkConversation({
   const [preview, setPreview] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [unsaved, setUnsaved] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const lastReply = useRef<{ pinyin: string; speech?: string; english: string; turnId?: string } | null>(null);
   const previewUrlRef = useRef<string | null>(null);
 
@@ -55,8 +59,10 @@ export function TalkConversation({
   }, []);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [turns.length]);
+    // Only the list scrolls, never the whole page. The newest message is at the bottom.
+    const list = listRef.current;
+    list?.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+  }, [turns.length, error, previewUrl]);
 
   const status: "ready" | "recording" | "preview" | "thinking" | "speaking" =
     rec.state === "recording" ? "recording" : busy ? "thinking" : voice.speaking ? "speaking" : preview ? "preview" : "ready";
@@ -169,70 +175,52 @@ export function TalkConversation({
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-9rem)] flex-col md:min-h-[calc(100dvh-4rem)]">
-      <div className="mb-3 flex items-center justify-between gap-3 text-sm text-stone-500">
+    <div className="chat-body">
+      <div className="chat-top">
         <Bi label={messagesLeft(remaining)} align="start" />
-        <Link href="/mei" onClick={startNew} className="flex min-h-11 items-center border border-stone-300 bg-white px-4 text-stone-800" style={{ borderRadius: "8px" }}>
-          <Plus size={16} aria-hidden="true" /> <Bi label={T.newConversation} className="ml-2" />
-        </Link>
+        <Link href="/mei" onClick={startNew} className="button"><Plus size={16} aria-hidden="true" /><Bi label={T.newConversation} /></Link>
       </div>
 
-      <div className="flex-1 space-y-4">
+      <div ref={listRef} className="chat-list">
         {turns.length === 0 && (
-          <div className="rounded-lg bg-white p-4 text-center text-lg text-stone-700 shadow-sm">
+          <div className="chat-empty">
             <Bi label={T.startTalking} />
+            <Help label={{ py: "Diǎn màikèfēng, shuō “Nǐ hǎo”", en: "Tap the microphone and say “Nǐ hǎo”." }} />
           </div>
         )}
         <Thread turns={turns} />
         {turns.length > 0 && (
-          <button onClick={slowReplay} className="flex min-h-11 items-center gap-2 border border-stone-300 bg-white px-4 text-sm" style={{ borderRadius: "8px" }}>
-            <Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" />
-          </button>
+          <button type="button" onClick={slowReplay} className="button self-start"><Snail size={16} aria-hidden="true" /><Bi label={{ py: "Màn màn de zài tīng", en: "Hear Mei again, slowly" }} /></button>
         )}
-        {unsaved && (
-          <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}><Bi label={T.saveFailed} align="start" /></div>
-        )}
+        {unsaved && <div className="app-quote" role="status"><Bi label={T.saveFailed} align="start" /></div>}
         <ErrorBox message={error} />
-        {rec.state === "blocked" && (
-          <div className="bg-amber-50 p-4 text-amber-900" style={{ borderRadius: "8px" }}><Bi label={T.micBlocked} align="start" /></div>
-        )}
-        {rec.state === "error" && (
-          <div className="bg-red-50 p-3 text-red-800" style={{ borderRadius: "8px" }}><Bi label={T.micFailed} align="start" /></div>
-        )}
-        {voice.fallbackUsed && (
-          <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}>
-            <Bi label={{ py: T.voiceFallback.py, en: `${T.voiceFallback.en}${voice.error ? ` (${voice.error})` : ""}` }} align="start" />
-          </div>
-        )}
-        <div ref={endRef} />
+        <MicProblem state={rec.state} />
+        {voice.fallbackUsed && <div className="app-quote" role="status"><Bi label={T.voiceFallback} align="start" /></div>}
       </div>
 
-      <div className="sticky bottom-16 mt-3 space-y-3 bg-stone-50 py-3 md:bottom-0">
-        {preview && previewUrl ? (
-          <div className="space-y-3 bg-white p-3 shadow-sm" style={{ borderRadius: "8px" }}>
+      {/* The bar at the bottom. It is always visible. */}
+      <div className="chat-bar">
+        {preview && previewUrl && status === "preview" ? (
+          <div className="form-stack">
             <AudioClip src={previewUrl} label={T.previewTitle} />
-            <div className="grid grid-cols-2 gap-2">
-              <button onClick={clearPreview} className="min-h-12 border border-stone-300 bg-white" style={{ borderRadius: "8px" }}><Bi label={T.reRecord} /></button>
-              <button onClick={send} className="min-h-12 bg-teal-600 text-white" style={{ borderRadius: "8px" }}><Bi label={T.send} /></button>
+            <div className="tab-row">
+              <button type="button" onClick={clearPreview} className="button"><Bi label={T.reRecord} /></button>
+              <button type="button" onClick={send} className="button primary"><Bi label={T.send} /></button>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-2">
-            <button onClick={toggle} disabled={busy || remaining <= 0} aria-label="Microphone"
-              className={`flex h-20 w-20 items-center justify-center rounded-full text-4xl text-white shadow-lg disabled:opacity-60 ${status === "recording" ? "animate-pulse bg-red-600" : "bg-teal-600"}`}>
-              <Mic size={34} aria-hidden="true" />
-            </button>
-            <div className="flex items-center gap-2 text-stone-700" role="status" aria-live="polite">
-              <Bi label={label} />
-              {status === "thinking" && (
-                <span className="flex gap-1" aria-hidden>
-                  {[0, 150, 300].map((d) => (
-                    <span key={d} className="h-2.5 w-2.5 animate-bounce rounded-full bg-teal-600" style={{ animationDelay: `${d}ms` }} />
-                  ))}
-                </span>
-              )}
+          <>
+            {status === "recording" && <LiveWave stream={rec.stream} />}
+            {status === "speaking" && <VoiceWave voice={voice} />}
+            <div className="chat-mic-row">
+              <button type="button" onClick={toggle} disabled={busy || remaining <= 0} aria-label={status === "recording" ? "Stop recording" : "Tap to talk"} className="chat-mic" data-recording={status === "recording" ? "" : undefined}>
+                {status === "recording" ? <Square size={28} aria-hidden="true" /> : <Mic size={34} aria-hidden="true" />}
+              </button>
+              <div role="status" aria-live="polite">
+                <Bi label={remaining <= 0 && status === "ready" ? { py: "Míngtiān zài lái", en: "No messages left today. Come back tomorrow." } : label} align="start" />
+              </div>
             </div>
-          </div>
+          </>
         )}
       </div>
     </div>

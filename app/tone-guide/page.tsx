@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppLogo } from "@/components/AppLogo";
 import { Bi } from "@/components/Bi";
+import { PageHeader } from "@/components/PageHeader";
 import { BadgeKey } from "@/components/CommunityRoleBadge";
 import { Pinyin } from "@/components/Pinyin";
 import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
@@ -27,55 +28,40 @@ export default function ToneGuidePage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-4 py-8 text-stone-800">
       <AppLogo />
-      <header className="space-y-3">
-        <h1 className="text-3xl font-bold text-teal-700">Mandarin tones guide</h1>
-        <p className="text-lg text-stone-700">Tones change the meaning of a syllable, so listening and speaking carefully matters.</p>
-      </header>
+      <PageHeader title={{ py: "Shēngdiào zhǐnán", en: "Mandarin tones guide" }} help={{ py: "Shēngdiào bù tóng, yìsi yě bù tóng", en: "A different tone gives a different meaning." }} />
 
-      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-2xl font-semibold">The four tones</h2>
-        <ul className="space-y-4 text-stone-700">
-          <li>
-            <p className="text-xl font-semibold text-blue-700"><Pinyin text="mā" /></p>
-            <p>First tone: high and level. It sounds flat and steady.</p>
-          </li>
-          <li>
-            <p className="text-xl font-semibold text-green-700"><Pinyin text="má" /></p>
-            <p>Second tone: rising. It starts lower and rises.</p>
-          </li>
-          <li>
-            <p className="text-xl font-semibold text-violet-700"><Pinyin text="mǎ" /></p>
-            <p>Third tone: dipping low, then rising again. It is the most noticeable tone change.</p>
-          </li>
-          <li>
-            <p className="text-xl font-semibold text-red-700"><Pinyin text="mà" /></p>
-            <p>Fourth tone: falling sharply. It drops quickly.</p>
-          </li>
+      <section className="card form-stack">
+        <h2><Bi label={{ py: "Sì gè shēngdiào", en: "The four tones" }} reportable={false} /></h2>
+        <ul className="form-stack">
+          <li><p><Pinyin text="mā" /></p><Bi label={{ py: "Dì yī shēng: gāo, píng", en: "First tone: high and flat." }} reportable={false} /></li>
+          <li><p><Pinyin text="má" /></p><Bi label={{ py: "Dì èr shēng: wǎng shàng", en: "Second tone: it goes up." }} reportable={false} /></li>
+          <li><p><Pinyin text="mǎ" /></p><Bi label={{ py: "Dì sān shēng: xiān xià, zài shàng", en: "Third tone: it goes down, then up." }} reportable={false} /></li>
+          <li><p><Pinyin text="mà" /></p><Bi label={{ py: "Dì sì shēng: hěn kuài wǎng xià", en: "Fourth tone: it falls fast." }} reportable={false} /></li>
+        </ul>
+      </section>
+
+      <section className="card form-stack">
+        <h2><Bi label={{ py: "Pīnyīn wèishénme zhòngyào", en: "Why pinyin matters" }} reportable={false} /></h2>
+        <Bi label={{ py: "Pīnyīn gàosu nǐ zěnme shuō", en: "Pinyin shows the sound and the tone of every word." }} reportable={false} />
+        <Bi label={{ py: "“Mā” shì māma, “mà” shì mà rén", en: "“Mā” means mother. “Mà” means to scold." }} reportable={false} />
+      </section>
+
+      <section className="card form-stack">
+        <h2><Bi label={{ py: "Liànxí de bànfǎ", en: "Practice tips" }} reportable={false} /></h2>
+        <ul className="form-tips">
+          <li><Bi label={{ py: "Xiān tīng, zài shuō", en: "Listen first, then speak." }} reportable={false} /></li>
+          <li><Bi label={{ py: "Yí cì shuō yí gè duǎnyǔ", en: "Say one phrase at a time." }} reportable={false} /></li>
+          <li><Bi label={{ py: "Yánsè bāng nǐ jìzhù shēngdiào", en: "The colours help you remember the tones." }} reportable={false} /></li>
         </ul>
       </section>
 
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-2xl font-semibold">Why pinyin matters</h2>
-        <p className="text-stone-700">Pinyin shows the sound of each syllable. When you read <Pinyin text="nǐ hǎo" />, you can hear the tone order and match your speaking more accurately.</p>
-        <p className="text-stone-700">If you say the wrong tone, the meaning changes. For example, <Pinyin text="mā" /> means mother, while <Pinyin text="mà" /> means scold.</p>
-      </section>
-
-      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-2xl font-semibold">Practice tips</h2>
-        <ul className="list-disc space-y-2 pl-5 text-stone-700">
-          <li>Listen to each syllable before speaking it.</li>
-          <li>Say one phrase at a time and keep the tone pattern clear.</li>
-          <li>Use the tone colours to remember what each mark should sound like.</li>
-        </ul>
-      </section>
-
-      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-2xl font-semibold"><Bi label={{ py: "Biāozhì de yìsi", en: "What the badges mean" }} reportable={false} /></h2>
+        <h2 className="text-page font-semibold"><Bi label={{ py: "Biāozhì de yìsi", en: "What the badges mean" }} reportable={false} /></h2>
         <BadgeKey />
       </section>
 
       <div className="pt-2">
-        <Link href="/signup" className="block min-h-12 rounded-lg bg-teal-600 py-3 text-center text-lg text-white">
+        <Link href="/signup" className="block min-h-12 rounded-lg bg-teal-600 py-3 text-center text-section text-white">
           <Bi label={{ py: "Kāishǐ xuéxí", en: "Start learning" }} />
         </Link>
       </div>

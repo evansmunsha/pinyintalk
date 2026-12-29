@@ -5,7 +5,10 @@ import { useRouter } from "next/navigation";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { VoiceNoteInput } from "@/components/VoiceNoteInput";
 import { postQuestionAction } from "@/app/actions/community";
-import { T } from "@/lib/ui-text";
+import { Help } from "@/components/Help";
+import { showToast } from "@/lib/toast";
+import { HELP, T } from "@/lib/ui-text";
+import { useBrowserDraft } from "@/lib/useBrowserDraft";
 import { ToneTextInput } from "@/components/ToneTextInput";
 
 // The topics a person may choose. How they are saved and shown is in lib/post-topic.ts.
@@ -28,6 +31,8 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
   const [pending, start] = useTransition();
   const questionInputId = useId();
   const meaningInputId = useId();
+  // The words stay in this browser until the post is sent. A voice note cannot be kept.
+  const draft = useBrowserDraft(`post-${groupId ?? "all"}`, { text, meaning, level }, (old) => { setText(old.text); setMeaning(old.meaning); setLevel(old.level); });
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,6 +60,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
         setLevel("");
         setVoiceNote(null);
         setVoiceInputKey((key) => key + 1);
+        showToast({ type: "success", py: "Yǐ fābiǎo", en: "Your question is posted" });
       } catch (e) {
         setError(e instanceof Error ? e.message : "Could not post your question.");
       }
@@ -76,10 +82,11 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
         <ToneTextInput
           as="textarea"
           value={text}
-          onChange={setText}
-          inputProps={{ id: questionInputId, rows: 3, maxLength: 500, placeholder: "Write the phrase and what you want to know…", className: "w-full rounded-lg border p-3 text-lg", style: { background: "var(--post-bg)", borderColor: "var(--post-border)" } }}
+          onChange={setText}
+          inputProps={{ id: questionInputId, rows: 3, maxLength: 500, placeholder: "Pīnyīn huò Yīngwén — Pinyin or English", className: "w-full rounded-lg border p-3 text-section", style: { background: "var(--post-bg)", borderColor: "var(--post-border)" } }}
         />
       </div>
+      {draft.restored && <Help label={HELP.draftBack} />}
       <VoiceNoteInput key={voiceInputKey} onChange={setVoiceNote} />
       {voiceNote && (
         <div className="block">
@@ -89,7 +96,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
           <ToneTextInput
             as="textarea"
             value={meaning}
-            onChange={setMeaning}
+            onChange={setMeaning}
             inputProps={{ id: meaningInputId, required: true, rows: 2, maxLength: 300, className: "w-full rounded-lg border p-3", style: { background: "var(--post-bg)", borderColor: "var(--post-border)" } }}
           />
         </div>
@@ -106,7 +113,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
         ))}
       </div>
       <ErrorBox message={error} />
-      <button disabled={pending} className="min-h-12 w-full bg-teal-600 text-lg text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
+      <button disabled={pending} className="min-h-12 w-full bg-teal-600 text-section text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
         <Bi label={T.post} />
       </button>
     </form>

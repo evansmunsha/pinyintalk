@@ -1,7 +1,7 @@
 // Keeps a small copy of the app for times without internet.
 // Only public pages are kept, never a page of a signed in person, because other people may use the same phone.
 // Change the version name when an icon, the offline page or the list changes. Phones then throw away the old copies.
-const CACHE_NAME = "pinyin-talk-shell-v22";
+const CACHE_NAME = "pinyin-talk-shell-v23";
 const ICON = "/icons/icon-b-pin.svg";
 const APP_SHELL = ["/offline.html", "/manifest.webmanifest", ICON];
 const PUBLIC_PAGES = ["/", "/about", "/tone-guide"];
@@ -58,4 +58,59 @@ self.addEventListener("fetch", (event) => {
   if (APP_SHELL.includes(url.pathname) || url.pathname.startsWith("/icons/")) {
     event.respondWith(caches.match(request).then((cached) => cached || fetch(request)));
   }
+});
+
+// ---------- Phone alerts ----------
+
+// Only addresses inside this app may open.
+function pageInApp(address) {
+  try {
+    const url = new URL(address || "/me/notifications", self.location.origin);
+    return url.origin === self.location.origin ? url.href : self.location.origin + "/";
+  } catch {
+    return self.location.origin + "/";
+  }
+}
+
+// An alert arrived, also when the app is closed. The words come from lib/phone-alerts.ts.
+self.addEventListener("push", (event) => {
+  let alert = {};
+  try {
+    alert = event.data ? event.data.json() : {};
+  } catch {
+    // Unreadable words. A simple alert is shown below.
+  }
+  const page = pageInApp(alert.url);
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      // The person is already looking at this page, for example a private chat. Then no alert is needed.
+      if (alert.tag !== "test" && windows.some((window) => window.focused && window.url.split("#")[0] === page.split("#")[0])) return;
+      return self.registration.showNotification(alert.title || "Pinyin Talk", {
+        body: alert.body || "Nǐ yǒu xīn tōngzhī · You have something new.",
+        icon: "/icons/icon-192.png",
+        tag: alert.tag || "pinyin-talk",
+        renotify: true,
+        data: { page },
+      });
+    })
+  );
+});
+
+// A tap on the alert opens the right page. An open window of the app is used again.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const page = (event.notification.data && event.notification.data.page) || self.location.origin + "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (windows) => {
+      const open = windows.find((window) => window.url === page) || windows[0];
+      if (!open) return self.clients.openWindow(page);
+      try {
+        await open.focus();
+        if (open.url !== page) await open.navigate(page);
+      } catch {
+        // Some browsers do not let us move an open window.
+        await self.clients.openWindow(page);
+      }
+    })
+  );
 });

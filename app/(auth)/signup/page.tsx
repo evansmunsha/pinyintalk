@@ -27,7 +27,7 @@ export default function SignUpPage() {
       <AppLogo />
       <div className="card auth-card">
         <h1><V0Pair py="Kāishǐ ba" en="Create your account" /></h1>
-        <p className="muted">Create an account to save your phrases and practice.</p>
+        <div className="muted"><V0Pair py="Yǒu zhànghào jiù néng bǎocún duǎnyǔ" en="With an account you can save your phrases and practise." /></div>
         <form action={formAction} className="stack">
           {state?.error && (
             <p className="auth-error" role="alert">
@@ -40,12 +40,12 @@ export default function SignUpPage() {
             </label>
             <ToneTextInput
               value={name}
-              onChange={setName}
-              wrapperClassName="auth-name-input-wrapper"
+              onChange={setName}
+              wrapperClassName="auth-name-input-wrapper"
               belowInput={
-                <p id={nameHelpId} className="auth-name-help muted">
-                  Use your name in any language. For pinyin tone marks, tap the keyboard icon.
-                </p>
+                <div id={nameHelpId} className="auth-name-help muted">
+                  <V0Pair py="Shénme yǔyán dōu kěyǐ, bú yào hànzì" en="Your name in any language, no Chinese characters. For tone marks, tap the keyboard icon." />
+                </div>
               }
               inputProps={{
                 id: nameInputId,
@@ -82,7 +82,7 @@ export default function SignUpPage() {
               autoComplete="new-password"
             />
           </label>
-          <p className="muted">Use at least 8 characters for your password.</p>
+          <div className="muted"><V0Pair py="Mìmǎ zhìshǎo bā gè zìfú" en="Use at least 8 characters." /></div>
           <label className="auth-terms">
             <input
               className="auth-terms-checkbox"

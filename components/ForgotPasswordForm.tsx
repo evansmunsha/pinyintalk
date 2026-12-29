@@ -21,9 +21,7 @@ export function ForgotPasswordForm() {
       <AppLogo />
       <div className="card auth-card">
         <h1><V0Pair py="Wàngjì mìmǎ" en="Forgot password" /></h1>
-        <p className="muted">
-          Type your email. We will send you a link to choose a new password.
-        </p>
+        <div className="muted"><V0Pair py="Xiě nǐ de yóuxiāng, wǒmen fā liànjiē gěi nǐ" en="Type your email. We will send you a link to choose a new password." /></div>
         <form action={formAction} className="stack">
           {state?.error && <p className="auth-error" role="alert"><V0Pair py={errorLabel(state.error).py} en={state.error} /></p>}
           <label>

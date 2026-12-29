@@ -10,6 +10,9 @@ export type RecorderState = "ready" | "recording" | "blocked" | "error";
 export function useRecorder() {
   const [state, setState] = useState<RecorderState>("ready");
   const [seconds, setSeconds] = useState(0);
+  // The open microphone while recording. The live wave (components/LiveWave.tsx) reads the loudness from it.
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const microphone = useRef<MediaStream | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -20,7 +23,11 @@ export function useRecorder() {
     timer.current = null;
   };
 
-  useEffect(() => clear, []);
+  // Leaving the page stops the timer and lets the microphone go.
+  useEffect(() => () => {
+    clear();
+    microphone.current?.getTracks().forEach((track) => track.stop());
+  }, []);
 
   const stop = useCallback((): Promise<Blob | null> => {
     return new Promise((resolve) => {
@@ -32,14 +39,17 @@ export function useRecorder() {
 
   const start = useCallback(async (onAutoStop: (blob: Blob | null) => void) => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+      microphone.current = mic;
       chunks.current = [];
-      const rec = new MediaRecorder(stream);
+      const rec = new MediaRecorder(mic);
       recorder.current = rec;
       rec.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
       rec.onstop = async () => {
         clear();
-        stream.getTracks().forEach((t) => t.stop());
+        mic.getTracks().forEach((t) => t.stop());
+        microphone.current = null;
+        setStream(null);
         setState("ready");
         let wav: Blob | null = null;
         try {
@@ -54,6 +64,7 @@ export function useRecorder() {
       };
       rec.start();
       setSeconds(0);
+      setStream(mic);
       setState("recording");
       timer.current = setInterval(() => {
         setSeconds((s) => {
@@ -62,9 +73,10 @@ export function useRecorder() {
         });
       }, 1000);
     } catch (e) {
+      microphone.current?.getTracks().forEach((track) => track.stop());
       setState(e instanceof DOMException && e.name === "NotAllowedError" ? "blocked" : "error");
     }
   }, []);
 
-  return { state, seconds, start, stop };
+  return { state, seconds, stream, start, stop };
 }

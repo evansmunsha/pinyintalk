@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { BackToSettings } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
+import { Help } from "@/components/Help";
 import { LevelForm } from "@/components/LevelForm";
 import { NativeSpeakerRequest } from "@/components/NativeSpeakerRequest";
+import { SettingsHeader } from "@/components/PageHeader";
 import { ProfileDetailsForm } from "@/components/ProfileDetailsForm";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { levelLockedUntil } from "@/lib/level-lock";
@@ -11,6 +12,7 @@ import { nativeState } from "@/lib/native-speaker";
 import { ownPrivacy } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
+import { HELP } from "@/lib/ui-text";
 
 // Settings, Profile: what other people see about you.
 export default async function ProfileSettingsPage() {
@@ -26,8 +28,7 @@ export default async function ProfileSettingsPage() {
 
   return (
     <section className="stack-page">
-      <BackToSettings />
-      <h1><Bi label={{ py: "Gèrén zīliào", en: "Profile" }} /></h1>
+      <SettingsHeader title={{ py: "Gèrén zīliào", en: "Profile" }} help={HELP.settingsProfile} />
       <Link href={`/people/${encodeURIComponent(userId)}`} className="button"><Bi label={{ py: "Kàn wǒ de zīliào", en: "View my profile" }} reportable={false} /></Link>
       <ProfileDetailsForm imageUrl={user.profileImageUrl} initial={{ name: user.name, pinyinName: user.pinyinName ?? "", bio: user.bio ?? "", languages: user.spokenLanguages.join(", ") }} />
 
@@ -42,7 +43,7 @@ export default async function ProfileSettingsPage() {
       {/* The switches are in one place only: People and privacy. */}
       <section className="card form-stack">
         <h2><Bi label={{ py: "Shéi kěyǐ kàn", en: "Who can see your profile" }} /></h2>
-        <p>{alwaysPublic ? "Everybody. The profile of a teacher and of the admin is always public." : privacy.privateProfile ? "Your profile is private. Only followers you accepted see it." : "Everybody in the app can see your profile."}</p>
+        <Help label={alwaysPublic ? { py: "Lǎoshī de zīliào shéi dōu kěyǐ kàn", en: "Everybody. A teacher's profile is always public." } : privacy.privateProfile ? { py: "Zhǐyǒu nǐ jiēshòu de rén kěyǐ kàn", en: "Only followers you accepted." } : { py: "Shéi dōu kěyǐ kàn", en: "Everybody in the app." }} />
         {!alwaysPublic && <Link href="/me/settings/people" className="button"><Bi label={{ py: "Rén hé yǐnsī", en: "Change it in People and privacy" }} reportable={false} /></Link>}
       </section>
     </section>

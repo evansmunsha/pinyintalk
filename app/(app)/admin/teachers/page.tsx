@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Help } from "@/components/Help";
+import { PageHeader } from "@/components/PageHeader";
 import { DeleteVideoButton, TeacherChangeButtons, TeacherDecisionButtons } from "@/components/AdminForms";
-import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { TeacherCountry, TeacherDetails } from "@/components/TeacherDetails";
 import { TeacherVideo } from "@/components/TeacherVideo";
@@ -51,11 +52,8 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
 
   return (
     <section className="teacher-applications" aria-labelledby="teachers-title">
-      <BackLink href="/admin" />
-      <div className="teacher-heading">
-        <h1 id="teachers-title"><Bi label={{ py: "Lǎoshī shēnqǐng", en: "Teacher applications" }} /></h1>
-      </div>
-      <div className="teacher-filters" role="group" aria-label="Filter applications">
+      <PageHeader id="teachers-title" back="/admin" title={{ py: "Lǎoshī shēnqǐng", en: "Teacher applications" }} help={{ py: "Kàn shìpín hé huídá, zài juédìng", en: "Look at the video and the answers, then decide." }} />
+      <div className="tab-row tab-row--many" role="group" aria-label="Filter applications">
         {Object.entries(FILTERS).map(([key, label]) => (
           <Link key={key} href={`/admin/teachers?filter=${key}`} className="button" aria-current={filter === key ? "page" : undefined}><Bi label={label} reportable={false} /></Link>
         ))}
@@ -70,8 +68,8 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
           {profile.pendingCountry && (
             <div className="form-field">
               <Bi label={{ py: "Xīn guójiā", en: "New country" }} reportable={false} />
-              <p>Now: <TeacherCountry country={profile.country} livingIn={null} /></p>
-              <p>New: <TeacherCountry country={profile.pendingCountry} livingIn={null} /></p>
+              <p>Xiànzài / Now: <TeacherCountry country={profile.country} livingIn={null} /></p>
+              <p>Xīn de / New: <TeacherCountry country={profile.pendingCountry} livingIn={null} /></p>
             </div>
           )}
           <TeacherChangeButtons userId={profile.userId} />
@@ -99,8 +97,8 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
                 <a href={profile.lessonUrl} target="_blank" rel="noopener noreferrer nofollow" className="form-link">{profile.lessonUrl}</a>
               </div>
             )}
-            {application.reviewMessage && <p className="app-quote">Your message: {application.reviewMessage}</p>}
-            {filter === "pending" && profile?.nativeMandarin && <p className="form-help">This person says Mandarin is their first language. If you approve, they also get the Native speaker badge.</p>}
+            {application.reviewMessage && <div className="app-quote"><Bi label={{ py: "Nǐ de xiāoxi", en: "Your message" }} reportable={false} /><p>{application.reviewMessage}</p></div>}
+            {filter === "pending" && profile?.nativeMandarin && <Help label={{ py: "Zhège rén shuō Zhōngwén shì mǔyǔ", en: "Mandarin is their first language. If you approve, they also get the Native speaker badge." }} />}
             {filter === "pending" && <TeacherDecisionButtons applicationId={application.id} name={application.user.name} hasVideo={hasVideo} />}
             {hasVideo && decided && <Bi label={{ py: "Kěyǐ shānchú shìpín le", en: "You can delete the video now to save space." }} reportable={false} />}
             {hasVideo && <DeleteVideoButton applicationId={application.id} />}

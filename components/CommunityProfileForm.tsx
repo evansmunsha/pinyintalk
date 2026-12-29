@@ -32,9 +32,9 @@ export function CommunityProfileForm({
 
   return (
     <section className="space-y-3 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
-      <h2 className="text-lg font-semibold"><Bi label={{ py: "Shèjiāo zīliào", en: "Community profile" }} align="start" /></h2>
+      <h2 className="text-section font-semibold"><Bi label={{ py: "Shèjiāo zīliào", en: "Community profile" }} align="start" /></h2>
       <label className="block space-y-1">
-        <span className="text-sm"><Bi label={{ py: "Nǐ de xuéxí juésè", en: "Your learner role" }} align="start" /></span>
+        <span className="text-help"><Bi label={{ py: "Nǐ de xuéxí juésè", en: "Your learner role" }} align="start" /></span>
         <select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)} disabled={role === "teacher"}
           className="min-h-12 w-full border border-stone-300 bg-white px-3" style={{ borderRadius: "8px" }}>
           {ROLES.map((item) => <option key={item.value} value={item.value}>{item.label.py} — {item.label.en}</option>)}
@@ -47,7 +47,7 @@ export function CommunityProfileForm({
       <button type="button" onClick={save} disabled={pending} className="min-h-11 bg-teal-700 px-5 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
         <Bi label={{ py: pending ? "zhèngzài bǎocún" : "bǎocún", en: pending ? "Saving…" : "Save" }} />
       </button>
-      {message && <p role="status" className="text-sm text-stone-600">{message}</p>}
+      {message && <p role="status" className="text-help text-stone-600">{message}</p>}
     </section>
   );
 }

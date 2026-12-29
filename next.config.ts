@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    // Vercel keeps files from the last build to be faster. On 29 December 2026 it kept an OLD app/globals.css,
+    // so new pages were online without their styles. With this off, every build reads the style file again.
+    turbopackFileSystemCacheForBuild: false,
+  },
   turbopack: {
     rules: {
       "*.css": {

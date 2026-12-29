@@ -12,18 +12,18 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 text-stone-700">
       <header className="mb-6">
-        <h1 className="text-3xl font-bold text-teal-700"><Bi label={{ py: "Yǐnsī zhèngcè", en: "Privacy policy" }} /></h1>
-        <p className="mt-3 text-sm text-stone-500"><Bi label={{ py: "Zhè shì cǎogǎo, xūyào lǜshī shěnchá", en: "This is a draft and should be reviewed by a lawyer before real users" }} /></p>
+        <h1 className="text-page font-bold text-teal-700"><Bi label={{ py: "Yǐnsī zhèngcè", en: "Privacy policy" }} /></h1>
+        <p className="mt-3 text-help text-stone-500"><Bi label={{ py: "Zhè shì cǎogǎo, xūyào lǜshī shěnchá", en: "This is a draft and should be reviewed by a lawyer before real users" }} /></p>
       </header>
 
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Gàishù", en: "Overview" }} /></h2>
+        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Gàishù", en: "Overview" }} /></h2>
         <p>Pinyin Talk stores the data needed to run the app: account details, profile information, phrases, voice recordings, AI chat history, community posts, private chat messages, reports, and admin review data.</p>
         <p>We use a database for app records, cloud storage for files such as profile images and saved voice clips, and the Google Gemini API for chat and speech features. This page describes the current draft behavior and is not legal advice.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Wǒmen shōují de shùjù", en: "Data we collect" }} /></h2>
+        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Wǒmen shōují de shùjù", en: "Data we collect" }} /></h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>Account data: name, email, password hash, and sign-in metadata.</li>
           <li>Profile data: profile picture, role, native speaker flag, and settings such as English-after-Chinese preferences.</li>
@@ -38,28 +38,28 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Shùjù cúnchǔ dìdiǎn", en: "Where data is stored" }} /></h2>
+        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Shùjù cúnchǔ dìdiǎn", en: "Where data is stored" }} /></h2>
         <p>Data is stored in the app database and cloud object storage. The app may also send relevant content to external AI services for speech recognition, text generation, or voice output. Hosting and storage providers may process the data as part of operating the service.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Dì-sān fāng fúwù", en: "Third-party services" }} /></h2>
+        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Dì-sān fāng fúwù", en: "Third-party services" }} /></h2>
         <p>Google Gemini is used for chat, stories, speech recognition, and text-to-speech features. Resend is used to send account emails. The database and storage provider process account, learning, community, and media data. Hosting may also log technical details needed to keep the service running.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Bǎoliú shíjiān", en: "Retention" }} /></h2>
+        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Bǎoliú shíjiān", en: "Retention" }} /></h2>
         <p>Retention periods depend on the type of data. We keep account and learning records as long as the account remains active or as needed to provide the service. Messages, reports, and moderation records may be kept to support safety and dispute handling.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Nǐ de xuǎnzé", en: "Your choices" }} /></h2>
+        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Nǐ de xuǎnzé", en: "Your choices" }} /></h2>
         <p>You can make your profile private: open Me, Settings, People and privacy. Then only followers you accepted, and the admin, see your full profile. Other people see your name, your badge and, if you allow it, your picture. Your posts in the Community stay visible.</p>
         <p>You can download your data and delete your account at any time in the app: open Me, Settings, then Account and security. Deleting your account removes your profile, phrases, chats, recordings, pictures, videos, posts, replies, messages and feedback. Kind words leave the first page too. You can also contact us by email.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Liánxì", en: "Contact" }} /></h2>
+        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Liánxì", en: "Contact" }} /></h2>
         <p>Email: <ContactEmail /></p>
         <p>Created by Evans Munsha, the creator of Pinyin Talk. This is a draft page and should be reviewed by a lawyer before real users arrive.</p>
       </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { Play } from "lucide-react";
 import { deletePhraseAction, updatePhraseAction } from "@/app/actions/phrases";
@@ -68,7 +69,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
           onChange={setQuery}
           inputProps={{
             id: searchInputId,
-            placeholder: "Search pinyin or meaning",
+            placeholder: "Sōusuǒ — Search pinyin or meaning",
             "aria-label": "Search pinyin or meaning",
             className: "field",
           }}
@@ -79,6 +80,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
       {phrases.length === 0 ? (
         <div className="card pt-phrases-empty">
           <Bi label={{ py: "Hái méiyǒu duǎnyǔ", en: "You have no phrases yet" }} />
+          <Link href="/onboarding" className="button primary mt-3"><Bi label={{ py: "Tiānjiā dì yī gè duǎnyǔ", en: "Add your first phrase" }} reportable={false} /></Link>
         </div>
       ) : shown.length === 0 ? (
         <div className="card pt-phrases-empty">

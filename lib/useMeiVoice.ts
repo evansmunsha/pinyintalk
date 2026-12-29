@@ -61,6 +61,8 @@ export function useMeiVoice() {
   const [fallbackUsed, setFallbackUsed] = useState(false);
   const [error, setError] = useState("");
   const audio = useRef<HTMLAudioElement | null>(null);
+  // The clip that plays now. The wave (components/VoiceWave.tsx) reads it. Null while the phone's own voice speaks.
+  const [now, setNow] = useState<{ audio: HTMLAudioElement; url: string } | null>(null);
   const run = useRef(0);
 
   const fetchClip = useCallback((part: Part) => loadClip(part), []);
@@ -71,6 +73,7 @@ export function useMeiVoice() {
       const el = new Audio(url);
       el.playbackRate = slow ? 0.6 : 1;
       audio.current = el;
+      setNow({ audio: el, url });
       el.onended = () => resolve();
       el.onpause = () => {
         if (id !== run.current) resolve();
@@ -115,6 +118,7 @@ export function useMeiVoice() {
           }
           setError(e instanceof Error ? e.message : "Voice failed");
           setFallbackUsed(true);
+          setNow(null);
           await browserVoice(parts[i], slow);
         }
         if (i < parts.length - 1) await new Promise((r) => setTimeout(r, 300));
@@ -132,5 +136,5 @@ export function useMeiVoice() {
     setSpeaking(false);
   }, []);
 
-  return { play, stop, speaking, fallbackUsed, error };
+  return { play, stop, now, speaking, fallbackUsed, error };
 }

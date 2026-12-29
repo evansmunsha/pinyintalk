@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Bi } from "@/components/Bi";
+import { Bi, ErrorBox } from "@/components/Bi";
 import { UserAvatar } from "@/components/UserAvatar";
 
 // Chooses and uploads the profile picture. The server makes it small and square.
@@ -45,7 +45,7 @@ export function ProfilePictureInput({ name, imageUrl, onUploaded }: { name: stri
         </button>
       </div>
       <input ref={input} type="file" hidden accept="image/jpeg,image/png,image/webp" aria-label="Choose picture" onChange={upload} />
-      {error && <p role="alert" className="form-error">{error}</p>}
+      <ErrorBox message={error} />
     </div>
   );
 }

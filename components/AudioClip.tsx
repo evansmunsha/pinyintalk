@@ -1,161 +1,138 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { Bi } from "@/components/Bi";
-import { PROFILE, type Label } from "@/lib/ui-text";
+import { PlayWave } from "@/components/PlayWave";
+import { showToast } from "@/lib/toast";
+import { errorLabel, type Label } from "@/lib/ui-text";
+import { localClip } from "@/lib/wave";
 
 // Only one clip plays at a time.
 let current: HTMLAudioElement | null = null;
 
-// Plays a saved audio file (never calls Gemini) with a progress bar.
-export function AudioClip({
-  src,
-  nextSrc,
-  label,
-  pauseLabel,
-  showDuration = false,
-  compact = false,
-  dark = false,
-  reportable = false,
-}: {
+// A very short silent sound. An iPhone lets a player start later only when it was started once inside the tap.
+const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+
+const clock = (seconds: number) => `${Math.floor(Math.round(seconds) / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
+
+// Plays a saved voice recording (it never calls Gemini): a play button, the words, and the wave.
+// The recording is downloaded at the first tap, one time only. nextSrc plays right after it, for example the English.
+export function AudioClip({ src, nextSrc, label, pauseLabel, showDuration = false, reportable = false }: {
   src: string | null;
   nextSrc?: string | null;
   label: Label;
   pauseLabel?: Label;
   showDuration?: boolean;
-  compact?: boolean;
-  dark?: boolean;
   reportable?: boolean;
 }) {
-  const el = useRef<HTMLAudioElement | null>(null);
-  const sources = useRef<string[]>([src, nextSrc].filter((source): source is string => !!source));
-  const sourceIndex = useRef(0);
+  const [player, setPlayer] = useState<HTMLAudioElement | null>(null);
+  // The clip in the player now: its number (first or next) and its local address.
+  const [loaded, setLoaded] = useState<{ index: number; url: string; seconds: number | null } | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [durationInfo, setDurationInfo] = useState<{ src: string; seconds: number } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const loadedIndex = useRef<number | null>(null);
+  const run = useRef(0);
+  const element = useRef<HTMLAudioElement | null>(null);
 
-  useEffect(() => {
-    sources.current = [src, nextSrc].filter((source): source is string => !!source);
-    sourceIndex.current = 0;
-    if (el.current) {
-      el.current.pause();
-      if (src) el.current.src = src;
-      else el.current.removeAttribute("src");
-    }
-  }, [src, nextSrc]);
+  // A recording that is still on this phone (before sending) can show its real wave at once.
+  const url = loaded?.url ?? (src?.startsWith("blob:") ? src : null);
 
-  useEffect(() => {
-    return () => {
-      el.current?.pause();
-      if (current === el.current) current = null;
-    };
+  const failed = useCallback(() => {
+    setBusy(false);
+    setPlaying(false);
+    showToast({ type: "error", ...errorLabel("The recording could not be played. Check your internet and try again.") });
   }, []);
 
-  function toggle() {
-    if (!src) return;
-    if (!el.current) {
-      const audio = new Audio(src);
-      audio.preload = "auto";
-      audio.onplay = () => setPlaying(true);
-      audio.onpause = () => setPlaying(false);
-      audio.onended = () => {
-        const nextIndex = sourceIndex.current + 1;
-        if (nextIndex < sources.current.length) {
-          sourceIndex.current = nextIndex;
-          setProgress(0);
-          audio.src = sources.current[nextIndex];
-          audio.play().catch(() => setFailed(true));
-        } else {
-          sourceIndex.current = 0;
-          setPlaying(false);
-          setProgress(0);
-        }
-      };
-      audio.onloadedmetadata = () => {
-        const activeSource = sources.current[sourceIndex.current];
-        if (activeSource && Number.isFinite(audio.duration)) {
-          setDurationInfo({ src: activeSource, seconds: audio.duration });
-        }
-      };
-      audio.ontimeupdate = () => setProgress(audio.duration ? audio.currentTime / audio.duration : 0);
-      audio.onerror = () => setFailed(true);
-      el.current = audio;
-    }
-    if (el.current.paused) {
-      if (current && current !== el.current) current.pause();
-      current = el.current;
-      if (el.current.ended) {
-        sourceIndex.current = 0;
-        el.current.src = sources.current[0];
+  // Another recording came in: stop the old one.
+  useEffect(() => {
+    return () => {
+      run.current += 1;
+      loadedIndex.current = null;
+      element.current?.pause();
+      if (current === element.current) current = null;
+      setLoaded(null);
+      setPlaying(false);
+    };
+  }, [src, nextSrc]);
+
+  // Loads one clip into the player and starts it. When it ends, the next one follows.
+  async function playClip(audio: HTMLAudioElement, index: number, place = 0) {
+    const id = ++run.current;
+    const source = [src, nextSrc][index];
+    if (!source) return;
+    setBusy(true);
+    try {
+      if (loadedIndex.current !== index) {
+        // Without the local copy (for example an old browser) the player loads the clip itself. The bars are then steady.
+        const local = await localClip(source).catch(() => source);
+        if (id !== run.current) return;
+        audio.src = local;
+        loadedIndex.current = index;
+        setLoaded({ index, url: local, seconds: null });
       }
-      el.current.play().catch(() => setFailed(true));
-    } else {
-      el.current.pause();
+      if (place) audio.currentTime = place;
+      if (current && current !== audio) current.pause();
+      current = audio;
+      await audio.play();
+      if (id === run.current) setBusy(false);
+    } catch (error) {
+      if (id !== run.current) return;
+      // A quick tap on pause is not a problem.
+      if (error instanceof DOMException && error.name === "AbortError") return setBusy(false);
+      loadedIndex.current = null;
+      failed();
     }
   }
 
-  const base = dark ? "border-white/40 bg-white/15 text-white" : "border-stone-300 bg-white text-stone-800";
-  const track = dark ? "bg-white/30" : "bg-stone-200";
-  const bar = dark ? "bg-white" : "bg-teal-600";
-  const duration = durationInfo?.src === src ? durationInfo.seconds : null;
+  // Makes the player inside the tap.
+  function getPlayer(): HTMLAudioElement {
+    if (element.current) return element.current;
+    const audio = new Audio(SILENCE);
+    void audio.play().catch(() => undefined);
+    element.current = audio;
+    setPlayer(audio);
+    return audio;
+  }
+
+  function wire(audio: HTMLAudioElement) {
+    audio.onplay = () => { if (loadedIndex.current !== null) setPlaying(true); };
+    audio.onpause = () => setPlaying(false);
+    audio.onloadedmetadata = () => { if (loadedIndex.current !== null && Number.isFinite(audio.duration)) setLoaded((old) => old && { ...old, seconds: audio.duration }); };
+    audio.onended = () => {
+      if (loadedIndex.current === null) return;
+      setPlaying(false);
+      if (loadedIndex.current === 0 && nextSrc) void playClip(audio, 1);
+    };
+  }
+
+  function toggle() {
+    if (!src || busy) return;
+    const audio = getPlayer();
+    wire(audio);
+    if (loadedIndex.current !== null && !audio.paused) return audio.pause();
+    // After the end, or the first time, it starts with the first clip.
+    void playClip(audio, loadedIndex.current === null || audio.ended ? 0 : loadedIndex.current);
+  }
+
+  // A tap on the wave: jump there when the clip is loaded, otherwise start it.
+  function jump(place: number) {
+    const audio = element.current;
+    if (!audio || loadedIndex.current === null || !Number.isFinite(audio.duration)) return toggle();
+    wire(audio);
+    void playClip(audio, loadedIndex.current, Math.max(0.01, place * audio.duration));
+  }
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      disabled={!src || failed}
-      aria-pressed={playing}
-      className={`flex min-h-11 w-full ${compact ? "profile-audio-compact" : "flex-col justify-center gap-1 border px-3 py-1.5"} text-left disabled:opacity-50 ${base}`}
-      style={compact ? undefined : { borderRadius: "8px" }}
-    >
-      <span className={`flex items-center gap-2 ${compact ? "profile-audio-controls" : ""}`}>
-        {playing ? <Pause size={16} className="shrink-0" aria-hidden="true" /> : <Play size={16} className="shrink-0" aria-hidden="true" />}
+    <div className="clip">
+      <button type="button" className="clip-button" onClick={toggle} disabled={!src} aria-pressed={playing} aria-busy={busy}>
+        <span className="clip-icon">{playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}</span>
         <Bi label={playing ? pauseLabel ?? label : label} align="start" reportable={reportable} />
-        {showDuration && duration !== null && !compact && (
-          <span className="ml-auto text-xs opacity-75" aria-label={`${PROFILE.duration.py} — ${PROFILE.duration.en} ${formatDuration(duration)}`}>
-            <Bi
-              label={{
-                py: `${PROFILE.duration.py} ${numberInPinyin(Math.floor(Math.round(duration) / 60))} fēnzhōng ${numberInPinyin(Math.round(duration) % 60)} miǎo`,
-                en: `${PROFILE.duration.en} ${formatDuration(duration)}`,
-              }}
-              align="end"
-              reportable={reportable}
-            />
-          </span>
-        )}
+      </button>
+      <span className="clip-line">
+        <PlayWave audio={player} url={url} playing={playing} onJump={src ? jump : undefined} />
+        {showDuration && loaded?.seconds ? <small className="clip-time">{clock(loaded.seconds)}</small> : null}
       </span>
-      <span className={`block h-1.5 w-full overflow-hidden rounded-full ${compact ? "profile-audio-track" : ""} ${track}`} aria-hidden>
-        <span className={`block h-full rounded-full ${bar}`} style={{ width: `${Math.round(progress * 100)}%` }} />
-      </span>
-      {showDuration && duration !== null && compact && (
-        <span className="profile-audio-duration text-xs opacity-75" aria-label={`${PROFILE.duration.py} — ${PROFILE.duration.en} ${formatDuration(duration)}`}>
-          <Bi
-            label={{
-              py: `${PROFILE.duration.py} ${numberInPinyin(Math.floor(Math.round(duration) / 60))} fēnzhōng ${numberInPinyin(Math.round(duration) % 60)} miǎo`,
-              en: `${PROFILE.duration.en} ${formatDuration(duration)}`,
-            }}
-            align="end"
-            reportable={reportable}
-          />
-        </span>
-      )}
-    </button>
+    </div>
   );
-}
-
-function formatDuration(seconds: number): string {
-  const totalSeconds = Math.round(seconds);
-  const minutes = Math.floor(totalSeconds / 60);
-  return `${minutes}:${String(totalSeconds % 60).padStart(2, "0")}`;
-}
-
-function numberInPinyin(value: number): string {
-  const digits = ["líng", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
-  if (value < 10) return digits[value];
-  if (value < 20) return value === 10 ? "shí" : `shí ${digits[value - 10]}`;
-  const tens = ["", "", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
-  const remainder = value % 10;
-  return remainder ? `${tens[Math.floor(value / 10)]} shí ${digits[remainder]}` : `${tens[Math.floor(value / 10)]} shí`;
 }

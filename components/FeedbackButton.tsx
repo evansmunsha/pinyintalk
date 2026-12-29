@@ -7,10 +7,12 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { DialogButtons } from "@/components/DialogButtons";
 import { CheckField, ToneField } from "@/components/FormParts";
+import { Help } from "@/components/Help";
 import { FEEDBACK_KINDS, FEEDBACK_MAX, SHOW_NAME_MAX, type FeedbackKind } from "@/lib/feedback";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
-import { T } from "@/lib/ui-text";
+import { useBrowserDraft } from "@/lib/useBrowserDraft";
+import { HELP, T } from "@/lib/ui-text";
 
 const TITLE = { py: "Fāsòng fǎnkuì", en: "Send feedback" };
 const KINDS = Object.keys(FEEDBACK_KINDS) as FeedbackKind[];
@@ -25,6 +27,8 @@ export function FeedbackButton({ withWords = false }: { withWords?: boolean }) {
   const [showName, setShowName] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  // The words stay in this browser until the message is sent.
+  const draft = useBrowserDraft("feedback", { kind, text, mayShow, showName }, (old) => { setKind(old.kind); setText(old.text); setMayShow(old.mayShow); setShowName(old.showName); });
 
   // Sends the message. If it fails, the typed words stay in the popup.
   function submit(event: React.FormEvent) {
@@ -60,6 +64,7 @@ export function FeedbackButton({ withWords = false }: { withWords?: boolean }) {
               ))}
             </div>
             <ToneField label={{ py: "Nǐ xiǎng shuō shénme?", en: "Your message, in pinyin or English" }} value={text} onChange={setText} min={3} max={FEEDBACK_MAX} rows={5} counter required />
+            {draft.restored && <Help label={HELP.draftBack} />}
             {kind === "kind" && (
               <>
                 <CheckField checked={mayShow} onChange={setMayShow}>
@@ -67,8 +72,8 @@ export function FeedbackButton({ withWords = false }: { withWords?: boolean }) {
                 </CheckField>
                 {mayShow && (
                   <>
-                    <ToneField label={{ py: "Gēn wǒ de huà yìqǐ xiǎnshì de míngzi", en: "The name to show with my words (a first name or a nickname)" }} value={showName} onChange={setShowName} max={SHOW_NAME_MAX} />
-                    <p className="form-help">If you leave it empty, we show the first word of your name.</p>
+                    <ToneField label={{ py: "Gēn wǒ de huà yìqǐ xiǎnshì de míngzi", en: "The name to show with my words" }} value={showName} onChange={setShowName} max={SHOW_NAME_MAX} />
+                    <Help label={HELP.feedbackName} />
                   </>
                 )}
               </>

@@ -8,7 +8,7 @@ import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
 import { acceptRequests } from "@/lib/follow";
 import { textProblem } from "@/lib/link-permission";
-import { isMissingTable, NOT_READY } from "@/lib/new-tables";
+import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -24,6 +24,8 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
   const parsed = teacherFormSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const form = parsed.data;
+  // The admin is the person who approves, so the admin's own profile is public at once, without an application and a video.
+  const isAdmin = await isMistakeReportAdmin(userId);
 
   try {
     const [user, current, last] = await Promise.all([
@@ -49,16 +51,21 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
       lessonUrl: form.lessonUrl || null,
     };
 
-    if (user.role === "teacher") {
+    if (user.role === "teacher" || isAdmin) {
       const published = current?.publishedAt ?? null;
       // A new country waits for the admin. Learners keep seeing the old one until then.
-      const newCountry = published && form.country !== current?.country ? form.country : null;
+      const newCountry = !isAdmin && published && form.country !== current?.country ? form.country : null;
       // The application video is not part of the profile, so nothing about it changes here.
       await prisma.teacherProfile.upsert({
         where: { userId },
         create: { userId, ...answers, country: form.country, rulesAgreedAt: new Date(), publishedAt: new Date() },
-        update: { ...answers, country: published ? undefined : form.country, pendingCountry: newCountry, publishedAt: published ?? new Date() },
+        update: { ...answers, country: newCountry ? undefined : form.country, pendingCountry: newCountry, publishedAt: published ?? new Date() },
       });
+      // Find a teacher shows only people with the Teacher role.
+      if (user.role !== "teacher") {
+        await prisma.user.update({ where: { id: userId }, data: { role: "teacher", isTeacher: true }, select: { id: true } });
+        await acceptRequests(userId);
+      }
     } else {
       if (last?.status === "pending") return { ok: false, error: "Your application is already being checked." };
       // After a "no", people wait two weeks, so the admin is not asked again and again.
@@ -85,6 +92,8 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
       if (!sent) return { ok: false, error: "Your application is already being checked." };
     }
+    // Everything is saved now, so the draft is not needed any more. Its video belongs to the application.
+    await ifReady(() => prisma.teacherDraft.deleteMany({ where: { userId } }), null);
   } catch (error) {
     if (isMissingTable(error)) return { ok: false, error: NOT_READY };
     console.error("[teacher] could not save teaching profile:", error);
@@ -180,7 +189,9 @@ export async function deleteApplicationVideoAction(input: unknown): Promise<Resu
     // The video belongs to the newest application. This stops an old card from deleting a video sent a moment ago.
     const newest = await prisma.teacherApplication.findFirst({ where: { userId: application.userId }, orderBy: { createdAt: "desc" }, select: { id: true } });
     if (newest?.id !== parsed.data.applicationId) return { ok: false, error: "This person applied again. Please reload the page and look at the new application." };
-    await deleteAllVideos(application.userId);
+    // A video in an unfinished new form of this person stays.
+    const draft = await ifReady(() => prisma.teacherDraft.findUnique({ where: { userId: application.userId }, select: { videoPath: true } }), null);
+    await deleteAllVideos(application.userId, draft?.videoPath);
     await prisma.teacherProfile.updateMany({ where: { userId: application.userId }, data: { videoPath: null, videoDeletedAt: new Date() } });
     await logAdmin("Application video deleted", application.user.name);
   } catch (error) {

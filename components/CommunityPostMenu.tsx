@@ -126,15 +126,15 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
             ) : (
               <form onSubmit={submitReport} className="space-y-2">
                 <label htmlFor={`post-report-${contentId}`}>
-                  <Bi label={PROFILE.reportNote} align="start" className="mb-1 text-sm" />
+                  <Bi label={PROFILE.reportNote} align="start" className="mb-1 text-help" />
                 </label>
                 <ToneTextInput
                   as="textarea"
                   value={note}
-                  onChange={setNote}
+                  onChange={setNote}
                   inputProps={{ id: `post-report-${contentId}`, maxLength: 500, rows: 3, className: "w-full rounded-lg border border-stone-300 bg-white p-2" }}
                 />
-                {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
+                {message && <p role="alert" className="text-help text-red-700">{message}</p>}
                 <div className="flex gap-2">
                   <button type="button" className={styles.postMenuAction} onClick={() => setView("menu")}>
                     <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
@@ -148,16 +148,16 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
           )}
           {view === "edit" && (
             <form onSubmit={saveEdit} className="space-y-2">
-              <label htmlFor={`post-edit-text-${contentId}`}><Bi label={PROFILE.postText} align="start" className="mb-1 text-sm" /></label>
+              <label htmlFor={`post-edit-text-${contentId}`}><Bi label={PROFILE.postText} align="start" className="mb-1 text-help" /></label>
               <ToneTextInput
                 as="textarea"
                 value={editedText}
-                onChange={setEditedText}
+                onChange={setEditedText}
                 inputProps={{ id: `post-edit-text-${contentId}`, required: true, minLength: 3, maxLength: 1000, rows: 3, className: "w-full rounded-lg border border-stone-300 bg-white p-2" }}
               />
               {(contentType === "question" || meaning !== null) && (
                 <>
-                  <label htmlFor={`post-edit-meaning-${contentId}`}><Bi label={PROFILE.postMeaning} align="start" className="mb-1 text-sm" /></label>
+                  <label htmlFor={`post-edit-meaning-${contentId}`}><Bi label={PROFILE.postMeaning} align="start" className="mb-1 text-help" /></label>
                   <textarea
                     id={`post-edit-meaning-${contentId}`}
                     value={editedMeaning}
@@ -169,7 +169,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
                   />
                 </>
               )}
-              {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
+              {message && <p role="alert" className="text-help text-red-700">{message}</p>}
               <div className="flex gap-2">
                 <button type="button" className={styles.postMenuAction} onClick={() => setView("menu")}>
                   <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />
@@ -183,7 +183,7 @@ export function CommunityPostMenu({ contentType, contentId, questionId, text, me
           {view === "delete" && (
             <div className="space-y-2">
               <Bi label={contentType === "question" ? PROFILE.confirmDeletePost : PROFILE.confirmDeleteReply} align="start" />
-              {message && <p role="alert" className="text-sm text-amber-800">{message}</p>}
+              {message && <p role="alert" className="text-help text-amber-800">{message}</p>}
               <div className="flex gap-2">
                 <button type="button" disabled={pending} className={styles.postMenuAction} onClick={() => setView("menu")}>
                   <Bi label={{ py: "Qǔxiāo", en: "Cancel" }} align="start" />

@@ -11,7 +11,7 @@ export function HistoryLoadError({ timedOut }: { timedOut: boolean }) {
 
   return (
     <section role="alert" className="space-y-3 rounded-lg bg-amber-50 p-4 text-amber-950">
-      <h1 className="text-lg font-semibold">
+      <h1 className="text-section font-semibold">
         <Bi
           label={timedOut
             ? { py: "Duìhuà dǎkāi tài màn le", en: "This conversation is taking too long to open." }
@@ -19,7 +19,7 @@ export function HistoryLoadError({ timedOut }: { timedOut: boolean }) {
           align="start"
         />
       </h1>
-      <p className="text-sm">
+      <p className="text-help">
         <Bi label={{ py: "Qǐng jiǎnchá wǎngluò hòu zài shì yí cì.", en: "Check your connection, then try again." }} align="start" />
       </p>
       <button

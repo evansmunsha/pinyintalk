@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import prisma from "@/lib/prisma";
 import { ifReady } from "@/lib/new-tables";
+import { removePhones } from "@/lib/phone-alerts";
 
 // Security step, run on every signed in request: is this sign in still good?
 // It stops working when the account was deleted or suspended, or when the password was changed afterwards.
@@ -26,4 +27,6 @@ export async function isSuspended(userId: string): Promise<boolean> {
 export async function endOldSessions(userId: string): Promise<void> {
   const sessionsValidAfter = new Date();
   await ifReady(() => prisma.accountState.upsert({ where: { userId }, create: { userId, sessionsValidAfter }, update: { sessionsValidAfter } }), null);
+  // Phones that are signed out must not show alerts any more.
+  await removePhones(userId);
 }

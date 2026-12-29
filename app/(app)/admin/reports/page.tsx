@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BackLink } from "@/components/BackLink";
+import { PageHeader } from "@/components/PageHeader";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { ReportStatusButtons } from "@/components/ReportStatusButtons";
@@ -26,18 +26,7 @@ export default async function MistakeReportsPage() {
 
   return (
     <section className="admin-reports" aria-labelledby="reports-title">
-      <BackLink href="/admin" />
-
-      {/* Heading */}
-      <div className="teacher-heading">
-        <h1 id="reports-title">
-          <Bi
-            label={{ py: "Kāifàng cuòwù bàogào", en: "Open mistake reports" }}
-            align="start"
-          />
-        </h1>
-        <p>Mistakes flagged by learners on app labels and pinyin text.</p>
-      </div>
+      <PageHeader id="reports-title" back="/admin" title={{ py: "Cuòwù bàogào", en: "Open mistake reports" }} help={{ py: "Dàjiā zhǎodào de pīnyīn huò wénzì cuòwù", en: "Mistakes that people found in the pinyin or the words." }} />
 
       {/* Empty state */}
       {reports.length === 0 ? (

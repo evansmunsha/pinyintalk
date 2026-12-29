@@ -40,7 +40,7 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
     });
   }
 
-  const input = "min-h-12 w-full border border-stone-300 bg-white px-3 text-lg";
+  const input = "min-h-12 w-full border border-stone-300 bg-white px-3 text-section";
   return (
     <div className="space-y-6">
       <form onSubmit={submit} className="space-y-3">
@@ -51,7 +51,7 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
           <ToneTextInput
             value={pinyin}
             onChange={setPinyin}
-            inputProps={{ id: pinyinInputId, className: input, placeholder: "Pinyin phrase", autoCapitalize: "none" }}
+            inputProps={{ id: pinyinInputId, className: input, placeholder: "nǐ hǎo", autoCapitalize: "none" }}
           />
         </div>
         <div className="block">
@@ -65,7 +65,7 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
           />
         </div>
         <ErrorBox message={error} />
-        <button disabled={pending} className="min-h-12 w-full bg-teal-600 text-lg text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
+        <button disabled={pending} className="min-h-12 w-full bg-teal-600 text-section text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
           <Bi label={T.add} />
         </button>
       </form>

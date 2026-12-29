@@ -27,21 +27,21 @@ export function TeacherFilters({ initial, countries }: { initial: Filters; count
         <ToneTextInput
           value={filters.q}
           onChange={(q) => setFilters({ ...filters, q })}
-          inputProps={{ "aria-label": "Search teachers", placeholder: "Name or word", maxLength: 60 }}
+          inputProps={{ "aria-label": "Search teachers", placeholder: "Míngzi — Name", maxLength: 60 }}
         />
         <button className="button" disabled={pending}><Search size={16} aria-hidden="true" /><Bi label={{ py: "Sōusuǒ", en: "Search" }} reportable={false} /></button>
       </div>
       <div className="form-field teacher-filter-row">
         <select aria-label="Country" value={filters.country} onChange={choose("country")}>
-          <option value="">All countries</option>
+          <option value="">Suǒyǒu guójiā — All countries</option>
           {countries.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
         </select>
         <select aria-label="Topic" value={filters.topic} onChange={choose("topic")}>
-          <option value="">All topics</option>
+          <option value="">Suǒyǒu zhǔtí — All topics</option>
           {Object.entries(TEACHER_TOPICS).map(([key, label]) => <option key={key} value={key}>{label.py} — {label.en}</option>)}
         </select>
         <select aria-label="Level" value={filters.level} onChange={choose("level")}>
-          <option value="">All levels</option>
+          <option value="">Suǒyǒu shuǐpíng — All levels</option>
           {Object.entries(TEACHER_LEVELS).map(([key, label]) => <option key={key} value={key}>{label.py} — {label.en}</option>)}
         </select>
       </div>

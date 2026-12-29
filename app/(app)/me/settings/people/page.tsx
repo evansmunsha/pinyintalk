@@ -1,16 +1,18 @@
-import Link from "next/link";
 import { UserPlus } from "lucide-react";
-import { BackToSettings } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
+import { Help } from "@/components/Help";
+import { SettingsHeader } from "@/components/PageHeader";
 import { PrivacySwitches } from "@/components/PrivacySwitches";
 import { PrivateChatSettingsToggle } from "@/components/PrivateChatSettingsToggle";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
+import { RowCard } from "@/components/RowCard";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { waitingRequestCount } from "@/lib/follow";
 import { hidePicture, ownPrivacy, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
+import { HELP } from "@/lib/ui-text";
 
 // Settings, People and privacy: who sees your profile, who may invite you to a chat, and blocked people.
 export default async function PeoplePrivacyPage() {
@@ -26,25 +28,20 @@ export default async function PeoplePrivacyPage() {
 
   return (
     <section className="stack-page">
-      <BackToSettings />
-      <h1><Bi label={{ py: "Rén hé yǐnsī", en: "People and privacy" }} /></h1>
+      <SettingsHeader title={{ py: "Rén hé yǐnsī", en: "People and privacy" }} help={HELP.settingsPeople} />
 
       {/* Teachers and the admin always have a public profile. */}
       {user.role === "teacher" || isAdmin
-        ? <p className="card">The profile of a teacher and of the admin is always public, so everybody can follow you at once.</p>
+        ? <div className="card"><Help label={{ py: "Lǎoshī de zīliào shéi dōu kěyǐ kàn", en: "A teacher's profile is always public. Everybody can follow you." }} /></div>
         : <PrivacySwitches initial={own} />}
 
-      <Link href="/me/settings/people/requests" className="button">
-        <UserPlus size={16} aria-hidden="true" />
-        <Bi label={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} reportable={false} />
-        {waiting > 0 && <strong>{waiting}</strong>}
-      </Link>
+      <RowCard href="/me/settings/people/requests" icon={UserPlus} title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={HELP.shortcutRequests} count={waiting} />
 
       <PrivateChatSettingsToggle initial={user.chatInvitesEnabled} />
 
       <section className="card form-stack" id="blocked">
         <h2><Bi label={{ py: "Lāhēi de rén", en: "Blocked people" }} /></h2>
-        {blocks.length === 0 && <Bi label={{ py: "Nǐ méiyǒu lāhēi rènhé rén", en: "You have not blocked anybody" }} reportable={false} />}
+        {blocks.length === 0 && <Help label={{ py: "Nǐ méiyǒu lāhēi rènhé rén", en: "You have not blocked anybody." }} />}
         <ul className="form-stack">
           {blocks.map(({ blockedUser }) => (
             <li key={blockedUser.id} className="flex flex-wrap items-center justify-between gap-2">

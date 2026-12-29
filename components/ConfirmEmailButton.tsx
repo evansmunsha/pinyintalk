@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { confirmEmailAction } from "@/app/actions/account";
 import { V0Pair } from "@/components/V0Pair";
 import { orNetworkError } from "@/lib/safe-action";
+import { errorLabel } from "@/lib/ui-text";
 
 // The button on /verify-email that finishes the check.
 export function ConfirmEmailButton({ token }: { token: string }) {
@@ -31,8 +32,8 @@ export function ConfirmEmailButton({ token }: { token: string }) {
   }
   return (
     <div className="stack">
-      <p className="muted">Tap the button to finish.</p>
-      {error && <p className="auth-error" role="alert"><V0Pair py="Méi chénggōng" en={error} /></p>}
+      <div className="muted"><V0Pair py="Diǎn ànniǔ jiù wánchéng" en="Tap the button to finish." /></div>
+      {error && <p className="auth-error" role="alert"><V0Pair py={errorLabel(error).py} en={error} /></p>}
       <button type="button" className="button primary" disabled={pending} onClick={confirm}>
         <V0Pair py={pending ? "Qǐng shāo děng…" : "Quèrèn"} en={pending ? "Please wait…" : "Confirm"} />
       </button>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
 import { HistoryLoadError } from "@/components/HistoryLoadError";
@@ -7,7 +7,6 @@ import { fullDateLabel } from "@/lib/dates";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { toTurnDTO } from "@/lib/turns";
-import { T } from "@/lib/ui-text";
 import "../history.css";
 
 const HISTORY_LOAD_TIMEOUT_MS = 15_000;
@@ -77,19 +76,7 @@ export default async function HistoryDetailPage({
 
   return (
     <section className="pt-history-detail pt-drill-page" aria-labelledby="history-detail-title">
-      {/* Heading row: "History" title on left, Back button on right */}
-      <div className="pt-history-detail-heading">
-        <div className="pt-history-detail-title">
-          <h1 id="history-detail-title">
-            <Bi label={T.history} align="start" />
-          </h1>
-        </div>
-        <div className="pt-history-detail-control">
-          <Link href="/history" className="button pt-history-back">
-            <Bi label={T.back} />
-          </Link>
-        </div>
-      </div>
+      <PageHeader id="history-detail-title" back="/history" title={{ py: "Lǎo de liáotiān", en: "Old talk with Mei" }} help={{ py: "Kěyǐ zài tīng, huòzhě jìxù shuō", en: "Listen again, or go on talking." }} />
 
       {/* Date */}
       <p className="pt-history-date">

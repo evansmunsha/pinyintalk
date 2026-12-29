@@ -30,12 +30,12 @@
 
 .pt-drill-title h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--size-page-heading);
   line-height: 1.2;
 }
 
 .pt-drill-title h1 .english {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .pt-drill-back {
@@ -161,7 +161,7 @@
   border-radius: 8px;
   padding: 0.5rem 0.6875rem;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
   line-height: 1.5;
 }
 
@@ -171,7 +171,7 @@
   }
 
   .pt-drill-title h1 {
-    font-size: 1.3125rem;
+    font-size: var(--size-section-heading);
   }
 }
 

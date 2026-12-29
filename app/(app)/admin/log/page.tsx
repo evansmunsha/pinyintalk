@@ -1,4 +1,5 @@
-import { BackLink } from "@/components/BackLink";
+import { Help } from "@/components/Help";
+import { PageHeader } from "@/components/PageHeader";
 import { Bi } from "@/components/Bi";
 import { requireAdmin } from "@/lib/admin-log";
 import { timeAgoLabel } from "@/lib/dates";
@@ -12,9 +13,8 @@ export default async function AdminLogPage() {
   const rows = await ifReady(() => prisma.adminLog.findMany({ orderBy: { createdAt: "desc" }, take: 100 }), []);
   return (
     <section className="stack-page">
-      <BackLink href="/admin" />
-      <h1><Bi label={{ py: "Cāozuò jìlù", en: "Activity log" }} /></h1>
-      {rows.length === 0 && <div className="card">Nothing yet. What you do in the admin room will be listed here.</div>}
+      <PageHeader back="/admin" title={{ py: "Cāozuò jìlù", en: "Activity log" }} help={{ py: "Nǐ zài guǎnlǐ yèmiàn zuò guo de shì", en: "What was done in the Admin room." }} />
+      {rows.length === 0 && <div className="card"><Help label={{ py: "Hái méiyǒu jìlù", en: "Nothing yet. What you do in the Admin room will be here." }} /></div>}
       {rows.map((row) => (
         <div key={row.id} className="card form-stack">
           <div className="admin-row"><strong>{row.action}</strong><Bi label={timeAgoLabel(row.createdAt)} reportable={false} /></div>

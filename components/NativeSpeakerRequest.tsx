@@ -6,9 +6,11 @@ import { giveBackNativeBadgeAction } from "@/app/actions/community-roles";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CheckField } from "@/components/FormParts";
+import { Help } from "@/components/Help";
 import { VoiceNoteInput } from "@/components/VoiceNoteInput";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
+import { useBrowserDraft } from "@/lib/useBrowserDraft";
 
 const REMOVE = { py: "Qùdiào biāozhì", en: "Remove my badge" };
 
@@ -21,6 +23,8 @@ export function NativeSpeakerRequest({ step, message, until }: { step: "ask" | "
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  // This form has no text. Only the tick stays in this browser, a recording cannot be kept.
+  useBrowserDraft("native-speaker", { ticked }, (old) => setTicked(old.ticked));
 
   // Sends the voice note to the admin.
   function send() {
@@ -60,11 +64,16 @@ export function NativeSpeakerRequest({ step, message, until }: { step: "ask" | "
       {step === "waiting" && (
         <div role="status">
           <Bi label={{ py: "Děngdài guǎnlǐyuán", en: "Waiting for the admin" }} reportable={false} />
-          <p className="form-help">You asked for the Native speaker badge. You keep your level badge until the admin approves.</p>
+          <Help label={{ py: "Nǐ xiān yòng nǐ de shuǐpíng biāozhì", en: "You keep your level badge until then." }} />
         </div>
       )}
-      {message && <p className="app-quote">Your last request was not approved. {message}</p>}
-      {step === "wait" && <p className="form-help">You can ask for the Native speaker badge again after {until}.</p>}
+      {message && (
+        <div className="form-stack">
+          <Bi label={{ py: "Shàng cì méiyǒu tōngguò", en: "Your last request was not approved" }} reportable={false} />
+          <p className="app-quote">{message}</p>
+        </div>
+      )}
+      {step === "wait" && <Help label={{ py: "Yǐhòu kěyǐ zài shēnqǐng", en: `You can ask again after ${until}.` }} />}
       {step === "ask" && (
         <>
           <CheckField checked={ticked} onChange={(on) => { setTicked(on); setVoiceNote(null); setError(""); }}>
@@ -72,7 +81,7 @@ export function NativeSpeakerRequest({ step, message, until }: { step: "ask" | "
           </CheckField>
           {ticked && (
             <>
-              <VoiceNoteInput help={{ py: "Qǐng yòng Pǔtōnghuà jièshào nǐ zìjǐ", en: "Please say a few words about yourself in Mandarin, up to 15 seconds. Only the admin can hear it." }} onChange={(audio) => { setVoiceNote(audio); setError(""); }} />
+              <VoiceNoteInput help={{ py: "Qǐng yòng Pǔtōnghuà jièshào nǐ zìjǐ", en: "Say a few words about yourself in Mandarin. Only the admin hears it." }} onChange={(audio) => { setVoiceNote(audio); setError(""); }} />
               <button type="button" className="button primary" disabled={pending || !voiceNote} onClick={send}>
                 <Bi label={pending ? { py: "Zhèngzài fāsòng", en: "Sending…" } : { py: "Shēnqǐng biāozhì", en: "Ask for the badge" }} reportable={false} />
               </button>

@@ -74,7 +74,7 @@ export function PwaInstallButton() {
         <Download size={16} aria-hidden="true" />
       </button>
       {showIosInstructions && (
-        <div className="absolute right-0 top-12 w-64 max-w-[80vw] border border-[var(--line)] bg-[var(--card)] p-3 text-xs shadow-sm" style={{ borderRadius: "8px" }}>
+        <div className="absolute right-0 top-12 w-64 max-w-[80vw] border border-[var(--line)] bg-[var(--card)] p-3 text-small shadow-sm" style={{ borderRadius: "8px" }}>
           <Bi label={{ py: "Shǐyòng fēnxiǎng, ránhòu xuǎnzé jiā dào zhǔyèmiàn", en: "Use Share, then Add to Home Screen" }} align="start" />
         </div>
       )}

@@ -45,7 +45,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <div className="card auth-card">
         <h1><V0Pair py="Xīn mìmǎ" en="Choose a new password" /></h1>
         {/* The form goes away when the new password is saved. */}
-        {!state?.success && <p className="muted">Use at least 8 characters.</p>}
+        {!state?.success && <div className="muted"><V0Pair py="Mìmǎ zhìshǎo bā gè zìfú" en="Use at least 8 characters." /></div>}
         {!state?.success && <form action={formAction} className="stack">
           <input type="hidden" name="token" value={token} />
           {state?.error && <p className="auth-error" role="alert"><V0Pair py={errorLabel(state.error).py} en={state.error} /></p>}

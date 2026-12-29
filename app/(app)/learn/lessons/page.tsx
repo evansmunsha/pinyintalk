@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { ArrowRight } from "lucide-react";
-import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -17,15 +17,7 @@ export default async function LessonsPage() {
 
   return (
     <section className="pt-lessons-page" aria-labelledby="lessons-title">
-      <BackLink href="/learn" />
-
-      <div className="pt-lessons-title-row">
-        <h1 id="lessons-title"><Bi label={T.lessons} align="start" /></h1>
-      </div>
-
-      <p className="pt-lessons-intro">
-        <Bi label={{ py: "Àn zhǔtí xuéxí duǎnyǔ", en: "Learn useful phrases by theme" }} />
-      </p>
+      <PageHeader id="lessons-title" back="/learn" title={T.lessons} help={{ py: "Xuǎn yí gè zhǔtí, xué duǎnyǔ", en: "Choose a theme and learn its phrases." }} />
 
       {lessons.length > 0 ? (
         <div className="pt-lessons-grid">

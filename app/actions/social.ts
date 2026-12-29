@@ -2,6 +2,7 @@
 
 // Server actions for following, private chat invitations, messages, blocking and reporting people.
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { textProblem } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
@@ -12,6 +13,8 @@ import { BLOCK_ERROR, getBlockers, hasBlockBetweenUsers, INVITES_PER_DAY, invite
 import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
 import { acceptRequests, askToFollow, cancelRequest, declineRequest, type FollowState, removeFollowsBetween } from "@/lib/follow";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
+import { messageKey } from "@/lib/notification-kinds";
+import { notify } from "@/lib/notify";
 import { isPrivateProfile } from "@/lib/privacy";
 import { FOLLOW_BLOCKED_NOTICE } from "@/lib/ui-text";
 
@@ -321,7 +324,10 @@ export async function sendMessageAction(input: unknown): Promise<Result> {
   const problem = await textProblem(userId, [parsed.data.text]);
   if (problem) return { ok: false, error: problem };
 
-  await prisma.directMessage.create({ data: { senderId: userId, recipientId: parsed.data.recipientId, text: parsed.data.text } });
+  const { recipientId, text } = parsed.data;
+  const message = await prisma.directMessage.create({ data: { senderId: userId, recipientId, text }, select: { sender: { select: { name: true } } } });
+  // One line in the bell for each person who writes. The phone alert only says "You have a new message."
+  after(() => notify({ userId: recipientId, type: "private_message", kind: "message", key: messageKey(userId), message: `${message.sender.name} sent you a message.`, link: `/community/messages/${userId}` }));
   revalidatePath(`/community/messages/${parsed.data.recipientId}`);
   revalidatePath("/community/messages");
   return { ok: true };

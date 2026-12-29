@@ -23,9 +23,9 @@ export const TONE_COLORS_DARK = {
 } as const;
 
 export const TONE_EXAMPLES = [
-  { tone: 1, name: "First tone", pinyin: "mā" },
-  { tone: 2, name: "Second tone", pinyin: "má" },
-  { tone: 3, name: "Third tone", pinyin: "mǎ" },
-  { tone: 4, name: "Fourth tone", pinyin: "mà" },
-  { tone: 5, name: "Neutral tone", pinyin: "ma" },
+  { tone: 1, name: "First tone", namePinyin: "Dì yī shēng", pinyin: "mā" },
+  { tone: 2, name: "Second tone", namePinyin: "Dì èr shēng", pinyin: "má" },
+  { tone: 3, name: "Third tone", namePinyin: "Dì sān shēng", pinyin: "mǎ" },
+  { tone: 4, name: "Fourth tone", namePinyin: "Dì sì shēng", pinyin: "mà" },
+  { tone: 5, name: "Neutral tone", namePinyin: "Qīngshēng", pinyin: "ma" },
 ] as const;

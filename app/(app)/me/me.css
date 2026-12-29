@@ -5,12 +5,12 @@
 
 .pt-me h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--size-page-heading);
   line-height: 1.2;
 }
 
 .pt-me h1 .english {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .me-title {
@@ -84,7 +84,7 @@
 .me-muted {
   display: block;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
   line-height: 1.4;
 }
 
@@ -213,7 +213,7 @@
 .me-feedback {
   margin: 0.625rem 0 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
   line-height: 1.5;
 }
 
@@ -305,7 +305,7 @@
   border-radius: 8px;
   background: var(--red);
   color: var(--card);
-  font-size: 12px;
+  font-size: var(--size-small);
   line-height: 20px;
   text-align: center;
 }

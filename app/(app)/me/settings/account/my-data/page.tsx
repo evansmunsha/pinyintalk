@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
+import { Help } from "@/components/Help";
 import { PinyinText } from "@/components/PinyinText";
 import { PrintButton } from "@/components/PrintButton";
 import { fullDateLabel } from "@/lib/dates";
@@ -21,7 +22,7 @@ export default async function MyDataPage() {
     return (
       <section className="stack-page">
         <BackLink href="/me/settings/account" />
-        <p className="card">You opened this page many times today. Please come back tomorrow.</p>
+        <div className="card"><Bi label={{ py: "Nǐ jīntiān kàn le hěn duō cì, míngtiān zài lái", en: "You opened this page many times today. Please come back tomorrow." }} reportable={false} /></div>
       </section>
     );
   }
@@ -62,7 +63,7 @@ export default async function MyDataPage() {
         {account.teacherResponses.map((reply, index) => <Item key={`r${index}`} date={reply.createdAt} note="Reply">{reply.examplePinyin ? <Bi label={{ py: reply.examplePinyin, en: reply.text }} reportable={false} /> : <p><PinyinText text={reply.text} /></p>}</Item>)}
       </Part>
 
-      <Part title={{ py: "Wǒ de sīxìn", en: "My messages" }} count={account.sentMessages.length} help="Private messages you wrote. Messages that other people wrote to you are their words, so they are not here. You can read them in the app.">
+      <Part title={{ py: "Wǒ de sīxìn", en: "My messages" }} count={account.sentMessages.length} help={{ py: "Zhǐyǒu nǐ xiě de xiāoxi", en: "Only messages you wrote. Messages from other people are not here." }}>
         {account.sentMessages.map((message, index) => <Item key={index} date={message.createdAt} note={`To ${message.recipient.name}`}><p>{message.text ? <PinyinText text={message.text} /> : "Voice note"}</p></Item>)}
       </Part>
 
@@ -79,6 +80,12 @@ export default async function MyDataPage() {
         ))}
       </Part>
 
+      {data.teachingVideos.length > 0 && (
+        <Part title={{ py: "Wǒ de jiāoxué shìpín", en: "My teaching videos" }} count={data.teachingVideos.length}>
+          {data.teachingVideos.map((video, index) => <Item key={index} date={video.createdAt}><p><PinyinText text={video.title} /></p>{video.description && <p><PinyinText text={video.description} /></p>}</Item>)}
+        </Part>
+      )}
+
       <Part title={{ py: "Wǒ de fǎnkuì", en: "My feedback to Pinyin Talk" }} count={feedback.length}>
         {feedback.map((item, index) => <Item key={index} date={item.createdAt}><p><PinyinText text={item.text} /></p></Item>)}
       </Part>
@@ -87,11 +94,11 @@ export default async function MyDataPage() {
 }
 
 // One part of the page with its heading. An empty part says so.
-function Part({ title, count, help, children }: { title: Label; count?: number; help?: string; children: ReactNode }) {
+function Part({ title, count, help, children }: { title: Label; count?: number; help?: Label; children: ReactNode }) {
   return (
     <section className="card form-stack">
       <h2><Bi label={count === undefined ? title : { py: title.py, en: `${title.en} (${count})` }} reportable={false} /></h2>
-      {help && <p className="form-help">{help}</p>}
+      {help && <Help label={help} />}
       {count === 0 ? <Bi label={{ py: "Zhèlǐ hái méiyǒu", en: "Nothing here yet" }} reportable={false} /> : children}
     </section>
   );

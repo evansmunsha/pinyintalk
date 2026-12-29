@@ -26,12 +26,12 @@
 
 .pt-detail-heading h2 {
   margin: 0;
-  font-size: 1.1875rem;
+  font-size: var(--size-section-heading);
   line-height: 1.3;
 }
 
 .pt-detail-heading h2 .english {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 /* Objectives list */

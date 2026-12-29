@@ -2,13 +2,67 @@
 
 Read this first in every new session. The code is the truth. This file says what is done and what is left.
 
+## Everything Evans must do after this round
+
+Do it in this order.
+
+**1. Create the stores and keys**
+
+- **Store for teaching videos** (new): in Vercel open Storage, Create, Blob. Choose **private**. Connect it to the project. Give its token the name `TEACHING_VIDEO_READ_WRITE_TOKEN`.
+- **Store for application videos** (if Setup check says Missing): the same, private, with the name `VIDEO_READ_WRITE_TOKEN`. Use two different stores.
+- **Phone alert keys** (new). Run this one time and keep both keys:
+
+```
+pnpm dlx web-push generate-vapid-keys
+```
+
+- **Resend** (if emails are not ready): on resend.com add your domain and the DNS lines it shows. Then make an API key.
+
+**2. Put the settings in Vercel** (your project, Settings, Environment Variables)
+
+| Name | What to put | Where it comes from | What stops without it | New? |
+|---|---|---|---|---|
+| `TEACHING_VIDEO_READ_WRITE_TOKEN` | Token of the new private store | Vercel, Storage | Teaching videos are hidden | **New** |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public Key | The command above | Phone alerts are hidden | **New** |
+| `VAPID_PRIVATE_KEY` | Private Key (secret) | The command above | Phone alerts are hidden | **New** |
+| `VAPID_SUBJECT` | mailto: and your contact email | You | Phone alerts are hidden | **New** |
+| `DATABASE_URL` | The line that starts with postgresql:// | neon.tech, Connect | Everything | No |
+| `NEXTAUTH_SECRET` | A long secret. Do not change it. | You made it once | Sign in | No |
+| `NEXTAUTH_URL` | https://www.pinyintalk.com | - | Sign in | No |
+| `NEXT_PUBLIC_SITE_URL` | https://www.pinyintalk.com | - | Links in emails, sharing | No |
+| `GEMINI_API_KEY` | Your key | aistudio.google.com | Mei, voices, stories | No |
+| `ADMIN_EMAIL` | The email of your own account | You | The Admin room | No |
+| `PROFILE_READ_WRITE_TOKEN` | Token of the public picture store | Vercel, Storage | New profile pictures | No |
+| `AUDIO_READ_WRITE_TOKEN` | Token of the private voice store | Vercel, Storage | Voice notes and saved voices | No |
+| `VIDEO_READ_WRITE_TOKEN` | Token of the private application video store | Vercel, Storage | The video part of the teacher form | No |
+| `RESEND_API_KEY` | Your key | resend.com, API Keys | All emails, also “Forgot password” | No |
+| `EMAIL_FROM` | Pinyin Talk <hello@pinyintalk.com> | You, after the domain is verified | All emails | No |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | The email people can write to | You | Nothing. hello@pinyintalk.com is shown. | No |
+| `EMAIL_CHECK_REQUIRED` | true, or leave it empty | You | Nothing. Use true only after emails really arrive. | No |
+
+**3. Push the database** (in the project folder):
+
+```
+pnpm prisma db push
+```
+
+New tables: TeacherDraft, TeacherPermission, TeachingVideo, TeachingVideoLike, TeachingVideoReport, PushPhone, SeenCard. New choices in NotificationType: followed_video, video_like, private_message. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
+
+**4. Push the code** to GitHub. On your own computer run `pnpm install` one time before `pnpm dev`, because of the one new package.
+
+**5. Redeploy** in Vercel, if you changed a setting after the code was deployed.
+
+**6. Test.** Open Admin room, Setup check first. Then use the test lists above.
+
+**What will not work until you do this:** without step 3 there is no draft of the teacher form on the server, no teaching videos and no phone alerts. Without the four new settings, videos and alerts stay hidden. The rest works.
+
 ## Where I stopped
 
-The code of the round "Evans's answers" (follow requests, likes, page for one post, Settings, teaching profile, account, bell) is written and read again. Nothing was built, type checked, linted or tested, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
+Steps 1 to 12 of the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check" are written and read again. Nothing was built, type checked, linted or tested, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
 
-Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. On this computer 16.4.0 is still installed. Do not run `pnpm install` without asking Evans.
+Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. One package is new: web-push. Do not run `pnpm install` without asking Evans.
 
-Next: Evans pushes the database, then the code, tests on Vercel with the test lists below, and answers the list under "Things I found and need Evans to decide".
+Next: Evans does the list above, tests, and answers the list under "Things I found and need Evans to decide".
 
 ## How the app works (simple summary)
 
@@ -26,10 +80,307 @@ Next: Evans pushes the database, then the code, tests on Vercel with the test li
 - **Settings** are in `app/(app)/me/settings`, one folder for each card. A new setting goes into one of these, and only there.
 - **Notifications**: always send them with `notify` in `lib/notify.ts`. The kinds with a switch are in `lib/notification-kinds.ts`. New posts and likes are in `lib/post-notices.ts`.
 - **Follow requests** are in `lib/follow.ts`.
+- **The top of a page** is `PageHeader`, a list of choices is `RowCards` with `RowCard`, one help line is `Help`, a row of tabs or equal buttons is the class `tab-row`.
+- **Voice waves**: `LiveWave` while recording, `AudioClip` or `VoiceWave` while playing.
+- **Teaching videos** are in `lib/teaching-videos.ts`, **phone alerts** in `lib/phone-alerts.ts`, the **Setup check** list in `lib/setup-check.ts`. A new setting must be added there too.
+- **Text sizes** are only at the top of `app/globals.css`.
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+This is the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check". It was written and read again in the code. **Not looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push.
+
+### Why the Me and Settings pages looked broken
+
+Vercel kept an old copy of the style file `app/globals.css` from the round before. I compared the file on your live site with the code: the new page was online, but none of its new styles. So icons, cards and even the border of the bell were missing. The setting `turbopackFileSystemCacheForBuild: false` in `next.config.ts` now makes every build read the style file again. A build may take a little longer. I still made both pages new, as you described.
+
+### Step 1: your questions about teachers
+
+**1. Three names, one profile.** There is one set of answers in the database. It has two views:
+
+| What you tap | What it opens |
+|---|---|
+| **My teaching** (Community) and **Teaching profile** (Settings) | The same page. It is the form where the teacher writes the answers. |
+| **View my profile** (Me), or a tap on a name | The public profile. It shows those answers in the part "About this teacher". |
+
+**2. What changes at once, and what waits for the admin.** This is for a person who is already a teacher. A new person waits with everything until you approve.
+
+| Field | Where learners see it | Needs your approval? |
+|---|---|---|
+| Name | Public profile, Find a teacher | No, at once |
+| Photo | Everywhere | No, at once |
+| Country you come from | Public profile, Find a teacher | **Yes.** Learners see the old country until you approve. |
+| Country you live in | Public profile, Find a teacher | No, at once |
+| Languages | Public profile | No, at once |
+| Mandarin is my first language | Nowhere by itself. With an approval it also gives the Native speaker badge. | Used only when you approve |
+| About you | Public profile, short in Find a teacher | No, at once |
+| Years of teaching | Public profile, when more than 0 | No, at once |
+| What you teach | Public profile, Find a teacher (first three) and its filter | No, at once |
+| Levels you teach | Public profile, and the filter in Find a teacher | No, at once |
+| Lesson link | Public profile | No, at once |
+| Application video | Nowhere. Only you and that person can watch it. | It is part of the application |
+
+**3. Own profile or another person's.** A learner sees Follow, Message, Block and Report. The teacher sees Edit profile and Share there, a line "This is your profile as others see it", a list of what is still missing, and "3 people answered you" under own posts. The rest is the same.
+
+**4. The lesson link** is the button "Book lessons with me" on the public profile, under "About this teacher". It first says that you leave Pinyin Talk. It is not on the cards in Find a teacher.
+
+**5. The application video** goes straight from the phone to a private store. Only you can watch it (Admin room, Teacher applications), and from this round also the person who sent it. After you approve, **nothing happens to it by itself**. It stays until you tap Delete video, or until the person deletes the account.
+
+**What can confuse people, and my suggestion:**
+
+- "My teaching" and "Teaching profile" are two names for one page. I suggest one name, "Teaching profile", in both places.
+- A person has two "About" texts: one in Edit profile and one in the Teaching profile. A teacher's public page shows only the teaching one. I suggest to say so on the Edit profile page.
+- A teacher has two names: the account name and the teaching name. Posts show the account name. The profile and Find a teacher show the teaching name. I suggest one name for both.
+
+### Step 2: the teacher form remembers what you were doing (push)
+
+- The form is saved as a draft on the server three seconds after you stop typing or choosing, and when you leave the page. It is sent only when something changed.
+- A quiet line says “Draft saved, 5 minutes ago”. After 7 days it says how many days, also when the draft is older than 30 days. An old draft is never hidden.
+- A video goes into the draft as soon as it is uploaded. After you come back you see Watch, Record again and Remove. You never upload the same video twice.
+- The old video file is deleted only after the new one is saved, and only when no application uses it.
+- After sending, the draft goes away. The video belongs to the application then.
+- Teachers and the admin have a draft too. A line says “Learners see it only after you tap Save.”
+- **Loose videos** in the admin room now has two parts: “Videos in unfinished forms” (name, date, days since the form was last changed) and “Videos nobody uses” (date and days). Nothing is deleted by itself.
+- Other forms keep their words in this browser: new post, reply, Send feedback, Edit profile. The native speaker request has no text, so only the tick is kept. A **recording cannot be kept** in these forms. Signing out removes these drafts, because another person may use the phone.
+- Before your database push the teacher form works as before, without a draft.
+
+Test:
+
+1. Sign in with a normal account. Tap Me, Settings, Teaching profile. Type your name and tick two topics. Wait 5 seconds. You see “Draft saved, just now”.
+2. Close the app. Open the same page. Name and topics are still there.
+3. Record a short video and tap “Use this video”. Close the app, come back, tap Watch.
+4. As admin: Me, Settings, Admin room, Loose videos. The video is under “Videos in unfinished forms”.
+5. Community: type a question, do not post it. Go to Home and back. The words are still there. Post it. The box is empty.
+
+### Steps 3 and 4: shorter hints, and the raw data file
+
+Every long help text is now one short sentence with pinyin. I shortened:
+
+- Teaching profile: photo, name, country, languages, years, topics, levels, About you, lesson link (“Your lesson link, starting with https”), video limit.
+- Settings: Private profile, hide my picture, private chat invitations, English after Chinese, notifications, my groups, level lock, email, password, my data, delete account.
+- Edit profile, native speaker request, follow requests, Send feedback, new post help, voice note help.
+
+No rule is lost. The lesson link accepts any website, but it must start with https. The form still says no to other links.
+
+**The raw file and the page My data** no longer have words of other people. I removed: messages other people wrote to you, and the notes the admin wrote on your application or badge request. The raw file now has: your profile, teaching profile and its draft, phrases, practice results, chats with Mei, stories, posts, replies, voice feedback you gave, messages you wrote, names of people you follow and wrote to, your groups, mistake reports, feedback, likes, open follow requests, notification switches, your teaching videos (title and text), and the dates you added a phone for alerts. It never has the password or a secret address.
+
+Test: Me, Settings, Account and security, “The raw file, for developers”. Open it and search for “receivedMessages”. It must not be there.
+
+### Step 5: the Me page and the Settings page
+
+**What the old Me page had** (from the old version in git): the heading with the feedback icon and the bell; one Account card with a small 48 pixel picture, the name and the email in one row, and three buttons (View my profile, Edit profile, Account); a Settings card with three switches (dark mode, English after Chinese, private chat invitations); a Community profile card with the badge, the level and the native speaker request; a Blocked people card; an App links card; and the links at the bottom.
+
+**What the new Me page has:** your picture on the left, whole, in a clean circle with a ring in your colour. A small pencil on the picture opens Settings, Profile. Without a picture you see your first letter. Your name is bigger, the badges are under it. Below are two equal buttons, View my profile and Settings: under each other on a phone, side by side on a computer. Then small cards: Follow requests (with the number), Notifications, Blocked people, Send feedback.
+
+**Settings:** one column. Every part is the same card: icon on the left, name in the middle, one grey help line, an arrow on the right. The whole card is one button. Admin room and Sign out have the same shape. Sign out is at the bottom, a little apart. All pages inside Settings use the same top (Back, title, one help line). The shared parts are `components/RowCard.tsx`, `components/PageHeader.tsx` and `components/Help.tsx`.
+
+**Not checked:** I cannot make screenshots here. I checked by reading the code only. Please look yourself:
+
+| Page | You must see | You must not see |
+|---|---|---|
+| Me (phone) | Picture left, big name, badges under it, two wide buttons, four cards | Everything in one line, a cut circle, space at the left or right edge of the phone |
+| Me (computer) | The two buttons side by side, same size | One button bigger than the other |
+| Settings | Cards of the same width with a small gap, icon left, arrow right | Cards that touch, text under the icon, a long English text |
+| Settings, light mode | Dark words on light cards, grey help lines you can read | White words on white |
+| Every card in Settings | Back to Settings at the top, one help line | An old page without a Back link |
+
+A wide picture (a banner) is cut to a square when you upload it, so only the middle stays. Please upload a **square** picture again. The app says this now under the picture button.
+
+### Step 9: phone alerts (push, and three settings in Vercel)
+
+I did this before Steps 6 and 7, as you asked.
+
+- Only one package was added: `web-push`. It was added to `package.json` and `pnpm-lock.yaml` only. Nothing else was updated. Run `pnpm install` on your computer one time before you use `pnpm dev` again. Vercel installs it by itself.
+- Me, Settings, Notifications has a new card at the top: **Phone alerts**. The browser asks for permission only after the person taps the switch. Then a test alert comes at once. There is a Send test button.
+- If the phone said no before, the card shows three short steps to allow it. On an iPhone without the app on the Home Screen, it shows how to add it, because an iPhone needs that.
+- One small line in the bell asks “Do you want alerts on your phone?” It shows once. After a tap it never comes back.
+- Alerts are sent for the same things as the bell. Switched off kinds, quiet groups, blocked people and your own actions send nothing.
+- Many likes on one post are one alert, until you read it. Nobody gets more than 15 alerts a day. The bell still shows everything.
+- A private message says only “You have a new message.” Messages from the admin and corrections also show no private words.
+- New: a private message now also makes one line in the bell for each person who writes. People can switch it off (“New private messages”).
+- A phone is forgotten when: it is gone (the push service answers 404 or 410), the switch goes off, the person signs out, the password changes, or the account is deleted.
+- Admin room, Settings has a new switch: “Phone alerts for everybody”. It is on at the start.
+- Without the three settings, or before your database push, the card and the line in the bell are hidden.
+
+**I could not test this on a phone.** Test with two accounts on two phones:
+
+1. Phone A: Me, Settings, Notifications. Switch “Alerts on this phone” on. Tap Allow. You see the test alert.
+2. Phone A: close the app.
+3. Phone B (other account): open a post of A and tap the heart.
+4. Phone A: an alert “Pinyin Talk … liked your post.” comes. Tap it. The post opens.
+5. Phone B: send a private message to A. Phone A shows “You have a new message.” and no name or text.
+6. Phone A: sign out. Phone B likes another post. No alert may come.
+
+### Step 8: teachers, from applying to teaching videos (push, and one new store)
+
+**A. The form** reads like a résumé now: Who you are; Languages you speak; Your experience; About you and how you teach; Your lesson link (optional); Your video; The rules; and the button “Send my application”. The status is at the top of the same page. After you approve, the person gets a line in the bell, the badge, links, and a place in Find a teacher. A new teacher sees a welcome card on Home and on the Teaching profile page, until they tap “Got it”.
+
+**B. Why Find a teacher was empty for you.** I looked in the database (reading only). You have the Teacher role, but there was no saved teaching profile of anybody. Find a teacher shows only people with a saved profile. So nothing was broken: nobody had saved one. Now you can open Me, Settings, Teaching profile, fill it in and tap Save. It is public at once, without a video and without approval.
+
+**C. Find a teacher.** Without teachers you see a kind text and a button to apply. The country list shows only countries of teachers who are there. When nothing matches, there is a “Clear filters” button. Still 12 on a page.
+
+**D. Teaching videos.** I built all of it:
+
+- Only teachers you allowed can post. Switch “Can post videos” on in Admin room, People, on the line of a teacher. You (the admin) can always post. A payment could switch the same thing on later. There is no payment code.
+- At most 2 minutes, 60 MB, MP4, WebM or MOV. A title, and a short description if they want. Record with a clock or choose a file, watch it, tap Use this video.
+- 1 video a day at the start. Admin room, Settings: choose 1, 2 or 3. At most 30 videos for each teacher.
+- Learners see them in a Videos tab on the teacher's profile and in a Videos tab in Find a teacher (12 on a page). Each video has its own page with Like, Follow and Report. Only signed in people can watch.
+- Followers get a line in the bell. A person gets at most 20 lines a day for new posts and videos together.
+- Admin room, Teacher videos: reported videos first. Hide, show again, delete, or close the reports.
+- A block stops Like and Follow. When a person stops being a teacher, or deletes the account, the videos and the files are deleted. The app asks you first when you take the Teacher role away.
+- Everything about these videos is hidden until `TEACHING_VIDEO_READ_WRITE_TOKEN` is set in Vercel and the database is pushed.
+
+Test the whole path with two accounts (A is a normal account, B is you, the admin):
+
+1. A: Me, Settings, Teaching profile. Fill in everything, add a video, tap “Send my application”. The top says “Waiting for the admin”.
+2. B: Admin room, Teacher applications. Approve.
+3. A: the bell shows a new line. Open Home: the welcome card is there.
+4. A: Community, Find a teacher. A is in the list. Choose A's country: still there. Choose another topic: “No teacher matches your filters” and Clear filters.
+5. B: Me, Settings, Teaching profile. Fill it in, tap Save. B is in Find a teacher too.
+6. B: Admin room, People, A: switch “Can post videos” on.
+7. A: the bell shows a line. Tap it, post a short video.
+8. B: Find a teacher, Videos: watch it, tap Like, tap Report. Then Admin room, Teacher videos: hide it. A third account cannot see it now.
+
+### Step 6: the page to talk with Mei
+
+- The page is one column, as high as the screen. The conversation is a chat: you on the right, Mei on the left, the newest message at the bottom. Only the list scrolls.
+- The bar at the bottom is always visible, above the menu with the icons. It has the big round microphone in the middle and “Tap to talk” next to it. It is not on top of the messages, so it cannot cover the last one.
+- An empty page shows “Say a few words to Mei” in the middle, and one hint.
+- Type has the text box and Send in the same bar. Messages left, New conversation, Talk and Type are still there.
+- **The same big gap on other pages:** I found it in the private chats (a short chat left an empty space above the box; now the messages sit close to the box). I read the learning groups, Learn, Review and History pages. They do not have it.
+- **Rows of tabs and buttons:** one shared style (`.tab-row`): 8px between the buttons, the same height and width, 12px below. It is now on: Talk and Type, the Community tabs, Teachers and Videos in Find a teacher, the tabs of a public profile, the filters of Feedback and of Teacher applications in the Admin room, videos a day in the Admin room, Send and Record again, and the buttons under an old conversation.
+- The Community tabs were one long line, and some were hidden at the side. Now they are on more than one line and you see them all.
+
+Test, tap by tap:
+1. Tap Mei. You see the hint in the middle and the microphone at the bottom, with no big gap.
+2. Tap the microphone, say “Nǐ hǎo”, tap again, tap Send. Your words are on the right, Mei is on the left.
+3. Talk 5 times. The list moves by itself. The microphone stays in its place.
+4. Tap Type. Write “hello”, tap Send. When the keyboard is open, check that you can see the box.
+5. Tap Community. No tabs touch, and none hide at the side.
+
+### Step 7: voice waves
+
+There is one shared wave for recording (`components/LiveWave.tsx`) and one for playing (`components/PlayWave.tsx`). The recording itself is saved and sent as before. There is no new package.
+
+| Place | Recording | Playing |
+| --- | --- | --- |
+| Talk with Mei | live wave | yes: your voice, Mei's voice, and the clip before you send it |
+| Type with Mei | - | yes, under the message that plays |
+| History (old conversations) | - | yes |
+| Community posts, replies, groups, the page of one post | live wave | yes |
+| Private chats | there is no recording there | yes, for voice messages |
+| Public profile, Posts and Voice | - | yes |
+| Voice feedback on a post | the feedback is stars and words, there is no recording | yes, the clip of the post |
+| Native speaker voice | live wave | yes, also in the Admin room |
+| My Story | - | yes |
+| Listening drills | - | yes |
+
+- A tap on the wave jumps to that place. Not for Mei's voice right after she answers, My Story and the drills: there the wave only shows.
+- The wave is measured from the clip that was loaded to play it. There is no extra download. Before the first tap the bars are steady.
+- When a clip cannot be measured, or when the phone's own voice speaks, the bars are steady too.
+- When the microphone is not allowed, a friendly message tells you how to allow it on Android and iPhone.
+- The small sound buttons next to single words (lessons, phrases, review) have no wave. The words are too short and there is no space.
+- The bars that are left are not for sound: the line in Review, and the lines that show how much of a picture or video is sent.
+
+Test, tap by tap:
+1. Community, tap Record, speak loud and then soft. The bars go up and down.
+2. Stop and play it. The part you heard is strong. Tap the middle of the wave: it jumps.
+3. Do the same with Mei, My Story and a listening drill.
+4. Block the microphone in the browser, then tap Record. You see how to allow it.
+
+**Not checked:** I have no phone here. I only read the code. Please check on an iPhone and an Android phone: the live wave, the jump, and Mei's Type page with the keyboard open.
+
+### Step 10: every page explains itself
+
+I walked through every page **by reading the code**. I did not see any page on a screen. Every heading is now big, with one help line under it and Back above it (`components/PageHeader.tsx`).
+
+| Page | What was confusing | What I did |
+|---|---|---|
+| First page | Long English texts | Short lines with pinyin |
+| About | Two headings only in English | Pinyin added. Your own story stays as you wrote it. |
+| Tone guide | All English, long | Short, with pinyin |
+| Sign up, sign in, forgot password, new password, confirm email | English help lines, small English links | Short lines with pinyin |
+| Welcome page (first phrases) | Nothing | Only text sizes |
+| Home | Nothing. It says what is due and has the button. | The welcome card for new teachers (Step 8) |
+| Learn | Cards looked different from other pages | The same row cards as in Settings, with icons |
+| Lessons, Listening drills, one drill | Back was at another place on a drill | Same top on all |
+| One lesson | Nothing | - |
+| My Story | Nothing | Same top |
+| Review | Nothing. It says “listen and pick”. | Only text sizes |
+| My phrases | No line about what it is. Empty list without a next step. | Help line. Button “Add your first phrase”. |
+| Mei | The big gap | Step 6 |
+| Help menu (?) and the hint cards on phrases | Names and hints only in English | Pinyin added, long hints shorter |
+| History, one old talk | No line about what it is | Help lines, same Back |
+| Community | Tabs hidden at the side | All tabs in plain sight |
+| Learning groups, People, Inbox, Messages | No line about what they are for. In People nobody was told to follow first. | Help lines. Inbox has a button “Find people to chat with”. |
+| One post, one group, one private chat | The post page had no help line | Help line. The gap in short chats is gone. |
+| Find a teacher | Empty without a reason | Step 8 |
+| Me, Settings and every card in it | See Steps 3 to 5 | Done there |
+| Notifications | No help line | Added |
+| Public profile | Four tabs did not fit in three places | Same tab row, all equal |
+| Teacher application | See Steps 2 and 8 | Done there |
+| Admin room, all pages | English-only help, different tops, popups in English | Same top on all, pinyin everywhere, and the new Setup check |
+
+Test: open each page in the list on your phone. Ask yourself: do I know where I am, and what to tap? Tell me the page if not.
+
+### Step 11: pinyin on every explanation, and one system for text sizes
+
+**Pinyin.** Help lines, empty pages, error messages, popups and welcome texts have pinyin on top. Most error messages used the general line “Āiyā”. Now about 50 kinds have their own pinyin.
+
+**Still only in English, and why:**
+
+- The legal pages (as you said).
+- Your own story on About and on the first page, and the big first heading “Learn Mandarin by voice”. These are your words. Shall I make short pinyin versions?
+- What Mei writes about your tones, and the meanings of phrases. Mei writes them.
+- What people write themselves, and dates and emails in the Admin room.
+- Words that only screen readers say.
+- Old files that no page uses.
+
+**The pinyin I am least sure about.** You can correct every one in Admin room, Labels:
+
+- “Bǎohù dēnglù” (Protects sign in), “Gǎi le shèzhì yǐhòu, qǐng zài Vercel chóngxīn bùshǔ” (redeploy)
+- “Zhèlǐ shì zuì xīn de … gè rén” (The newest … people)
+- “Shuō de kuài, jiéguǒ kěnéng bù zhǔn” (Fast speech can make this less exact)
+- “Zhè shì lǎoshī zìjǐ de yèmiàn, kèchéng hé fùkuǎn yóu nǐ hé lǎoshī juédìng” (lessons and payment are between you and the teacher)
+- “Bèi bàogào de tiězi hé huífù” (Posts and replies that people reported)
+- “Android: diǎn wǎngzhǐ pángbiān de túbiāo, zài diǎn Quánxiàn” (how to allow the microphone)
+- “Zhège liúlǎnqì bù zhīchí shǒujī tíxǐng” (This browser cannot get phone alerts)
+
+**Text sizes.** All sizes are at the top of `app/globals.css`. Change a number there and it changes on every page:
+
+| Name | Size now | Used for |
+|---|---|---|
+| `--pinyin-size` | 15px | All pinyin (as before) |
+| `--english-size` | 12px | The English line under pinyin |
+| `--size-page-heading` | 24px | Heading of a page |
+| `--size-section-heading` | 18px | Heading of a part or card |
+| `--size-body` | 15px | Normal text |
+| `--size-help` | 14px | Quiet help text |
+| `--size-small` | 12px | Times, counters |
+| `--size-button` | 15px | Words on buttons |
+| `--size-input` | 16px | Words in text boxes. Below 16px an iPhone zooms in by itself. |
+| `--size-number` | 32px | Big numbers and the biggest words on the first page |
+
+I replaced 256 fixed sizes in 55 files (the number is how many in each):
+
+`app/(app)/admin/admin.css` 13, `app/(app)/community/community.css` 9, `app/(app)/history/history.css` 7, `app/(app)/learn/drills/drills.css` 4, `app/(app)/learn/lessons/[id]/lesson-detail.css` 2, `app/(app)/me/me.css` 5, `app/(app)/mei/mei.css` 3, `app/(app)/people-rebuilt/[id]/public-profile.css` 8, `app/(app)/people/[id]/profile.module.css` 25, `app/(app)/phrases/phrases.css` 3, `app/(app)/review/review.css` 4, `app/(app)/community/groups/[groupId]/page.tsx` 2, `app/(app)/community/groups/page.tsx` 2, `app/(app)/community/inbox/page.tsx` 7, `app/(app)/community/messages/[userId]/page.tsx` 1, `app/(app)/community/messages/page.tsx` 2, `app/(app)/community/people/page.tsx` 2, `app/(app)/people/[id]/not-found.tsx` 1, `app/about/page.tsx` 6, `app/error.tsx` 2, `app/legal/community-rules/page.tsx` 4, `app/legal/cookies/page.tsx` 4, `app/legal/privacy/page.tsx` 9, `app/legal/terms/page.tsx` 6, `app/not-found.tsx` 2, `app/onboarding/page.tsx` 2, `app/test-ai/page.tsx` 6, `app/test-voice/page.tsx` 1, `app/tone-guide/page.tsx` 2, `components/AskQuestion.tsx` 2, `components/CommunityGroupForm.tsx` 1, `components/CommunityPost.tsx` 1, `components/CommunityPostMenu.tsx` 6, `components/CommunityProfileForm.tsx` 3, `components/CommunityQuestionReport.tsx` 3, `components/DirectThread.tsx` 2, `components/DrillPlayer.tsx` 5, `components/HintCards.tsx` 3, `components/HistoryLoadError.tsx` 2, `components/JoinGroupButton.tsx` 1, `components/Navigation.tsx` 4, `components/PhraseForm.tsx` 2, `components/PrivateThreadModeration.tsx` 6, `components/ProfileImageUpload.tsx` 7, `components/PwaInstallButton.tsx` 1, `components/ReviewGame.tsx` 1, `components/SiteFooter.tsx` 2, `components/SwitchRow.tsx` 1, `components/TeacherReplyForm.tsx` 2, `components/ToneFeedback.tsx` 3, `components/ToneLegend.tsx` 2, `components/VoiceLoop.tsx` 8, `components/VoiceNoteInput.tsx` 1, `app/globals.css` 35, `app/landing.module.css` 8.
+
+Pages use the names `text-small`, `text-help`, `text-body`, `text-section`, `text-page` and `text-number`. Never write a number in a page again. Not changed: the picture for sharing links (it cannot read the list), `public/offline.html` (it must work without any other file) and the unused `profile.css`.
+
+Some words are now a little bigger or smaller, because 20 different sizes became these few. The biggest heading on the first page is smaller on a computer than before.
+
+Test: in `app/globals.css` change `--size-help` to 1.2rem on your computer and look at Settings and Community. All help lines change. Then change it back.
+
+### Step 12: the settings check
+
+- I compared every setting name in the code with `.env.example`. All of them are there, now with “Must” or “Optional”. Vercel adds `NODE_ENV`, `VERCEL` and `VERCEL_PROJECT_PRODUCTION_URL` by itself.
+- **New page: Admin room, Setup check.** It shows every setting as Set, Missing or Please check, and what stops working without it. It never shows a value. It also looks in the database and says “Database push needed” when a new table is missing.
+- It only sees that a store key is written. It cannot see if the store is public or private.
+
+Test: Admin room, Setup check. Before your push it says “Database push needed”. After the push it says “The database has all new tables”.
+
+## Changes in the round before
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push. You need two accounts, A and B, in two browsers. Neither may be a teacher or the admin, because their profiles are always public.
 
@@ -135,7 +486,7 @@ How to find your own profile: tap **Me** in the menu (last icon at the bottom of
 9. **Switches** (after the push): as A, tap Settings, Notifications. Switch off "Someone likes my post". As B, like a post of A. A hears nothing.
 10. **Phone**: do 1, 2 and 8 on a phone. Nothing may be cut off at the sides.
 
-## Changes in the round before
+## Changes two rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**. Parts marked (push) needed the database push of that round.
 
@@ -218,17 +569,21 @@ This was reading the code, not looking at the screen.
 
 ## Things I found and need Evans to decide
 
-1. **Colours and glow**: please look at the table under "Chosen colours". Do you like them?
-2. **Messages on the phone when the app is closed** (push messages): not built. It needs two secret keys, a table for the phones, and new code in the part of the app that works in the background. Each person must say yes on their phone. On an iPhone it works only after the app is put on the home screen. The service itself is free. I suggest to wait until people use the bell every week, and then start with replies and follow requests only.
-3. **The raw file for developers** also has the messages other people wrote to you. The readable page has only your own words. I suggest to take the others out of the raw file too. Shall I?
-4. **Who likes a post**: every signed in person who can read the post can see the names. Is that fine?
-5. **Asking to follow again**: after a "no", a person can ask again after 7 days, and is not told about the "no". Is 7 days right?
+1. **One name**: "My teaching" and "Teaching profile" are the same page. Shall both be called "Teaching profile"? I suggest yes.
+2. **Two About texts and two names**: a teacher has one About text and one name in Edit profile, and another About text and name in the Teaching profile. Shall I make one of each? I suggest one name, and a line that explains the two About texts.
+3. **Your story in pinyin**: About and the first page still have your own story in English only. Shall I write a short pinyin version?
+4. **Chat invitations** make no line in the bell and no phone alert. People only see a number in Community. Shall I add it? I suggest yes.
+5. **Private chats have no recording button**. Old voice messages can be played. Shall people be able to send voice there?
+6. **Colours and glow**: please look at the table under "Chosen colours". Do you like them?
+7. **Who likes a post**: every signed in person who can read the post can see the names. Is that fine?
+8. **Asking to follow again**: after a "no", a person can ask again after 7 days, and is not told about the "no". Is 7 days right?
+9. **Heading size**: pinyin in headings has the same size as everywhere (15px), because of your one-size rule. Shall headings be bigger?
 
 ## Later
 
 - **Picture addresses**: a profile picture has an open address. Somebody who saved it can still open it after the picture is hidden. To change this, pictures move to a private store, the app gives each picture out itself after a check, and old pictures are copied over. Every page would then ask the server for each picture, so it is slower and costs a little more. The risk is low, because nobody can guess the address. I suggest to wait.
 
-## Changes two rounds ago
+## Changes three rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
 
@@ -382,7 +737,12 @@ If it ever warns about losing data, stop and answer no. This change should not g
 
 Before the push, old pages keep working. Nobody is private, there is no Like button, and the new parts say "not switched on yet".
 
-**New in this round:**
+**New in this round** (the full shapes are in `prisma/schema.prisma`):
+
+- New tables: `TeacherDraft` (the saved form), `TeacherPermission` (can post videos), `TeachingVideo`, `TeachingVideoLike`, `TeachingVideoReport`, `PushPhone` (phones that get alerts), `SeenCard` (welcome cards that were closed).
+- New choices in `NotificationType`: `followed_video`, `video_like`, `private_message`.
+
+**From the last round** (already pushed by Evans):
 
 ```prisma
 enum NotificationType {
@@ -483,7 +843,7 @@ model Feedback {
 
 ## Settings and things to create
 
-Put these in Vercel under Settings, Environment Variables. Then deploy again.
+The full and newest list is at the top, under "Everything Evans must do after this round". This is the older list.
 
 | Name | What to put | Needed for |
 |---|---|---|
@@ -507,10 +867,10 @@ Things to create:
 2. **Email check**: the safest start is a banner only. Shall posting need a confirmed email later? Then set `EMAIL_CHECK_REQUIRED=true`.
 3. **Unused field**: `pendingVideoPath` in `TeacherProfile` is not used any more. May it go one day?
 4. **Pinyin**: please ask a native speaker to read the new labels and the headings on the legal pages. You can correct them in the admin room under Labels.
-5. **Long English texts** (legal pages, help lines, admin pages): they have no full pinyin. I did not guess long translations. Is English alone fine there?
+5. **Long English texts**: answered. Everything has pinyin now, only the legal pages stay English.
 6. **Files nobody uses now**. I did not delete them. May I?
    - In `components`: PublicProfileTabs, CommunityPostMenu, ProfileDotsMenu, PublicProfilePostMenu, CommunityQuestionReport, CommunityReportReviewButtons, TeacherReplyForm, TeacherApplicationForm, TeacherApplicationReviewButtons, PrivateThreadModeration, CommunityProfileForm, ProfileImageUpload.
-   - `app/(app)/me/me.css`.
+   - `app/(app)/me/me.css` and `app/(app)/mei/mei.css`.
    - `app/(app)/people/[id]/profile.module.css` and `lib/rate-limit.ts`.
    - The old copies that end in `.new`, `profile.css`, `profile.js` in the main folder, and the `_restored` folder.
 

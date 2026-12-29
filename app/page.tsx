@@ -67,7 +67,7 @@ export default function WelcomePage() {
             <div>
               <div className="hello"><Pair py="nǐ hǎo" en="hello" /></div>
               <h1>Learn Mandarin<br />by voice</h1>
-              <p className="intro">Pinyin Talk helps you learn Mandarin with pinyin, tones, and spoken practice that feels like having a patient partner nearby.</p>
+              <div className="intro"><Pair py="Yòng pīnyīn hé shēngdiào liànxí shuō Zhōngwén" en="Practise speaking Mandarin with pinyin and tones, with a patient partner." /></div>
               <div className="actions">
                 <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" /></Link>
                 <Link className="button" href="/signin"><Pair py="Wǒ yǒu zhànghào le" en="I already have an account" /></Link>
@@ -78,7 +78,7 @@ export default function WelcomePage() {
               <div className="preview card">
                 <div className="preview-head">
                   <Pair py="Hé Mei liáotiān" en="Talk with Mei" />
-                  <span className="muted">Example</span>
+                  <span className="muted"><Pair py="Lìzi" en="Example" /></span>
                 </div>
                 <div className="actions preview-modes">
                   <span className="button primary"><Pair py="Shuōhuà" en="Talk" /></span>
@@ -89,31 +89,31 @@ export default function WelcomePage() {
                   <div className="bubble right"><Pair py="Bǎ nǐ huì de Zhōngwén jìláo" en="Keep the Mandarin you know" /></div>
                 </div>
               </div>
-              <p className="muted caption">An example of a chat with Mei.</p>
+              <div className="muted caption"><Pair py="Hé Mei liáotiān de lìzi" en="An example of a chat with Mei." /></div>
             </div>
           </section>
           <section className="landing-section">
-            <h2>Learn Mandarin by voice</h2>
+            <h2><Pair py="Yòng shēngyīn xué Zhōngwén" en="Learn Mandarin by voice" /></h2>
             <div className="features">
               <article className="card">
                 <AudioLines aria-hidden="true" />
-                <h3>Speak Chinese naturally</h3>
-                <p>Hear every phrase aloud, listen again, and practise the sounds that matter most: pinyin, tone accuracy, and everyday Mandarin.</p>
+                <h3><Pair py="Zìrán de shuō Zhōngwén" en="Speak Chinese naturally" /></h3>
+                <Pair py="Tīng měi gè duǎnyǔ, zài gēnzhe shuō" en="Hear every phrase aloud, then say it yourself." />
               </article>
               <article className="card">
                 <Bookmark aria-hidden="true" />
-                <h3>Keep the phrases you already know</h3>
-                <p>Add the words you know, review them on a schedule, and let Mei bring them back when you need them most so you do not forget them.</p>
+                <h3><Pair py="Jìzhù nǐ huì de duǎnyǔ" en="Keep the phrases you already know" /></h3>
+                <Pair py="Bǎocún duǎnyǔ, àn shíjiān fùxí, bú huì wàngjì" en="Save your phrases and review them on time, so you do not forget them." />
               </article>
               <article className="card">
                 <ChartNoAxesColumnIncreasing aria-hidden="true" />
-                <h3>Follow the tones</h3>
-                <p>Use the tone colours, see each syllable clearly, and practise the four Mandarin tones as part of your daily speaking routine.</p>
+                <h3><Pair py="Kàn qīngchǔ shēngdiào" en="Follow the tones" /></h3>
+                <Pair py="Měi gè shēngdiào yǒu zìjǐ de yánsè" en="Every tone has its own colour. Practise the four tones each day." />
               </article>
             </div>
           </section>
           <section className="landing-section story">
-            <h2>Our story</h2>
+            <h2><Pair py="Wǒmen de gùshi" en="Our story" /></h2>
             <div>
               <FounderPhoto />
               <p>Pinyin Talk began as a tool for one person learning Mandarin on his own. I wanted a place to keep the Chinese I already knew, hear it spoken back to me, and remember it before it slipped away.</p>
@@ -132,7 +132,7 @@ export default function WelcomePage() {
         </main>
         <footer className="landing-footer">
           <AppLogo />
-          <p className="muted">Learn Mandarin, one conversation at a time.</p>
+          <div className="muted"><Pair py="Yì cì yì cì, mànmàn xué Zhōngwén" en="Learn Mandarin, one conversation at a time." /></div>
           <p><ContactEmail /></p>
           <nav className="landing-footer-links" aria-label="Information">
             <Link href="/tone-guide"><Pair py="Shēngdiào zhǐnán" en="Tone guide" /></Link>

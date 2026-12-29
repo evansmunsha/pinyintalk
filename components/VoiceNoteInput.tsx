@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Mic, Square } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { LiveWave } from "@/components/LiveWave";
+import { MicProblem } from "@/components/MicProblem";
 import type { Label } from "@/lib/ui-text";
 import { MAX_RECORD_SECONDS, useRecorder } from "@/lib/useRecorder";
 
@@ -54,34 +57,31 @@ export function VoiceNoteInput({ onChange, help }: { onChange: (audio: Blob | nu
   return (
     <div className="space-y-2 border border-stone-200 p-3" style={{ borderRadius: "8px" }}>
       <Bi
-        label={help ?? {
-          py: "Kěyǐ lù yí duàn zuì duō shíwǔ miǎo de yǔyīn, ránhòu tíngzhǐ bìng yùlǎn zài fābù.",
-          en: "Optional: record up to 15 seconds, stop, and preview your voice note before posting.",
-        }}
+        label={help ?? { py: "Kěyǐ lù yì duàn yǔyīn, zuì duō shíwǔ miǎo", en: "You can add a voice note of up to 15 seconds." }}
         align="start"
-        className="text-sm text-stone-600"
+        className="text-help text-stone-600"
       />
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={toggleRecording}
-          className={`min-h-11 px-4 text-sm text-white ${recorder.state === "recording" ? "bg-red-600" : "bg-stone-700"}`}
-          style={{ borderRadius: "8px" }}
+          className={`button${recorder.state === "recording" ? " danger" : ""}`}
         >
+          {recorder.state === "recording" ? <Square size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
           <Bi label={recorder.state === "recording" ? { py: "Tíngzhǐ", en: "Stop recording" } : { py: "Lùyīn", en: "Record voice note" }} />
         </button>
         {recorder.state === "recording" && (
-          <span role="status" className="text-sm text-stone-600">{recorder.seconds}/{MAX_RECORD_SECONDS}s</span>
+          <span role="status" className="form-timer">{recorder.seconds}/{MAX_RECORD_SECONDS}</span>
         )}
         {previewUrl && (
-          <button type="button" onClick={clear} className="min-h-11 px-2 text-sm text-red-700 underline">
+          <button type="button" onClick={clear} className="button danger">
             <Bi label={{ py: "Qīngchú", en: "Remove recording" }} />
           </button>
         )}
       </div>
+      {recorder.state === "recording" && <LiveWave stream={recorder.stream} />}
       {previewUrl && <AudioClip src={previewUrl} label={{ py: "Tīng yíxià", en: "Preview voice note" }} />}
-      {recorder.state === "blocked" && <p className="text-sm text-amber-800">Allow microphone access to record a voice note.</p>}
-      {recorder.state === "error" && <p className="text-sm text-red-700">Could not access the microphone.</p>}
+      <MicProblem state={recorder.state} />
       <ErrorBox message={error} />
     </div>
   );

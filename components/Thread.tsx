@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
@@ -25,52 +26,40 @@ const clipUrl = (id: string, kind: "learner" | "zh" | "en") => `/api/files/${id}
 
 function Time({ iso }: { iso: string }) {
   return (
-    <time dateTime={iso} suppressHydrationWarning className="text-xs text-stone-400">
+    <time dateTime={iso} suppressHydrationWarning className="chat-bubble-english self-end">
       {new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
     </time>
   );
 }
 
 // Chat view: the learner's voice messages on the right, Mei's replies on the left.
-// Every clip plays from saved audio, so replaying never costs anything.
+// Every clip plays from saved audio, so replaying never costs anything. The styles are under "Chat with Mei" in app/globals.css.
 export function Thread({ turns, onDeleteTurn }: { turns: TurnDTO[]; onDeleteTurn?: (id: string) => void }) {
-  return (
-    <div className="space-y-5">
-      {turns.map((t) => (
-        <div key={t.id} className="space-y-3">
-          <div className="ml-auto w-[90%] max-w-sm space-y-2 border border-teal-200 bg-teal-50 p-3" style={{ borderRadius: "8px" }}>
-            {t.hasLearner ? (
-              <AudioClip src={clipUrl(t.id, "learner")} label={T.you} />
-            ) : (
-              <p className="text-sm text-teal-700"><Bi label={T.you} align="start" /></p>
-            )}
-            {t.heardPinyin && <p className="break-words text-xl font-semibold"><Pinyin text={t.heardPinyin} reportText={t.heardEnglish ? `${t.heardPinyin}\n${t.heardEnglish}` : t.heardPinyin} /></p>}
-            {t.heardEnglish && <p className="break-words text-sm text-stone-600"><PinyinText text={t.heardEnglish} /></p>}
-            {t.toneFeedback && <ToneFeedback feedback={t.toneFeedback} />}
-            <div className="text-right"><Time iso={t.createdAt} /></div>
-          </div>
+  return turns.map((t) => (
+    <Fragment key={t.id}>
+      <div className="chat-bubble chat-bubble--mine">
+        {t.hasLearner ? <AudioClip src={clipUrl(t.id, "learner")} label={T.you} /> : <Bi label={T.you} align="start" />}
+        {t.heardPinyin && <p><Pinyin text={t.heardPinyin} reportText={t.heardEnglish ? `${t.heardPinyin}\n${t.heardEnglish}` : t.heardPinyin} /></p>}
+        {t.heardEnglish && <p className="chat-bubble-english"><PinyinText text={t.heardEnglish} /></p>}
+        {t.toneFeedback && <ToneFeedback feedback={t.toneFeedback} />}
+        <Time iso={t.createdAt} />
+      </div>
 
-          <div className="w-[90%] max-w-sm space-y-2 bg-white p-3 shadow-sm" style={{ borderRadius: "8px" }}>
-            <p className="text-sm text-teal-700"><Bi label={T.mei} align="start" /></p>
-            <p className="break-words text-2xl font-semibold">
-              <Pinyin text={t.replyPinyin} reportText={`${t.replyPinyin}\n${t.replyEnglish}`} />
-            </p>
-            <p className="break-words text-sm text-stone-600"><PinyinText text={t.replyEnglish} /></p>
-            {(t.hasZh || t.hasEn) && (
-              <AudioClip
-                src={t.hasZh ? clipUrl(t.id, "zh") : t.hasEn ? clipUrl(t.id, "en") : null}
-                nextSrc={t.hasZh && t.hasEn ? clipUrl(t.id, "en") : null}
-                label={T.replay}
-              />
-            )}
-            {onDeleteTurn && (
-              <button onClick={() => onDeleteTurn(t.id)} className="min-h-11 text-sm text-red-700 underline">
-                <Bi label={T.deleteMessage} align="start" />
-              </button>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+      <div className="chat-bubble">
+        <Bi label={T.mei} align="start" />
+        <p><Pinyin text={t.replyPinyin} reportText={`${t.replyPinyin}\n${t.replyEnglish}`} /></p>
+        <p className="chat-bubble-english"><PinyinText text={t.replyEnglish} /></p>
+        {(t.hasZh || t.hasEn) && (
+          <AudioClip
+            src={t.hasZh ? clipUrl(t.id, "zh") : clipUrl(t.id, "en")}
+            nextSrc={t.hasZh && t.hasEn ? clipUrl(t.id, "en") : null}
+            label={T.replay}
+          />
+        )}
+        {onDeleteTurn && (
+          <button type="button" onClick={() => onDeleteTurn(t.id)} className="button danger self-start"><Bi label={T.deleteMessage} align="start" /></button>
+        )}
+      </div>
+    </Fragment>
+  ));
 }

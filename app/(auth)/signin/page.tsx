@@ -18,7 +18,7 @@ export default function SignInPage() {
       <AppLogo />
       <div className="card auth-card">
         <h1><V0Pair py="Huānyíng huílái" en="Welcome back" /></h1>
-        <p className="muted">Sign in with the email and password you used to create your account.</p>
+        <div className="muted"><V0Pair py="Yòng nǐ de yóuxiāng hé mìmǎ dēnglù" en="Use the email and password of your account." /></div>
         <form action={formAction} className="stack">
           {error && (
             <p className="auth-error" role="alert">
@@ -55,8 +55,9 @@ export default function SignInPage() {
             />
           </button>
         </form>
-        <p className="muted">
-          New to Pinyin Talk? <Link href="/signup">Create an account</Link>
+        <p className="muted auth-account-prompt">
+          <V0Pair py="Hái méiyǒu zhànghào?" en="New to Pinyin Talk?" />
+          <Link href="/signup"><V0Pair py="Zhùcè" en="Create an account" /></Link>
         </p>
       </div>
     </main>

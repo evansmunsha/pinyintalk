@@ -2,6 +2,7 @@ import "server-only";
 import { ifReady, isMissingTable } from "@/lib/new-tables";
 import { timeAgoLabel } from "@/lib/dates";
 import { noticeLabel, noticeLink, type NoticeItem, type NoticeKind } from "@/lib/notification-kinds";
+import { alertPhones } from "@/lib/phone-alerts";
 import prisma from "@/lib/prisma";
 import type { NotificationType } from "@/generated/prisma/client";
 
@@ -25,25 +26,36 @@ export async function mutedPeople(userIds: string[], kinds: string[]): Promise<S
   return new Set(rows.map((row) => row.userId));
 }
 
-// Puts one message in a person's notification list (the bell at the top of every page).
+// Puts one message in a person's notification list (the bell at the top of every page), and sends it to their phone
+// when they switched phone alerts on.
 // A failed notification never stops the thing that caused it, so errors are only logged.
 export async function notify({ userId, type, message, link, kind, key, count, teacherApplicationId }: Notice): Promise<void> {
   try {
     if (kind && (await mutedPeople([userId], [kind])).has(userId)) return;
     if (!key) {
       await prisma.notification.create({ data: { userId, type, message, link, teacherApplicationId }, select: { id: true } });
+      alertPhones([userId], { type, message, link });
       return;
     }
     // One line for each key: the old line gets the new words, moves to the top and is unread again.
-    const old = await prisma.notification.findFirst({ where: { userId, groupKey: key }, select: { id: true } });
+    const old = await prisma.notification.findFirst({ where: { userId, groupKey: key }, select: { id: true, readAt: true } });
     const fresh = { message, link, groupCount: count ?? null, readAt: null, createdAt: new Date() };
     if (old) await prisma.notification.update({ where: { id: old.id }, data: fresh, select: { id: true } });
     else await prisma.notification.create({ data: { userId, type, groupKey: key, ...fresh }, select: { id: true } });
+    // One alert for each line until the person has read it. So ten likes on one post are one alert.
+    if (!old || old.readAt) alertPhones([userId], { type, message, link, key });
   } catch (error) {
     // Before the database push the new kinds of notifications do not exist. Then nothing is sent.
     if (isMissingTable(error)) return;
     console.error("[notify] could not save notification:", error instanceof Error ? error.name : "unknown");
   }
+}
+
+// The same message for many people at once, for example a new post. Call it only with people who want to hear about it.
+export async function notifyMany(userIds: string[], notice: { type: NotificationType; message: string; link: string }): Promise<void> {
+  if (userIds.length === 0) return;
+  await prisma.notification.createMany({ data: userIds.map((userId) => ({ userId, ...notice })) });
+  alertPhones(userIds, notice);
 }
 
 // Takes a line away again, for example when somebody cancels a follow request.

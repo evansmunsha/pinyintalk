@@ -11,6 +11,9 @@ export const NOTICE_KINDS = {
   follow_accepted: { py: "Wǒ de guānzhù qǐngqiú tōngguò le", en: "My follow request was accepted" },
   followed_post: { py: "Wǒ guānzhù de rén fā le xīn tiězi", en: "A person I follow made a new post" },
   group_post: { py: "Wǒ de xiǎozǔ yǒu xīn tiězi", en: "New posts in my groups" },
+  message: { py: "Wǒ yǒu xīn sīxìn", en: "New private messages" },
+  followed_video: { py: "Wǒ guānzhù de lǎoshī fā le xīn shìpín", en: "A teacher I follow posted a video" },
+  video_like: { py: "Yǒu rén xǐhuan wǒ de shìpín", en: "Someone likes my video" },
 } as const satisfies Record<string, Label>;
 
 export type NoticeKind = keyof typeof NOTICE_KINDS;
@@ -20,6 +23,9 @@ export type NoticeItem = { id: string; label: Label; /** For example "2 hours ag
 
 // A quiet group is saved as "group:<group id>" in the same table.
 export const groupMuteKind = (groupId: string) => `group:${groupId}`;
+
+// All messages of one person are one line in the bell.
+export const messageKey = (senderId: string) => `message:${senderId}`;
 
 // The pinyin line above each message, chosen by the type in the database.
 const PINYIN: Record<string, string> = {
@@ -34,9 +40,24 @@ const PINYIN: Record<string, string> = {
   follow_accepted: "Nǐ de guānzhù qǐngqiú tōngguò le",
   followed_post: "Nǐ guānzhù de rén fā le xīn tiězi",
   group_post: "Nǐ de xiǎozǔ yǒu xīn tiězi",
+  private_message: "Nǐ yǒu xīn xiāoxi",
+  followed_video: "Lǎoshī fā le xīn shìpín",
+  video_like: "Yǒu rén xǐhuan nǐ de shìpín",
 };
 
 export const noticeLabel = (type: string, message: string): Label => ({ py: PINYIN[type] ?? PINYIN.admin_message, en: message });
+
+// The words of a phone alert: a short pinyin start and one English line. Other people may see the phone,
+// so private things (messages, words of the admin, corrections) are never shown there.
+const PRIVATE_WORDS: Record<string, string> = {
+  private_message: "You have a new message.",
+  admin_message: "You have a message from the admin.",
+  mistake_report: "Someone suggested a correction for your post.",
+  teacher_application_approved: "There is an answer to your teacher application.",
+  teacher_application_rejected: "There is an answer to your teacher application.",
+  teacher_application_more_information: "There is an answer to your teacher application.",
+};
+export const alertWords = (type: string, message: string): string => `${PINYIN[type] ?? PINYIN.admin_message} · ${(PRIVATE_WORDS[type] ?? message).slice(0, 140)}`;
 
 // Where a tap goes. Old notifications opened the Community page at one post. They now open the page of that post.
 export function noticeLink(link: string | null): string | null {

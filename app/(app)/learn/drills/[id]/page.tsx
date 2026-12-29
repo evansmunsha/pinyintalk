@@ -1,10 +1,8 @@
-import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { notFound } from "next/navigation";
-import { Bi } from "@/components/Bi";
 import { DrillPlayer } from "@/components/DrillPlayer";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
-import { T } from "@/lib/ui-text";
 import "../drills.css";
 
 export default async function DrillPage({
@@ -22,22 +20,7 @@ export default async function DrillPage({
 
   return (
     <article className="pt-drill-page" aria-labelledby="drill-title">
-      {/* Title row: drill name on the left, back button on the right */}
-      <div className="pt-drill-title-row">
-        <div className="pt-drill-title">
-          <h1 id="drill-title">
-            <Bi
-              label={{ py: drill.title, en: drill.titleEnglish ?? "" }}
-              align="start"
-            />
-          </h1>
-        </div>
-        <div className="pt-drill-title">
-          <Link href="/learn/drills" className="button pt-drill-back">
-            <Bi label={T.drills} />
-          </Link>
-        </div>
-      </div>
+      <PageHeader id="drill-title" back="/learn/drills" title={{ py: drill.title, en: drill.titleEnglish ?? "" }} help={{ py: "Xiān tīng, zài huídá wèntí", en: "Listen first, then answer the questions." }} />
 
       {/* The interactive player — audio, questions, submit, results.
           All wired to real actions. The correct answers and pinyin

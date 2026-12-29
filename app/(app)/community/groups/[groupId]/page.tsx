@@ -52,9 +52,9 @@ export default async function CommunityGroupPage({ params }: { params: Promise<{
     <div className="space-y-4">
       <BackLink href="/community/groups" />
       <section className="space-y-2 rounded-lg bg-white p-4 shadow-sm">
-        <h1 className="text-2xl font-semibold">{group.name}</h1>
+        <h1 className="text-page font-semibold">{group.name}</h1>
         <p><LinkedText text={group.description} links={mayShareLinks({ role: group.owner.role, isAdmin: group.owner.id === adminId })} /></p>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
+        <div className="flex flex-wrap items-center gap-2 text-help text-stone-500">
           <UserProfileLink userId={owner.id} name={owner.name} imageUrl={owner.profileImageUrl} size={28} />
           <Bi label={PROFILE.groupTeacher} align="start" />
         </div>

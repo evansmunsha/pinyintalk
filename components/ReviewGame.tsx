@@ -199,7 +199,7 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
             <div className="pt-review-label">
               <Pinyin text={current.pinyin} />
             </div>
-            <p style={{ margin: "4px 0 0", fontSize: "0.875rem", color: "var(--muted)" }}>
+            <p style={{ margin: "4px 0 0", fontSize: "var(--size-help)", color: "var(--muted)" }}>
               <PinyinText text={current.meaning} />
             </p>
             <HintCards pinyin={current.pinyin} />

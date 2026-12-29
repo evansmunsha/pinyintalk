@@ -3,10 +3,11 @@ import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { ownPrivacy } from "@/lib/privacy";
 
-// Everything one person saved in the app. Used by the readable page and by the raw file for developers.
+// Everything one person wrote or saved in the app. Words that other people wrote are never here: no messages they sent,
+// no replies they wrote and no notes of the admin. Used by the readable page and by the raw file for developers.
 // Always call it with the id of the signed in person. The password is never read.
 export async function readMyData(userId: string) {
-  const [account, teacherProfile, savedStories, privacy, nativeSpeakerRequest, feedback, feedbackNames, likes, followRequests, mutes] = await Promise.all([
+  const [account, teacherProfile, savedStories, privacy, nativeSpeakerRequest, feedback, feedbackNames, likes, followRequests, mutes, teacherDraft, teachingVideos, videoLikes, alertPhones] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -18,23 +19,27 @@ export async function readMyData(userId: string) {
         teacherResponses: { orderBy: { createdAt: "asc" }, select: { text: true, examplePinyin: true, createdAt: true } },
         voiceFeedback: { select: { rating: true, comment: true, createdAt: true } },
         sentMessages: { orderBy: { createdAt: "asc" }, select: { text: true, createdAt: true, recipient: { select: { name: true } } } },
-        receivedMessages: { orderBy: { createdAt: "asc" }, select: { text: true, createdAt: true, sender: { select: { name: true } } } },
         following: { select: { createdAt: true, following: { select: { name: true } } } },
         groupMemberships: { select: { createdAt: true, group: { select: { name: true } } } },
         mistakeReports: { select: { exactText: true, note: true, createdAt: true } },
-        teacherApplications: { select: { note: true, status: true, createdAt: true, reviewMessage: true } },
+        teacherApplications: { select: { note: true, status: true, createdAt: true } },
       },
     }),
     ifReady(() => prisma.teacherProfile.findUnique({ where: { userId }, omit: { videoPath: true, pendingVideoPath: true } }), null),
     ifReady(() => prisma.story.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { lines: true, createdAt: true } }), []),
     ownPrivacy(userId),
-    ifReady(() => prisma.nativeSpeakerRequest.findUnique({ where: { userId }, select: { status: true, message: true, createdAt: true, reviewedAt: true } }), null),
+    ifReady(() => prisma.nativeSpeakerRequest.findUnique({ where: { userId }, select: { status: true, createdAt: true, reviewedAt: true } }), null),
     ifReady(() => prisma.feedback.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { kind: true, text: true, mayShow: true, createdAt: true } }), []),
     // The name shown with a kind word is a newer field, so it is read alone. Then the feedback above never goes missing.
     ifReady(() => prisma.feedback.findMany({ where: { userId, showName: { not: null } }, select: { showName: true, createdAt: true } }), []),
     ifReady(() => prisma.postLike.findMany({ where: { userId }, select: { questionId: true, createdAt: true } }), []),
     ifReady(() => prisma.followRequest.findMany({ where: { requesterId: userId, status: "waiting" }, select: { createdAt: true, owner: { select: { name: true } } } }), []),
     ifReady(() => prisma.notificationMute.findMany({ where: { userId }, select: { kind: true } }), []),
+    ifReady(() => prisma.teacherDraft.findUnique({ where: { userId }, select: { answers: true, updatedAt: true } }), null),
+    ifReady(() => prisma.teachingVideo.findMany({ where: { teacherId: userId }, orderBy: { createdAt: "asc" }, select: { title: true, description: true, seconds: true, createdAt: true } }), []),
+    ifReady(() => prisma.teachingVideoLike.findMany({ where: { userId }, select: { videoId: true, createdAt: true } }), []),
+    // Only when each phone was added. Its secret address is never shown.
+    ifReady(() => prisma.pushPhone.findMany({ where: { userId }, select: { createdAt: true } }), []),
   ]);
   if (!account) return null;
 
@@ -43,5 +48,5 @@ export async function readMyData(userId: string) {
     createdAt: story.createdAt,
     lines: Array.isArray(story.lines) ? story.lines.map((line) => { const { pinyin, english } = line as { pinyin?: string; english?: string }; return { pinyin, english }; }) : [],
   }));
-  return { account, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, likes, followRequests, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
+  return { account, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, likes, followRequests, teacherDraft, teachingVideos, videoLikes, alertPhones, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
 }

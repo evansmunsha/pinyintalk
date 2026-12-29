@@ -9,16 +9,16 @@
 }
 
 .pt-community h1 {
-  font-size: 1.75rem;
+  font-size: var(--size-page-heading);
   line-height: 1.2;
 }
 
 .pt-community h1 .english {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .pt-community h2 {
-  font-size: 1rem;
+  font-size: var(--size-body);
   line-height: 1.3;
 }
 
@@ -236,7 +236,7 @@
 
 .pt-community-recent > span,
 .pt-community-hint {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
   color: var(--muted);
 }
 
@@ -269,7 +269,7 @@
   border-radius: 50%;
   background: var(--line);
   color: var(--text);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
   font-weight: 700;
   flex: none;
 }
@@ -281,7 +281,7 @@
 
 .pt-community-author span {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .pt-community-post-title {
@@ -289,7 +289,7 @@
 }
 
 .pt-community-post-title .english {
-  font-size: 0.875rem;
+  font-size: var(--size-help);
 }
 
 .pt-community-post-detail {
@@ -350,7 +350,7 @@
 .pt-community-tip p {
   margin: 0.625rem 0 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
   line-height: 1.4;
 }
 
@@ -360,7 +360,7 @@
   display: flex;
   gap: 0.5rem;
   margin-top: 0.875rem;
-  font-size: 0.75rem;
+  font-size: var(--size-small);
   font-weight: 700;
 }
 

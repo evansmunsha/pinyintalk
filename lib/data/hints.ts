@@ -4,6 +4,7 @@ export type Hint = {
   key: string;
   titlePinyin: string;
   title: string;
+  bodyPinyin: string;
   body: string;
   examples: { pinyin: string; english: string }[];
 };
@@ -13,6 +14,7 @@ export const HINTS: Record<string, Hint> = {
     key: "ma",
     titlePinyin: "Yòng ma tíwèn",
     title: "ma makes a question",
+    bodyPinyin: "Bǎ “ma” fàng zài jùzi zuìhòu, jiù shì wèntí",
     body: 'Put "ma" at the end of a statement to turn it into a yes or no question.',
     examples: [
       { pinyin: "nǐ xǐhuān zhōngwén.", english: "You like Chinese." },
@@ -23,7 +25,8 @@ export const HINTS: Record<string, Hint> = {
     key: "bu",
     titlePinyin: "Bù hé bú",
     title: "bù means not",
-    body: 'Use "bù" to say "not" in the present and future, or when you do not want to do something. Tone note: bù changes to bú before a fourth-tone word.',
+    bodyPinyin: "“Bù” zài dì sì shēng qiánmiàn biànchéng “bú”",
+    body: 'Use "bù" to say "not". It changes to "bú" before a fourth-tone word.',
     examples: [
       { pinyin: "wǒ bù xǐhuān zhōngwén", english: "I don't like Chinese" },
       { pinyin: "wǒ bù chī", english: "I don't eat / I don't want to eat" },
@@ -34,6 +37,7 @@ export const HINTS: Record<string, Hint> = {
     key: "meiyou",
     titlePinyin: "Méiyǒu",
     title: "méiyǒu means did not",
+    bodyPinyin: "Yòng “méiyǒu” shuō méi fāshēng de shì",
     body: 'Use "méiyǒu" to say something did not happen, or you have not done it.',
     examples: [
       { pinyin: "wǒ méiyǒu chī píngguǒ", english: "I didn't eat the apple" },
@@ -47,6 +51,7 @@ export const HINTS: Record<string, Hint> = {
     key: "wordOrder",
     titlePinyin: "Cíxù",
     title: "word order",
+    bodyPinyin: "Xiān shuō shéi, zài shuō shíjiān, dìfang, zuìhòu shuō dòngcí",
     body: "Chinese goes: subject, then time, then place, then verb.",
     examples: [
       {
@@ -59,7 +64,8 @@ export const HINTS: Record<string, Hint> = {
     key: "questionWords",
     titlePinyin: "Yíwèncí",
     title: "question words",
-    body: "Shénme (what), nǎge (which) and nǎlǐ (where) go where the answer would go, after the verb. Shénme shíhou (when), wèishénme (why) and zěnme (how) go before the verb.",
+    bodyPinyin: "Yíwèncí fàng zài huídá de wèizhi",
+    body: "A question word goes where the answer goes. When, why and how go before the verb.",
     examples: [
       { pinyin: "nǐ xǐhuān shénme?", english: "What do you like?" },
       { pinyin: "nǐ shénme shíhou qù?", english: "When are you going?" },
@@ -71,6 +77,7 @@ export const HINTS: Record<string, Hint> = {
     key: "timeQuestion",
     titlePinyin: "Shíjiān hé yíwèncí",
     title: "time with question words",
+    bodyPinyin: "Shíjiān fàng zài yíwèncí qiánmiàn",
     body: "The time phrase comes before the question word.",
     examples: [{ pinyin: "nǐ míngtiān zěnme qù?", english: "How are you going tomorrow?" }],
   },

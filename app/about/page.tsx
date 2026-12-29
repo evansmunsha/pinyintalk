@@ -31,19 +31,19 @@ export default function AboutPage() {
     <header className="mx-auto max-w-3xl px-4 pt-6"><AppLogo /></header>
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 text-stone-700">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-teal-700"><Bi label={{ py: "Guānyú Pinyin Talk", en: "About Pinyin Talk" }} /></h1>
-        <p className="text-sm text-stone-500"><Bi label={{ py: "Wǒ shì Evans Munsha", en: "Created by Evans Munsha" }} /></p>
+        <h1 className="text-page font-bold text-teal-700"><Bi label={{ py: "Guānyú Pinyin Talk", en: "About Pinyin Talk" }} /></h1>
+        <p className="text-help text-stone-500"><Bi label={{ py: "Wǒ shì Evans Munsha", en: "Created by Evans Munsha" }} /></p>
       </header>
 
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <FounderPhoto />
-        <p className="text-base leading-7">
+        <p className="text-body leading-7">
           Pinyin Talk was created by Evans Munsha, a person who is passionate about learning Chinese. He loves to learn it and to speak it. He did not build it to compete with other apps.
         </p>
       </section>
 
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-2xl font-semibold text-stone-800">Our story</h2>
+        <h2 className="text-page font-semibold text-stone-800"><Bi label={{ py: "Wǒmen de gùshi", en: "Our story" }} reportable={false} /></h2>
         <p className="leading-7">
           It began as a tool for himself: a place to keep the Chinese he already knows, and to hear it spoken back to him so he does not forget it. It is his everyday partner for remembering and understanding everything he has learned from other teachers. He comes back to the app, adds the phrases he knows, writes them down, and hears them spoken to him again and again.
         </p>
@@ -53,7 +53,7 @@ export default function AboutPage() {
       </section>
 
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-2xl font-semibold text-stone-800">Who it is for</h2>
+        <h2 className="text-page font-semibold text-stone-800"><Bi label={{ py: "Zhège yìngyòng shì gěi shéi de", en: "Who it is for" }} reportable={false} /></h2>
         <p className="leading-7">
           It is for people who study Chinese on their own and have no partner or teacher to speak with. For those who want company, the app lets them find other learners and teachers who can help. For those who would rather not talk to anyone, the app is still there, as a patient partner for learners who study alone, just like the creator.
         </p>
@@ -62,7 +62,7 @@ export default function AboutPage() {
       <KindWords sectionClass="space-y-4 rounded-lg bg-white p-5 shadow-sm" cardClass="app-quote" />
 
       <section className="space-y-2 rounded-lg bg-white p-5 shadow-sm">
-        <h2 className="text-2xl font-semibold text-stone-800"><Bi label={{ py: "Liánxì", en: "Contact" }} /></h2>
+        <h2 className="text-page font-semibold text-stone-800"><Bi label={{ py: "Liánxì", en: "Contact" }} /></h2>
         <p><ContactEmail /></p>
       </section>
     </main>

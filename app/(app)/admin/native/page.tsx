@@ -1,6 +1,6 @@
 import { NativeDecisionButtons, RemoveNativeButton } from "@/components/AdminForms";
+import { PageHeader } from "@/components/PageHeader";
 import { AudioClip } from "@/components/AudioClip";
-import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { requireAdmin } from "@/lib/admin-log";
@@ -27,10 +27,7 @@ export default async function NativeSpeakersPage() {
 
   return (
     <section className="teacher-applications" aria-labelledby="native-title">
-      <BackLink href="/admin" />
-      <div className="teacher-heading">
-        <h1 id="native-title"><Bi label={{ py: "Mǔyǔ zhě", en: "Native speakers" }} reportable={false} /></h1>
-      </div>
+      <PageHeader id="native-title" back="/admin" title={{ py: "Mǔyǔ zhě", en: "Native speakers" }} help={{ py: "Tīng lùyīn, zài juédìng", en: "Listen to the voice, then decide about the badge." }} />
 
       <h2><Bi label={{ py: "Děngdài", en: `Waiting for you: ${waiting.length}` }} reportable={false} /></h2>
       {!ready && <p className="card">{NOT_READY}</p>}

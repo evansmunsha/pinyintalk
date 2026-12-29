@@ -18,13 +18,13 @@
 .teacher-permission h1,
 .admin-reports h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--size-page-heading);
   line-height: 1.2;
 }
 
 .teacher-heading h1 .english,
 .admin-reports h1 .english {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .teacher-heading p,
@@ -44,7 +44,7 @@
   border-radius: 8px;
   padding: 0.625rem 0.75rem;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--size-help);
 }
 
 /* ── Filter tabs (pending / approved / declined) ─────────────────── */
@@ -90,7 +90,7 @@
 
 .teacher-person h2 {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--size-body);
 }
 
 .teacher-person > div:nth-child(2) {
@@ -100,7 +100,7 @@
 
 .teacher-person > div:nth-child(2) > span {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 /* Square avatar — matches V0's border-radius: 8px */
@@ -129,7 +129,7 @@
   border-radius: 8px;
   padding: 0.3125rem 0.5rem;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
   white-space: nowrap;
 }
 
@@ -150,7 +150,7 @@
 
 .teacher-detail dt {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--size-small);
 }
 
 .teacher-detail dd {
@@ -193,7 +193,7 @@
 }
 
 .admin-report-meta {
-  font-size: 0.75rem;
+  font-size: var(--size-small);
   color: var(--muted);
 }
 
@@ -217,7 +217,7 @@
 .admin-error {
   margin: 0;
   color: var(--red);
-  font-size: 0.875rem;
+  font-size: var(--size-help);
 }
 
 /* ── Responsive ──────────────────────────────────────────────────── */
@@ -290,7 +290,7 @@
 }
 
 .admin-home-count {
-  font-size: 2rem;
+  font-size: var(--size-number);
   font-weight: 700;
   line-height: 1;
   color: var(--text);
@@ -329,7 +329,7 @@
 .teacher-confirm-text {
   margin: 0;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--size-help);
 }
 
 /* ── Numbers and lists ───────────────────────────────────────────── */
@@ -341,8 +341,8 @@
   gap: 12px;
 }
 
-.admin-stats dt { color: var(--muted); font-size: 0.875rem; }
-.admin-stats dd { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.admin-stats dt { color: var(--muted); font-size: var(--size-help); }
+.admin-stats dd { margin: 0; font-size: var(--size-section-heading); font-weight: 700; }
 
 .admin-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .teacher-filters { flex-wrap: wrap; }

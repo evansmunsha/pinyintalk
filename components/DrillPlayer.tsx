@@ -6,6 +6,7 @@ import { submitDrillAction, type DrillResult } from "@/app/actions/learn";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pair } from "@/components/pair";
 import { PinyinText } from "@/components/PinyinText";
+import { VoiceWave } from "@/components/VoiceWave";
 import { useMeiVoice } from "@/lib/useMeiVoice";
 import { T, drillScore } from "@/lib/ui-text";
 import { orNetworkError } from "@/lib/safe-action";
@@ -43,15 +44,7 @@ export function DrillPlayer({
   return (
     <div className="space-y-5">
       <div className="space-y-3 bg-white p-5 text-center shadow-sm" style={{ borderRadius: "8px" }}>
-        <div className="flex h-12 items-end justify-center gap-1" aria-hidden>
-          {Array.from({ length: 24 }, (_, i) => (
-            <span
-              key={i}
-              className={`w-1.5 rounded-full bg-teal-500 ${voice.speaking ? "animate-pulse" : ""}`}
-              style={{ height: `${voice.speaking ? 20 + ((i * 37) % 80) : 15 + ((i * 17) % 35)}%`, animationDelay: `${(i % 6) * 90}ms` }}
-            />
-          ))}
-        </div>
+        <VoiceWave voice={voice} />
         <div className="grid grid-cols-2 gap-2">
           <button onClick={() => voice.play(part)} className="flex min-h-12 items-center justify-center gap-2 bg-teal-600 text-white" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.play} className="inline-flex" /></button>
           <button onClick={() => voice.play(part, true)} className="flex min-h-12 items-center justify-center gap-2 border-2 border-teal-600 text-teal-700" style={{ borderRadius: "8px" }}><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" /></button>
@@ -64,7 +57,7 @@ export function DrillPlayer({
       {questions.map((q, qi) => (
         <section key={q.id} className="space-y-2 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
           <p className="text-teal-700"><Bi label={{ py: `${T.question.py} ${qi + 1}`, en: `${T.question.en} ${qi + 1}` }} align="start" /></p>
-          <p className="text-lg"><Pair py={q.textPinyin} en={q.text} align="start" className="pair--small" /></p>
+          <p className="text-section"><Pair py={q.textPinyin} en={q.text} align="start" className="pair--small" /></p>
           {q.options.map((o, oi) => {
             const r = result?.results[qi];
             const chosen = answers[qi] === oi;
@@ -94,12 +87,12 @@ export function DrillPlayer({
 
       {result ? (
         <div className="space-y-2 bg-teal-50 p-4" style={{ borderRadius: "8px" }}>
-          <p className="text-xl text-teal-900"><Bi label={drillScore(result.score, result.total)} align="start" /></p>
-          <p className="text-sm text-teal-800"><Bi label={T.transcript} align="start" /></p>
-          <p className="break-words text-sm"><Pair py={result.transcriptPinyin} en={result.transcriptEnglish} align="start" className="pair--small" /></p>
+          <p className="text-section text-teal-900"><Bi label={drillScore(result.score, result.total)} align="start" /></p>
+          <p className="text-help text-teal-800"><Bi label={T.transcript} align="start" /></p>
+          <p className="break-words text-help"><Pair py={result.transcriptPinyin} en={result.transcriptEnglish} align="start" className="pair--small" /></p>
         </div>
       ) : (
-        <button onClick={submit} disabled={!allAnswered || pending} className="min-h-12 w-full bg-teal-600 text-lg text-white disabled:opacity-50" style={{ borderRadius: "8px" }}>
+        <button onClick={submit} disabled={!allAnswered || pending} className="min-h-12 w-full bg-teal-600 text-section text-white disabled:opacity-50" style={{ borderRadius: "8px" }}>
           <Bi label={T.submitAnswers} />
         </button>
       )}

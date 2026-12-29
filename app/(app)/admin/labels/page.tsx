@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Help } from "@/components/Help";
+import { PageHeader } from "@/components/PageHeader";
 import { LabelForm, UndoLabelButton } from "@/components/AdminForms";
-import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { requireAdmin } from "@/lib/admin-log";
@@ -33,22 +34,21 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
 
   return (
     <section className="stack-page">
-      <BackLink href={chosen ? "/admin/labels" : "/admin"} />
-      <h1><Bi label={{ py: "Biāoqiān", en: "Labels" }} /></h1>
+      <PageHeader back={chosen ? "/admin/labels" : "/admin"} title={{ py: "Biāoqiān", en: "Labels" }} help={{ py: "Gǎi yìngyòng lǐ de pīnyīn hé yīngwén", en: "Correct the pinyin or English of any label." }} />
 
       {chosen ? (
         <div className="card form-stack">
           <LabelForm key={`${chosen.now.py}|${chosen.now.en}`} labelKey={chosen.key} py={chosen.now.py} en={chosen.now.en} />
-          <p className="form-help">Words in the code: {chosen.original.py} / {chosen.original.en}</p>
+          <Help label={{ py: `Yuánlái: ${chosen.original.py}`, en: `In the code: ${chosen.original.en}` }} />
         </div>
       ) : (
         <>
-          <p>Type any word from a label, in pinyin or English. Tone marks are not needed.</p>
+          <Help label={{ py: "Sōusuǒ yí gè cí, bù xūyào shēngdiào", en: "Search a word in pinyin or English. Tone marks are not needed." }} />
           <form className="form-field">
-            <input name="q" defaultValue={query} maxLength={100} aria-label="Search labels" placeholder="For example: save" />
+            <input name="q" defaultValue={query} maxLength={100} aria-label="Search labels" placeholder="Lìrú — For example: save" />
             <button className="button"><Bi label={{ py: "Sōusuǒ", en: "Search" }} reportable={false} /></button>
           </form>
-          {query && <p>{found.length} found{found.length > MAX_RESULTS ? `, the first ${MAX_RESULTS} are shown` : ""}.</p>}
+          {query && <Help label={{ py: `Zhǎodào ${found.length} gè`, en: `${found.length} found${found.length > MAX_RESULTS ? `, the first ${MAX_RESULTS} are shown` : ""}.` }} />}
           {found.slice(0, MAX_RESULTS).map(({ key, now }) => (
             <div key={key} className="card admin-row">
               <div><Pinyin text={now.py} reportable={false} /><p>{now.en}</p></div>
@@ -59,12 +59,14 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
       )}
 
       <h2><Bi label={{ py: "Zuìjìn de xiūgǎi", en: "Recent changes" }} /></h2>
-      {changes.length === 0 && <p>No changes yet.</p>}
+      {changes.length === 0 && <Help label={{ py: "Hái méiyǒu xiūgǎi", en: "No changes yet." }} />}
       {changes.map((change) => (
         <article key={change.id} className="card form-stack">
           <Bi label={timeAgoLabel(change.createdAt)} reportable={false} />
-          <p>Before: {change.oldPy} / {change.oldEn}</p>
-          <p>After: {change.newPy} / {change.newEn}</p>
+          <Bi label={{ py: "Yǐqián", en: "Before" }} reportable={false} />
+          <p>{change.oldPy} / {change.oldEn}</p>
+          <Bi label={{ py: "Xiànzài", en: "After" }} reportable={false} />
+          <p>{change.newPy} / {change.newEn}</p>
           <UndoLabelButton changeId={change.id} />
         </article>
       ))}

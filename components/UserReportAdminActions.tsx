@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { dismissUserReportAction } from "@/app/actions/community-roles";
-import { Bi } from "@/components/Bi";
+import { Bi, ErrorBox } from "@/components/Bi";
+import { showToast } from "@/lib/toast";
 import { SuspendButton } from "@/components/AdminForms";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { orNetworkError } from "@/lib/safe-action";
@@ -25,16 +26,14 @@ export function UserReportAdminActions({
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [confirmDismiss, setConfirmDismiss] = useState(false);
 
   function dismiss() {
     setConfirmDismiss(false);
     setError("");
-    setMessage("");
     start(async () => {
       const res = await orNetworkError(dismissUserReportAction(reportId));
-      if (res.ok) setMessage("Bàogào yǐ guānbì · Report closed.");
+      if (res.ok) showToast({ type: "success", py: "Bàogào yǐ guānbì", en: "Report closed." });
       else setError(res.error);
     });
   }
@@ -57,8 +56,7 @@ export function UserReportAdminActions({
       <Link href={`/people/${encodeURIComponent(reportedUserId)}`} className="button">
         <Bi label={{ py: "Kàn zīliào", en: "Open profile" }} />
       </Link>
-      {error && <p role="alert" className="admin-error">{error}</p>}
-      {message && <p role="status" className="teacher-notice">{message}</p>}
+      <ErrorBox message={error} />
     </div>
   );
 }

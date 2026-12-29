@@ -24,7 +24,7 @@ export default function Navigation({ pendingInvitationCount }: { pendingInvitati
       aria-label="Main"
       className="pt-sidebar fixed inset-x-0 bottom-0 z-20 flex border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:flex-col md:gap-1 md:border-r md:border-t-0 md:p-3"
     >
-      <span className="pt-brand hidden items-center gap-2 px-3 py-4 text-xl font-bold text-teal-700 md:flex">
+      <span className="pt-brand hidden items-center gap-2 px-3 py-4 text-section font-bold text-teal-700 md:flex">
         <Image src="/icons/icon-b-pin.svg" alt="" width={32} height={32} unoptimized />
         Pinyin Talk
       </span>
@@ -37,7 +37,7 @@ export default function Navigation({ pendingInvitationCount }: { pendingInvitati
             href={t.href}
             aria-label={t.label.en}
             aria-current={active ? "page" : undefined}
-            className={`pt-nav-link relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-sm md:min-h-12 md:flex-none md:flex-row md:justify-start md:gap-3 md:px-3 md:text-base ${
+            className={`pt-nav-link relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-help md:min-h-12 md:flex-none md:flex-row md:justify-start md:gap-3 md:px-3 md:text-body ${
               active ? "pt-nav-link-active text-teal-700 md:bg-teal-50" : "text-stone-500"
             }`}
           >
@@ -46,7 +46,7 @@ export default function Navigation({ pendingInvitationCount }: { pendingInvitati
               <Bi label={t.label} className="md:items-start md:text-left" />
             </span>
             {t.href === "/community" && pendingInvitationCount > 0 && (
-              <span className="pt-invitation-badge absolute right-2 top-1 px-2 py-0.5 text-xs md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${pendingInvitationCount} pending invitations`}>
+              <span className="pt-invitation-badge absolute right-2 top-1 px-2 py-0.5 text-small md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${pendingInvitationCount} pending invitations`}>
                 {pendingInvitationCount}
               </span>
             )}

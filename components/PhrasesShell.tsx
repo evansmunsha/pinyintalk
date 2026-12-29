@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Help } from "@/components/Help";
 import { Bi } from "@/components/Bi";
 import { PhraseForm } from "@/components/PhraseForm";
 import { PhraseList } from "@/components/PhraseList";
@@ -24,6 +25,7 @@ export function PhrasesShell({
           <h1 id="phrases-title">
             <Bi label={T.myPhrases} align="start" />
           </h1>
+          <Help label={{ py: "Nǐ bǎocún de duǎnyǔ, diǎn yí xià jiù néng tīng", en: "The phrases you saved. Tap the arrow to hear one." }} />
         </div>
         <div className="pt-phrases-action">
           <button

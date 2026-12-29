@@ -165,7 +165,6 @@ function PostCard({ post, voice = false, owner }: { post: PublicPost; voice?: bo
           label={PROFILE.playVoice}
           pauseLabel={PROFILE.pauseVoice}
           showDuration
-          compact
           reportable
         />
       )}

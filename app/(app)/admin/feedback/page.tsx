@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Help } from "@/components/Help";
+import { PageHeader } from "@/components/PageHeader";
 import { FeedbackButtons } from "@/components/AdminForms";
-import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PinyinText } from "@/components/PinyinText";
@@ -53,16 +54,13 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
 
   return (
     <section className="teacher-applications" aria-labelledby="feedback-title">
-      <BackLink href="/admin" />
-      <div className="teacher-heading">
-        <h1 id="feedback-title"><Bi label={{ py: "Fǎnkuì", en: "Feedback" }} reportable={false} /></h1>
-      </div>
-      <div className="teacher-filters" role="group" aria-label="Kind of message">
+      <PageHeader id="feedback-title" back="/admin" title={{ py: "Fǎnkuì", en: "Feedback" }} help={{ py: "Dàjiā xiě gěi nǐ de xiāoxi", en: "What people wrote to you." }} />
+      <div className="tab-row tab-row--many" role="group" aria-label="Kind of message">
         {Object.entries({ "": ALL, ...FEEDBACK_KINDS }).map(([key, label]) => (
           <Link key={key || "all"} href={link({ kind: key })} className="button" aria-current={kind === key ? "page" : undefined}><Bi label={label} reportable={false} /></Link>
         ))}
       </div>
-      <div className="teacher-filters" role="group" aria-label="New or read">
+      <div className="tab-row tab-row--many" role="group" aria-label="New or read">
         {Object.entries({ "": ALL, ...STATES }).map(([key, label]) => (
           <Link key={key || "all"} href={link({ state: key })} className="button" aria-current={state === key ? "page" : undefined}><Bi label={label} reportable={false} /></Link>
         ))}
@@ -82,7 +80,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
             <span className="post-topic"><Bi label={STATES[row.status] ?? STATES.new} reportable={false} /></span>
           </div>
           <p className="app-quote whitespace-pre-wrap"><PinyinText text={row.text} /></p>
-          {row.kind === "kind" && <p className="form-help">{row.mayShow ? `This person allows you to show these words. The name under them will be: ${shownName(names.get(row.id), row.user.name)}` : "This person did not allow you to show these words."}</p>}
+          {row.kind === "kind" && <Help label={row.mayShow ? { py: "Zhèxiē huà kěyǐ fàng zài shǒuyè", en: `This person allows you to show these words, with the name: ${shownName(names.get(row.id), row.user.name)}` } : { py: "Zhèxiē huà bù kěyǐ fàng zài shǒuyè", en: "This person did not allow you to show these words." }} />}
           <FeedbackButtons id={row.id} status={row.status} mayShow={row.kind === "kind" && row.mayShow} />
         </article>
       ))}

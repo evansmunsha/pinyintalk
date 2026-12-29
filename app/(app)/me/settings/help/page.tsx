@@ -1,37 +1,38 @@
-import Link from "next/link";
-import { BackToSettings } from "@/components/BackLink";
+import { BookOpen, Cookie, FileText, Info, Music, Shield } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { BadgeKey } from "@/components/CommunityRoleBadge";
 import { FeedbackButton } from "@/components/FeedbackButton";
-import { T } from "@/lib/ui-text";
+import { Help } from "@/components/Help";
+import { SettingsHeader } from "@/components/PageHeader";
+import { RowCard, RowCards } from "@/components/RowCard";
+import { HELP, T } from "@/lib/ui-text";
 
 const LINKS = [
-  { href: "/about", label: { py: "Guānyú wǒmen", en: "About" } },
-  { href: "/tone-guide", label: { py: "Shēngdiào zhǐnán", en: "Tone guide" } },
-  { href: "/legal/community-rules", label: T.communityRules },
-  { href: "/legal/privacy", label: T.privacyPolicy },
-  { href: "/legal/terms", label: T.terms },
-  { href: "/legal/cookies", label: T.cookieNotice },
+  { href: "/about", icon: Info, label: { py: "Guānyú wǒmen", en: "About" } },
+  { href: "/tone-guide", icon: Music, label: { py: "Shēngdiào zhǐnán", en: "Tone guide" } },
+  { href: "/legal/community-rules", icon: BookOpen, label: T.communityRules },
+  { href: "/legal/privacy", icon: Shield, label: T.privacyPolicy },
+  { href: "/legal/terms", icon: FileText, label: T.terms },
+  { href: "/legal/cookies", icon: Cookie, label: T.cookieNotice },
 ];
 
 // Settings, Feedback and help: write to the admin, the badge key, and pages about the app.
 export default function HelpSettingsPage() {
   return (
     <section className="stack-page">
-      <BackToSettings />
-      <h1><Bi label={{ py: "Fǎnkuì hé bāngzhù", en: "Feedback and help" }} /></h1>
+      <SettingsHeader title={{ py: "Fǎnkuì hé bāngzhù", en: "Feedback and help" }} help={HELP.settingsHelp} />
       <section className="card form-stack">
         <h2><Bi label={{ py: "Xiě gěi wǒmen", en: "Write to us" }} /></h2>
-        <p className="form-help">Tell us about a problem, an idea, or something you like.</p>
+        <Help label={{ py: "Shuōshuo wèntí, xiǎngfǎ huò xǐhuan de dìfang", en: "Tell us a problem, an idea or a kind word." }} />
         <FeedbackButton withWords />
       </section>
       <section className="card form-stack">
         <h2><Bi label={{ py: "Biāozhì de yìsi", en: "What the badges mean" }} /></h2>
         <BadgeKey />
       </section>
-      <nav className="card form-stack" aria-label="About the app">
-        {LINKS.map((link) => <Link key={link.href} href={link.href} className="button"><Bi label={link.label} reportable={false} /></Link>)}
-      </nav>
+      <RowCards label="About the app">
+        {LINKS.map((link) => <RowCard key={link.href} href={link.href} icon={link.icon} title={link.label} />)}
+      </RowCards>
     </section>
   );
 }

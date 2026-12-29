@@ -64,19 +64,20 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
 
   return (
     <div className="flex min-h-[calc(100dvh-14rem)] flex-col md:min-h-[calc(100dvh-10rem)]">
-      <div className="flex-1 space-y-2">
+      {/* A short chat sits at the bottom, close to the box, so there is no big empty space between them. */}
+      <div className="flex flex-1 flex-col justify-end gap-2">
         {messages.length === 0 && <p className="py-6 text-center text-stone-500"><Bi label={T.noMessages} /></p>}
         {messages.map((m) => (
           <div
             key={m.id}
-            className={`max-w-[85%] break-words px-4 py-2 text-lg ${m.mine ? "ml-auto" : ""}`}
+            className={`max-w-[85%] break-words px-4 py-2 ${m.mine ? "ml-auto" : ""}`}
             style={{
               background: "var(--post-bg)",
               border: "1px solid var(--post-border)",
               borderRadius: "8px",
             }}
           >
-            <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
+            <div className="mb-1 flex flex-wrap items-center gap-2 text-small">
               <UserProfileLink userId={m.senderId} name={m.senderName} imageUrl={m.senderImageUrl} size={28} nameClassName="text-stone-700" />
               <CommunityRoleBadge role={m.senderRole} nativeSpeaker={m.senderNativeSpeaker} />
             </div>
@@ -87,7 +88,7 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
                 label={{ py: "Lùyīn xiāoxi", en: "Voice message" }}
               />
             )}
-            <time dateTime={m.createdAt} suppressHydrationWarning className="mt-1 block text-xs text-stone-400">
+            <time dateTime={m.createdAt} suppressHydrationWarning className="mt-1 block text-small text-stone-400">
               {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </time>
           </div>
@@ -105,13 +106,12 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
               inputProps={{
                 id: messageInputId,
                 maxLength: 1000,
-                placeholder: "Pinyin or English…",
+                placeholder: "Pīnyīn huò Yīngwén — Pinyin or English",
                 "aria-label": "Message",
-                className: "min-h-12 w-full min-w-0 rounded-lg border px-3 text-lg",
-                style: { background: "var(--post-bg)", borderColor: "var(--post-border)" },
+                className: "field-input",
               }}
             />
-            <button disabled={pending || !text.trim()} className="min-h-12 self-start bg-teal-600 px-5 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}><Bi label={T.send} /></button>
+            <button disabled={pending || !text.trim()} className="button primary"><Bi label={T.send} /></button>
           </div>
         </form>
       )}

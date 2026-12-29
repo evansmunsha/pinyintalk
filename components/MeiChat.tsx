@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Play, Plus } from "lucide-react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
 import { ToneTextInput } from "@/components/ToneTextInput";
+import { VoiceWave } from "@/components/VoiceWave";
 import type { TurnDTO } from "@/components/Thread";
 import { useMeiVoice, type Part } from "@/lib/useMeiVoice";
 import type { MeiReply } from "@/lib/types";
@@ -57,7 +58,20 @@ export function MeiChat({
   const [error, setError] = useState("");
   const [remaining, setRemaining] = useState(remainingStart);
   const voice = useMeiVoice();
-  const endRef = useRef<HTMLDivElement>(null);
+  // The message whose voice plays now. It shows the wave.
+  const [heard, setHeard] = useState<number | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Only the list scrolls, never the whole page. The newest message is at the bottom.
+  useEffect(() => {
+    const list = listRef.current;
+    list?.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+  }, [msgs.length, loading, error]);
+
+  function speak(reply: MeiReply, turnId: string | undefined, index: number) {
+    setHeard(index);
+    void voice.play(partsFor(reply, englishAfter, turnId));
+  }
 
   async function send(text: string) {
     if (!text.trim() || loading) return;
@@ -87,7 +101,7 @@ export function MeiChat({
         window.history.replaceState(null, "", `/mei?mode=type&c=${encodeURIComponent(data.conversationId)}`);
         setMsgs([...next, { role: "model", text: data.reply.pinyin, reply: data.reply, turnId: data.turnId }]);
         setRemaining(data.remaining);
-        voice.play(partsFor(data.reply, englishAfter, data.turnId));
+        speak(data.reply, data.turnId, next.length);
       }
     } catch {
       setError("Network problem. Please try again.");
@@ -95,7 +109,6 @@ export function MeiChat({
       setInput(text);
     } finally {
       setLoading(false);
-      setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
     }
   }
 
@@ -117,111 +130,70 @@ export function MeiChat({
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-9rem)] flex-col md:min-h-[calc(100dvh-4rem)]">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-sm text-stone-500"><Bi label={messagesLeft(remaining)} align="start" /></p>
-        <Link href="/mei?mode=type" onClick={startNew} className="flex min-h-11 items-center border border-stone-300 bg-white px-4 text-sm text-stone-800" style={{ borderRadius: "8px" }}>
-          <Bi label={{ py: "Xīn duìhuà", en: "New chat" }} />
-        </Link>
+    <div className="chat-body">
+      <div className="chat-top">
+        <Bi label={messagesLeft(remaining)} align="start" />
+        <Link href="/mei?mode=type" onClick={startNew} className="button"><Plus size={16} aria-hidden="true" /><Bi label={T.newConversation} /></Link>
       </div>
-      <div className="flex-1 space-y-3">
+
+      <div ref={listRef} className="chat-list">
         {!msgs.length && (
-          <div className="bg-white p-4 text-lg text-stone-700" style={{ borderRadius: "8px" }}>
-            <Bi label={T.chatIntro} align="start" />
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => send("nǐ hǎo")} className="min-h-11 border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
-                <Bi label={{ py: "nǐ hǎo", en: "hello" }} />
-              </button>
-              <button onClick={() => send("how do I say goodbye?")} className="min-h-11 border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
-                <Bi label={T.howSayGoodbye} />
-              </button>
+          <div className="chat-empty">
+            <Bi label={T.chatIntro} />
+            <div className="form-actions justify-center">
+              <button type="button" onClick={() => send("nǐ hǎo")} className="button"><Bi label={{ py: "nǐ hǎo", en: "hello" }} /></button>
+              <button type="button" onClick={() => send("how do I say goodbye?")} className="button"><Bi label={T.howSayGoodbye} /></button>
             </div>
           </div>
         )}
         {msgs.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} className="ml-auto max-w-[85%] wrap-break-word bg-teal-100 px-4 py-3 text-lg text-stone-900" style={{ borderRadius: "8px" }}><PinyinText text={m.text} reportable /></div>
+            <div key={i} className="chat-bubble chat-bubble--mine"><p><PinyinText text={m.text} reportable /></p></div>
           ) : (
-            <div key={i} className="max-w-[90%] space-y-2 bg-white p-4 shadow-sm" style={{ borderRadius: "8px" }}>
-              <p className="wrap-break-word text-2xl font-semibold">
-                <Pinyin
-                  text={m.reply?.pinyin ?? ""}
-                  reportText={[
-                    m.reply?.pinyin,
-                    m.reply?.english,
-                    m.reply?.note,
-                  ].filter(Boolean).join("\n")}
-                />
+            <div key={i} className="chat-bubble">
+              <p>
+                <Pinyin text={m.reply?.pinyin ?? ""} reportText={[m.reply?.pinyin, m.reply?.english, m.reply?.note].filter(Boolean).join("\n")} />
               </p>
-              <p className="text-sm text-stone-600"><PinyinText text={m.reply?.english ?? ""} /></p>
+              <p className="chat-bubble-english"><PinyinText text={m.reply?.english ?? ""} /></p>
               {m.reply && (
-                <p id={`mei-help-${i}`} hidden={!m.help} className="bg-amber-50 p-2 text-sm text-amber-900" role="status" style={{ borderRadius: "8px" }}>
+                <p id={`mei-help-${i}`} hidden={!m.help} className="app-quote" role="status">
                   <PinyinText text={m.reply.note || "Read the pinyin aloud; the English line explains Mei's Mandarin reply."} />
                 </p>
               )}
               {m.reply?.newPhrase && (
-                <div className="bg-teal-50 p-2" style={{ borderRadius: "8px" }}>
-                  <p className="text-sm text-teal-800"><Bi label={T.newPhrase} align="start" /></p>
-                  <p className="text-lg font-semibold">
-                    <Pinyin
-                      text={m.reply.newPhrase.pinyin}
-                      reportText={`${m.reply.newPhrase.pinyin}\n${m.reply.newPhrase.meaning}`}
-                    />
-                  </p>
-                  <p className="text-sm text-stone-600"><PinyinText text={m.reply.newPhrase.meaning} /></p>
+                <div className="app-quote">
+                  <Bi label={T.newPhrase} align="start" />
+                  <p><Pinyin text={m.reply.newPhrase.pinyin} reportText={`${m.reply.newPhrase.pinyin}\n${m.reply.newPhrase.meaning}`} /></p>
+                  <p className="chat-bubble-english"><PinyinText text={m.reply.newPhrase.meaning} /></p>
                 </div>
               )}
-              <div className="flex flex-wrap gap-2">
-                <button onClick={() => m.reply && voice.play(partsFor(m.reply, englishAfter, m.turnId))} className="flex min-h-11 items-center gap-2 border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
-                  <Play size={16} aria-hidden="true" /> <Bi label={T.play} className="inline-flex" />
-                </button>
+              {voice.speaking && heard === i && <VoiceWave voice={voice} />}
+              <div className="form-actions">
+                <button type="button" onClick={() => m.reply && speak(m.reply, m.turnId, i)} className="button"><Play size={16} aria-hidden="true" /><Bi label={T.play} /></button>
                 {m.reply?.newPhrase && (
-                  <button disabled={m.added} onClick={() => addNew(i)} className="min-h-11 border border-teal-300 px-4 text-teal-800 disabled:opacity-60" style={{ borderRadius: "8px" }}>
-                    <Bi label={m.added ? T.added : T.addToPhrases} />
-                  </button>
+                  <button type="button" disabled={m.added} onClick={() => addNew(i)} className="button"><Bi label={m.added ? T.added : T.addToPhrases} /></button>
                 )}
-                <button
-                  type="button"
-                  aria-expanded={!!m.help}
-                  aria-controls={`mei-help-${i}`}
-                  onClick={() => setMsgs((x) => x.map((y, j) => (j === i ? { ...y, help: !y.help } : y)))}
-                  className="min-h-11 border border-stone-300 px-4"
-                  style={{ borderRadius: "8px" }}
-                >
+                <button type="button" aria-expanded={!!m.help} aria-controls={`mei-help-${i}`} onClick={() => setMsgs((x) => x.map((y, j) => (j === i ? { ...y, help: !y.help } : y)))} className="button">
                   <Bi label={m.help ? { py: "Yǐncáng yīngwén bāngzhù", en: "Hide English help" } : T.helpEnglish} />
                 </button>
               </div>
             </div>
           )
         )}
-        {loading && (
-          <div className="flex w-fit items-center gap-2 bg-white px-4 py-3 shadow-sm" role="status" style={{ borderRadius: "8px" }}>
-            <Bi label={T.thinking} align="start" />
-            <span className="flex gap-1" aria-hidden>
-              {[0, 150, 300].map((d) => (
-                <span key={d} className="h-2.5 w-2.5 animate-bounce rounded-full bg-teal-600" style={{ animationDelay: `${d}ms` }} />
-              ))}
-            </span>
-          </div>
-        )}
+        {loading && <div className="chat-bubble" role="status"><Bi label={T.thinking} align="start" /></div>}
         <ErrorBox message={error} />
-        <div ref={endRef} />
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="sticky bottom-16 mt-3 flex flex-col gap-2 bg-stone-50 py-2 md:bottom-0">
+
+      {/* The bar at the bottom. It is always visible. */}
+      <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="chat-bar">
         <div className="flex items-start gap-2">
           <ToneTextInput
             value={input}
             onChange={setInput}
             wrapperClassName="min-w-0 flex-1"
-            inputProps={{
-              maxLength: 500,
-              placeholder: "Pinyin or English…",
-              "aria-label": "Message Mei",
-              className: "min-h-12 w-full min-w-0 border border-stone-300 bg-white px-3 text-lg",
-              style: { borderRadius: "8px" },
-            }}
+            inputProps={{ maxLength: 500, placeholder: "Pīnyīn huò Yīngwén — Pinyin or English", "aria-label": "Message Mei", className: "field-input" }}
           />
-          <button disabled={loading || remaining <= 0} className="min-h-12 self-start bg-teal-600 px-5 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}><Bi label={T.send} /></button>
+          <button disabled={loading || remaining <= 0 || !input.trim()} className="button primary"><Bi label={T.send} /></button>
         </div>
       </form>
     </div>

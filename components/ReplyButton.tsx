@@ -6,9 +6,12 @@ import { Reply } from "lucide-react";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { DialogButtons } from "@/components/DialogButtons";
+import { Help } from "@/components/Help";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { VoiceNoteInput } from "@/components/VoiceNoteInput";
+import { HELP } from "@/lib/ui-text";
 import { showToast } from "@/lib/toast";
+import { useBrowserDraft } from "@/lib/useBrowserDraft";
 
 const REPLY = { py: "Huífù", en: "Reply" };
 
@@ -23,6 +26,8 @@ export function ReplyButton({ questionId }: { questionId: string }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const fieldId = useId();
+  // The words stay in this browser until the reply is sent. A voice note cannot be kept.
+  const draft = useBrowserDraft(`reply-${questionId}`, { text, examplePinyin }, (old) => { setText(old.text); setExamplePinyin(old.examplePinyin); });
 
   // Sends the reply. If it fails, the typed words stay in the popup.
   function submit(event: React.FormEvent) {
@@ -66,6 +71,7 @@ export function ReplyButton({ questionId }: { questionId: string }) {
               <label htmlFor={`${fieldId}-example`}><Bi label={{ py: "Pīnyīn lìzi (kě xuǎn)", en: "Pinyin example (optional)" }} reportable={false} /></label>
               <ToneTextInput value={examplePinyin} onChange={setExamplePinyin} inputProps={{ id: `${fieldId}-example`, maxLength: 240 }} />
             </div>
+            {draft.restored && <Help label={HELP.draftBack} />}
             <VoiceNoteInput onChange={setVoiceNote} />
             <ErrorBox message={error} />
             <DialogButtons pending={pending} label={{ py: "Fābiǎo huífù", en: "Post reply" }} onCancel={() => setOpen(false)} />

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Help } from "@/components/Help";
 import { AskQuestion } from "@/components/AskQuestion";
 import { Bi } from "@/components/Bi";
 import { CommunityPost } from "@/components/CommunityPost";
@@ -91,12 +92,12 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
       </header>
 
       {/* ── Navigation tabs ─────────────────────────────────────── */}
-      <nav className="pt-community-nav" aria-label="Community sections">
-        <span className="pt-community-nav-current" aria-current="page">
+      <nav className="tab-row tab-row--many" aria-label="Community sections">
+        <span className="button" aria-current="page">
           <Bi label={{ py: "Tǎolùn", en: "Discussion" }} />
         </span>
         {navLinks.map((link) => (
-          <Link key={link.href} href={link.href}>
+          <Link key={link.href} href={link.href} className="button">
             <Bi label={link.label} />
             {link.badge ? (
               <span
@@ -105,7 +106,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                   borderRadius: "8px",
                   background: "var(--green)",
                   color: "var(--bg)",
-                  fontSize: "0.6875rem",
+                  fontSize: "var(--size-small)",
                   padding: "0.1rem 0.375rem",
                 }}
                 aria-label={`${link.badge} pending`}
@@ -171,9 +172,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
             <div className="pt-community-posts">
               <div className="pt-community-post">
                 <Bi label={T.noQuestions} align="start" />
-                <p style={{ marginTop: "0.5rem", color: "var(--muted)", fontSize: "0.875rem" }}>
-                  <Bi label={T.beFirst} />
-                </p>
+                <Bi label={T.beFirst} />
               </div>
             </div>
           ) : (
@@ -209,10 +208,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               }}
               className="pair--small"
             />
-            <p>
-              Write the phrase you heard, then ask your question. Others
-              can answer with pinyin and an example.
-            </p>
+            <Help label={{ py: "Xiě nǐ tīngdào de duǎnyǔ, zài wèn", en: "Write the phrase you heard, then ask." }} />
           </div>
           <div className="pt-community-tip">
             <Bi
@@ -224,10 +220,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               <span className="three">mǎ 3</span>
               <span className="four">mà 4</span>
             </div>
-            <p>
-              Colours support the tone marks. The marks and numbers work
-              without colour too.
-            </p>
+            <Help label={{ py: "Měi gè shēngdiào yǒu yí gè yánsè", en: "Every tone has its own colour." }} />
           </div>
         </aside>
       </div>

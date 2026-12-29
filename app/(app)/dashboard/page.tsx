@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { Bi } from "@/components/Bi";
+import { TeacherWelcome } from "@/components/TeacherWelcome";
+import { ifReady } from "@/lib/new-tables";
+import { mayShowCard } from "@/lib/seen-cards";
 import { Pair } from "@/components/pair";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
@@ -30,10 +33,18 @@ async function getPhraseCounts(userId: string) {
   }
 }
 
+// The welcome card for a new teacher, until they close it. Other people cost only one small read.
+async function findWelcome(userId: string): Promise<{ canPublish: boolean } | null> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+  if (user?.role !== "teacher" || !(await mayShowCard(userId, "teacher-welcome"))) return null;
+  const profile = await ifReady(() => prisma.teacherProfile.findUnique({ where: { userId }, select: { publishedAt: true } }), null);
+  return { canPublish: !profile?.publishedAt };
+}
+
 export default async function DashboardPage() {
   const userId = await requireUserId();
   const session = await auth();
-  const [due, total] = await getPhraseCounts(userId);
+  const [[due, total], welcome] = await Promise.all([getPhraseCounts(userId), findWelcome(userId)]);
   const name = session?.user?.name?.split(" ")[0] ?? "friend";
   const greeting = hello(name);
 
@@ -46,6 +57,8 @@ export default async function DashboardPage() {
           <Pair py={greeting.py} en={greeting.en} align="start" />
         </h1>
       </div>
+
+      {welcome && <TeacherWelcome {...welcome} />}
 
       {/* Summary card — empty state */}
       {total === 0 ? (

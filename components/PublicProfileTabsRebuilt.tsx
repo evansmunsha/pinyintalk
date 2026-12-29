@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { FileText, Hash, HeartHandshake, Mic, Users } from "lucide-react";
+import { FileText, Hash, HeartHandshake, Mic, Users, Video } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { LinkedText } from "@/components/LinkedText";
 import { PinyinText } from "@/components/PinyinText";
 import { PostMenu } from "@/components/PostMenu";
+import { VideoCard, type VideoCardItem } from "@/components/VideoCard";
 import { splitLinks } from "@/lib/links";
 import type { PersonKind } from "@/lib/person-kind";
 import { PROFILE, type Label } from "@/lib/ui-text";
@@ -40,11 +41,12 @@ export type PublicProfileGroup = {
   role: "owner" | "member";
 };
 
-// The Posts, Voice and Groups tabs on a public profile.
+// The Posts, Videos, Voice and Groups tabs on a public profile.
 export function PublicProfileTabsRebuilt({
   posts,
   voicePosts,
   groups,
+  videos,
   owner,
   kind,
   blocked,
@@ -52,22 +54,25 @@ export function PublicProfileTabsRebuilt({
   posts: PublicProfilePost[];
   voicePosts: PublicProfilePost[];
   groups: PublicProfileGroup[];
+  /** The teaching videos, or null when this person cannot have any. Then there is no Videos tab. */
+  videos: VideoCardItem[] | null;
   owner: boolean;
   /** Gives the colour of the border and glow. */
   kind: PersonKind;
   /** A block between the viewer and this person. */
   blocked: boolean;
 }) {
-  const [activeTab, setActiveTab] = useState<"posts" | "voice" | "groups">("posts");
+  const [activeTab, setActiveTab] = useState<"posts" | "videos" | "voice" | "groups">("posts");
   const tabs = [
     { id: "posts" as const, label: PROFILE.posts, icon: <FileText size={16} aria-hidden="true" /> },
+    ...(videos ? [{ id: "videos" as const, label: { py: "Shìpín", en: "Videos" }, icon: <Video size={16} aria-hidden="true" /> }] : []),
     { id: "voice" as const, label: PROFILE.voice, icon: <Mic size={16} aria-hidden="true" /> },
     { id: "groups" as const, label: PROFILE.learningGroups, icon: <Users size={16} aria-hidden="true" /> },
   ];
 
   return (
     <section className="profile-rebuild__activity">
-      <div className="profile-rebuild__tabs" role="tablist" aria-label={`${PROFILE.profileTabs.py} — ${PROFILE.profileTabs.en}`}>
+      <div className="tab-row profile-tabs" role="tablist" aria-label={`${PROFILE.profileTabs.py} — ${PROFILE.profileTabs.en}`}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -77,7 +82,7 @@ export function PublicProfileTabsRebuilt({
             aria-selected={activeTab === tab.id}
             aria-controls="profile-rebuilt-panel"
             tabIndex={activeTab === tab.id ? 0 : -1}
-            className={`profile-rebuild__tab${activeTab === tab.id ? " profile-rebuild__tab--active" : ""}`}
+            className="button"
             onClick={() => setActiveTab(tab.id)}
             onKeyDown={(event) => {
               const index = tabs.findIndex((item) => item.id === tab.id);
@@ -95,7 +100,7 @@ export function PublicProfileTabsRebuilt({
             }}
           >
             {tab.icon}
-            <Bi label={tab.label} align="start" />
+            <Bi label={tab.label} />
           </button>
         ))}
       </div>
@@ -112,6 +117,13 @@ export function PublicProfileTabsRebuilt({
               {posts.map((post) => <PostCard key={post.id} post={post} owner={owner} kind={kind} blocked={blocked} />)}
             </div>
           ) : <EmptyState label={PROFILE.noPosts} icon={<FileText size={22} aria-hidden="true" />} />
+        )}
+        {activeTab === "videos" && videos && (
+          videos.length ? (
+            <div className="profile-rebuild__post-list">
+              {videos.map((video) => <VideoCard key={video.id} video={video} />)}
+            </div>
+          ) : <EmptyState label={{ py: "Hái méiyǒu shìpín", en: "No videos yet" }} icon={<Video size={22} aria-hidden="true" />} />
         )}
         {activeTab === "voice" && (
           voicePosts.length ? (
@@ -193,7 +205,6 @@ function PostCard({ post, voice = false, owner, kind, blocked }: { post: PublicP
           label={PROFILE.playVoice}
           pauseLabel={PROFILE.pauseVoice}
           showDuration
-          compact
           reportable
         />
       )}

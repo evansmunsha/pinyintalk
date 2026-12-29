@@ -11,7 +11,7 @@ export function ToneLegend() {
       <summary
         aria-label="Help: tone colours, badges and feedback"
         title="Help"
-        className="flex h-11 w-11 cursor-pointer list-none items-center justify-center border border-stone-300 bg-white text-lg font-semibold text-stone-700 shadow-sm"
+        className="flex h-11 w-11 cursor-pointer list-none items-center justify-center border border-stone-300 bg-white text-section font-semibold text-stone-700 shadow-sm"
         style={{ borderRadius: "8px" }}
       >
         <span aria-hidden>?</span>
@@ -20,9 +20,9 @@ export function ToneLegend() {
         <Bi label={{ py: "Shēngdiào yánsè", en: "Pinyin tone colours" }} reportable={false} />
         <ul className="space-y-1.5">
           {TONE_EXAMPLES.map((example) => (
-            <li key={example.tone} className="flex items-center justify-between gap-3 text-sm">
+            <li key={example.tone} className="flex items-center justify-between gap-3 text-help">
               <Pinyin text={example.pinyin} />
-              <span className="text-right text-stone-600">{example.name}</span>
+              <Bi label={{ py: example.namePinyin, en: example.name }} reportable={false} />
             </li>
           ))}
         </ul>

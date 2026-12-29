@@ -2,12 +2,12 @@ import "server-only";
 import { getBlockedIds } from "@/lib/community-access";
 import { isMissingTable } from "@/lib/new-tables";
 import { groupMuteKind } from "@/lib/notification-kinds";
-import { mutedPeople, notify, removeNotice } from "@/lib/notify";
+import { mutedPeople, notify, notifyMany, removeNotice } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 
 // Who hears about a like or a new post, and the rules that stop a flood of notifications.
 
-// Notifications about new posts of followed people that one person gets in a day. After that they go into one line.
+// Notifications about new posts and videos of followed people that one person gets in a day. After that they go into one line.
 const FOLLOWED_POSTS_A_DAY = 20;
 
 export const postPage = (questionId: string) => `/community/posts/${questionId}`;
@@ -63,7 +63,7 @@ export async function tellAboutNewPost(questionId: string): Promise<void> {
       const people = ids.filter((id) => !quiet.has(id));
       const groupName = post.group?.name ?? "your group";
       if (post.user.role === "teacher") {
-        await prisma.notification.createMany({ data: people.map((userId) => ({ userId, type: "group_post" as const, message: `Teacher ${post.user.name} posted in ${groupName}.`, link })) });
+        await notifyMany(people, { type: "group_post", message: `Teacher ${post.user.name} posted in ${groupName}.`, link });
         return;
       }
       for (const userId of people) {
@@ -74,22 +74,56 @@ export async function tellAboutNewPost(questionId: string): Promise<void> {
       return;
     }
 
-    const followers = await prisma.follow.findMany({ where: { followingId: post.userId }, select: { followerId: true } });
-    const ids = followers.map((follow) => follow.followerId).filter((id) => !blocked.has(id));
-    const quiet = await mutedPeople(ids, ["followed_post"]);
-    const people = ids.filter((id) => !quiet.has(id));
-    if (people.length === 0) return;
-    const counted = await prisma.notification.groupBy({
-      by: ["userId"],
-      where: { userId: { in: people }, type: "followed_post", groupKey: null, createdAt: { gte: new Date(`${today()}T00:00:00Z`) } },
-      _count: { _all: true },
-    });
-    const full = new Set(counted.filter((row) => row._count._all >= FOLLOWED_POSTS_A_DAY).map((row) => row.userId));
-    await prisma.notification.createMany({ data: people.filter((id) => !full.has(id)).map((userId) => ({ userId, type: "followed_post" as const, message: `${post.user.name} made a new post.`, link })) });
-    for (const userId of full) {
-      await addToDailyLine(userId, `followed:${today()}`, "followed_post", (count) => ({ message: `${count} more new ${count === 1 ? "post" : "posts"} today from people you follow.`, link: "/community" }));
-    }
+    await tellFollowers(post.userId, blocked, "followed_post", { message: `${post.user.name} made a new post.`, link });
   } catch (error) {
     if (!isMissingTable(error)) console.error("[post-notices] could not tell about a new post:", error);
+  }
+}
+
+// Tells the followers of one person. Each person gets at most 20 of these lines a day, for posts and videos together.
+async function tellFollowers(writerId: string, blocked: ReadonlySet<string>, type: "followed_post" | "followed_video", notice: { message: string; link: string }): Promise<void> {
+  const followers = await prisma.follow.findMany({ where: { followingId: writerId }, select: { followerId: true } });
+  const ids = followers.map((follow) => follow.followerId).filter((id) => !blocked.has(id));
+  const quiet = await mutedPeople(ids, [type]);
+  const people = ids.filter((id) => !quiet.has(id));
+  if (people.length === 0) return;
+  const counted = await prisma.notification.groupBy({
+    by: ["userId"],
+    where: { userId: { in: people }, type: { in: ["followed_post", "followed_video"] }, groupKey: null, createdAt: { gte: new Date(`${today()}T00:00:00Z`) } },
+    _count: { _all: true },
+  });
+  const full = new Set(counted.filter((row) => row._count._all >= FOLLOWED_POSTS_A_DAY).map((row) => row.userId));
+  await notifyMany(people.filter((id) => !full.has(id)), { type, ...notice });
+  for (const userId of full) {
+    await addToDailyLine(userId, `followed:${today()}`, "followed_post", (count) => ({ message: `${count} more new ${count === 1 ? "post" : "posts"} today from people you follow.`, link: "/community" }));
+  }
+}
+
+// Tells the followers of a teacher about a new teaching video.
+export async function tellAboutNewVideo(videoId: string): Promise<void> {
+  try {
+    const video = await prisma.teachingVideo.findUnique({ where: { id: videoId }, select: { teacherId: true, title: true, teacher: { select: { name: true } } } });
+    if (!video) return;
+    const blocked = new Set([video.teacherId, ...(await getBlockedIds(video.teacherId))]);
+    await tellFollowers(video.teacherId, blocked, "followed_video", { message: `${video.teacher.name} posted a video: ${video.title}`, link: `/community/videos/${videoId}` });
+  } catch (error) {
+    if (!isMissingTable(error)) console.error("[post-notices] could not tell about a new video:", error);
+  }
+}
+
+// Keeps one line for all likes on a video. isNew is false when somebody took a like away.
+export async function tellAboutVideoLike(video: { id: string; teacherId: string; title: string }, isNew: boolean): Promise<void> {
+  const key = `video-like:${video.id}`;
+  try {
+    const [count, newest] = await Promise.all([
+      prisma.teachingVideoLike.count({ where: { videoId: video.id } }),
+      prisma.teachingVideoLike.findFirst({ where: { videoId: video.id }, orderBy: { createdAt: "desc" }, select: { user: { select: { name: true } } } }),
+    ]);
+    if (!newest) return await removeNotice(video.teacherId, key);
+    const message = `${newest.user.name}${count > 1 ? ` and ${count - 1} ${count === 2 ? "other" : "others"}` : ""} liked your video.`;
+    if (isNew) await notify({ userId: video.teacherId, type: "video_like", kind: "video_like", key, count, message, link: `/community/videos/${video.id}` });
+    else await prisma.notification.updateMany({ where: { userId: video.teacherId, groupKey: key }, data: { message, groupCount: count } });
+  } catch (error) {
+    if (!isMissingTable(error)) console.error("[post-notices] could not tell about a video like:", error);
   }
 }

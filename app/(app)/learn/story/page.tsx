@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BackLink } from "@/components/BackLink";
+import { PageHeader } from "@/components/PageHeader";
 import { Bi } from "@/components/Bi";
 import { NewStoryButton, SaveStoryButton } from "@/components/StoryButtons";
 import { StoryPlayer } from "@/components/StoryPlayer";
@@ -28,9 +28,7 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
 
   return (
     <section className="stack-page">
-      <BackLink href="/learn" />
-      <h1><Bi label={{ py: "Wǒ de gùshi", en: "My Story" }} /></h1>
-      <Bi label={{ py: "Yòng nǐ de duǎnyǔ xiě de gùshi", en: "A little story made only from phrases you saved" }} reportable={false} />
+      <PageHeader back="/learn" title={{ py: "Wǒ de gùshi", en: "My Story" }} help={{ py: "Yòng nǐ de duǎnyǔ xiě de gùshi", en: "A little story made only from phrases you saved." }} />
 
       {stories === "not-ready" ? (
         <div className="card"><Bi label={{ py: "Hěn kuài kāifàng", en: "Stories open soon. Please come back later." }} reportable={false} /></div>

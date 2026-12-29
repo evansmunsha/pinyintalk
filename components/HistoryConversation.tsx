@@ -66,16 +66,16 @@ export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[
           onCancel={() => setConfirmConversation(false)}
         />
       )}
-      <div className="grid grid-cols-2 gap-2">
-        <Link href={`/mei?c=${id}`} className="flex min-h-12 items-center justify-center bg-teal-600 px-2 text-center text-white" style={{ borderRadius: "8px" }}>
+      <div className="tab-row">
+        <Link href={`/mei?c=${id}`} className="button primary">
           <Bi label={T.continueConversation} />
         </Link>
-        <button onClick={removeConversation} disabled={pending} className="min-h-12 border border-red-200 bg-white px-2 text-red-700 disabled:opacity-60" style={{ borderRadius: "8px" }}>
+        <button type="button" onClick={removeConversation} disabled={pending} className="button danger">
           <Bi label={T.deleteConversation} />
         </button>
       </div>
       <ErrorBox message={error} />
-      <Thread turns={turns} onDeleteTurn={removeTurn} />
+      <div className="stack"><Thread turns={turns} onDeleteTurn={removeTurn} /></div>
     </div>
   );
 }

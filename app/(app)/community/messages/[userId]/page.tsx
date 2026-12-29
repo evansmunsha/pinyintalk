@@ -9,6 +9,7 @@ import { UserProfileLink } from "@/components/UserProfileLink";
 import { adminUserId } from "@/lib/admin";
 import { followStates } from "@/lib/follow";
 import { mayShareLinks } from "@/lib/link-permission";
+import { messageKey } from "@/lib/notification-kinds";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -53,7 +54,11 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
   const blocked = blocks.length > 0;
   const blockedByMe = blocks.some((block) => block.blockerId === me);
   if (acceptedInvite && !blocked) {
-    await prisma.directMessage.updateMany({ where: { senderId: other.id, recipientId: me, readAt: null }, data: { readAt: new Date() } });
+    await Promise.all([
+      prisma.directMessage.updateMany({ where: { senderId: other.id, recipientId: me, readAt: null }, data: { readAt: new Date() } }),
+      // The line in the bell about these messages is read too.
+      prisma.notification.updateMany({ where: { userId: me, groupKey: messageKey(other.id), readAt: null }, data: { readAt: new Date() } }),
+    ]);
   }
   const messages = acceptedInvite && !blocked ? await prisma.directMessage.findMany({
     where: { OR: [{ senderId: me, recipientId: other.id }, { senderId: other.id, recipientId: me }] },
@@ -69,7 +74,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
       <BackLink href="/community/messages" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <UserProfileLink userId={other.id} name={other.name} imageUrl={other.profileImageUrl} size={48} nameClassName="text-2xl" />
+          <UserProfileLink userId={other.id} name={other.name} imageUrl={other.profileImageUrl} size={48} nameClassName="text-page" />
           <div className="min-w-0">
           <p className="mt-1"><span className="sr-only">{other.name} </span><span className="inline-block"><CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} /></span></p>
           </div>
