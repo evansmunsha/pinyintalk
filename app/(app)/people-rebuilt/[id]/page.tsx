@@ -20,7 +20,8 @@ import { PublicProfileTabsRebuilt } from "@/components/PublicProfileTabsRebuilt"
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { countHelpers, helpLine } from "@/lib/help-line";
 import { personKind } from "@/lib/person-kind";
-import { hidePicture, ownPrivacy, privacyFor } from "@/lib/privacy";
+import { hidePicture, privacyFor } from "@/lib/privacy";
+import { visibilityOf, type Visibility } from "@/lib/profile-visibility";
 import prisma from "@/lib/prisma";
 import { getChatState } from "@/lib/community-access";
 import { followStates } from "@/lib/follow";
@@ -31,7 +32,23 @@ import { isSafeLink } from "@/lib/links";
 import { postTopic } from "@/lib/post-topic";
 import { requireUserId } from "@/lib/session";
 import { videoCards, videosOf } from "@/lib/teaching-videos";
-import { BLOCKED_NOTICE, EDIT_PROFILE, FOLLOW_BLOCKED_NOTICE, PRIVATE_PROFILE, PROFILE, T } from "@/lib/ui-text";
+import { BLOCKED_NOTICE, EDIT_PROFILE, FOLLOW_BLOCKED_NOTICE, PRIVATE_PROFILE, PROFILE, T, type Label } from "@/lib/ui-text";
+
+// The line on the owner's own profile, for each choice in Settings.
+const SEEN_BY: Record<Visibility, string> = {
+  everyone: "This is your profile as others see it.",
+  followers: "Only followers you accepted see it like this.",
+  following: "Only people you follow see it like this.",
+  nobody: "Only you see it like this.",
+};
+
+// What a stranger can do first. With "Only me" the Follow button says it itself.
+const FIRST_STEP: Record<Visibility, Label | null> = {
+  everyone: null,
+  followers: { py: "Diǎn “Guānzhù”, fāsòng qǐngqiú", en: "Tap Follow to ask. After a yes, you see the profile." },
+  following: { py: "Děi zhège rén yě guānzhù nǐ, nǐ cái kàndào", en: "Follow sends a request. You see the profile when this person follows you too." },
+  nobody: null,
+};
 
 // The public profile page. Visitors reach it at /people/[id] (see proxy.ts).
 export default async function PublicProfileRebuiltPage({
@@ -88,7 +105,7 @@ export default async function PublicProfileRebuiltPage({
   const helpers = { take: owner ? 200 : 0, select: { id: true, teacherId: true } } as const;
   // People in the two lists may have hidden their picture.
   const connections = await privacyFor(viewerId, [...profile.followers.map((item) => item.follower.id), ...profile.following.map((item) => item.following.id)]);
-  const privacySwitches = owner ? await ownPrivacy(profile.id) : null;
+  const visibility = owner ? await visibilityOf(profile.id) : "everyone";
 
   const [followState, blocks, posts, voiceResponses, publicPostCount, publicTeacherReplyCount, savedTeacher, adminId] =
     await Promise.all([
@@ -225,7 +242,7 @@ export default async function PublicProfileRebuiltPage({
       )}
       {owner && !previewOnly && (
         <div className="app-banner">
-          <Bi label={{ py: "Bié rén kàn dào de zīliào", en: privacySwitches?.privateProfile ? "Your profile is private. Only followers you accepted see it like this." : "This is your profile as others see it" }} reportable={false} />
+          <Bi label={{ py: "Bié rén kàn dào de zīliào", en: SEEN_BY[visibility] }} reportable={false} />
           <Link href="/me/settings" className="button"><Bi label={{ py: "Shèzhì", en: "Settings" }} reportable={false} /></Link>
         </div>
       )}
@@ -394,16 +411,23 @@ export default async function PublicProfileRebuiltPage({
 }
 
 // What a stranger sees of a private profile: the name, the badge, the picture (if allowed) and one line.
-// Only these fields are read from the database. The full profile opens after the owner accepts the follow request.
+// Only these fields are read from the database. Who sees more is decided in lib/profile-visibility.ts.
 async function PrivateProfile({ viewerId, id }: { viewerId: string; id: string }) {
-  const [found, privacy, blocks, followState] = await Promise.all([
+  const [found, privacy, blocks, followState, visibility] = await Promise.all([
     prisma.user.findUnique({ where: { id }, select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } }),
     privacyFor(viewerId, [id]),
     prisma.userBlock.findMany({ where: { OR: [{ blockerId: viewerId, blockedId: id }, { blockerId: id, blockedId: viewerId }] }, select: { blockerId: true } }),
     followStates(viewerId, [id]).then((states) => states.get(id) ?? "none"),
+    visibilityOf(id),
   ]);
   if (!found) notFound();
   const person = hidePicture(privacy, found);
+  // A follower can be here too: with "People I follow" and "Only me", following alone does not open the profile.
+  const step = followState === "waiting"
+    ? { py: "Děng zhège rén jiēshòu nǐ de qǐngqiú", en: "Your request is waiting for an answer." }
+    : followState === "following"
+      ? visibility === "following" ? { py: "Děi zhège rén yě guānzhù nǐ, nǐ cái kàndào", en: "You see the profile when this person follows you too." } : { py: "Xiànzài zhǐyǒu zhège rén zìjǐ kàndào", en: "Only this person can see the full profile now." }
+      : FIRST_STEP[visibility];
   const blockNotice = blocks.some((block) => block.blockerId === id) ? FOLLOW_BLOCKED_NOTICE : BLOCKED_NOTICE;
   return (
     <div className="profile-rebuild">
@@ -416,7 +440,7 @@ async function PrivateProfile({ viewerId, id }: { viewerId: string; id: string }
         <div className="profile-rebuild__actions">
           {blocks.length > 0 ? <><BlockedButton label={T.follow} notice={blockNotice} /><Bi label={blockNotice} reportable={false} /></> : <FollowButton userId={person.id} initial={followState} />}
         </div>
-        {blocks.length === 0 && <Help label={followState === "waiting" ? { py: "Děng zhège rén jiēshòu nǐ de qǐngqiú", en: "Your request is waiting for an answer." } : { py: "Diǎn “Guānzhù”, fāsòng qǐngqiú", en: "Tap Follow to ask. After a yes, you see the profile." }} />}
+        {blocks.length === 0 && step && <Help label={step} />}
       </section>
       <div className="profile-private-actions">
         <ProfileBlockButton userId={person.id} initialBlocked={blocks.some((block) => block.blockerId === viewerId)} />

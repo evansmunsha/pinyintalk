@@ -1,11 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { BlockedButton } from "@/components/BlockedButton";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowButton } from "@/components/FollowButton";
-import { Help } from "@/components/Help";
 import { LikeButton, LikeCount } from "@/components/LikeButton";
 import { LinkedText } from "@/components/LinkedText";
 import { PinyinText } from "@/components/PinyinText";
@@ -18,7 +16,7 @@ import { VideoComments } from "@/components/VideoComments";
 import { adminUserId } from "@/lib/admin";
 import { isSwitchOn } from "@/lib/app-settings";
 import { getBlockedIds } from "@/lib/community-access";
-import { timeAgoLabel } from "@/lib/dates";
+import { fullDateLabel, timeAgoLabel } from "@/lib/dates";
 import { followStates } from "@/lib/follow";
 import prisma from "@/lib/prisma";
 import { canReplyToPost } from "@/lib/reply-permission";
@@ -28,7 +26,7 @@ import { loadVideoComments } from "@/lib/video-comments";
 import { T } from "@/lib/ui-text";
 
 // The page of one teaching video: the video, the title, the teacher with Follow and Like, Share and the three dots,
-// the description, the comments, and more videos of the same teacher. Only for signed in people.
+// one grey box with the time and the description, the comments, and more videos of the same teacher. Only for signed in people.
 export default async function TeachingVideoPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const viewerId = await requireUserId();
   const video = await openableVideo((await params).id, viewerId);
@@ -50,6 +48,9 @@ export default async function TeachingVideoPage({ params, searchParams }: { para
   const blockedIds = new Set(blockedList);
   const blocked = blockedIds.has(teacher.id);
   const [card, ...more] = await videoCards([video, ...all.filter((item) => item.id !== video.id).slice(0, 8)]);
+
+  const ago = timeAgoLabel(video.createdAt);
+  const postedOn = fullDateLabel(video.createdAt).en;
 
   return (
     <div className="video-page">
@@ -77,10 +78,10 @@ export default async function TeachingVideoPage({ params, searchParams }: { para
           {mine && !asVisitor && <DeleteVideoButton videoId={video.id} goTo="/me/settings/teaching/videos" />}
         </div>
 
-        <div className="card form-stack">
-          <Help label={timeAgoLabel(video.createdAt)} />
+        {/* One grey box: when it was posted, and the words of the teacher when there are some. */}
+        <div className="app-quote video-about">
+          <Bi label={{ py: `${ago.py} fābù`, en: `Posted ${ago.en === "Just now" ? "just now" : ago.en.endsWith("ago") ? `${ago.en}, ${postedOn}` : postedOn}` }} align="start" reportable={false} />
           {video.description && <ShowMoreText long={video.description.length > 140 || video.description.split("\n").length > 3}><p className="teacher-bio"><LinkedText text={video.description} links /></p></ShowMoreText>}
-          <Link href={`/people/${encodeURIComponent(teacher.id)}`} className="form-link"><Bi label={{ py: "Kàn lǎoshī de zīliào", en: "Open the teacher's profile" }} reportable={false} /></Link>
         </div>
 
         <VideoComments videoId={video.id} comments={comments} viewerId={viewerId} teacherId={teacher.id} adminId={adminId} canWrite={canReplyToPost({ role: viewer?.role, isOwner: mine, learnersCanReply })} blocked={blocked} blockedIds={blockedIds} />

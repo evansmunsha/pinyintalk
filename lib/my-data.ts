@@ -1,7 +1,7 @@
 import "server-only";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
-import { ownPrivacy } from "@/lib/privacy";
+import { ownVisibility } from "@/lib/profile-visibility";
 import { voiceMessageSeconds } from "@/lib/voice-message";
 
 // Everything one person wrote or saved in the app. Words that other people wrote are never here: no messages they sent,
@@ -28,7 +28,7 @@ export async function readMyData(userId: string) {
     }),
     ifReady(() => prisma.teacherProfile.findUnique({ where: { userId }, omit: { videoPath: true, pendingVideoPath: true } }), null),
     ifReady(() => prisma.story.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { lines: true, createdAt: true } }), []),
-    ownPrivacy(userId),
+    ownVisibility(userId).then(({ visibility, hidePicture }) => ({ whoCanSeeMyProfile: visibility, hidePicture })),
     ifReady(() => prisma.nativeSpeakerRequest.findUnique({ where: { userId }, select: { status: true, createdAt: true, reviewedAt: true } }), null),
     ifReady(() => prisma.feedback.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { kind: true, text: true, mayShow: true, createdAt: true } }), []),
     // The name shown with a kind word is a newer field, so it is read alone. Then the feedback above never goes missing.

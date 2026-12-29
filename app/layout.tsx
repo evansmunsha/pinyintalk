@@ -4,6 +4,7 @@ import { LabelProvider } from "@/components/LabelProvider";
 import { getLabelOverrides } from "@/lib/label-overrides";
 import { StepMemory } from "@/components/StepMemory";
 import { Toaster } from "@/components/Toaster";
+import { VisitCounter } from "@/components/VisitCounter";
 import "./globals.css";
 
 const siteUrl = getSiteUrl();
@@ -58,7 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full"><LabelProvider overrides={await getLabelOverrides()}>{children}<Toaster /><StepMemory /></LabelProvider></body>
+      <body className="min-h-full"><LabelProvider overrides={await getLabelOverrides()}>{children}<Toaster /><StepMemory /></LabelProvider><VisitCounter /></body>
     </html>
   );
 }

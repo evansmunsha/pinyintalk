@@ -15,7 +15,7 @@ const clock = (seconds: number) => `${Math.floor(Math.round(seconds) / 60)}:${St
 // Plays a saved voice recording (it never calls Gemini): a play button, the words, and the wave.
 // A small recording loads quietly when it comes into view, so it plays at once. A long one plays straight from the
 // internet while it loads. nextSrc plays right after it, for example the English. All clips use the one player of the app.
-export function AudioClip({ src, nextSrc, label, pauseLabel, seconds, showDuration = false, reportable = false }: {
+export function AudioClip({ src, nextSrc, label, pauseLabel, seconds, showDuration = false, reportable = false, waiting = false }: {
   src: string | null;
   nextSrc?: string | null;
   label: Label;
@@ -24,6 +24,8 @@ export function AudioClip({ src, nextSrc, label, pauseLabel, seconds, showDurati
   seconds?: number;
   showDuration?: boolean;
   reportable?: boolean;
+  /** The recording is still being made. The button is already there, with a small spinner. */
+  waiting?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [me] = useState<object>(() => ({}));
@@ -101,8 +103,8 @@ export function AudioClip({ src, nextSrc, label, pauseLabel, seconds, showDurati
 
   return (
     <div className="clip" ref={box}>
-      <button type="button" className="clip-button" onClick={toggle} disabled={!src} aria-pressed={playing} aria-busy={busy}>
-        <span className="clip-icon">{busy ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}</span>
+      <button type="button" className="clip-button" onClick={toggle} disabled={!src} aria-pressed={playing} aria-busy={busy || waiting}>
+        <span className="clip-icon">{busy || waiting ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}</span>
         <Bi label={playing ? pauseLabel ?? label : label} align="start" reportable={reportable} />
       </button>
       <span className="clip-line">

@@ -16,6 +16,11 @@ export const SWITCHES = {
     help: { py: "Guāndiào: xiǎnshì yí gè huà de rén", en: "Off: both pages show a simple drawn person." },
     defaultOn: false,
   },
+  videoPreviews: {
+    label: { py: "Shèqū lǐ de shìpín yùlǎn", en: "Video previews in Community" },
+    help: { py: "Guāndiào: zhǐ xiǎnshì túpiàn", en: "On: the first seconds of a video move without sound. Off: only the picture. It saves data." },
+    defaultOn: true,
+  },
   phoneAlerts: {
     label: { py: "Shǒujī tíxǐng", en: "Phone alerts for everybody" },
     help: { py: "Guāndiào: méiyǒu rén shōudào shǒujī tíxǐng", en: "Off: nobody gets phone alerts. The bell still works." },

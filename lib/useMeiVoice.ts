@@ -70,6 +70,9 @@ export function warmUpCommonClips() {
   prepareVoice(COMMON_PARTS);
 }
 
+// Tells when the voice of one part is here, or could not be made. It never asks twice for the same clip.
+export const voiceArrived = (part: Part): Promise<boolean> => loadClip(part).then(() => true, () => false);
+
 // The phone's own Mandarin voice. Cantonese ("zh-HK") says the same words in a completely different way, so it is never used.
 function mandarinVoice() {
   const voices = window.speechSynthesis.getVoices();

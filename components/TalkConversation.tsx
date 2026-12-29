@@ -1,19 +1,21 @@
 "use client";
 
-import Link from "next/link";
-import { Mic, Plus, Snail, Square } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Mic, Snail, Square } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AudioClip } from "@/components/AudioClip";
+import { ChatHead } from "@/components/ChatHead";
 import { Help } from "@/components/Help";
 import { LiveWave } from "@/components/LiveWave";
+import { MeiThinking } from "@/components/MeiThinking";
 import { MicProblem } from "@/components/MicProblem";
 import { VoiceWave } from "@/components/VoiceWave";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Thread, type TurnDTO } from "@/components/Thread";
 import type { ToneFeedback } from "@/lib/tone-analysis";
-import { useMeiVoice, type Part } from "@/lib/useMeiVoice";
+import { useChatScroll } from "@/lib/useChatScroll";
+import { useMeiVoice, voiceArrived, type Part } from "@/lib/useMeiVoice";
 import { useRecorder } from "@/lib/useRecorder";
-import { T, messagesLeft, recording, type Label } from "@/lib/ui-text";
+import { T, recording, type Label } from "@/lib/ui-text";
 
 type TalkResponse = {
   heard: { pinyin: string; english: string };
@@ -28,11 +30,14 @@ type TalkResponse = {
 
 // Voice conversation with Mei. Every turn is saved (recording, what Mei heard, her reply and both reply clips).
 export function TalkConversation({
+  head,
   initialTurns,
   initialConversationId,
   remainingStart,
   englishAfter,
 }: {
+  /** The title and the tabs. They share one slim row with New conversation. */
+  head: ReactNode;
   initialTurns: TurnDTO[];
   initialConversationId: string | null;
   remainingStart: number;
@@ -58,11 +63,7 @@ export function TalkConversation({
     };
   }, []);
 
-  useEffect(() => {
-    // Only the list scrolls, never the whole page. The newest message is at the bottom.
-    const list = listRef.current;
-    list?.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
-  }, [turns.length, error, previewUrl]);
+  useChatScroll(listRef, turns.length, `${busy}|${error}`);
 
   const status: "ready" | "recording" | "preview" | "thinking" | "speaking" =
     rec.state === "recording" ? "recording" : busy ? "thinking" : voice.speaking ? "speaking" : preview ? "preview" : "ready";
@@ -145,6 +146,7 @@ export function TalkConversation({
           hasLearner: !!data.turnId,
           hasZh: false,
           hasEn: false,
+          voiceComing: !!data.turnId,
         },
       ]);
       clearPreview();
@@ -154,8 +156,12 @@ export function TalkConversation({
       const turnId = data.turnId;
       const parts: Part[] = [{ text: data.reply.pinyin, lang: "zh", speechText: data.reply.speech, turnId }];
       if (englishAfter) parts.push({ text: data.reply.english, lang: "en", turnId });
-      await voice.play(parts);
-      if (turnId) setTurns((t) => t.map((x) => (x.id === turnId ? { ...x, hasZh: true, hasEn: englishAfter } : x)));
+      void voice.play(parts);
+      // The words are already there. The Replay button works as soon as the voice is saved.
+      if (turnId) {
+        const [zh, en = false] = await Promise.all(parts.map(voiceArrived));
+        setTurns((t) => t.map((x) => (x.id === turnId ? { ...x, hasZh: zh, hasEn: en, voiceComing: false } : x)));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
@@ -176,20 +182,20 @@ export function TalkConversation({
 
   return (
     <div className="chat-body">
-      <div className="chat-top">
-        <Bi label={messagesLeft(remaining)} align="start" />
-        <Link href="/mei" onClick={startNew} className="button"><Plus size={16} aria-hidden="true" /><Bi label={T.newConversation} /></Link>
-      </div>
+      <ChatHead remaining={remaining} newHref="/mei" onNew={startNew}>{head}</ChatHead>
 
-      <div ref={listRef} className="chat-list">
-        {turns.length === 0 && (
+      <div ref={listRef} className="chat-list thin-scroll">
+        {turns.length === 0 && !busy && (
           <div className="chat-empty">
             <Bi label={T.startTalking} />
             <Help label={{ py: "Diǎn màikèfēng, shuō “Nǐ hǎo”", en: "Tap the microphone and say “Nǐ hǎo”." }} />
           </div>
         )}
         <Thread turns={turns} />
-        {turns.length > 0 && (
+        {/* While Mei thinks: the own recording, and under it the place where her answer comes. */}
+        {busy && previewUrl && <div className="chat-bubble chat-bubble--mine"><AudioClip src={previewUrl} label={T.you} /></div>}
+        {busy && <MeiThinking />}
+        {turns.length > 0 && !busy && (
           <button type="button" onClick={slowReplay} className="button self-start"><Snail size={16} aria-hidden="true" /><Bi label={{ py: "Màn màn de zài tīng", en: "Hear Mei again, slowly" }} /></button>
         )}
         {unsaved && <div className="app-quote" role="status"><Bi label={T.saveFailed} align="start" /></div>}
@@ -210,9 +216,12 @@ export function TalkConversation({
           </div>
         ) : (
           <>
-            {status === "recording" && <LiveWave stream={rec.stream} />}
-            {status === "speaking" && <VoiceWave voice={voice} />}
+            {/* The wave sits beside the microphone, so the bar keeps its height and the messages do not move. */}
             <div className="chat-mic-row">
+              <div className="chat-mic-wave">
+                {status === "recording" && <LiveWave stream={rec.stream} />}
+                {status === "speaking" && <VoiceWave voice={voice} />}
+              </div>
               <button type="button" onClick={toggle} disabled={busy || remaining <= 0} aria-label={status === "recording" ? "Stop recording" : "Tap to talk"} className="chat-mic" data-recording={status === "recording" ? "" : undefined}>
                 {status === "recording" ? <Square size={28} aria-hidden="true" /> : <Mic size={34} aria-hidden="true" />}
               </button>

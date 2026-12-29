@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Activity, AudioLines, BookOpen, Clapperboard, FileWarning, Globe, GraduationCap, Languages, ListChecks, Megaphone, MessageSquareHeart, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
 import { Bi } from "@/components/Bi";
+import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
 import { RowCard, RowCards } from "@/components/RowCard";
 import { requireAdmin } from "@/lib/admin-log";
 import { ifReady } from "@/lib/new-tables";
+import { PEOPLE_GROUPS, peopleCounts, type PeopleGroup } from "@/lib/people-counts";
 import prisma from "@/lib/prisma";
 import "./admin.css";
 
@@ -21,8 +23,7 @@ export default async function AdminHomePage() {
     openCommunityReports,
     openUserReports,
     teacherChanges,
-    people,
-    newPeople,
+    counts,
     activePeople,
     weekPosts,
     meiToday,
@@ -37,8 +38,7 @@ export default async function AdminHomePage() {
     prisma.communityContentReport.count({ where: { status: "open" } }),
     prisma.userReport.count({ where: { status: "open" } }),
     ifReady(() => prisma.teacherProfile.count({ where: { pendingCountry: { not: null } } }), 0),
-    prisma.user.count(),
-    prisma.user.count({ where: { createdAt: { gte: weekAgo } } }),
+    peopleCounts(),
     prisma.user.count({ where: { OR: [{ conversations: { some: { updatedAt: { gte: weekAgo } } } }, { sessions: { some: { startedAt: { gte: weekAgo } } } }, { communityQuestions: { some: { createdAt: { gte: weekAgo } } } }] } }),
     prisma.communityQuestion.count({ where: { createdAt: { gte: weekAgo } } }),
     prisma.meiUsage.aggregate({ where: { day: today }, _sum: { count: true } }),
@@ -121,8 +121,10 @@ export default async function AdminHomePage() {
     { href: "/admin/log", icon: Activity, label: { py: "Cāozuò jìlù", en: "Activity log" }, help: { py: "Nǐ zuò guo shénme", en: "What you did and when." } },
   ];
   const stats = [
-    ["People", people], ["New this week", newPeople], ["Active this week", activePeople],
-    ["Posts this week", weekPosts], ["Mei messages today", meiToday._sum.count ?? 0], ["New voice clips today", voiceToday?.count ?? 0],
+    [{ py: "Zhè zhōu huóyuè", en: "Active this week" }, activePeople],
+    [{ py: "Zhè zhōu de tiězi", en: "Posts this week" }, weekPosts],
+    [{ py: "Jīntiān gěi Mei de xiāoxi", en: "Mei messages today" }, meiToday._sum.count ?? 0],
+    [{ py: "Jīntiān de xīn shēngyīn", en: "New voice clips today" }, voiceToday?.count ?? 0],
   ] as const;
 
   const totalUrgent = cards.filter((c) => c.urgent).length;
@@ -137,7 +139,22 @@ export default async function AdminHomePage() {
         help={totalUrgent === 0 ? { py: "Dōu chǔlǐ hǎo le", en: "Everything is clear." } : { py: `Yǒu ${totalUrgent} gè dìfang yào kàn`, en: `${totalUrgent} ${totalUrgent === 1 ? "part needs" : "parts need"} you.` }}
       />
 
+      {/* How many people use the app. Each number opens the People list with only these people. */}
+      <h2 className="admin-heading"><Bi label={{ py: "Yònghù", en: "People" }} align="start" reportable={false} /></h2>
+      {counts ? (
+        <ul className="card admin-stats">
+          {(Object.keys(PEOPLE_GROUPS) as PeopleGroup[]).map((group) => (
+            <li key={group}>
+              <Link href={`/admin/users?group=${group}`} prefetch={false} className="admin-stat"><strong>{counts[group]}</strong><Bi label={PEOPLE_GROUPS[group]} align="start" reportable={false} /></Link>
+              {group === "teacher" && pendingTeachers > 0 && <Link href="/admin/teachers" className="admin-stat-more"><Bi label={{ py: "Děngdài shěnchá", en: `${pendingTeachers} waiting for your approval` }} align="start" reportable={false} /></Link>}
+            </li>
+          ))}
+        </ul>
+      ) : <div className="card"><Help label={{ py: "Xiànzài bù néng shǔ", en: "The numbers cannot be read now. Please reload the page." }} /></div>}
+      <Help label={{ py: "Bù bāokuò nǐ hé bèi tíngyòng de rén. Fǎngwèn cìshù zài Vercel, Analytics", en: "Without you and suspended people. For visits and pages, open Vercel, Analytics." }} />
+
       {/* Count cards */}
+      <h2 className="admin-heading"><Bi label={{ py: "Yào nǐ kàn de", en: "Needs you" }} align="start" reportable={false} /></h2>
       <div className="admin-home-grid">
         {cards.map((card) => (
           <Link
@@ -161,9 +178,10 @@ export default async function AdminHomePage() {
         {tools.map((tool) => <RowCard key={tool.href} href={tool.href} icon={tool.icon} title={tool.label} help={tool.help} />)}
       </RowCards>
 
-      <dl className="card admin-stats">
-        {stats.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
-      </dl>
+      <h2 className="admin-heading"><Bi label={{ py: "Shǐyòng qíngkuàng", en: "Use of the app" }} align="start" reportable={false} /></h2>
+      <ul className="card admin-stats">
+        {stats.map(([label, value]) => <li key={label.en}><span className="admin-stat"><strong>{value}</strong><Bi label={label} align="start" reportable={false} /></span></li>)}
+      </ul>
     </section>
   );
 }

@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { setFollowAction } from "@/app/actions/social";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { BlockedButton } from "@/components/BlockedButton";
+import { Help } from "@/components/Help";
 import type { FollowState } from "@/lib/follow";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
-import { T } from "@/lib/ui-text";
+import { NO_FOLLOWERS, T } from "@/lib/ui-text";
 
 const SENT = { py: "Yǐ fāsòng qǐngqiú", en: "Request sent" };
 const CANCEL = { py: "Qǔxiāo qǐngqiú", en: "Cancel request" };
@@ -33,6 +35,9 @@ export function FollowButton({ userId, initial: state }: { userId: string; initi
       router.refresh();
     });
   }
+
+  // "Only me": the button is off and one line says why.
+  if (state === "closed") return <><BlockedButton label={T.follow} notice={NO_FOLLOWERS} /><Help label={NO_FOLLOWERS} /></>;
 
   return (
     <>

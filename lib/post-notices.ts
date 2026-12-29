@@ -3,12 +3,10 @@ import { getBlockedIds } from "@/lib/community-access";
 import { isMissingTable } from "@/lib/new-tables";
 import { groupMuteKind } from "@/lib/notification-kinds";
 import { mutedPeople, notify, notifyMany, removeNotice } from "@/lib/notify";
+import { alertPhones } from "@/lib/phone-alerts";
 import prisma from "@/lib/prisma";
 
 // Who hears about a like or a new post, and the rules that stop a flood of notifications.
-
-// Notifications about new posts and videos of followed people that one person gets in a day. After that they go into one line.
-const FOLLOWED_POSTS_A_DAY = 20;
 
 export const postPage = (questionId: string) => `/community/posts/${questionId}`;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -33,7 +31,7 @@ export async function tellAboutLike(post: { id: string; userId: string }, likerI
 }
 
 // Adds one to a daily line, for example "3 new posts in Beijing friends today".
-async function addToDailyLine(userId: string, key: string, type: "group_post" | "followed_post", words: (count: number) => { message: string; link: string }): Promise<void> {
+async function addToDailyLine(userId: string, key: string, type: "group_post", words: (count: number) => { message: string; link: string }): Promise<void> {
   const old = await prisma.notification.findFirst({ where: { userId, groupKey: key }, select: { groupCount: true } });
   const count = old ? (old.groupCount ?? 1) + 1 : 1;
   await notify({ userId, type, key, count, ...words(count) });
@@ -41,7 +39,7 @@ async function addToDailyLine(userId: string, key: string, type: "group_post" | 
 
 // Tells the right people about a new post. It runs after the answer was sent, so posting stays fast.
 // - In a group: every member gets one line a day for the group, with a count. A teacher's post gets its own line.
-// - In the Community: every follower gets one line for the post, at most 20 a day. The rest go into one line.
+// - In the Community: every follower gets one line a day for all new posts of the people they follow.
 // Nobody hears about their own post, and nobody with a block between them and the writer hears about it.
 export async function tellAboutNewPost(questionId: string): Promise<void> {
   try {
@@ -74,29 +72,40 @@ export async function tellAboutNewPost(questionId: string): Promise<void> {
       return;
     }
 
-    await tellFollowers(post.userId, blocked, "followed_post", { message: `${post.user.name} made a new post.`, link });
+    await tellFollowers({ id: post.userId, name: post.user.name }, blocked, "followed_post", { message: `${post.user.name} made a new post.`, link });
   } catch (error) {
     if (!isMissingTable(error)) console.error("[post-notices] could not tell about a new post:", error);
   }
 }
 
-// Tells the followers of one person. Each person gets at most 20 of these lines a day, for posts and videos together.
-async function tellFollowers(writerId: string, blocked: ReadonlySet<string>, type: "followed_post" | "followed_video", notice: { message: string; link: string }): Promise<void> {
-  const followers = await prisma.follow.findMany({ where: { followingId: writerId }, select: { followerId: true } });
+// Tells the followers of one person. New posts of all followed people are one line a day, and new videos are another one.
+// The first post says who wrote it, and a tap opens it. When more come before the person has read the line, it says how many.
+async function tellFollowers(writer: { id: string; name: string }, blocked: ReadonlySet<string>, type: "followed_post" | "followed_video", notice: { message: string; link: string }): Promise<void> {
+  const followers = await prisma.follow.findMany({ where: { followingId: writer.id }, select: { followerId: true } });
   const ids = followers.map((follow) => follow.followerId).filter((id) => !blocked.has(id));
   const quiet = await mutedPeople(ids, [type]);
   const people = ids.filter((id) => !quiet.has(id));
   if (people.length === 0) return;
-  const counted = await prisma.notification.groupBy({
-    by: ["userId"],
-    where: { userId: { in: people }, type: { in: ["followed_post", "followed_video"] }, groupKey: null, createdAt: { gte: new Date(`${today()}T00:00:00Z`) } },
-    _count: { _all: true },
-  });
-  const full = new Set(counted.filter((row) => row._count._all >= FOLLOWED_POSTS_A_DAY).map((row) => row.userId));
-  await notifyMany(people.filter((id) => !full.has(id)), { type, ...notice });
-  for (const userId of full) {
-    await addToDailyLine(userId, `followed:${today()}`, "followed_post", (count) => ({ message: `${count} more new ${count === 1 ? "post" : "posts"} today from people you follow.`, link: "/community" }));
+  const key = `${type}:${today()}`;
+  const lines = await prisma.notification.findMany({ where: { userId: { in: people }, groupKey: key }, select: { id: true, userId: true, groupCount: true, readAt: true } });
+  const known = new Set(lines.map((line) => line.userId));
+  const newLine = people.filter((id) => !known.has(id));
+  if (newLine.length) await prisma.notification.createMany({ data: newLine.map((userId) => ({ userId, type, groupKey: key, groupCount: 1, ...notice })) });
+
+  // Lines with the same number get the same words, so they are saved together. A line that was read starts again at one.
+  const byCount = new Map<number, string[]>();
+  for (const line of lines) {
+    const count = line.readAt ? 1 : (line.groupCount ?? 1) + 1;
+    byCount.set(count, [...(byCount.get(count) ?? []), line.id]);
   }
+  for (const [count, lineIds] of byCount) {
+    const words = count === 1 ? notice : type === "followed_video"
+      ? { message: `${count} new videos today from teachers you follow. The newest is from ${writer.name}.`, link: "/community/teachers?view=videos" }
+      : { message: `${count} new posts today from people you follow. The newest is from ${writer.name}.`, link: "/community" };
+    await prisma.notification.updateMany({ where: { id: { in: lineIds } }, data: { ...words, groupCount: count, readAt: null, createdAt: new Date() } });
+  }
+  // One alert until the line is read, like for likes.
+  alertPhones([...newLine, ...lines.filter((line) => line.readAt).map((line) => line.userId)], { type, ...notice, key });
 }
 
 // Tells the followers of a teacher about a new teaching video.
@@ -105,7 +114,7 @@ export async function tellAboutNewVideo(videoId: string): Promise<void> {
     const video = await prisma.teachingVideo.findUnique({ where: { id: videoId }, select: { teacherId: true, title: true, teacher: { select: { name: true } } } });
     if (!video) return;
     const blocked = new Set([video.teacherId, ...(await getBlockedIds(video.teacherId))]);
-    await tellFollowers(video.teacherId, blocked, "followed_video", { message: `${video.teacher.name} posted a video: ${video.title}`, link: `/community/videos/${videoId}` });
+    await tellFollowers({ id: video.teacherId, name: video.teacher.name }, blocked, "followed_video", { message: `${video.teacher.name} posted a video: ${video.title}`, link: `/community/videos/${videoId}` });
   } catch (error) {
     if (!isMissingTable(error)) console.error("[post-notices] could not tell about a new video:", error);
   }

@@ -7,20 +7,21 @@ import { isMistakeReportAdmin } from "@/lib/admin";
 import { acceptRequests } from "@/lib/follow";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
+import { saveVisibility, VISIBILITIES } from "@/lib/profile-visibility";
 import { requireUserId } from "@/lib/session";
 
-// Saves the two private profile switches. What they hide is decided in lib/privacy.ts.
+// Saves who can see the profile, and the switch for the picture. What they hide is decided in lib/profile-visibility.ts.
 export async function savePrivacyAction(input: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
   const userId = await requireUserId();
-  const parsed = z.object({ privateProfile: z.boolean(), hidePicture: z.boolean() }).safeParse(input);
+  const parsed = z.object({ visibility: z.enum(VISIBILITIES), hidePicture: z.boolean() }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "Invalid input" };
   try {
     // Permission check: the profile of a teacher and of the admin is always public.
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
     if (!user || user.role === "teacher" || (await isMistakeReportAdmin(userId))) return { ok: false, error: "A teacher profile is always public." };
-    await prisma.user.update({ where: { id: userId }, data: parsed.data, select: { id: true } });
+    await saveVisibility(userId, parsed.data.visibility, parsed.data.hidePicture);
     // A public profile needs no requests, so everybody who waits becomes a follower.
-    if (!parsed.data.privateProfile) await acceptRequests(userId);
+    if (parsed.data.visibility === "everyone") await acceptRequests(userId);
   } catch (error) {
     if (isMissingTable(error)) return { ok: false, error: NOT_READY };
     console.error("[settings] could not save privacy:", error);

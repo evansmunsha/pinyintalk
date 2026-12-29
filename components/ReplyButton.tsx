@@ -21,7 +21,7 @@ const COMMENT = { py: "Xiě pínglùn", en: "Write a comment" };
 
 // The Reply button on a post. With "video" it writes a comment under a teaching video, or an answer to a comment (parentId). The reply form opens in a popup, so the feed stays short.
 // It is only drawn for people who may reply (see lib/reply-permission.ts); the server checks again.
-export function ReplyButton({ questionId = "", video }: { questionId?: string; video?: { videoId: string; parentId: string | null } }) {
+export function ReplyButton({ questionId = "", video }: { questionId?: string; video?: { videoId: string; parentId: string | null; /** The name of the person who gets the answer. */ to?: string } }) {
   const router = useRouter();
   const title = video && !video.parentId ? COMMENT : REPLY;
   const [open, setOpen] = useState(false);
@@ -76,6 +76,7 @@ export function ReplyButton({ questionId = "", video }: { questionId?: string; v
       {open && (
         <Dialog title={title} onClose={() => setOpen(false)} busy={pending}>
           <form onSubmit={submit}>
+            {video?.to && <Help label={{ py: `Huífù ${video.to}`, en: `Replying to ${video.to}` }} />}
             <div className="app-dialog-field">
               <label htmlFor={`${fieldId}-text`}><Bi label={title === COMMENT ? { py: "Nǐ de pínglùn", en: "Your comment" } : { py: "Nǐ de huífù", en: "Your reply" }} reportable={false} /></label>
               <ToneTextInput as="textarea" value={text} onChange={setText} inputProps={{ id: `${fieldId}-text`, rows: 3, minLength: video ? 2 : 3, maxLength: video ? COMMENT_MAX : 1000, required: true }} />

@@ -44,6 +44,7 @@ export function ChoiceCard({ title, help, choices, initial, onSave, id, children
     <section className="card form-stack" id={id}>
       <h2><Bi label={title} reportable={false} /></h2>
       <Help label={help} />
+      <p className="choice-now" role="status"><Bi label={{ py: `Xiànzài: ${choices.find((item) => item.key === chosen)?.label.py ?? ""}`, en: `Now: ${choices.find((item) => item.key === chosen)?.label.en ?? ""}` }} align="start" reportable={false} /></p>
       <div className="choice-list" role="group" aria-label={title.en}>
         {choices.map((item) => (
           <button key={item.key} type="button" className="choice-row" aria-pressed={chosen === item.key} disabled={pending} onClick={() => choose(item.key)}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { Trash2 } from "lucide-react";
 import { deleteMessageAction, sendMessageAction } from "@/app/actions/social";
 import { Bi, ErrorBox } from "@/components/Bi";
@@ -34,14 +34,15 @@ export type DirectMessageDTO = {
 };
 
 // The messages of one private chat and the box to write a new one.
-export function DirectThread({ recipientId, messages, canSend }: { recipientId: string; messages: DirectMessageDTO[]; canSend: boolean }) {
+// The list scrolls by itself and the box stays at the bottom, like in the chat with Mei ("chat-page" in app/globals.css).
+export function DirectThread({ recipientId, messages, canSend, children }: { recipientId: string; messages: DirectMessageDTO[]; canSend: boolean; /** The safety line above the first message. */ children?: ReactNode }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   // The own message a person wants to delete. The popup asks first.
   const [deleting, setDeleting] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const messageInputId = useId();
 
   // New messages appear without leaving the page. Each check costs server time,
@@ -54,7 +55,8 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
   }, [router]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [messages.length]);
 
   function submit(e: React.FormEvent) {
@@ -80,9 +82,9 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-14rem)] flex-col md:min-h-[calc(100dvh-10rem)]">
-      {/* A short chat sits at the bottom, close to the box, so there is no big empty space between them. */}
-      <div className="flex flex-1 flex-col justify-end gap-2">
+    <div className="chat-body">
+      <div ref={listRef} className="chat-list thin-scroll">
+        {children}
         {messages.length === 0 && <p className="py-6 text-center text-stone-500"><Bi label={T.noMessages} /></p>}
         {messages.map((m) => (
           <div
@@ -117,10 +119,9 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
             </div>
           </div>
         ))}
-        <div ref={endRef} />
       </div>
       {canSend && (
-        <div className="sticky bottom-16 mt-3 space-y-2 bg-stone-50 py-2 md:bottom-0">
+        <div className="chat-bar form-stack">
           <ErrorBox message={error} />
           <VoiceMessageBox recipientId={recipientId} onSent={() => router.refresh()}>
           <form onSubmit={submit} className="flex min-w-0 flex-1 items-start gap-2">

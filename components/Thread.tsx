@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
+import { MeiName } from "@/components/MeiThinking";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
 import { ToneFeedback } from "@/components/ToneFeedback";
@@ -20,6 +21,8 @@ export type TurnDTO = {
   hasLearner: boolean;
   hasZh: boolean;
   hasEn: boolean;
+  /** The voice of a new answer is still being made. */
+  voiceComing?: boolean;
 };
 
 const clipUrl = (id: string, kind: "learner" | "zh" | "en") => `/api/files/${id}/${kind}`;
@@ -41,17 +44,18 @@ export function Thread({ turns, onDeleteTurn }: { turns: TurnDTO[]; onDeleteTurn
         {t.hasLearner ? <AudioClip src={clipUrl(t.id, "learner")} label={T.you} /> : <Bi label={T.you} align="start" />}
         {t.heardPinyin && <p><Pinyin text={t.heardPinyin} reportText={t.heardEnglish ? `${t.heardPinyin}\n${t.heardEnglish}` : t.heardPinyin} /></p>}
         {t.heardEnglish && <p className="chat-bubble-english"><PinyinText text={t.heardEnglish} /></p>}
-        {t.toneFeedback && <ToneFeedback feedback={t.toneFeedback} />}
         <Time iso={t.createdAt} />
       </div>
+      {t.toneFeedback && <ToneFeedback feedback={t.toneFeedback} />}
 
-      <div className="chat-bubble">
-        <Bi label={T.mei} align="start" />
+      <div className="chat-bubble" data-mei="">
+        <MeiName />
         <p><Pinyin text={t.replyPinyin} reportText={`${t.replyPinyin}\n${t.replyEnglish}`} /></p>
         <p className="chat-bubble-english"><PinyinText text={t.replyEnglish} /></p>
-        {(t.hasZh || t.hasEn) && (
+        {(t.hasZh || t.hasEn || t.voiceComing) && (
           <AudioClip
-            src={t.hasZh ? clipUrl(t.id, "zh") : clipUrl(t.id, "en")}
+            waiting={t.voiceComing}
+            src={t.hasZh ? clipUrl(t.id, "zh") : t.hasEn ? clipUrl(t.id, "en") : null}
             nextSrc={t.hasZh && t.hasEn ? clipUrl(t.id, "en") : null}
             label={T.replay}
           />

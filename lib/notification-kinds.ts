@@ -21,7 +21,7 @@ export const NOTICE_KINDS = {
 export type NoticeKind = keyof typeof NOTICE_KINDS;
 
 // One line in the bell and on the Notifications page.
-export type NoticeItem = { id: string; label: Label; /** For example "2 hours ago". */ time: string; href: string | null; unread: boolean };
+export type NoticeItem = { id: string; label: Label; /** For example "2 hours ago". */ time: Label; href: string | null; unread: boolean };
 
 // A quiet group is saved as "group:<group id>" in the same table.
 export const groupMuteKind = (groupId: string) => `group:${groupId}`;

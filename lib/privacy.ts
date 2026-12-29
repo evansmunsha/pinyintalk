@@ -1,11 +1,11 @@
 import "server-only";
 import { adminUserId } from "@/lib/admin";
 import { getBlockedIds } from "@/lib/community-access";
-import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
+import { maySeeFullProfile, notPublicPeople } from "@/lib/profile-visibility";
 
-// Private profiles. This is the only place that decides who may see what, so every page follows the same rules:
-// - The owner, the admin and followers the owner accepted see everything (accepting is in lib/follow.ts).
+// Works out for one viewer what to hide of other people. The four choices are in lib/profile-visibility.ts.
+// - The owner and the admin see everything. The owner's choice decides who else does.
 // - Everybody else sees the name, the badge, the picture and one line. The picture can be hidden too.
 // - An age, if the app ever saves one, is a private detail like the country.
 // - Teachers and the admin always have a public profile.
@@ -21,46 +21,32 @@ export type Privacy = {
 const NOTHING_HIDDEN: Privacy = { limited: new Set(), noPicture: new Set() };
 
 // Works out what to hide from one viewer, for all people on a page at once.
-// Before the database push the two fields do not exist. Then nobody is private.
 export async function privacyFor(viewerId: string, personIds: Array<string | null | undefined>): Promise<Privacy> {
   const ids = [...new Set(personIds)].filter((id): id is string => Boolean(id) && id !== viewerId);
-  if (ids.length === 0) return NOTHING_HIDDEN;
-  const privatePeople = await ifReady(() => prisma.user.findMany({
-    where: { id: { in: ids }, privateProfile: true, role: { not: "teacher" } },
-    select: { id: true, hidePicture: true },
-  }), []);
-  // Most people are public, so most pages stop here after one small question to the database.
-  if (privatePeople.length === 0) return NOTHING_HIDDEN;
+  const closed = await notPublicPeople(ids);
+  if (closed.size === 0) return NOTHING_HIDDEN;
 
+  const closedIds = [...closed.keys()];
   const [adminId, follows, blockedIds] = await Promise.all([
     adminUserId(),
-    prisma.follow.findMany({ where: { followerId: viewerId, followingId: { in: privatePeople.map((person) => person.id) } }, select: { followingId: true } }),
+    // Both ways: does the viewer follow them, and do they follow the viewer.
+    prisma.follow.findMany({ where: { OR: [{ followerId: viewerId, followingId: { in: closedIds } }, { followerId: { in: closedIds }, followingId: viewerId }] }, select: { followerId: true, followingId: true } }),
     getBlockedIds(viewerId),
   ]);
   if (viewerId === adminId) return NOTHING_HIDDEN;
   const blocked = new Set(blockedIds);
-  const followed = new Set(follows.map((follow) => follow.followingId).filter((id) => !blocked.has(id)));
-  const strangers = privatePeople.filter((person) => person.id !== adminId && !followed.has(person.id));
+  const iFollow = new Set(follows.filter((follow) => follow.followerId === viewerId).map((follow) => follow.followingId));
+  const followMe = new Set(follows.filter((follow) => follow.followingId === viewerId).map((follow) => follow.followerId));
+  const limited = closedIds.filter((id) => !maySeeFullProfile({ visibility: closed.get(id)!.visibility, viewerFollows: iFollow.has(id), ownerFollows: followMe.has(id), blocked: blocked.has(id) }));
   return {
-    limited: new Set(strangers.map((person) => person.id)),
-    noPicture: new Set(strangers.filter((person) => person.hidePicture).map((person) => person.id)),
+    limited: new Set(limited),
+    // The switch says "hide my picture from people who do not follow me", so a follower still sees the picture.
+    noPicture: new Set(limited.filter((id) => closed.get(id)!.hidePicture && (blocked.has(id) || !iFollow.has(id)))),
   };
-}
-
-// True when following this person needs a request. False for everybody before the database push.
-export async function isPrivateProfile(personId: string): Promise<boolean> {
-  const row = await ifReady(() => prisma.user.findFirst({ where: { id: personId, privateProfile: true, role: { not: "teacher" } }, select: { id: true } }), null);
-  return row !== null && (await adminUserId()) !== personId;
 }
 
 // Takes the picture address away on the server when the viewer may not see it.
 // The page then shows the first letter of the name, like for a person without a picture.
 export function hidePicture<T extends { id: string; profileImageUrl: string | null }>(privacy: Privacy, person: T): T {
   return privacy.noPicture.has(person.id) ? { ...person, profileImageUrl: null } : person;
-}
-
-// The two switches of one person. Both are off before the database push.
-export async function ownPrivacy(userId: string): Promise<{ privateProfile: boolean; hidePicture: boolean }> {
-  const row = await ifReady(() => prisma.user.findUnique({ where: { id: userId }, select: { privateProfile: true, hidePicture: true } }), null);
-  return row ?? { privateProfile: false, hidePicture: false };
 }

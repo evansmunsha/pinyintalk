@@ -30,7 +30,7 @@ export function CommunityVideoCard({ card, teacher, mine, liked }: {
           {!mine && <VideoMenu videoId={card.id} />}
         </div>
         <Link href={`/community/videos/${card.id}`} prefetch={false} className="video-wide" aria-label={`Watch: ${card.title}`}>
-          <VideoPreview id={card.id} thumb={card.thumb} length={card.length} />
+          <VideoPreview id={card.id} thumb={card.thumb} length={card.length} play={card.play} />
           <strong className="break-words"><PinyinText text={card.title} /></strong>
         </Link>
       </div>

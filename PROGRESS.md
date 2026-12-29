@@ -4,9 +4,15 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (16 steps) there is no new setting.** You only need step 3 (database) and step 4 (code). If the stores and keys of the round before are ready, skip steps 1 and 2.
+**In the newest round (8 steps) there is no new setting.** Do these:
 
-Do it in this order.
+1. On your computer, in the project folder, run `pnpm install` one time. Do it before `pnpm dev`. It gets the new package for counting visits.
+2. Push the database (step 3 below).
+3. Push the code (step 4 below).
+4. In Vercel open your project, tap **Analytics**, tap **Enable**. This counts visits and pages. The free plan has a monthly limit. When it is reached, the app still works, only the counting stops.
+5. Open Admin room, Setup check. Then use the tests under "Changes in this round".
+
+If the stores and keys of older rounds are ready, skip steps 1 and 2 of this list:
 
 **1. Create the stores and keys**
 
@@ -48,21 +54,21 @@ pnpm dlx web-push generate-vapid-keys
 pnpm prisma db push
 ```
 
-New tables in this round: TeachingVideoExtra, TeachingVideoComment, TeachingVideoCommentLike, TeachingVideoCommentReport, ReplyLike, SoundCheck. New choices in NotificationType: chat_invitation, video_comment. The same command also adds the tables of the round before, if you did not push them yet. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
+New tables in this round: ProfileVisibility, TeachingVideoCommentAnswer. From the round before: TeachingVideoExtra, TeachingVideoComment, TeachingVideoCommentLike, TeachingVideoCommentReport, ReplyLike, SoundCheck. New choices in NotificationType: chat_invitation, video_comment. One command adds everything that is still missing. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
 
-**4. Push the code** to GitHub. No new package in this round.
+**4. Push the code** to GitHub. There is one new package, `@vercel/analytics`. Vercel installs it by itself.
 
 **5. Redeploy** in Vercel, if you changed a setting after the code was deployed.
 
 **6. Test.** Open Admin room, Setup check first. Then use the test lists above.
 
-**What will not work until the push:** no bell line for chat invitations, no videos in Community, no comments, no chosen video picture, no Like on replies, and nothing can be saved on Check the sounds. The rest works.
+**What will not work until the push:** the choices People I follow and Only me are not shown, and answers to an answer have no line "Replying to". If you did not push the round before either: no bell line for chat invitations, no videos in Community, no comments, no chosen video picture, no Like on replies, and nothing can be saved on Check the sounds. The rest works.
 
 ## Where I stopped
 
-The 16 steps of the newest round are written and read again. Nothing was built, type checked, linted, tested or seen on a screen, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
+The 8 steps of the newest round are written and read again. I checked only that the files can be read (syntax) and that every import exists. Nothing was built, type checked, linted, tested or seen on a screen, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
 
-Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. Do not run `pnpm install` without asking Evans.
+Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. `@vercel/analytics` 2.0.1 is new in both files, added without installing it. Do not run `pnpm install` without asking Evans.
 
 Next: Evans does the list above, tests, and answers the list under "Things I found and need Evans to decide".
 
@@ -90,6 +96,168 @@ Next: Evans does the list above, tests, and answers the list under "Things I fou
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+Eight steps. **No new setting for Vercel.** Two new tables wait for the push (steps 1 and 4). Nothing was built, type checked or seen on a screen. For the tests you need two accounts, A and B. For steps 4 and 5 you need a teacher (A) and a learner (B).
+
+### Step 1: who can see my profile (push for the last two choices)
+
+- Settings, People and privacy has one card with four choices: Everyone, Followers I accept, People I follow, Only me. A line on top says what is chosen now.
+- People who had Private profile on now have "Followers I accept". Nobody else changes. Nobody loses a follower.
+- One file decides everything: `lib/profile-visibility.ts`. Profile pages, People, posts, video comments, groups, messages, the Inbox and My data all use it.
+- Community posts stay public. Teachers and the admin are always public. The admin sees every profile. A block always wins.
+- **Before the push** you see only the first two choices. The old switch decides.
+
+Test. A and B are not teachers and not the admin. A block between them must be off. Before each test, B does not follow A, and A does not follow B.
+
+1. **Everyone.** As A, choose Everyone. You see a small message with a check. As B, open A. You see the full profile. Tap Follow. You follow at once.
+2. **Followers I accept.** As A, choose it. As B, open A. You see name, badge, picture and "This person is private". You do not see About, country, posts or followers. Tap Follow. The button says Request sent. As A, accept. As B, reload. You see the full profile.
+3. **People I follow.** As A, choose it. As B, open A. You see the short card, and a line that A must follow you too. Tap Follow. As A, accept. As B, reload. You still see the short card. As A, follow B. As B, reload. Now you see the full profile.
+4. **Only me.** As A, choose it. As B, open A. You see the short card. Follow is off, and a line says that this person is not taking followers. If B followed A before, B is still a follower but sees only the short card. As A, open your own profile. You see everything.
+5. As A, choose Followers I accept. As B, ask to follow. As A, choose Everyone. B is now a follower without a tap on Accept.
+6. As a teacher, open the same page. You see only the line that a Teaching profile is always public.
+7. As A, choose Only me and switch on Hide my picture. As B (not a follower), open A. You see the first letter and no picture.
+
+### Step 2: voice messages are 1 minute
+
+- The limit is in one place: `voiceMessageSeconds` in `lib/config.ts`. The recorder, the server and the file size use it. The biggest file is now about 2 MB, before it was almost 4 MB.
+- Old messages of up to 2 minutes stay and play. Still 50 a day.
+- The 2 minutes for teaching videos and application videos did not change.
+
+Test: open a private chat. Tap the microphone and wait. It stops by itself at 1:00. Tap Send. The message shows 1:00. Play an older message. It still plays.
+
+### Step 3: visits and people numbers
+
+- `@vercel/analytics` is in `package.json` and `pnpm-lock.yaml`. It is not installed on your computer yet.
+- The app sends only the plain page address. Everything after "?" or "#" is cut off, because a password link has a secret code there. Names, emails and words are never sent.
+- The Privacy policy and the Cookie notice have one new sentence, with pinyin.
+- The Admin room starts with the numbers of people. Each number opens the People list with only these people. The list has the same groups as tabs, and Show more.
+- You and suspended people are not counted. A native speaker counts as Native speaker and not as Beginner or Learner. So the five badge numbers together are All people. "Today" starts at midnight in world time (UTC).
+
+Test:
+
+1. Open Admin room. You see the numbers first.
+2. Tap Teachers. You see only teachers.
+3. Make a new account. Wait a minute. Reload Admin room. All people and Joined today are one higher.
+4. After you switch on Analytics: open three pages of the site. After some minutes you see them in Vercel, Analytics.
+
+### Step 4: the video page (push for "Replying to")
+
+- The button Open teacher's profile is gone. A tap on the teacher's name still opens the profile.
+- One grey box says when the video was posted. The description is under it, with Show more when it is long.
+- Answers are one step to the right. With more than 2 answers you see "Show 5 replies". Reply works on every answer. The bell goes to the person who was answered.
+- **Before the push** everything works, but the line "Replying to Ann" is missing. It also stays missing on older answers.
+
+Test, A is the teacher, B is a learner:
+
+1. As A, open a video without a description. You see one grey box with "Posted ...". You do not see an empty box or a second box with a button.
+2. Open a video with a long description. Tap Show more.
+3. As B, write a comment. As A, tap Reply on it. As B, tap Reply on the answer of A. Your words show under the same first comment, with "Replying to" and the name of A.
+4. As A, open the bell. You see that B answered you.
+5. Write one more answer, so there are 3. Reload. You see "Show 3 replies". Tap it, then tap Hide replies.
+6. As A, delete one answer of B with the three dots. As B, you do not see a Delete for the words of A.
+
+### Step 5: video previews
+
+- On a computer the preview starts half a second after the mouse is on the card. On a phone it starts when most of the picture is on the screen. It has no sound, it stops after 8 seconds, and only one plays at a time.
+- It never plays with data saving, a 2G connection, less movement, or in a hidden tab.
+- It is also on the Videos tab of a teacher's profile and in Find a teacher, Videos. It is the same component, `components/VideoPreview.tsx`. The page of one video does not have it.
+- The switch is in Admin room, Settings: **Video previews in Community**. It counts for all three places.
+- **How the data goes:** the app checks the person and gives a link that works for a few minutes. The phone then loads the file straight from your private Vercel store, piece by piece. The file does not go through the app server. This is the same way as on the video page.
+- **Cost:** 8 seconds are usually 1 to 2 MB, and at most about 4 MB for a very sharp video. The phone may load a little more ahead. Each preview also asks the app server once, and it uses the monthly data of your Vercel store. The free plan has a limit. Look in Vercel, Usage, after a week. If it goes up too fast, switch previews off.
+
+Test:
+
+1. On a computer, open Community. Put the mouse on a video. It moves without sound. Take the mouse away. You see the picture again.
+2. Leave the mouse on it. After 8 seconds the picture comes back.
+3. On a phone, scroll slowly to a video. It moves. Scroll on. It stops. Scroll fast. Nothing moves.
+4. Switch on data saving on an Android phone. Reload. Nothing moves.
+5. In Admin room, Settings, switch Video previews off. Reload Community. You see only pictures.
+
+### Step 6: who wrote the feedback
+
+- Each message shows picture, name, badge, email, date and time. A tap on the name opens the profile. Under a kind word you see "Shown on the first page as" and the name.
+- Only you see this. The first page still shows only the words and the chosen name.
+- A kind word that is on the first page says so in green. One tap on "Do not show it" takes it off.
+
+Test:
+
+1. As a learner, send a kind word with a nickname. Tick the box.
+2. As admin, open Admin room, Feedback. You see the picture, the real name, the badge, the email, the date, and the line with the nickname. New messages have a line on the left.
+3. Tap Show on the first page. Sign out and open the first page. You see the words and the nickname. You do not see the real name or the email.
+4. As admin, tap Do not show it. The words are gone from the first page.
+5. On another message, tap Delete. The app asks first. Tap Delete.
+
+### Step 7: Mei chat has room, and the tone check is tiny
+
+- One slim row on top: Mei, Talk, Type, how many messages are left, and New conversation. On a phone New conversation is only an icon.
+- There is no frame around the messages. The scroll bar is thin. On a computer the lines are not too wide.
+- After you send, a message from Mei with three dots comes at once. Her answer takes its place. The words come first. The Replay button is there with a small spinner until the sound is ready.
+- The tone check is one tiny line under your own message, for example "Tone check 4/4". A tap opens a popup in the middle of the screen.
+- I counted the heights from the style file: about 60% for the messages on a small phone (360 by 640) and in a computer window 500 high. I did not measure it on a screen.
+
+**Other chat pages:**
+
+| Page | What I did |
+|---|---|
+| One private chat | Same layout now. The box stays at the bottom. Follow, Block and Report are behind the three dots on top. The safety line is above the first message. |
+| One old talk in History | Same layout now. Continue is at the bottom, Delete is an icon on top. |
+| History list and Messages list | Not changed. They are lists, not chats. |
+| Group page | Not changed. It shows posts, not a chat. |
+
+Test on a phone:
+
+1. Open Mei, Talk. The messages have most of the screen. The microphone is always there.
+2. Record "nǐ hǎo" and tap Send. You see your recording and "Mei is thinking" with dots. Then the answer comes in the same place.
+3. Look at Replay: first a small spinner, then it plays. The message does not jump.
+4. Look under your message. You see one tiny line, not a big box. When a tone needs work, it is amber.
+5. Tap it. A popup opens in the middle. The long list scrolls inside. Close it with X. Open it again and tap beside it.
+6. Tap Type. Send two or three words. The box with Send is always there.
+7. Switch on "less movement" in the phone settings. Mei is thinking shows without dots.
+
+Test on a computer: make the window short, about 500 high. You still see messages, the row on top and the microphone. Open the tone popup and press Escape.
+
+### Step 8: notifications
+
+**What I found first:**
+
+- Likes on one post and likes on one video were one line already. Messages from one person too.
+- New posts of followed people were one line for each post, up to 20 a day. This was the biggest noise.
+- Likes on comments and on replies send no notification at all. So there was nothing to group. I did not add one.
+- Nothing could be removed. Old lines stayed for ever. The bell stopped at "9+".
+- Phone alerts for likes came once for each post.
+
+**What it is now:**
+
+- Clear all and Mark all as read are on top of the list, in the bell and on the page. It is the same list in both places. Each line has a small X.
+- New posts of people you follow are one line a day. New videos of teachers you follow are another line.
+- Lines older than 30 days are not shown, and they are deleted the next time the person opens the list. The number is `noticeDays` in `lib/config.ts`.
+- The newest 20 show. The page has Show more. The bell has See all.
+- New: a small dot. Read: no dot and quieter. The bell shows at most "99+".
+- At most one phone alert about likes in 10 minutes, for all posts together (`likeAlertMinutes`). While a line about likes is still unread, no second alert comes for that post.
+- Clearing deletes only notifications. It never deletes a post, a comment, a message or a follow request.
+- **This step needs no database push.**
+
+Test:
+
+1. B and one more person like a post of A. As A, open the bell. You see one line with both. Tap it. The post opens.
+2. A follows B. B writes three posts. As A, you see one line for the new posts.
+3. Tap the X on one line. Only this line goes away.
+4. Tap Mark all as read. The dots go away. The number on the bell goes away.
+5. Tap Clear all. The app asks. Tap Clear all. The list is empty and says "No notifications now." Reload. It is still empty. Your posts and messages are still there.
+
+### Design choices I made on my own
+
+- Who can see my profile: in the People list, a private person has one line that says what to do first.
+- Admin room: three headings (People, Needs you, Use of the app), so the page is easier to read. The old numbers have pinyin now.
+- People list in the Admin room: tabs for the groups, 25 people at a time, then Show more.
+- Video comments: one or two answers are open. More than two are closed. After you write an answer, they open.
+- Feedback: the two rows of filters stay on top and only the messages scroll. I took away the help line there to save space.
+- Mei: the wave of the voice is beside the microphone now, so the bar does not change its height. In a very short phone window the row with the bell hides on chat pages.
+- Tone check: a new amber colour (`--amber`) for "needs work". It is not a tone colour.
+- Private chat: Follow, Block and Report are behind three dots, so the messages get the room.
+- Notifications: the time is on the right, so a line is lower.
+
+## Changes in the round before
 
 The 16 steps after your answers. **There are no new settings.** Steps 3, 6, 9, 12, 13 and 14 need the database push for some parts. Test on a phone if you can. For some tests you need two accounts: a teacher (A) and a learner (B).
 
@@ -318,7 +486,7 @@ Test: open Community on a phone. The tabs are in one row. Pull it to the side wi
 
 Test: open Review on a phone. You do not scroll to answer. Tap an answer. A panel comes up. Tap Next. The next question is there.
 
-## Changes in the round before
+## Changes two rounds ago
 
 This is the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check". It was written and read again in the code. **Not looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push.
 
@@ -611,7 +779,7 @@ Test: in `app/globals.css` change `--size-help` to 1.2rem on your computer and l
 
 Test: Admin room, Setup check. Before your push it says “Database push needed”. After the push it says “The database has all new tables”.
 
-## Changes two rounds ago
+## Changes three rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push. You need two accounts, A and B, in two browsers. Neither may be a teacher or the admin, because their profiles are always public.
 
@@ -717,7 +885,7 @@ How to find your own profile: tap **Me** in the menu (last icon at the bottom of
 9. **Switches** (after the push): as A, tap Settings, Notifications. Switch off "Someone likes my post". As B, like a post of A. A hears nothing.
 10. **Phone**: do 1, 2 and 8 on a phone. Nothing may be cut off at the sides.
 
-## Changes three rounds ago
+## Changes four rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**. Parts marked (push) needed the database push of that round.
 
@@ -800,19 +968,19 @@ This was reading the code, not looking at the screen.
 
 ## Things I found and need Evans to decide
 
-The nine older questions are answered and done. New ones:
+Answered: the privacy choices are built, and voice messages are 1 minute. Still open:
 
 1. **Pinyin of your story**: please let a native speaker read it. The list is in Step 2.
-2. **Privacy choices that do not exist**: shall I build "only me", "nobody can follow me" or "everyone can invite me"? They are new rules, so I did not add them.
-3. **Change thumbnail with the slider on a posted video**: it may not work with your video store. I could not test it. "Upload my own picture" works in every case.
-4. **Voice messages are big**: 2 minutes are almost 4 MB. Is 2 minutes right, or shall it be 1 minute?
-5. **Deleting a message** deletes it for both people. Is that fine?
+2. **Change thumbnail with the slider on a posted video**: it may not work with your video store. I could not test it. "Upload my own picture" works in every case.
+3. **Deleting a message** deletes it for both people. Is that fine?
+4. **Likes on comments and replies** send no notification. I left it so, to keep the bell quiet. Do you want one line for them?
+5. **Clear all also removes messages from the admin** in the bell, for example a warning. The person can clear them. Is that fine?
 
 ## Later
 
 - **Picture addresses**: a profile picture has an open address. Somebody who saved it can still open it after the picture is hidden. To change this, pictures move to a private store, the app gives each picture out itself after a check, and old pictures are copied over. Every page would then ask the server for each picture, so it is slower and costs a little more. The risk is low, because nobody can guess the address. I suggest to wait.
 
-## Changes four rounds ago
+## Changes five rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
 
@@ -968,16 +1136,22 @@ Before the push, old pages keep working. Nobody is private, there is no Like but
 
 **New in this round** (the full shapes are in `prisma/schema.prisma`):
 
+- New table `ProfileVisibility`: who can see a profile. The old field `privateProfile` stays and still works.
+- New table `TeachingVideoCommentAnswer`: which person an answer is for.
+- The notifications need nothing new.
+
+**From the round before** (if you did not push them yet, the same command does it):
+
 - New tables: `TeachingVideoExtra` (in Community or not, chosen picture), `TeachingVideoComment`, `TeachingVideoCommentLike`, `TeachingVideoCommentReport`, `ReplyLike` (likes on replies), `SoundCheck` (sounds marked as good or wrong).
 - New choices in `NotificationType`: `chat_invitation`, `video_comment`.
 - Voice messages in private chats need nothing new.
 
-**From the round before** (if you did not push them yet, the same command does it):
+**From two rounds ago** (if you did not push them yet, the same command does it):
 
 - New tables: `TeacherDraft` (the saved form), `TeacherPermission` (can post videos), `TeachingVideo`, `TeachingVideoLike`, `TeachingVideoReport`, `PushPhone` (phones that get alerts), `SeenCard` (welcome cards that were closed).
 - New choices in `NotificationType`: `followed_video`, `video_like`, `private_message`.
 
-**From two rounds ago** (already pushed by Evans):
+**From three rounds ago** (already pushed by Evans):
 
 ```prisma
 enum NotificationType {
@@ -1036,7 +1210,7 @@ model FollowRequest {
 }
 ```
 
-**From three rounds ago** (nothing happens again if you already pushed them):
+**From four rounds ago** (nothing happens again if you already pushed them):
 
 ```prisma
 model User {

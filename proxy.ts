@@ -41,7 +41,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
+  // "_vercel/" is the visit counter. It must also work for visitors who are not signed in.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|pdf|txt|xml|json|css|js|map)$).*)",
+    "/((?!_vercel/|_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|pdf|txt|xml|json|css|js|map)$).*)",
   ],
 };

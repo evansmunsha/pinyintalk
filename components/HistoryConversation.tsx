@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+import { Trash2 } from "lucide-react";
 import { deleteConversationAction, deleteTurnAction } from "@/app/actions/conversations";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -10,7 +11,8 @@ import { Thread, type TurnDTO } from "@/components/Thread";
 import { T } from "@/lib/ui-text";
 import { orNetworkError } from "@/lib/safe-action";
 
-export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[] }) {
+// One old talk with Mei. The same layout as the chat: a slim row on top, the messages, and the bar with the main button.
+export function HistoryConversation({ id, turns, children }: { id: string; turns: TurnDTO[]; /** Back and the title. */ children: ReactNode }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -45,7 +47,7 @@ export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[
   }
 
   return (
-    <div className="space-y-5">
+    <div className="chat-body">
       {confirmTurnId && (
         <ConfirmDialog
           title={{ py: "Shānchú xiāoxi", en: "Delete message" }}
@@ -66,16 +68,18 @@ export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[
           onCancel={() => setConfirmConversation(false)}
         />
       )}
-      <div className="button-row">
-        <Link href={`/mei?c=${id}`} className="button primary">
-          <Bi label={T.continueConversation} />
-        </Link>
-        <button type="button" onClick={removeConversation} disabled={pending} className="button danger">
-          <Bi label={T.deleteConversation} />
+      <div className="chat-head">
+        {children}
+        <button type="button" onClick={removeConversation} disabled={pending} className="button danger chat-new" aria-label={T.deleteConversation.en} title={T.deleteConversation.en}>
+          <Trash2 size={18} aria-hidden="true" />
+          <span className="chat-new-words"><Bi label={T.deleteConversation} reportable={false} /></span>
         </button>
       </div>
       <ErrorBox message={error} />
-      <div className="stack"><Thread turns={turns} onDeleteTurn={removeTurn} /></div>
+      <div className="chat-list thin-scroll"><Thread turns={turns} onDeleteTurn={removeTurn} /></div>
+      <div className="chat-bar form-actions">
+        <Link href={`/mei?c=${id}`} className="button primary"><Bi label={T.continueConversation} reportable={false} /></Link>
+      </div>
     </div>
   );
 }

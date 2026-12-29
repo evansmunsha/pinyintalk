@@ -3,6 +3,7 @@ import { getBlockedIds } from "@/lib/community-access";
 import { ifReady } from "@/lib/new-tables";
 import { notify, removeNotice } from "@/lib/notify";
 import prisma from "@/lib/prisma";
+import { notPublicPeople } from "@/lib/profile-visibility";
 
 // Following people. A public profile is followed at once. A private profile gets a request, and only the owner can accept it.
 
@@ -10,19 +11,21 @@ import prisma from "@/lib/prisma";
 export const ASK_AGAIN_DAYS = 7;
 export const REQUESTS_PAGE = "/me/settings/people/requests";
 
-/** "waiting": the request was sent and the owner has not answered. */
-export type FollowState = "none" | "waiting" | "following";
+/** "waiting": the request was sent and the owner has not answered. "closed": this person takes no followers ("Only me"). */
+export type FollowState = "none" | "waiting" | "following" | "closed";
 
 const requestKey = (requesterId: string) => `follow-request:${requesterId}`;
 
 // The step this viewer is at with each of these people. The Follow button uses it.
 export async function followStates(viewerId: string, personIds: string[]): Promise<Map<string, FollowState>> {
   if (personIds.length === 0) return new Map();
-  const [follows, requests] = await Promise.all([
+  const [follows, requests, notPublic] = await Promise.all([
     prisma.follow.findMany({ where: { followerId: viewerId, followingId: { in: personIds } }, select: { followingId: true } }),
     ifReady(() => prisma.followRequest.findMany({ where: { requesterId: viewerId, ownerId: { in: personIds }, status: "waiting" }, select: { ownerId: true } }), []),
+    notPublicPeople(personIds),
   ]);
   const states = new Map<string, FollowState>();
+  for (const [id, person] of notPublic) if (person.visibility === "nobody") states.set(id, "closed");
   for (const item of requests) states.set(item.ownerId, "waiting");
   for (const item of follows) states.set(item.followingId, "following");
   return states;

@@ -342,8 +342,12 @@
   gap: 12px;
 }
 
-.admin-stats dt { color: var(--muted); font-size: var(--size-help); }
-.admin-stats dd { margin: 0; font-size: var(--size-section-heading); font-weight: 700; }
+.admin-stats { padding: 8px 12px; list-style: none; }
+.admin-stats li { min-width: 0; }
+.admin-stat { display: flex; min-height: 44px; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 0; color: var(--text); }
+.admin-stat strong { font-size: var(--size-section-heading); line-height: 1.2; }
+.admin-stat-more { display: flex; min-height: 44px; align-items: center; color: var(--pt-accent); }
+.admin-heading { margin: 8px 0 0; }
 
 .admin-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .teacher-filters { flex-wrap: wrap; }

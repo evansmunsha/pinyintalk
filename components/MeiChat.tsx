@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { LoaderCircle, Play, Plus } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { LoaderCircle, Play } from "lucide-react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { ChatHead } from "@/components/ChatHead";
+import { MeiName, MeiThinking } from "@/components/MeiThinking";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
 import { ToneTextInput } from "@/components/ToneTextInput";
@@ -12,7 +13,8 @@ import { VoiceWave } from "@/components/VoiceWave";
 import type { TurnDTO } from "@/components/Thread";
 import { prepareVoice, useMeiVoice, type Part } from "@/lib/useMeiVoice";
 import type { MeiReply } from "@/lib/types";
-import { T, messagesLeft } from "@/lib/ui-text";
+import { T } from "@/lib/ui-text";
+import { useChatScroll } from "@/lib/useChatScroll";
 import { orNetworkError } from "@/lib/safe-action";
 
 type Msg = { role: "user" | "model"; text: string; reply?: MeiReply; turnId?: string; added?: boolean; help?: boolean };
@@ -41,11 +43,14 @@ function partsFor(reply: MeiReply, englishAfter: boolean, turnId?: string): Part
 }
 
 export function MeiChat({
+  head,
   initialTurns,
   initialConversationId,
   remainingStart,
   englishAfter = true,
 }: {
+  /** The title and the tabs. They share one slim row with New conversation. */
+  head: ReactNode;
   initialTurns: TurnDTO[];
   initialConversationId: string | null;
   remainingStart: number;
@@ -62,11 +67,7 @@ export function MeiChat({
   const [heard, setHeard] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Only the list scrolls, never the whole page. The newest message is at the bottom.
-  useEffect(() => {
-    const list = listRef.current;
-    list?.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
-  }, [msgs.length, loading, error]);
+  useChatScroll(listRef, msgs.filter((m) => m.role === "model").length, `${msgs.length}|${loading}|${error}`);
 
   // The last answer loads quietly, so "Play" works at once when an old chat opens.
   const last = msgs.at(-1)?.reply;
@@ -135,12 +136,9 @@ export function MeiChat({
 
   return (
     <div className="chat-body">
-      <div className="chat-top">
-        <Bi label={messagesLeft(remaining)} align="start" />
-        <Link href="/mei?mode=type" onClick={startNew} className="button"><Plus size={16} aria-hidden="true" /><Bi label={T.newConversation} /></Link>
-      </div>
+      <ChatHead remaining={remaining} newHref="/mei?mode=type" onNew={startNew}>{head}</ChatHead>
 
-      <div ref={listRef} className="chat-list">
+      <div ref={listRef} className="chat-list thin-scroll">
         {!msgs.length && (
           <div className="chat-empty">
             <Bi label={T.chatIntro} />
@@ -154,7 +152,8 @@ export function MeiChat({
           m.role === "user" ? (
             <div key={i} className="chat-bubble chat-bubble--mine"><p><PinyinText text={m.text} reportable /></p></div>
           ) : (
-            <div key={i} className="chat-bubble">
+            <div key={i} className="chat-bubble" data-mei="">
+              <MeiName />
               <p>
                 <Pinyin text={m.reply?.pinyin ?? ""} reportText={[m.reply?.pinyin, m.reply?.english, m.reply?.note].filter(Boolean).join("\n")} />
               </p>
@@ -171,7 +170,8 @@ export function MeiChat({
                   <p className="chat-bubble-english"><PinyinText text={m.reply.newPhrase.meaning} /></p>
                 </div>
               )}
-              {voice.speaking && heard === i && <VoiceWave voice={voice} />}
+              {/* The newest answer keeps a free line for the wave, so it does not move when the voice starts. */}
+              {(i === msgs.length - 1 || heard === i) && <div className="chat-wave-place">{voice.speaking && heard === i && <VoiceWave voice={voice} />}</div>}
               <div className="form-actions">
                 <button type="button" onClick={() => m.reply && speak(m.reply, m.turnId, i)} aria-busy={voice.loading && heard === i} className="button">{voice.loading && heard === i ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}<Bi label={T.play} /></button>
                 {m.reply?.newPhrase && (
@@ -184,7 +184,7 @@ export function MeiChat({
             </div>
           )
         )}
-        {loading && <div className="chat-bubble" role="status"><Bi label={T.thinking} align="start" /></div>}
+        {loading && <MeiThinking />}
         <ErrorBox message={error} />
       </div>
 

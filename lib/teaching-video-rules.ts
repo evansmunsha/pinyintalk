@@ -25,6 +25,8 @@ export type VideoCardItem = {
   teacher?: string;
   /** The address of the picture the teacher chose. Null: the first moment of the video itself is shown. */
   thumb: string | null;
+  /** The admin's switch "Video previews in Community". */
+  play: boolean;
 };
 
 // Shows seconds as a clock, for example 0:45.

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
+import { ChatMenu } from "@/components/ChatMenu";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { DirectThread } from "@/components/DirectThread";
 import { FollowButton } from "@/components/FollowButton";
@@ -71,21 +72,17 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
   const adminId = await adminUserId();
 
   return (
-    <div className="space-y-4">
-      <BackLink href="/community/messages" />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <UserProfileLink userId={other.id} name={other.name} imageUrl={other.profileImageUrl} size={48} nameClassName="text-page" />
-          <div className="min-w-0">
-          <p className="mt-1"><span className="sr-only">{other.name} </span><span className="inline-block"><CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} /></span></p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+    <section className="chat-page">
+      {/* One slim row: back, who it is, and the three dots with Follow, Block and Report. */}
+      <div className="chat-head">
+        <BackLink href="/community/messages" />
+        <UserProfileLink userId={other.id} name={other.name} imageUrl={other.profileImageUrl} size={36} className="chat-head-person" nameClassName="chat-head-name" />
+        <span className="chat-new-words"><CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} single reportable={false} /></span>
+        <ChatMenu>
           {!blocked && <FollowButton userId={other.id} initial={followState} />}
           <ProfileBlockButton userId={other.id} initialBlocked={blockedByMe} />
-        </div>
+        </ChatMenu>
       </div>
-      <p className="rounded-lg bg-amber-50 p-3 text-amber-900"><Bi label={{ py: "Sīrén liáotiān. Bú yào fā qián, mìmǎ huò gèrén xìnxī.", en: "Private chat. Never send money, passwords, or personal details." }} align="start" /></p>
       {blocked ? (
         <p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-900"><Bi label={{ py: "Zhège sīrén liáotiān xiànzài wúfǎ shǐyòng.", en: "This private chat is unavailable because one of you has blocked the other." }} align="start" /></p>
       ) : acceptedInvite ? (
@@ -93,12 +90,14 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
           recipientId={other.id}
           canSend
           messages={messages.map((m) => ({ id: m.id, senderId: m.senderId, mine: m.senderId === me, text: m.text, createdAt: m.createdAt.toISOString(), senderName: m.sender.name, senderImageUrl: m.senderId === other.id ? other.profileImageUrl : m.sender.profileImageUrl, senderRole: m.sender.role, senderNativeSpeaker: m.sender.nativeSpeaker, hasVoiceNote: !!m.voiceNoteUrl, seconds: voiceMessageSeconds(m.voiceNoteUrl), links: mayShareLinks({ role: m.sender.role, isAdmin: m.senderId === adminId }) }))}
-        />
+        >
+          <p className="rounded-lg bg-amber-50 p-3 text-amber-900"><Bi label={{ py: "Sīrén liáotiān. Bú yào fā qián, mìmǎ huò gèrén xìnxī.", en: "Private chat. Never send money, passwords, or personal details." }} align="start" /></p>
+        </DirectThread>
       ) : pendingInvite ? (
         <p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-900"><Bi label={{ py: "Yāoqǐng hái zài děngdài jiēshòu.", en: "This invitation is waiting for acceptance. The private chat will open after it is accepted." }} align="start" /></p>
       ) : (
         <p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-900"><Bi label={{ py: follows ? "Qǐng xiān fāsòng yāoqǐng, ránhòu děngdài jiēshòu." : "Qǐng xiān guānzhù zhège rén, ránhòu fāsòng yāoqǐng.", en: follows ? "Send a private-chat invitation and wait for acceptance before chatting." : "Follow this learner, then send a private-chat invitation and wait for acceptance." }} align="start" /></p>
       )}
-    </div>
+    </section>
   );
 }

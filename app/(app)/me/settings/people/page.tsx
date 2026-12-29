@@ -9,8 +9,9 @@ import { RowCard } from "@/components/RowCard";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { waitingRequestCount } from "@/lib/follow";
-import { hidePicture, ownPrivacy, privacyFor } from "@/lib/privacy";
+import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
+import { ownVisibility } from "@/lib/profile-visibility";
 import { requireUserId } from "@/lib/session";
 import { HELP } from "@/lib/ui-text";
 
@@ -19,7 +20,7 @@ export default async function PeoplePrivacyPage() {
   const userId = await requireUserId();
   const [user, own, isAdmin, waiting, blocks] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { role: true, chatInvitesEnabled: true } }),
-    ownPrivacy(userId),
+    ownVisibility(userId),
     isMistakeReportAdmin(userId),
     waitingRequestCount(userId),
     prisma.userBlock.findMany({ where: { blockerId: userId }, orderBy: { createdAt: "desc" }, select: { blockedUser: { select: { id: true, name: true, profileImageUrl: true } } } }),
@@ -39,7 +40,7 @@ export default async function PeoplePrivacyPage() {
             <Help label={{ py: "Jiāoxué zīliào yízhí shì gōngkāi de, shéi dōu kěyǐ guānzhù nǐ", en: "A Teaching profile is always public, and everyone can follow you." }} />
           </section>
         )
-        : <PrivacySwitches initial={own} />}
+        : <PrivacySwitches initial={{ visibility: own.visibility, hidePicture: own.hidePicture }} ready={own.ready} />}
 
       {/* A public profile has no requests, so teachers see this only when somebody still waits. */}
       {(waiting > 0 || !(user.role === "teacher" || isAdmin)) && <RowCard href="/me/settings/people/requests" icon={UserPlus} title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={HELP.shortcutRequests} count={waiting} />}

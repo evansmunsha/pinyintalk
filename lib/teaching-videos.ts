@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { del, get, head, list, put } from "@vercel/blob";
 import { adminUserId, isMistakeReportAdmin } from "@/lib/admin";
-import { teachingVideosPerDay } from "@/lib/app-settings";
+import { isSwitchOn, teachingVideosPerDay } from "@/lib/app-settings";
 import { getBlockedIds } from "@/lib/community-access";
 import { timeAgoLabel } from "@/lib/dates";
 import { ifReady } from "@/lib/new-tables";
@@ -107,11 +107,13 @@ const thumbUrl = (videoId: string, path: string | null | undefined) => (path ? `
 
 // Makes the cards for a list of videos.
 export async function videoCards(videos: VideoCardRow[], withTeacher = false): Promise<VideoCardItem[]> {
-  const extras = videos.length ? await videoExtras(videos.map((video) => video.id)) : null;
+  if (videos.length === 0) return [];
+  const [extras, play] = await Promise.all([videoExtras(videos.map((video) => video.id)), isSwitchOn("videoPreviews")]);
   return videos.map((video) => ({
     id: video.id, title: video.title, length: clock(video.seconds), time: timeAgoLabel(video.createdAt), likes: video._count.likes, hidden: video.hidden,
     teacher: withTeacher ? video.teacher.name : undefined,
     thumb: thumbUrl(video.id, extras?.get(video.id)?.thumbPath),
+    play,
   }));
 }
 

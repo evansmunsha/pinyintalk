@@ -119,7 +119,7 @@ async function VideosTab({ page, viewerId }: { page: number; viewerId: string })
     <section className="stack-page">
       <Top tab="videos" videosReady />
       {videos.length === 0 && <div className="card"><Help label={{ py: "Hái méiyǒu shìpín", en: "No videos yet. Teachers will post short lessons here." }} /></div>}
-      <div className="video-grid">{cards.map((video) => <VideoCard key={video.id} video={video} />)}</div>
+      <div className="video-grid">{cards.map((video) => <VideoCard key={video.id} video={video} preview />)}</div>
       <Pages page={page} pages={Math.ceil(total / PER_PAGE)} link={(to) => `/community/teachers?view=videos&page=${to}`} />
     </section>
   );

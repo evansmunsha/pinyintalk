@@ -88,8 +88,19 @@ model User {
   videoCommentLikes           TeachingVideoCommentLike[]
   videoCommentReports         TeachingVideoCommentReport[]
   replyLikes                  ReplyLike[]
+  profileVisibility           ProfileVisibility?
+  videoAnswersToMe            TeachingVideoCommentAnswer[]
 
   @@index([email])
+}
+
+// Who can see a profile that is not public: "followers", "following" or "nobody". User.privateProfile still says public or not.
+// It has its own table, so reading a person keeps working before the push. No row means "followers". See lib/profile-visibility.ts.
+model ProfileVisibility {
+  userId     String   @id
+  visibility String   @default("everyone")
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // A phrase the learner already knows. Everything shown in the UI is pinyin.
@@ -940,10 +951,21 @@ model TeachingVideoComment {
   replies   TeachingVideoComment[]       @relation("CommentReplies")
   likes     TeachingVideoCommentLike[]
   reports   TeachingVideoCommentReport[]
+  answer    TeachingVideoCommentAnswer?
 
   @@index([videoId, createdAt])
   @@index([parentId])
   @@index([authorId])
+}
+
+// The person an answer is for, when it answers another answer ("Replying to Ann"). The answer itself sits under the first comment.
+model TeachingVideoCommentAnswer {
+  commentId String               @id
+  personId  String
+  comment   TeachingVideoComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  person    User                 @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([personId])
 }
 
 model TeachingVideoCommentLike {

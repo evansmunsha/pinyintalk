@@ -5,6 +5,7 @@ import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { Help } from "@/components/Help";
 import { LikeButton, LikeCount } from "@/components/LikeButton";
 import { LinkedText } from "@/components/LinkedText";
+import { MoreAnswers } from "@/components/MoreAnswers";
 import { ReplyButton } from "@/components/ReplyButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { VideoCommentMenu } from "@/components/VideoCommentMenu";
@@ -44,9 +45,10 @@ export function VideoComments({ videoId, comments, viewerId, teacherId, adminId,
           </div>
           <VideoCommentMenu commentId={comment.id} mine={mine} canDelete={mine || teacherId === viewerId || adminId === viewerId} />
         </div>
+        {comment.replyTo && <small className="comment-reply-to"><Bi label={{ py: `Huífù ${comment.replyTo}`, en: `Replying to ${comment.replyTo}` }} align="start" reportable={false} /></small>}
         <p className="break-words"><LinkedText text={comment.text} links={mayShareLinks({ role: comment.author.role, isAdmin: comment.author.id === adminId })} /></p>
         <div className="form-actions">
-          {canWrite && (personBlocked ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} /> : <ReplyButton video={{ videoId, parentId: comment.id }} />)}
+          {canWrite && (personBlocked ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} /> : <ReplyButton video={{ videoId, parentId: comment.id, to: comment.author.name }} />)}
           {mine ? <LikeCount count={comment.likes.count} /> : personBlocked ? <BlockedButton label={{ py: "Xǐhuan", en: "Like" }} /> : <LikeButton kind="comment" id={comment.id} likes={comment.likes} />}
         </div>
       </>
@@ -65,7 +67,13 @@ export function VideoComments({ videoId, comments, viewerId, teacherId, adminId,
         <article key={comment.id} className="post-card kind-glow" data-kind={personKind(comment.author.role, comment.author.nativeSpeaker)}>
           <div className="post-card-body">
             {line(comment)}
-            {comment.answers.map((answer) => <div key={answer.id} className="post-reply kind-glow" data-kind={personKind(answer.author.role, answer.author.nativeSpeaker)}>{line(answer)}</div>)}
+            {comment.answers.length > 0 && (
+              <MoreAnswers count={comment.answers.length}>
+                <div className="comment-answers">
+                  {comment.answers.map((answer) => <div key={answer.id} className="post-reply kind-glow" data-kind={personKind(answer.author.role, answer.author.nativeSpeaker)}>{line(answer)}</div>)}
+                </div>
+              </MoreAnswers>
+            )}
           </div>
         </article>
       ))}

@@ -15,10 +15,10 @@ import { acceptRequests, askToFollow, cancelRequest, declineRequest, type Follow
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { invitationKey } from "@/lib/notification-kinds";
 import { notify, removeNotice } from "@/lib/notify";
-import { isPrivateProfile } from "@/lib/privacy";
 import { chatProblem, tellAboutMessage } from "@/lib/private-chat";
+import { visibilityOf } from "@/lib/profile-visibility";
 import { deleteOwnAudio } from "@/lib/storage";
-import { FOLLOW_BLOCKED_NOTICE } from "@/lib/ui-text";
+import { FOLLOW_BLOCKED_NOTICE, NO_FOLLOWERS } from "@/lib/ui-text";
 
 const idSchema = z.string().min(1).max(60);
 type Result = { ok: true } | { ok: false; error: string };
@@ -43,8 +43,11 @@ export async function setFollowAction(targetId: string, follow: boolean): Promis
       if (await hasBlockBetweenUsers(userId, target.id)) return { ok: false, error: BLOCK_ERROR };
       const pair = { followerId: userId, followingId: target.id };
       const already = await prisma.follow.findUnique({ where: { followerId_followingId: pair }, select: { id: true } });
+      const visibility = already ? null : await visibilityOf(target.id);
       if (already) state = "following";
-      else if (await isPrivateProfile(target.id)) {
+      // Permission check: "Only me" takes no new followers.
+      else if (visibility === "nobody") return { ok: false, error: NO_FOLLOWERS.en };
+      else if (visibility !== "everyone") {
         // At most 30 requests a day, so nobody can flood other people.
         const dayKey = `follow-request:${userId}`;
         if (!(await rateLimitAllows(dayKey, 30))) return { ok: false, error: "You can send 30 follow requests a day. Please try again tomorrow." };

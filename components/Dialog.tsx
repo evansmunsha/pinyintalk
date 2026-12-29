@@ -14,6 +14,7 @@ export function Dialog({
   children,
   busy = false,
   under,
+  centered = false,
 }: {
   title: { py: string; en: string };
   onClose: () => void;
@@ -22,6 +23,8 @@ export function Dialog({
   busy?: boolean;
   /** On a computer the popup hangs under this place, like a menu. On a phone it still rises from the bottom. */
   under?: { top: number; right: number };
+  /** In the middle of the screen, also on a phone. The part with the class "thin-scroll" scrolls, and the rest stays. */
+  centered?: boolean;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
@@ -64,7 +67,7 @@ export function Dialog({
 
   return createPortal(
     <div
-      className={`app-dialog-overlay${under ? " app-dialog-overlay--under" : ""}`}
+      className={`app-dialog-overlay${under ? " app-dialog-overlay--under" : ""}${centered ? " app-dialog-overlay--centered" : ""}`}
       style={under ? ({ "--under-top": `${under.top}px`, "--under-right": `${under.right}px` } as CSSProperties) : undefined}
       role="presentation"
       onClick={(event) => {

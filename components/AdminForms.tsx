@@ -130,7 +130,7 @@ export function RemoveNativeButton({ userId, name }: { userId: string; name: str
   );
 }
 
-// The buttons under one feedback message. "Show on the first page" is only there when the person allowed it.
+// The buttons under one feedback message. A kind word on the first page has "Do not show it": one tap takes it off. "Show on the first page" is only there when the person allowed it.
 export function FeedbackButtons({ id, status, mayShow }: { id: string; status: string; mayShow: boolean }) {
   const [asking, setAsking] = useState(false);
   const { error, pending, run } = useAdminAction();
@@ -139,8 +139,9 @@ export function FeedbackButtons({ id, status, mayShow }: { id: string; status: s
   return (
     <div className="teacher-actions">
       {mayShow && status !== "shown" && <button type="button" className="button primary" disabled={pending} onClick={() => send("shown")}><Bi label={{ py: "Fàng zài shǒuyè", en: "Show on the first page" }} reportable={false} /></button>}
+      {status === "shown" && <button type="button" className="button primary" disabled={pending} onClick={() => send("read")}><Bi label={{ py: "Bú yào xiǎnshì", en: "Do not show it" }} reportable={false} /></button>}
       {status === "new" && <button type="button" className="button" disabled={pending} onClick={() => send("read")}><Bi label={{ py: "Biāojì yǐ dú", en: "Mark as read" }} reportable={false} /></button>}
-      {status !== "hidden" && <button type="button" className="button" disabled={pending} onClick={() => send("hidden")}><Bi label={{ py: "Yǐncáng", en: "Hide" }} reportable={false} /></button>}
+      {status !== "hidden" && status !== "shown" && <button type="button" className="button" disabled={pending} onClick={() => send("hidden")}><Bi label={{ py: "Yǐncáng", en: "Hide" }} reportable={false} /></button>}
       <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Bi label={REMOVE} reportable={false} /></button>
       <ErrorBox message={error} />
       {asking && <ConfirmDialog title={REMOVE} message={{ py: "Yào shānchú zhè tiáo xiāoxi ma?", en: "This message will be removed for good. It cannot be brought back." }} confirmLabel={REMOVE} danger onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); send("delete"); }} />}

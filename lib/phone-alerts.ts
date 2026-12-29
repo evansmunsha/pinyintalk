@@ -2,6 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import { sendNotification } from "web-push";
 import { isSwitchOn } from "@/lib/app-settings";
+import { LIMITS } from "@/lib/config";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { ifReady } from "@/lib/new-tables";
 import { alertWords } from "@/lib/notification-kinds";
@@ -106,9 +107,16 @@ async function sendAlerts(userIds: string[], alert: Alert): Promise<void> {
 
 // Sends the alert after the page has answered, so nothing gets slower and nothing can break.
 // lib/notify.ts calls it, and only for people who did not switch this kind of notification off.
-export function alertPhones(userIds: string[], notice: { type: NotificationType; message: string; link: string; key?: string }): void {
+export function alertPhones(userIds: string[], notice: { type: NotificationType; message: string; link: string; key?: string; count?: number }): void {
   if (userIds.length === 0 || !keys()) return;
-  const send = () => sendAlerts(userIds, { body: alertWords(notice.type, notice.message), url: notice.link, tag: notice.key ?? `${notice.type}:${notice.link}` });
+  const likes = notice.type === "post_like" || notice.type === "video_like";
+  const words = likes && (notice.count ?? 1) > 1 ? `${notice.count} people liked your ${notice.type === "video_like" ? "video" : "post"}.` : notice.message;
+  const alert = { body: alertWords(notice.type, words), url: notice.link, tag: notice.key ?? `${notice.type}:${notice.link}` };
+  const send = async () => {
+    // Likes come in a rush. One alert in ten minutes is enough, for all posts and videos together. The bell shows every line.
+    if (likes && !(await rateLimitTake(`like-alert:${userIds[0]}`, 1, LIMITS.likeAlertMinutes * 60_000).catch(() => ({ allowed: false }))).allowed) return;
+    await sendAlerts(userIds, alert);
+  };
   try {
     after(send);
   } catch {

@@ -169,7 +169,9 @@ export async function addVideoCommentAction(videoId: string, text: string, paren
     const problem = (await textProblem(userId, [words.data])) ?? (await repliesProblem(userId));
     if (problem) return problem;
     // Answers are one step deep: an answer to an answer sits under the same first comment.
-    await prisma.teachingVideoComment.create({ data: { videoId: video.id, authorId: userId, text: words.data, parentId: answered ? answered.parentId ?? answered.id : null }, select: { id: true } });
+    const comment = await prisma.teachingVideoComment.create({ data: { videoId: video.id, authorId: userId, text: words.data, parentId: answered ? answered.parentId ?? answered.id : null }, select: { id: true } });
+    // Then the name of the answered person shows above the words. Before the database push only the name is missing.
+    if (answered?.parentId) await prisma.teachingVideoCommentAnswer.create({ data: { commentId: comment.id, personId: answered.authorId }, select: { commentId: true } }).catch((error) => { if (!isMissingTable(error)) console.error("[teaching videos] could not save who was answered:", error); });
     await tellAboutVideoComment({ videoId: video.id, title: video.title, teacherId: video.teacherId, writer: { id: userId, name: author.name }, answeredId: answered?.authorId ?? null });
   });
 }

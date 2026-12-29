@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
-import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
 import { NoticeList } from "@/components/NoticeList";
 import { NOTICES_READ_EVENT } from "@/lib/mark-read";
 import type { NoticeItem } from "@/lib/notification-kinds";
@@ -81,14 +80,13 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
     <>
       <button type="button" className="bell-button" aria-haspopup="dialog" aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} title="Notifications" onClick={(event) => void open(event.currentTarget)}>
         <Bell size={20} aria-hidden="true" />
-        {unread > 0 && <span className="bell-count" aria-hidden="true">{unread > 9 ? "9+" : unread}</span>}
+        {unread > 0 && <span className="bell-count" aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
       </button>
       {place && (
         <Dialog title={{ py: "Tōngzhī", en: "Notifications" }} onClose={close} under={place}>
           <ErrorBox message={error} />
           {!items && !error && <Bi label={{ py: "Zhèngzài dǎkāi", en: "Opening…" }} reportable={false} />}
-          {items?.length === 0 && <Bi label={{ py: "Hái méiyǒu tōngzhī", en: "Nothing yet. Replies to your posts will appear here." }} reportable={false} />}
-          {items && items.length > 0 && <NoticeList items={items} onOpen={close} />}
+          {items && <NoticeList items={items} unread={unread} onOpen={close} />}
           {offerAlerts && !offerClosed && (
             <div className="app-banner">
               <Bi label={{ py: "Xiǎng zài shǒujī shàng shōudào tíxǐng ma?", en: "Do you want alerts on your phone?" }} reportable={false} />
@@ -99,7 +97,6 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
             </div>
           )}
           <div className="bell-actions">
-            {unread > 0 && <MarkNotificationsRead onDone={() => setItems((list) => list?.map((item) => ({ ...item, unread: false })) ?? null)} />}
             <Link href="/me/notifications" className="button" onClick={close}><Bi label={{ py: "Kàn quánbù", en: "See all" }} reportable={false} /></Link>
           </div>
         </Dialog>

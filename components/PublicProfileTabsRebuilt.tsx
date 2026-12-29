@@ -89,7 +89,7 @@ export function PublicProfileTabsRebuilt({
     <section className="profile-rebuild__activity">
       <TabRow label={PROFILE.profileTabs.en} tabs={tabs} active={active} panelId="profile-rebuilt-tab" onChoose={(key) => setChosen(key as Part)} />
       <div id="profile-rebuilt-tab" role="tabpanel" aria-labelledby={`profile-rebuilt-tab-${active}`} tabIndex={0} className="profile-rebuild__tab-panel">
-        {active === "videos" && <div className="video-grid">{videos.map((video) => <VideoCard key={video.id} video={video} />)}</div>}
+        {active === "videos" && <div className="video-grid">{videos.map((video) => <VideoCard key={video.id} video={video} preview />)}</div>}
         {active === "posts" && (
           <div className="profile-rebuild__post-list">
             {posts.map((post) => <PostCard key={post.id} post={post} owner={owner} kind={kind} blocked={blocked} />)}

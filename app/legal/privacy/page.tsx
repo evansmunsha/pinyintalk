@@ -45,6 +45,7 @@ export default function PrivacyPage() {
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Dì-sān fāng fúwù", en: "Third-party services" }} /></h2>
         <p>Google Gemini is used for chat, stories, speech recognition, and text-to-speech features. Resend is used to send account emails. The database and storage provider process account, learning, community, and media data. Hosting may also log technical details needed to keep the service running.</p>
+        <div><Bi label={{ py: "Yìngyòng zhǐ jìlù fǎngwèn cìshù, bú yòng Cookie, yě bù jì míngzi", en: "The app counts visits without cookies and without names." }} /></div>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
@@ -54,7 +55,7 @@ export default function PrivacyPage() {
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Nǐ de xuǎnzé", en: "Your choices" }} /></h2>
-        <p>You can make your profile private: open Me, Settings, People and privacy. Then only followers you accepted, and the admin, see your full profile. Other people see your name, your badge and, if you allow it, your picture. Your posts in the Community stay visible.</p>
+        <p>You can choose who sees your profile: open Me, Settings, People and privacy. There you choose who sees your full profile: everyone, followers you accept, people you follow, or only you. The admin can always see it. Other people see your name, your badge and, if you allow it, your picture. Your posts in the Community stay visible.</p>
         <p>You can download your data and delete your account at any time in the app: open Me, Settings, then Account and security. Deleting your account removes your profile, phrases, chats, recordings, pictures, videos, posts, replies, messages and feedback. Kind words leave the first page too. You can also contact us by email.</p>
       </section>
 

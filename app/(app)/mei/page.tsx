@@ -43,16 +43,21 @@ export default async function MeiPage({
     ? `/mei?mode=type&c=${conversation.id}`
     : "/mei?mode=type";
 
+  // The title and the tabs, Talk and Type. The chat puts them in one slim row with New conversation.
+  const head = (
+    <>
+      <h1 id="mei-title" aria-label="Talk with Mei"><Bi label={{ py: "Mei", en: "" }} align="start" reportable={false} /></h1>
+      <TabRow label="Conversation mode" active={typing ? "type" : "talk"} tabs={[{ key: "talk", label: T.talkMode, href: talkHref }, { key: "type", label: T.typeMode, href: typeHref }]} />
+    </>
+  );
+
   return (
     <section className="chat-page" aria-labelledby="mei-title">
-      <h1 id="mei-title"><Bi label={{ py: "Mei", en: "Talk with Mei" }} align="start" /></h1>
-
-      {/* Mode tabs — Talk and Type */}
-      <TabRow label="Conversation mode" active={typing ? "type" : "talk"} tabs={[{ key: "talk", label: T.talkMode, href: talkHref }, { key: "type", label: T.typeMode, href: typeHref }]} />
 
       {/* Conversation area — real actions wired inside each component */}
       {typing ? (
         <MeiChat
+          head={head}
           key={conversation?.id ?? "new"}
           initialTurns={
             conversation ? conversation.turns.map(toTurnDTO) : []
@@ -63,6 +68,7 @@ export default async function MeiPage({
         />
       ) : (
         <TalkConversation
+          head={head}
           key={conversation?.id ?? "new"}
           initialTurns={
             conversation ? conversation.turns.map(toTurnDTO) : []

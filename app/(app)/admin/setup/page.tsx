@@ -52,6 +52,10 @@ export default async function SetupPage() {
           )}
       </div>
 
+      {/* Only a note. The app cannot see if this is switched on. */}
+      <h2><Bi label={{ py: "Fǎngwèn tǒngjì", en: "Visits" }} reportable={false} /></h2>
+      <div className="card"><Bi label={{ py: "Zài Vercel dǎkāi Analytics, diǎn Enable", en: "A note, not a setting: to count visits, open your project in Vercel, tap Analytics, then Enable. The free plan has a monthly limit." }} align="start" reportable={false} /></div>
+
       {parts.map((part) => (
         <div key={part.key} className="form-stack">
           <h2><Bi label={part.title} reportable={false} /></h2>

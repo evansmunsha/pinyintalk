@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
 import { Bi } from "@/components/Bi";
 import { BlockedButton } from "@/components/BlockedButton";
@@ -45,7 +46,7 @@ export default async function PeoplePage() {
             <UserProfileLink userId={p.id} name={p.name} imageUrl={p.profileImageUrl} nameClassName="text-section" />
             <CommunityRoleBadge role={p.role} nativeSpeaker={p.nativeSpeaker} />
             {privacy.limited.has(p.id)
-              ? <Bi label={PRIVATE_PROFILE} reportable={false} />
+              ? <><Bi label={PRIVATE_PROFILE} reportable={false} />{(follows.get(p.id) ?? "none") === "none" && <Help label={{ py: "Xiān wèn zhège rén", en: "Tap Follow to ask first. The profile opens when this person allows it." }} />}</>
               : <p className="text-help text-stone-500"><Bi label={followerCounts(p._count.followers, p._count.following)} align="start" /></p>}
           </div>
           <div className="flex shrink-0 flex-col gap-2">

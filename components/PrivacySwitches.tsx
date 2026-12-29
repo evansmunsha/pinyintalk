@@ -7,18 +7,30 @@ import { ChoiceCard, type Choice } from "@/components/ChoiceCard";
 import { Help } from "@/components/Help";
 import { SwitchRow } from "@/components/SwitchRow";
 import { orNetworkError } from "@/lib/safe-action";
+import type { Visibility } from "@/lib/profile-visibility";
 import { showToast } from "@/lib/toast";
+import type { Label } from "@/lib/ui-text";
 
-type Privacy = { privateProfile: boolean; hidePicture: boolean };
+type Privacy = { visibility: Visibility; hidePicture: boolean };
 
-const CHOICES: Choice[] = [
-  { key: "everyone", label: { py: "Suǒyǒu rén", en: "Everyone" }, help: { py: "Měi gè rén dōu kěyǐ kàn nǐ de zīliào", en: "Everybody in the app can open your profile." } },
-  { key: "followers", label: { py: "Zhǐyǒu wǒ jiēshòu de rén", en: "Only followers I accept" }, help: { py: "Nǐ de tiězi, dàjiā hái kàndào", en: "Other people cannot open it. Your posts stay visible." } },
+const CHOICES: (Choice & { key: Visibility })[] = [
+  { key: "everyone", label: { py: "Suǒyǒu rén", en: "Everyone" }, help: { py: "Dàjiā dōu kěyǐ kàn, yě kěyǐ guānzhù nǐ", en: "Any signed in person sees it. Follow works at once." } },
+  { key: "followers", label: { py: "Wǒ jiēshòu de guānzhùzhě", en: "Followers I accept" }, help: { py: "Bié rén xiān wèn, nǐ shuō kěyǐ, tāmen cái kàndào", en: "People ask to follow. After your yes, they see it." } },
+  { key: "following", label: { py: "Wǒ guānzhù de rén", en: "People I follow" }, help: { py: "Zhǐyǒu nǐ guānzhù de rén cái kàndào", en: "Only people you follow see it." } },
+  { key: "nobody", label: { py: "Zhǐyǒu wǒ", en: "Only me" }, help: { py: "Méiyǒu rén kàndào, guānzhù nǐ de rén yě bù xíng", en: "Nobody else sees it, not even followers." } },
 ];
 
+// What each choice means for the Follow button.
+const FOLLOW: Record<Visibility, { now: Label; help: Label }> = {
+  everyone: { now: { py: "Suǒyǒu rén, bú yòng wèn nǐ", en: "Everyone, without asking" }, help: { py: "Yào xiān wèn nǐ? Zài shàngmiàn xuǎn bié de", en: "Want people to ask first? Choose another answer above." } },
+  followers: { now: { py: "Suǒyǒu rén, dànshì yào xiān wèn nǐ", en: "Everyone, but they must ask you first" }, help: { py: "Zài “Guānzhù qǐngqiú” lǐ jiēshòu huò jùjué", en: "You accept or decline them under Follow requests." } },
+  following: { now: { py: "Suǒyǒu rén, dànshì yào xiān wèn nǐ", en: "Everyone, but they must ask you first" }, help: { py: "Guānzhù nǐ de rén, yě yào nǐ guānzhù tā, cái kàndào zīliào", en: "A follower sees your profile only when you follow them too." } },
+  nobody: { now: { py: "Xiànzài méiyǒu xīn de rén", en: "No new people now" }, help: { py: "Yǐjīng guānzhù nǐ de rén hái zài", en: "People who follow you already stay." } },
+};
+
 // Settings, People and privacy: who can see my profile, and who can follow me. Teachers and the admin do not see these cards.
-// Both come from one saved choice (a private profile or not), so the second card only explains what happens.
-export function PrivacySwitches({ initial }: { initial: Privacy }) {
+// Both come from one saved choice, so the second card only explains what happens. Posts in Community stay public.
+export function PrivacySwitches({ initial, ready }: { initial: Privacy; /** False before the database push: the last two choices cannot be saved yet. */ ready: boolean }) {
   const [now, setNow] = useState(initial);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -43,12 +55,12 @@ export function PrivacySwitches({ initial }: { initial: Privacy }) {
       <ChoiceCard
         id="private"
         title={{ py: "Shéi kěyǐ kàn wǒ de zīliào", en: "Who can see my profile" }}
-        help={{ py: "Xuǎn yí gè", en: "Choose one. It is saved at once." }}
-        choices={CHOICES}
-        initial={initial.privateProfile ? "followers" : "everyone"}
-        onSave={(key) => save({ ...now, privateProfile: key === "followers" })}
+        help={{ py: "Nǐ zài shèqū de tiězi, dàjiā hái kàndào", en: "Choose one. Your posts in Community stay public." }}
+        choices={ready ? CHOICES : CHOICES.slice(0, 2)}
+        initial={initial.visibility}
+        onSave={(key) => save({ ...now, visibility: key as Visibility })}
       >
-        {(chosen) => chosen === "followers" && (
+        {(chosen) => chosen !== "everyone" && (
           <>
             <Help label={{ py: "Xuǎn “Suǒyǒu rén” yǐhòu, suǒyǒu qǐngqiú dōu huì tōngguò", en: "If you choose Everyone again, all waiting requests are accepted." }} />
             <SwitchRow label={{ py: "Duì méi guānzhù wǒ de rén yǐncáng zhàopiàn", en: "Hide my picture from people who do not follow me" }} on={now.hidePicture} disabled={pending} onChange={changePicture} />
@@ -60,15 +72,8 @@ export function PrivacySwitches({ initial }: { initial: Privacy }) {
 
       <section className="card form-stack">
         <h2><Bi label={{ py: "Shéi kěyǐ guānzhù wǒ", en: "Who can follow me" }} reportable={false} /></h2>
-        <Bi
-          label={now.privateProfile
-            ? { py: "Suǒyǒu rén, dànshì yào xiān wèn nǐ", en: "Everyone, but they must ask you first" }
-            : { py: "Suǒyǒu rén, bú yòng wèn nǐ", en: "Everyone, without asking" }}
-          reportable={false}
-        />
-        <Help label={now.privateProfile
-          ? { py: "Zài “Guānzhù qǐngqiú” lǐ jiēshòu huò jùjué", en: "You accept or decline them under Follow requests." }
-          : { py: "Yào xiān wèn nǐ? Zài shàngmiàn xuǎn “Zhǐyǒu wǒ jiēshòu de rén”", en: "Want people to ask first? Choose Only followers I accept, above." }} />
+        <Bi label={FOLLOW[now.visibility].now} reportable={false} />
+        <Help label={FOLLOW[now.visibility].help} />
       </section>
     </>
   );

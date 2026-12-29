@@ -1,4 +1,6 @@
 import "server-only";
+import { after } from "next/server";
+import { LIMITS } from "@/lib/config";
 import { ifReady, isMissingTable } from "@/lib/new-tables";
 import { timeAgoLabel } from "@/lib/dates";
 import { noticeLabel, noticeLink, type NoticeItem, type NoticeKind } from "@/lib/notification-kinds";
@@ -43,7 +45,7 @@ export async function notify({ userId, type, message, link, kind, key, count, te
     if (old) await prisma.notification.update({ where: { id: old.id }, data: fresh, select: { id: true } });
     else await prisma.notification.create({ data: { userId, type, groupKey: key, ...fresh }, select: { id: true } });
     // One alert for each line until the person has read it. So ten likes on one post are one alert.
-    if (!old || old.readAt) alertPhones([userId], { type, message, link, key });
+    if (!old || old.readAt) alertPhones([userId], { type, message, link, key, count });
   } catch (error) {
     // Before the database push the new kinds of notifications do not exist. Then nothing is sent.
     if (isMissingTable(error)) return;
@@ -67,16 +69,26 @@ export async function removeNotice(userId: string, key: string): Promise<void> {
   }
 }
 
+// Notifications older than 30 days (lib/config.ts) are not shown and not counted.
+const oldest = () => new Date(Date.now() - LIMITS.noticeDays * 86_400_000);
+
 // The newest notifications of one person, ready to show in the bell or on the Notifications page.
+// After the answer is sent, the old ones of this person are removed.
 export async function listNotices(userId: string, take: number): Promise<NoticeItem[]> {
   const rows = await ifReady(
-    () => prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take, select: { id: true, type: true, message: true, link: true, readAt: true, createdAt: true } }),
+    () => prisma.notification.findMany({ where: { userId, createdAt: { gte: oldest() } }, orderBy: { createdAt: "desc" }, take, select: { id: true, type: true, message: true, link: true, readAt: true, createdAt: true } }),
     [],
   );
-  return rows.map((row) => ({ id: row.id, label: noticeLabel(row.type, row.message), time: timeAgoLabel(row.createdAt).en, href: noticeLink(row.link), unread: !row.readAt }));
+  after(() => prisma.notification.deleteMany({ where: { userId, createdAt: { lt: oldest() } } }).catch((error) => console.error("[notify] could not remove old notifications:", error instanceof Error ? error.name : "unknown")));
+  return rows.map((row) => ({ id: row.id, label: noticeLabel(row.type, row.message), time: timeAgoLabel(row.createdAt), href: noticeLink(row.link), unread: !row.readAt }));
 }
 
-// How many notifications are still unread.
+// How many lines are still unread. All likes on one post are one line, so they count as one.
 export async function unreadCount(userId: string): Promise<number> {
-  return ifReady(() => prisma.notification.count({ where: { userId, readAt: null } }), 0);
+  return ifReady(() => prisma.notification.count({ where: { userId, readAt: null, createdAt: { gte: oldest() } } }), 0);
+}
+
+// Takes one line, or all lines, out of the list of this person. Only the notifications go away, nothing they talk about.
+export async function clearNotices(userId: string, id?: string): Promise<void> {
+  await prisma.notification.deleteMany({ where: { userId, ...(id ? { id } : {}) } });
 }

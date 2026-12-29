@@ -1,11 +1,15 @@
 // The rules of voice messages in private chats. No server code here: the phone and the server both use it.
 
-/** The longest voice message, in seconds. */
-export const VOICE_MESSAGE_SECONDS = 120;
+import { LIMITS } from "@/lib/config";
+
+/** The longest voice message, in seconds. Change it in lib/config.ts. */
+export const VOICE_MESSAGE_SECONDS = LIMITS.voiceMessageSeconds;
+/** The words when a recording is too long. */
+export const VOICE_TOO_LONG = `Voice messages must be under ${VOICE_MESSAGE_SECONDS === 60 ? "1 minute" : `${VOICE_MESSAGE_SECONDS} seconds`}.`;
 /** How many voice messages one person can send in a day. */
 export const VOICE_MESSAGES_PER_DAY = 50;
-// Two minutes of sound (16,000 pieces a second, 2 bytes each) and a little more. Vercel takes at most 4.5 MB.
-export const VOICE_MESSAGE_BYTES = 4_000_000;
+// The biggest file: 32,000 bytes for each second, and three seconds more. One minute is about 2 MB. Vercel takes at most 4.5 MB.
+export const VOICE_MESSAGE_BYTES = (VOICE_MESSAGE_SECONDS + 3) * 32_000;
 
 // The length is a part of the file name, so no new field in the database is needed.
 export const voiceMessagePath = (id: string, seconds: number) => `messages/${id}-${seconds}s.wav`;

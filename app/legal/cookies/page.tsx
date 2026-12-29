@@ -24,6 +24,7 @@ export default function CookiesPage() {
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Wèishénme shǐyòng", en: "Why they are used" }} /></h2>
         <p>Cookies help with login sessions, remembering language preferences, and keeping the app stable on mobile devices. We do not use cookies for advertising or unrelated tracking.</p>
+        <div><Bi label={{ py: "Yìngyòng zhǐ jìlù fǎngwèn cìshù, bú yòng Cookie, yě bù jì míngzi", en: "The app counts visits without cookies and without names." }} /></div>
       </section>
     </main>
   );
