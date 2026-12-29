@@ -13,6 +13,7 @@ import { sendPasswordResetEmail } from "@/lib/email";
 import { endOldSessions } from "@/lib/account-state";
 import { sendEmailLink } from "@/lib/email-check";
 import { isMissingTable } from "@/lib/new-tables";
+import { containsContact } from "@/lib/contact-details";
 import { containsLink } from "@/lib/links";
 import { getSiteUrl } from "@/lib/site";
 
@@ -91,8 +92,9 @@ export async function signUpAction(
   }
 
   const { name, email, password } = validatedFields.data;
-  // A new account is never a teacher yet, so its name may not be a web link.
+  // A new account is never a teacher yet, so its name may not be a web link. Contact details are not allowed either.
   if (containsLink(name)) return { error: "Please write a name without a web link." };
+  if (containsContact(name)) return { error: "Please write your name here, not an email address or a phone number." };
 
   try {
     const existingUser = await prisma.user.findUnique({
@@ -319,7 +321,7 @@ export async function resetPasswordAction(
 
     const hashedPassword = await hash(validated.data.password, 12);
     await prisma.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: record.userId }, data: { password: hashedPassword } });
+      await tx.user.update({ where: { id: record.userId }, data: { password: hashedPassword }, select: { id: true } });
       await tx.passwordResetToken.update({ where: { id: record.id }, data: { usedAt: new Date() } });
       // Every other outstanding link for this person also stops working.
       await tx.passwordResetToken.updateMany({

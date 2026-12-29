@@ -12,6 +12,7 @@ import { DialogButtons } from "@/components/DialogButtons";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { showToast } from "@/lib/toast";
+import { BLOCKED_NOTICE } from "@/lib/ui-text";
 
 type Vote = {
   id: string;
@@ -28,11 +29,13 @@ const RATINGS = [
 
 // The small feedback button on a post with a voice note.
 // Its popup shows what others said and lets a person rate the recording once.
-export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwner }: {
+export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwner, blocked = false }: {
   questionId: string;
   votes: Vote[];
   currentUserId: string;
   isOwner: boolean;
+  /** A block between the viewer and the post owner: reading is fine, rating is not possible. */
+  blocked?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -42,7 +45,8 @@ export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwn
   const [pending, start] = useTransition();
   const commentId = useId();
   // The owner cannot rate their own voice, and each person rates once. The server checks both again.
-  const canRate = !isOwner && !votes.some((vote) => vote.user.id === currentUserId);
+  const mayRate = !isOwner && !votes.some((vote) => vote.user.id === currentUserId);
+  const canRate = mayRate && !blocked;
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -64,17 +68,19 @@ export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwn
   }
 
   // Nothing to read and nothing to do: show no button.
-  if (!canRate && votes.length === 0) return null;
+  if (!mayRate && votes.length === 0) return null;
 
   return (
     <>
-      <button type="button" className="button" onClick={() => setOpen(true)}>
+      <button type="button" className={`button ${blocked && votes.length === 0 ? "button--blocked" : ""}`} aria-disabled={(blocked && votes.length === 0) || undefined}
+        onClick={() => (blocked && votes.length === 0 ? showToast({ type: "error", ...BLOCKED_NOTICE }) : setOpen(true))}>
         <ThumbsUp size={16} aria-hidden="true" />
         <Bi label={{ py: "Yǔyīn fǎnkuì", en: "Voice feedback" }} reportable={false} />
         {votes.length > 0 && <strong>{votes.length}</strong>}
       </button>
       {open && (
         <Dialog title={{ py: "Yǔyīn fǎnkuì", en: "Voice feedback" }} onClose={() => setOpen(false)} busy={pending}>
+          {blocked && mayRate && <Bi label={BLOCKED_NOTICE} reportable={false} />}
           {canRate && (
             <form onSubmit={submit}>
               <div className="app-dialog-stack" role="radiogroup" aria-label="Rating">

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { AppLogo } from "@/components/AppLogo";
 import { Bi } from "@/components/Bi";
 import { ContactEmail } from "@/components/ContactEmail";
+import { FounderPhoto } from "@/components/FounderPhoto";
+import { KindWords } from "@/components/KindWords";
 import { Pinyin } from "@/components/Pinyin";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
@@ -22,6 +24,7 @@ export const metadata: Metadata = {
   },
 };
 
+// The About page: who made the app and why.
 export default function AboutPage() {
   return (
     <>
@@ -32,16 +35,8 @@ export default function AboutPage() {
         <p className="text-sm text-stone-500"><Bi label={{ py: "Wǒ shì Evans Munsha", en: "Created by Evans Munsha" }} /></p>
       </header>
 
-      <section className="rounded-lg bg-white p-5 shadow-sm">
-        <div className="mb-4 flex items-center gap-4">
-          {/*
-            PHOTO SLOT — replace the div below with an <Image> tag when ready.
-            Suggested size: 96×96px, circular with overflow-hidden rounded-full.
-            Example:
-              <Image src="/evans.jpg" alt="Evans Munsha" width={96} height={96}
-                className="h-24 w-24 rounded-full object-cover flex-none" />
-          */}
-        </div>
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+        <FounderPhoto />
         <p className="text-base leading-7">
           Pinyin Talk was created by Evans Munsha, a person who is passionate about learning Chinese. He loves to learn it and to speak it. He did not build it to compete with other apps.
         </p>
@@ -63,6 +58,8 @@ export default function AboutPage() {
           It is for people who study Chinese on their own and have no partner or teacher to speak with. For those who want company, the app lets them find other learners and teachers who can help. For those who would rather not talk to anyone, the app is still there, as a patient partner for learners who study alone, just like the creator.
         </p>
       </section>
+
+      <KindWords sectionClass="space-y-4 rounded-lg bg-white p-5 shadow-sm" cardClass="app-quote" />
 
       <section className="space-y-2 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-2xl font-semibold text-stone-800"><Bi label={{ py: "Liánxì", en: "Contact" }} /></h2>

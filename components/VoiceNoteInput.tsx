@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi, ErrorBox } from "@/components/Bi";
+import type { Label } from "@/lib/ui-text";
 import { MAX_RECORD_SECONDS, useRecorder } from "@/lib/useRecorder";
 
 // Records an optional voice note of up to 15 seconds and plays it back before sending.
-export function VoiceNoteInput({ onChange }: { onChange: (audio: Blob | null) => void }) {
+export function VoiceNoteInput({ onChange, help }: { onChange: (audio: Blob | null) => void; /** Other words above the button, for a recording that is not optional. */ help?: Label }) {
   const recorder = useRecorder();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -53,7 +54,7 @@ export function VoiceNoteInput({ onChange }: { onChange: (audio: Blob | null) =>
   return (
     <div className="space-y-2 border border-stone-200 p-3" style={{ borderRadius: "8px" }}>
       <Bi
-        label={{
+        label={help ?? {
           py: "Kěyǐ lù yí duàn zuì duō shíwǔ miǎo de yǔyīn, ránhòu tíngzhǐ bìng yùlǎn zài fābù.",
           en: "Optional: record up to 15 seconds, stop, and preview your voice note before posting.",
         }}

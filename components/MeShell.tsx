@@ -8,9 +8,14 @@ import { updateCommunityProfileAction } from "@/app/actions/community-roles";
 import { setEnglishAfterAction } from "@/app/actions/settings";
 import { togglePrivateChatSettingsAction } from "@/app/actions/social";
 import { Bi } from "@/components/Bi";
+import { FeedbackButton } from "@/components/FeedbackButton";
+import { NativeSpeakerRequest } from "@/components/NativeSpeakerRequest";
+import { ProfileBlockButton } from "@/components/ProfileBlockButton";
 import { UserAvatar } from "@/components/UserAvatar";
+import { UserProfileLink } from "@/components/UserProfileLink";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PROFILE, T } from "@/lib/ui-text";
+import { clearOfflineCopies } from "@/lib/offline-copies";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
 
@@ -25,6 +30,10 @@ type Props = {
   chatInvites: boolean;
   role: string;
   nativeSpeaker: boolean;
+  /** Where the person is with asking for the Native speaker badge. */
+  native: { step: "ask" | "waiting" | "wait" | "badge"; message: string | null; until: string | null };
+  /** People this person has blocked. */
+  blockedPeople: Array<{ id: string; name: string; profileImageUrl: string | null }>;
   isAdmin: boolean;
   /** The day a learner may change their level again, already written as text. */
   levelLockedUntil: string | null;
@@ -84,6 +93,8 @@ export function MeShell({
   chatInvites,
   role,
   nativeSpeaker,
+  native,
+  blockedPeople,
   isAdmin,
   levelLockedUntil,
   unread,
@@ -132,16 +143,15 @@ export function MeShell({
 
   /* Community profile form */
   const [selectedRole, setSelectedRole] = useState(role === "teacher" ? "advanced" : role);
-  const [isNative, setIsNative] = useState(nativeSpeaker);
   const [profileMsg, setProfileMsg] = useState("");
   const [profilePending, startProfile] = useTransition();
 
+  // Saves the level. The server allows a change once every 60 days.
   function saveProfile() {
     setProfileMsg("");
     startProfile(async () => {
       const res = await orNetworkError(updateCommunityProfileAction({
         role: selectedRole,
-        nativeSpeaker: isNative,
       }));
       setProfileMsg(
         res.ok ? "Bǎocún le · Saved." : (res as { ok: false; error: string }).error
@@ -158,10 +168,13 @@ export function MeShell({
         <h1 id="me-title">
           <Bi label={T.me} align="start" />
         </h1>
+        <div className="me-title-buttons">
+        <FeedbackButton />
         <Link href="/me/notifications" className="me-bell" aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}>
           <Bell size={20} aria-hidden="true" />
           {unread > 0 && <span className="me-bell-count">{unread > 9 ? "9+" : unread}</span>}
         </Link>
+        </div>
       </div>
 
       <div className="me-cards">
@@ -252,14 +265,13 @@ export function MeShell({
           </span>
           <div className="me-divider" />
 
-          {/* Teachers and native speakers show their role, never a learner level. */}
-          {role === "teacher" || isNative ? (
-            <div className="me-field-label">
-              <CommunityRoleBadge role={role} nativeSpeaker={isNative} reportable={false} />
-            </div>
-          ) : (
+          {/* The badge as other people see it. Teachers and native speakers show their role, never a level. */}
+          <div className="me-field-label">
+            <CommunityRoleBadge role={role} nativeSpeaker={nativeSpeaker} reportable={false} />
+          </div>
+          {role !== "teacher" && !nativeSpeaker && (
             <>
-              <div className="me-field-label">
+              <div className="me-field-label mt-3">
                 <label htmlFor="learner-role">
                   <Bi label={{ py: "Nǐ de shuǐpíng", en: "Your level" }} />
                 </label>
@@ -274,40 +286,38 @@ export function MeShell({
                 <option value="learner">Xuéxí zhě — Learner</option>
                 <option value="advanced">Jìnjí — Advanced</option>
               </select>
-              {levelLockedUntil && (
+              {levelLockedUntil ? (
                 <p className="me-feedback">You can change your level again after {levelLockedUntil}.</p>
+              ) : (
+                <div className="me-action mt-3">
+                  <button type="button" className="button primary" onClick={saveProfile} disabled={profilePending || selectedRole === role}>
+                    <Bi label={profilePending ? { py: "Zhèngzài bǎocún", en: "Saving…" } : T.save} />
+                  </button>
+                </div>
               )}
             </>
           )}
-
-          <label className="me-checkbox">
-            <input
-              type="checkbox"
-              checked={isNative}
-              onChange={(e) => setIsNative(e.target.checked)}
-              disabled={profilePending}
-            />
-            <Bi
-              label={{
-                py: "Wǒ shì Hànyǔ mǔyǔ zhě",
-                en: "I am a native Mandarin speaker",
-              }}
-            />
-          </label>
-
-          <div className="me-action">
-            <button
-              type="button"
-              className="button primary"
-              onClick={saveProfile}
-              disabled={profilePending}
-            >
-              <Bi label={profilePending ? { py: "Zhèngzài bǎocún", en: "Saving…" } : T.save} />
-            </button>
-          </div>
           {profileMsg && (
             <p className="me-feedback" role="status">{profileMsg}</p>
           )}
+          <NativeSpeakerRequest key={native.step} {...native} />
+        </section>
+
+        {/* ── Blocked people ───────────────────────────────────── */}
+        <section className="card" aria-label="Blocked people" id="blocked">
+          <span className="me-label">
+            <Bi label={{ py: "Lāhēi de rén", en: "Blocked people" }} reportable={false} />
+          </span>
+          <div className="me-divider" />
+          {blockedPeople.length === 0 && <Bi label={{ py: "Nǐ méiyǒu lāhēi rènhé rén", en: "You have not blocked anybody" }} reportable={false} />}
+          <ul className="form-stack">
+            {blockedPeople.map((person) => (
+              <li key={person.id} className="flex flex-wrap items-center justify-between gap-2">
+                <UserProfileLink userId={person.id} name={person.name} imageUrl={person.profileImageUrl} />
+                <ProfileBlockButton userId={person.id} initialBlocked showReport={false} />
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* ── App links card ───────────────────────────────────── */}
@@ -325,7 +335,8 @@ export function MeShell({
             </Link>
           )}
           <div className="me-action">
-            <form action={signOutAction} style={{ width: "100%" }}>
+            {/* Signing out also clears the pages this phone kept for times without internet. */}
+            <form action={signOutAction} onSubmit={() => { void clearOfflineCopies(); }} style={{ width: "100%" }}>
               <button type="submit" className="button" style={{ width: "100%" }}>
                 <Bi label={T.signOut} />
               </button>

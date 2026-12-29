@@ -1,6 +1,7 @@
-import { Hash, Users } from "lucide-react";
+import { Hash, HeartHandshake, Reply, Users } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
+import { BlockedButton } from "@/components/BlockedButton";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { CommunityVoiceFeedback } from "@/components/CommunityVoiceFeedback";
 import { LinkedText } from "@/components/LinkedText";
@@ -9,6 +10,8 @@ import { PostMenu } from "@/components/PostMenu";
 import { ReplyButton } from "@/components/ReplyButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { timeAgoLabel } from "@/lib/dates";
+import { countHelpers, helpLine } from "@/lib/help-line";
+import { personKind } from "@/lib/person-kind";
 import { canReplyToPost } from "@/lib/reply-permission";
 import { mayShareLinks } from "@/lib/link-permission";
 import { splitLinks } from "@/lib/links";
@@ -43,7 +46,7 @@ const VOICE_NOTE = { py: "Yǔyīn", en: "Voice note" };
 
 // One community post: who, when, the words, the voice note, the replies and a short row of actions.
 // Anything personal (follow, invite, message) belongs on the person's profile page, never here.
-export function CommunityPost({ question, currentUserId, currentUserRole, learnersCanReply, adminId }: {
+export function CommunityPost({ question, currentUserId, currentUserRole, learnersCanReply, adminId, blockedIds }: {
   question: CommunityPostData;
   currentUserId: string;
   currentUserRole: string | undefined;
@@ -51,15 +54,21 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
   learnersCanReply: boolean;
   /** The admin's own account id, to know which words the admin wrote. */
   adminId: string | null;
+  /** People with a block between them and the viewer (see lib/community-access.ts). */
+  blockedIds: ReadonlySet<string>;
 }) {
   const isOwner = question.userId === currentUserId;
   const canReply = canReplyToPost({ role: currentUserRole, isOwner, learnersCanReply });
-  const topic = postTopic(question.level, { ...question.user, isAdmin: question.userId === adminId });
+  const topic = postTopic(question.level, question.createdAt, question.user);
+  // A block does not hide the post. It only switches off what the two people could do with each other.
+  const blocked = blockedIds.has(question.userId);
+  // Only the owner sees how many people helped.
+  const help = isOwner ? helpLine(countHelpers(question.userId, question.responses), question.voiceFeedback.length) : null;
   const ownerLinks = mayShareLinks({ role: question.user.role, isAdmin: question.userId === adminId });
   const waiting = question.user.role !== "teacher" && !question.responses.some((response) => (response.teacher?.role ?? "teacher") === "teacher");
 
   return (
-    <article className="post-card" id={`post-${question.id}`}>
+    <article className="post-card kind-glow" data-kind={personKind(question.user.role, question.user.nativeSpeaker)} id={`post-${question.id}`}>
       <div className="post-card-body">
         <div className="post-card-head">
           <div className="post-card-author">
@@ -69,7 +78,7 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
               <Bi label={timeAgoLabel(question.createdAt)} reportable={false} />
             </time>
           </div>
-          <PostMenu contentType="question" contentId={question.id} questionId={question.id} text={question.text} meaning={question.meaning} owner={isOwner} />
+          <PostMenu contentType="question" contentId={question.id} questionId={question.id} text={question.text} meaning={question.meaning} owner={isOwner} blocked={blocked} />
         </div>
 
         {/* The topic shows only when the author chose one. The rule is in lib/post-topic.ts. */}
@@ -92,10 +101,12 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
           <Bi label={{ py: "Děngdài lǎoshī huífù", en: "Waiting for a teacher reply" }} reportable={false} />
         )}
 
+        {help && <p className="post-help"><HeartHandshake size={18} aria-hidden="true" /><Bi label={help} reportable={false} /></p>}
+
         {question.responses.map((response) => {
           const links = mayShareLinks({ role: response.teacher?.role, isAdmin: response.teacherId !== null && response.teacherId === adminId });
           return (
-          <div key={response.id} className="post-reply">
+          <div key={response.id} className="post-reply kind-glow" data-kind={personKind(response.teacher?.role ?? "teacher", response.teacher?.nativeSpeaker ?? false)}>
             <div className="post-card-head">
               <div className="post-card-author">
                 {response.teacherId
@@ -111,7 +122,7 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
               </div>
               <PostMenu contentType="response" contentId={response.id} questionId={question.id}
                 text={response.examplePinyin ?? response.text} meaning={response.examplePinyin ? response.text : null}
-                owner={response.teacherId === currentUserId} />
+                owner={response.teacherId === currentUserId} blocked={response.teacherId !== null && blockedIds.has(response.teacherId)} />
             </div>
             {response.examplePinyin && <p className="break-words"><MainWords text={response.examplePinyin} links={links} /></p>}
             <p className="break-words"><LinkedText text={response.text} links={links} /></p>
@@ -123,9 +134,9 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
 
       {(canReply || question.voiceNoteUrl) && (
         <div className="post-card-actions">
-          {canReply && <ReplyButton questionId={question.id} />}
+          {canReply && (blocked ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} /> : <ReplyButton questionId={question.id} />)}
           {question.voiceNoteUrl && (
-            <CommunityVoiceFeedback questionId={question.id} votes={question.voiceFeedback} currentUserId={currentUserId} isOwner={isOwner} />
+            <CommunityVoiceFeedback questionId={question.id} votes={question.voiceFeedback} currentUserId={currentUserId} isOwner={isOwner} blocked={blocked} />
           )}
         </div>
       )}

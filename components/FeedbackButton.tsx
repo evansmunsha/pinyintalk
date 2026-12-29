@@ -1,0 +1,71 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { MessageSquareHeart } from "lucide-react";
+import { sendFeedbackAction } from "@/app/actions/feedback";
+import { Bi, ErrorBox } from "@/components/Bi";
+import { Dialog } from "@/components/Dialog";
+import { DialogButtons } from "@/components/DialogButtons";
+import { CheckField, ToneField } from "@/components/FormParts";
+import { FEEDBACK_KINDS, FEEDBACK_MAX, type FeedbackKind } from "@/lib/feedback";
+import { orNetworkError } from "@/lib/safe-action";
+import { showToast } from "@/lib/toast";
+import { T } from "@/lib/ui-text";
+
+const TITLE = { py: "Fāsòng fǎnkuì", en: "Send feedback" };
+const KINDS = Object.keys(FEEDBACK_KINDS) as FeedbackKind[];
+
+// The small message icon that opens "Send feedback". It is on the Me page and in the help menu at the top.
+export function FeedbackButton() {
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<FeedbackKind | null>(null);
+  const [text, setText] = useState("");
+  const [mayShow, setMayShow] = useState(false);
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+
+  // Sends the message. If it fails, the typed words stay in the popup.
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!kind) return setError("Please choose Problem, Idea or Kind word first.");
+    setError("");
+    start(async () => {
+      const result = await orNetworkError(sendFeedbackAction({ kind, text, mayShow: kind === "kind" && mayShow }));
+      if (!result.ok) return setError(result.error);
+      setOpen(false);
+      setKind(null);
+      setText("");
+      setMayShow(false);
+      showToast({ type: "success", py: "Xièxie nǐ! Wǒmen huì kàn de.", en: "Thank you! We will read your message." });
+    });
+  }
+
+  return (
+    <>
+      <button type="button" className="app-icon-button app-icon-button--boxed" title={TITLE.en} aria-label={TITLE.en} aria-haspopup="dialog" onClick={() => { setError(""); setOpen(true); }}>
+        <MessageSquareHeart size={20} aria-hidden="true" />
+      </button>
+      {open && (
+        <Dialog title={TITLE} onClose={() => setOpen(false)} busy={pending}>
+          <form onSubmit={submit}>
+            <div className="form-actions" role="radiogroup" aria-label="Kind of message">
+              {KINDS.map((key) => (
+                <button key={key} type="button" role="radio" aria-checked={kind === key} className={`button ${kind === key ? "primary" : ""}`} onClick={() => { setKind(key); setError(""); }}>
+                  <Bi label={FEEDBACK_KINDS[key]} reportable={false} />
+                </button>
+              ))}
+            </div>
+            <ToneField label={{ py: "Nǐ xiǎng shuō shénme?", en: "Your message, in pinyin or English" }} value={text} onChange={setText} min={3} max={FEEDBACK_MAX} rows={5} counter required />
+            {kind === "kind" && (
+              <CheckField checked={mayShow} onChange={setMayShow}>
+                <Bi label={{ py: "Nǐ kěyǐ zài shǒuyè xiǎnshì wǒ de huà hé míngzi", en: "You may show my words on the first page, with my first name" }} reportable={false} />
+              </CheckField>
+            )}
+            <ErrorBox message={error} />
+            <DialogButtons pending={pending} label={T.send} onCancel={() => setOpen(false)} />
+          </form>
+        </Dialog>
+      )}
+    </>
+  );
+}

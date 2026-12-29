@@ -4,9 +4,9 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Where I stopped
 
-The code of the "next round" (6 parts) is written and read again. Nothing was built, type checked, linted or tested in that round, because Evans tests on Vercel. The first Vercel build may show an error. Then fix only that error.
+The code of the round after the six parts (ten answers, blocking and private profiles, feedback, badges and glow) is written and read again. Nothing was built, type checked, linted or tested, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error.
 
-Next.js: the last commit by Evans ("done") has Next.js 16.4.6 in `package.json` and in `pnpm-lock.yaml`, and both files agree. So Vercel uses 16.4.6, which has the security fix. On this computer 16.4.0 is still installed. `pnpm install` brings it up to date. Do not run it without asking Evans.
+Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. On this computer 16.4.0 is still installed. Do not run `pnpm install` without asking Evans.
 
 Next: Evans pushes the database and the code, tests on Vercel, and answers the list under "Things I found and need Evans to decide".
 
@@ -27,6 +27,99 @@ Next: Evans pushes the database and the code, tests on Vercel, and answers the l
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work after the database push. For many tests you need two accounts: call them A and B. Use two browsers.
+
+### Community and groups
+
+- **Border and glow**: every post and every reply has a 2px line and a soft light in the colour of the writer. The background did not change. Test: open Community. Look at a teacher's post and a learner's post, in light and in dark mode.
+- **Badges**: each kind of person has an icon, a word and a colour. Test: open Community and look beside the names.
+- **Show more**: 30 posts at first, 30 more with each tap, 990 at most. Test: go to the bottom, tap Show more. The button is not there when there are no more posts.
+- **Beginner tag**: hidden on every post made before 29 December 2026. Test: open an old post by a Learner. No Beginner tag.
+- **Reply limit**: 30 replies a day for each person. The admin has no limit. Test: this needs 31 replies, so reading the code may be enough.
+- **Email addresses and phone numbers** are refused in posts, replies, group texts, profiles, corrections and voice feedback notes. The admin may write them. Test: as a learner, post "write to me at test@example.com". You see a friendly message and your words stay.
+- **Blocked people**: Reply, Voice feedback and "Report a mistake" look switched off and explain why when tapped. The post stays visible. "Report this post" to the admin still works. Test: A blocks B. As B, open Community, tap Reply on a post by A. Then do it the other way round. Unblock and look again: all works.
+- **Help line**: under your own post you see for example "3 people answered you". Nobody else sees it. Test: open a post of yours that has a reply, then look at it as another person.
+
+### People, Find a teacher, Inbox, Messages
+
+- Blocked people are now in the lists, with a Follow button that is switched off. Before, they were hidden. Test: A blocks B, then open People as A and as B.
+- A private person shows only the name, the picture and "This profile is private". (push)
+- A chat with no message yet is in Messages too. Test: open Community, Messages. The chat says "No message yet". Accepting an invitation sends one first message by itself, so only a few old chats look like this.
+- Fixed: a chat older than your newest 200 messages was missing from Messages. A message with only a voice note now says "Voice note".
+
+### Public profile
+
+- **Picture**: a tap opens it large. Close with the X, Escape or a tap outside. Without a picture nothing opens. Test: open the profile of somebody with a picture and tap it.
+- **Glow**: a line around the top box, a thicker ring around the picture, and the same line on posts.
+- **Private profile** (push): strangers get only the name, the picture and one line. The server does not send the rest. Test: as A open Me, Edit profile, switch on Private profile. As B (not following A) open A's profile. Then B taps Follow and sees everything.
+- **Hide my picture** (push): the second switch shows only when the first is on. Test: switch it on, then look as B in Community, People and on the profile. You see the first letter.
+- **Block text** now says everything a block stops.
+
+### Me and Edit profile
+
+- **Native speaker badge** (push): the tick opens a request with a voice note of up to 15 seconds. Until you approve, the person sees "Waiting for the admin" and keeps the level badge. After a no, they can ask again after 14 days. Test: as B tick the box, record, tap Ask for the badge. As admin open Admin room, Native speaker badges, listen, tap Approve. As B look at your badge.
+- People who had the badge keep it. Today that is **1 person, who is a teacher** (6 people in total).
+- **Blocked people** list is on the Me page with Unblock. It was not there before, so I made it. Test: block somebody, open Me, tap Unblock.
+- **Send feedback** (push): a small message icon at the top of Me and in the help menu (the ? button). Test: see Admin room below.
+- **Sign out** clears the pages kept on the phone. Test: sign out, switch off the internet, open an old page such as Me. You see the offline page.
+
+### Admin room
+
+- **Feedback** (push): new messages are counted on the first admin page. Filters by kind and by new or read. Buttons: Mark as read, Hide, Delete, and Show on the first page. Test: send a Kind word with the tick, find it in the admin Feedback page, press Show on the first page, then open the first page signed out and check that only the first name shows.
+- **Native speaker badges** (push for requests): requests with the voice note, and everybody who has the badge, with a Remove button.
+- **Loose videos**: video files no application uses. Watch, see who sent it and when, and delete after a warning. Nothing is deleted by itself. Test: open Admin room, Loose videos.
+- Teacher applications: a line now warns you when approving also gives the Native speaker badge.
+
+### First page, About, tone guide, help menu, legal pages
+
+- Up to 6 kind words show on the first page and About. With none, there is no heading.
+- The empty photo place is gone. To add a photo: put it in `public` and write its name in `lib/founder-photo.ts`. It then shows on both pages.
+- "What the badges mean" is on the tone guide and in the help menu.
+- Privacy policy, community rules and cookie notice tell about the new parts.
+
+### Pictures, and what stays on the phone
+
+- A new picture still replaces the old one. The old file is deleted only after the new one is saved. If that fails, it is written in the admin Activity log.
+- Deleting an account removes all picture files, the voice note and the feedback of that person.
+- The phone keeps only public pages and icons. The version number went up, so old copies are thrown away.
+
+## Chosen colours
+
+All are in `app/globals.css`, names starting with `--kind-`. Tone colours (blue, green, purple, red) are not used.
+
+| Person | Icon | Light mode | Dark mode |
+|---|---|---|---|
+| Beginner | sprout | grey blue `#64748b` | `#a3b1c6` |
+| Learner | book | teal `#0d8f8f` | `#2fc4c0` |
+| Advanced | star | bronze `#8a5a2b` | `#c69c6d` |
+| Teacher | graduation cap | gold `#a67c00` | `#ffd43b` |
+| Native speaker | globe | coral `#d4552b` | `#ff8a5c` |
+
+The light is 7px wide. The teacher's is 10px and stronger. Nothing moves.
+
+## What I checked
+
+This was reading the code, not looking at the screen.
+
+- Every place where a block matters: posts, groups, voice feedback, corrections, editing an old reply, follow, invitations, messages.
+- Every place where a picture of another person shows, for the "hide my picture" rule. Admin pages always show it.
+- Every admin page and admin file: other people get "not found".
+- That every import in the changed files points to something that exists.
+
+## Things I found and need Evans to decide
+
+1. **Private profile and Follow**: anybody can press Follow and then sees everything at once. So "private" only stops people who do not follow. I suggest that the owner must accept a follower first. Not built.
+2. **Blocked follower**: on a private profile, a follower with a block counts as a stranger until the block is gone. I chose the safe way. Is that right?
+3. **Your photo**: please send one if you want it on About and the first page. The text there says "he" and "him" about you. Is that right?
+4. **Colours and glow**: please look at the table above. Do you like them?
+5. **First name on kind words**: the app takes the first word of the name. For a Chinese name that can be the family name. Is that fine?
+6. **Badge of a private person**: their profile hides the badge, but their posts still show it and its colour. Is that fine?
+7. **Saved picture addresses**: a profile picture has an open address. Somebody who saved it before can still open it after the picture is hidden. Changing this is bigger work.
+8. **Private messages**: email addresses and phone numbers are still allowed there, because you did not name them. Shall I block them there too?
+9. **Notifications to old posts**: a notice about a post that is not in the newest 30 opens Community, but does not jump to the post. I suggest a page for one post.
+
+## Changes in the round before
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
 
@@ -87,36 +180,6 @@ Written and read again in the code. **Not yet looked at on a screen**: no build,
 - After choosing a new password, the form goes away. Errors on the password pages have pinyin.
 - Pinyin words that were cut in pieces are joined (Zhànghào, Dēnglù). "Yī gè" is now "yí gè".
 - The install button is as big as the other buttons. The Inbox no longer shows a page address from inside the app.
-
-## What I checked, page by page
-
-This was reading the code, not looking at the screen.
-
-| Page | What I looked for |
-|---|---|
-| First page, About, tone guide, legal pages | Logo, contact email, words, links |
-| Sign in, sign up, forgot and new password, confirm email | Logo, errors, words |
-| Home, Learn, Lessons, Listening drills, Review, My phrases, My Story | Empty states, buttons, words |
-| Mei (talk and type), History, one conversation | New conversation, errors, dates |
-| Community, groups, one group | Replies, topics, links, empty states |
-| People, Find a teacher, public profile (Posts, Voice, Groups) | Topics, links, no video |
-| Inbox, Messages, one chat | Links, dates. Topics are not shown there |
-| Teacher application | Video part, notices |
-| Me, Edit profile, Account, Notifications | Switches, errors |
-| Admin: all pages | Admin check on every page, video, Settings |
-
-## Things I found and need Evans to decide
-
-1. **Blocked people (Community)**: a blocked person still sees your posts there and can reply. This matters more now that learners can reply. I suggest hiding both ways.
-2. **No limit on replies (Community)**: posts have a daily limit, replies do not. Someone could fill the page. I suggest 30 replies a day.
-3. **Native speaker tick (Me page)**: anybody can tick it and get the badge. I suggest that you approve it first.
-4. **Offline copies (all signed in pages)**: the phone keeps copies of pages. On a shared phone, the next person could see them without internet. I suggest keeping only public pages.
-5. **New chats (Messages)**: a chat with no message yet is only in the Inbox, not in Messages. People may think it is missing. I suggest showing it in both.
-6. **Email addresses**: learners can still write an email address in a post. The rules say not to share contact details. I suggest blocking that too.
-7. **Old topic tags (Community)**: posts by Learner and Advanced people may still show an old Beginner tag nobody chose. I suggest hiding it on all old posts.
-8. **About and first page**: the text says "he" and "his" about you, and there is an empty place for a photo. Is that right? Please send a photo or I can take the empty place out.
-9. **Only 30 posts (Community)**: older posts cannot be opened from there. I suggest a "Show more" button when there are more posts.
-10. **Videos sent but no application**: if a person sends a video and never sends the form, it stays in the store and no card shows it. I suggest a small list for the admin.
 
 ## Items
 
@@ -200,7 +263,7 @@ Not run on the final code yet. See Where I stopped.
 
 ## Database changes waiting for Evans to push
 
-Nothing is deleted and nothing old is changed. The change is already in `prisma/schema.prisma`. To put it in the database, run this in the project folder:
+The changes of the round before are already in the database. Waiting now: two new fields and two new tables. They are already in `prisma/schema.prisma`. Nothing is deleted and nothing old is changed. Run this in the project folder:
 
 ```
 pnpm prisma db push
@@ -208,182 +271,43 @@ pnpm prisma db push
 
 If it ever warns about losing data, stop and answer no. This change should not give that warning.
 
-Do this before or right after you put the new code online. Before the push, old pages keep working and the new parts say "soon" or "not switched on yet".
-
-New in this round: the table `AppSetting`, and the field `videoDeletedAt` in `TeacherProfile`. The field `pendingVideoPath` is not used any more. It stays until Evans decides.
-
-Until the push, learners can reply (the switch counts as on) and the switch cannot be changed.
-
-**Small additions to what exists**
+Before the push, old pages keep working. Nobody is private, and the new parts say "not switched on yet".
 
 ```prisma
-enum TeacherApplicationStatus {
-  // new:
-  more_information
-}
-
-enum NotificationType {
-  // new:
-  post_reply
-  mistake_report
-  admin_message
-}
-
-model Notification {
-  // new:
-  link String?
-}
-
 model User {
+  // new, both off at the start:
+  privateProfile Boolean @default(dbgenerated("false"))
+  hidePicture    Boolean @default(dbgenerated("false"))
   // new links to the new tables (no new columns):
-  emailVerification EmailVerification?
-  emailTokens       EmailToken[]
-  accountState      AccountState?
-  teacherProfile    TeacherProfile?
-  stories           Story[]
-}
-```
-
-**New tables**
-
-```prisma
-// ---------- Accounts ----------
-
-// Exists only when the person proved this email address is theirs.
-// If the address on User is different, the new address still needs checking.
-model EmailVerification {
-  userId     String   @id
-  email      String
-  verifiedAt DateTime @default(now())
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nativeSpeakerRequest NativeSpeakerRequest?
+  feedback             Feedback[]
 }
 
-// One-time links for checking an email ("verify") or changing it ("change").
-// Only the hash of the link is stored, like password reset links.
-model EmailToken {
-  id        String    @id @default(cuid())
-  userId    String
-  purpose   String
-  email     String
-  tokenHash String    @unique
-  expiresAt DateTime
-  usedAt    DateTime?
-  createdAt DateTime  @default(now())
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+model NativeSpeakerRequest {
+  userId     String    @id
+  status     String    @default("waiting")
+  // The admin's words when the answer was no.
+  message    String?
+  createdAt  DateTime  @default(now())
+  reviewedAt DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, purpose])
+  @@index([status, createdAt])
 }
 
-// Suspension by the admin, and "sign out everywhere" after a password change.
-// A sign in made before sessionsValidAfter is no longer accepted.
-model AccountState {
-  userId             String    @id
-  suspendedAt        DateTime?
-  suspendReason      String?
-  sessionsValidAfter DateTime?
-  updatedAt          DateTime  @updatedAt
-  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-// ---------- Teachers ----------
-
-// A teacher's answers. They are kept between applications and shown on the profile
-// only after the admin approves (publishedAt). A new country waits in pendingCountry until the admin agrees.
-// The application video is private to the admin. It is never published.
-model TeacherProfile {
-  userId           String    @id
-  displayName      String
-  country          String
-  livingIn         String?
-  // A list of { name, level }.
-  languages        Json
-  nativeMandarin   Boolean   @default(false)
-  bio              String
-  yearsTeaching    Int       @default(0)
-  topics           String[]  @default([])
-  levelsTaught     String[]  @default([])
-  lessonUrl        String?
-  // The place of the application video in the private video store. Only the admin can watch it.
-  videoPath        String?
-  // When the admin deleted the application video. Empty when there is a video, or never was one.
-  videoDeletedAt   DateTime?
-  pendingCountry   String?
-  // Not used any more. Kept so that no data is lost.
-  pendingVideoPath String?
-  rulesAgreedAt    DateTime
-  publishedAt      DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([publishedAt])
-}
-
-// ---------- My Story ----------
-
-// A short story made only from the learner's own saved phrases. Private to that learner.
-model Story {
+model Feedback {
   id        String   @id @default(cuid())
   userId    String
-  // A list of { pinyin, english, speech }. "speech" is hidden text used only for audio. Never render it.
-  lines     Json
-  saved     Boolean  @default(false)
+  kind      String
+  text      String
+  // The person allows the admin to show these words on the first page with their first name.
+  mayShow   Boolean  @default(false)
+  status    String   @default("new")
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([status, createdAt])
   @@index([userId, createdAt])
-}
-
-// ---------- Admin room ----------
-
-// A corrected label. The words in the code are used when there is no row here.
-model LabelOverride {
-  key       String   @id
-  py        String
-  en        String
-  updatedAt DateTime @updatedAt
-}
-
-// Every label change, so the admin can undo it.
-model LabelChange {
-  id        String   @id @default(cuid())
-  key       String
-  oldPy     String
-  oldEn     String
-  newPy     String
-  newEn     String
-  createdAt DateTime @default(now())
-
-  @@index([key, createdAt])
-}
-
-// A short message shown at the top of the app while it is active.
-model Announcement {
-  id        String   @id @default(cuid())
-  py        String
-  en        String
-  active    Boolean  @default(true)
-  createdAt DateTime @default(now())
-
-  @@index([active, createdAt])
-}
-
-// Switches the admin can change in the app under Settings, for example "learnersCanReply" = "on".
-// Without a row, the default in lib/app-settings.ts is used.
-model AppSetting {
-  key       String   @id
-  value     String
-  updatedAt DateTime @updatedAt
-}
-
-// What the admin did and when.
-model AdminLog {
-  id        String   @id @default(cuid())
-  action    String
-  detail    String
-  createdAt DateTime @default(now())
-
-  @@index([createdAt])
 }
 ```
 
@@ -393,12 +317,12 @@ Put these in Vercel under Settings, Environment Variables. Then deploy again.
 
 | Name | What to put | Needed for |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Your real address, for example https://pinyintalk.com, no slash at the end | Emails, sharing, search. It is empty now on your computer. |
-| `NEXTAUTH_URL` | The same address | Sign in |
+| `NEXT_PUBLIC_SITE_URL` | Your real address, for example https://www.pinyintalk.com, with www and no slash at the end | Emails, sharing, search. It is empty now on your computer. |
+| `NEXTAUTH_URL` | The same address: https://www.pinyintalk.com | Sign in |
 | `RESEND_API_KEY` | The key from resend.com | All emails. It is empty now on your computer. |
 | `EMAIL_FROM` | Pinyin Talk <hello@your-domain> | All emails |
 | `ADMIN_EMAIL` | The email of your own account | The admin room |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | hello@pinyintalk.com (used by itself when empty) | The contact email on About, legal pages and the first page. **New in this round.** |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | hello@pinyintalk.com (used by itself when empty) | The contact email on About, legal pages and the first page. |
 | `VIDEO_READ_WRITE_TOKEN` | The token of the new video store | Teacher application videos |
 | `EMAIL_CHECK_REQUIRED` | true (only after emails really arrive) | People must confirm their email before posting or inviting |
 
@@ -418,11 +342,9 @@ Things to create:
    - In `components`: PublicProfileTabs, CommunityPostMenu, ProfileDotsMenu, PublicProfilePostMenu, CommunityQuestionReport, CommunityReportReviewButtons, TeacherReplyForm, TeacherApplicationForm, TeacherApplicationReviewButtons, PrivateThreadModeration, CommunityProfileForm, ProfileImageUpload, EnglishAfterToggle.
    - `app/(app)/people/[id]/profile.module.css` and `lib/rate-limit.ts`.
    - The old copies that end in `.new`, `profile.css`, `profile.js` in the main folder, and the `_restored` folder.
-7. **Privacy choices for profiles**. My idea is three switches, all "on" at the start: show my followers, show how many phrases I know, show me in the people list. Do you want them? Not built.
 
 ## My opinions
 
-- **Native speakers (D2)**: today anybody can tick "I am a native Mandarin speaker". I would keep the tick box, but show the badge only after you approve it, with one short voice note as proof. It is a small job, because the application page can be reused. Do it when strangers start to join.
 - **Sessions (B5)**: signing out other devices after a new password is worth it. It costs one small database read for each request.
 
 ## Cost savings (B7)

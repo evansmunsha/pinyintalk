@@ -7,6 +7,7 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { DialogButtons } from "@/components/DialogButtons";
 import { PasswordInput } from "@/components/PasswordInput";
+import { clearOfflineCopies } from "@/lib/offline-copies";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
 import { T, type Label } from "@/lib/ui-text";
@@ -117,7 +118,7 @@ export function DataCard() {
       </Card>
       {open && (
         <Dialog title={{ py: "Shānchú zhànghào", en: "Delete your account?" }} onClose={() => setOpen(false)} busy={pending}>
-          <form onSubmit={(event) => { event.preventDefault(); run(() => deleteAccountAction(password), () => window.location.assign("/")); }}>
+          <form onSubmit={(event) => { event.preventDefault(); void clearOfflineCopies(); run(() => deleteAccountAction(password), () => window.location.assign("/")); }}>
             <p>This deletes your profile, phrases, chats, recordings, pictures, posts, replies and messages. Groups you run are deleted too. Nobody can bring them back.</p>
             <PasswordField label={{ py: "Mìmǎ", en: "Type your password to confirm" }} value={password} onChange={setPassword} />
             <ErrorBox message={error} />

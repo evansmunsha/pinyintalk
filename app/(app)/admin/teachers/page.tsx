@@ -100,6 +100,7 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
               </div>
             )}
             {application.reviewMessage && <p className="app-quote">Your message: {application.reviewMessage}</p>}
+            {filter === "pending" && profile?.nativeMandarin && <p className="form-help">This person says Mandarin is their first language. If you approve, they also get the Native speaker badge.</p>}
             {filter === "pending" && <TeacherDecisionButtons applicationId={application.id} name={application.user.name} hasVideo={hasVideo} />}
             {hasVideo && decided && <Bi label={{ py: "Kěyǐ shānchú shìpín le", en: "You can delete the video now to save space." }} reportable={false} />}
             {hasVideo && <DeleteVideoButton applicationId={application.id} />}

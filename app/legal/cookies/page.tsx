@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description: "Draft cookie notice for Pinyin Talk",
 };
 
+// The cookie notice. A draft until a lawyer has read it.
 export default function CookiesPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 text-stone-700">
@@ -17,6 +18,7 @@ export default function CookiesPage() {
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Shǐyòng nǎxiē Cookie", en: "What cookies are used" }} /></h2>
         <p>Pinyin Talk may use cookies or browser storage to keep the app signed in, remember settings, and support the app&apos;s small session features. If the app uses cookies, they are limited to user experience and security needs.</p>
+        <p>For times without internet, your phone keeps a copy of our public pages only: the first page, About, the tone guide, the legal pages and the icons. Your own pages and messages are never kept. The copies are cleared when you sign out.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">

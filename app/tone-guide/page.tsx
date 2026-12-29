@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppLogo } from "@/components/AppLogo";
 import { Bi } from "@/components/Bi";
+import { BadgeKey } from "@/components/CommunityRoleBadge";
 import { Pinyin } from "@/components/Pinyin";
 import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
 
@@ -66,6 +67,11 @@ export default function ToneGuidePage() {
           <li>Say one phrase at a time and keep the tone pattern clear.</li>
           <li>Use the tone colours to remember what each mark should sound like.</li>
         </ul>
+      </section>
+
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+        <h2 className="text-2xl font-semibold"><Bi label={{ py: "Biāozhì de yìsi", en: "What the badges mean" }} reportable={false} /></h2>
+        <BadgeKey />
       </section>
 
       <div className="pt-2">

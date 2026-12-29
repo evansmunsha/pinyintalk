@@ -8,7 +8,7 @@ import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { Prisma } from "@/generated/prisma/client";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
-import { hasBlockBetweenUsers, INVITES_PER_DAY, inviteWaitUntil } from "@/lib/community-access";
+import { BLOCK_ERROR, hasBlockBetweenUsers, INVITES_PER_DAY, inviteWaitUntil } from "@/lib/community-access";
 import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
 
 const idSchema = z.string().min(1).max(60);
@@ -30,7 +30,7 @@ export async function toggleFollowAction(targetId: string): Promise<Result & { f
   if (existing) await prisma.follow.delete({ where: { id: existing.id } });
   else {
     if (await hasBlockBetweenUsers(userId, target.id)) {
-      return { ok: false, error: "You cannot follow this learner because one of you has blocked the other." };
+      return { ok: false, error: BLOCK_ERROR };
     }
     await prisma.follow.create({ data: { followerId: userId, followingId: target.id } });
   }
@@ -64,7 +64,7 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
   });
   if (!recipient) return { ok: false, error: "This learner could not be found." };
   if (await hasBlockBetweenUsers(userId, recipient.id)) {
-    return { ok: false, error: "You cannot invite this learner because one of you has blocked the other." };
+    return { ok: false, error: BLOCK_ERROR };
   }
   const follows = await prisma.follow.findUnique({
     where: { followerId_followingId: { followerId: userId, followingId: recipient.id } },
@@ -147,7 +147,7 @@ export async function respondToPrivateChatInviteAction(input: unknown): Promise<
   });
   if (!invitation) return { ok: false, error: "This invitation is no longer pending." };
   if (parsed.data.accept && await hasBlockBetweenUsers(invitation.senderId, userId)) {
-    return { ok: false, error: "This invitation cannot be accepted because one of you has blocked the other." };
+    return { ok: false, error: BLOCK_ERROR };
   }
 
   try {
@@ -178,7 +178,7 @@ export async function respondToPrivateChatInviteAction(input: unknown): Promise<
 // Turns private chat invitations on or off for the signed in person.
 export async function togglePrivateChatSettingsAction(enabled: boolean): Promise<Result> {
   const userId = await requireUserId();
-  await prisma.user.update({ where: { id: userId }, data: { chatInvitesEnabled: enabled } });
+  await prisma.user.update({ where: { id: userId }, data: { chatInvitesEnabled: enabled }, select: { id: true } });
   revalidatePath("/me");
   return { ok: true };
 }
@@ -200,7 +200,8 @@ export async function blockUserAction(targetId: string): Promise<Result> {
       OR: [{ senderId: userId, recipientId: parsed.data }, { senderId: parsed.data, recipientId: userId }],
     },
   });
-  revalidatePath("/community/messages");
+  // Buttons on posts, profiles and lists change at once.
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -210,7 +211,7 @@ export async function unblockUserAction(targetId: string): Promise<Result> {
   const parsed = idSchema.safeParse(targetId);
   if (!parsed.success) return { ok: false, error: "Invalid user." };
   await prisma.userBlock.deleteMany({ where: { blockerId: userId, blockedId: parsed.data } });
-  revalidatePath("/community/messages");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -258,7 +259,7 @@ export async function sendMessageAction(input: unknown): Promise<Result> {
   }
 
   if (await hasBlockBetweenUsers(userId, parsed.data.recipientId)) {
-    return { ok: false, error: "You cannot message this learner because one of you has blocked the other." };
+    return { ok: false, error: BLOCK_ERROR };
   }
 
   const acceptedInvite = await prisma.directMessageInvitation.findFirst({

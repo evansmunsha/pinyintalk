@@ -5,13 +5,15 @@ import { PinyinText } from "@/components/PinyinText";
 import { CommunityGroupForm } from "@/components/CommunityGroupForm";
 import { JoinGroupButton } from "@/components/JoinGroupButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
+import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { PROFILE } from "@/lib/ui-text";
 
+// The list of learning groups. Teachers can start one here.
 export default async function CommunityGroupsPage() {
   const userId = await requireUserId();
-  const [user, groups] = await Promise.all([
+  const [user, found] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { role: true } }),
     prisma.communityGroup.findMany({
       orderBy: { createdAt: "desc" },
@@ -23,6 +25,9 @@ export default async function CommunityGroupsPage() {
       },
     }),
   ]);
+  // Takes out pictures this viewer may not see.
+  const privacy = await privacyFor(userId, found.map((group) => group.owner.id));
+  const groups = found.map((group) => ({ ...group, owner: hidePicture(privacy, group.owner) }));
   return (
     <div className="space-y-4">
       <BackLink href="/community" />

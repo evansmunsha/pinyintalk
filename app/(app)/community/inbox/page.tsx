@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
+import { BlockedButton } from "@/components/BlockedButton";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PrivateChatInviteActions } from "@/components/PrivateChatInviteActions";
 import { PrivateChatSettingsToggle } from "@/components/PrivateChatSettingsToggle";
 import { Pinyin } from "@/components/Pinyin";
 import { UserProfileLink } from "@/components/UserProfileLink";
+import { getBlockedIds } from "@/lib/community-access";
 import { timeAgoLabel } from "@/lib/dates";
+import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { PROFILE } from "@/lib/ui-text";
@@ -43,6 +46,15 @@ export default async function CommunityInboxPage() {
     }),
   ]);
 
+  // A chat with a block stays in the list, but it cannot be opened until the block is gone.
+  const blockedIds = new Set(await getBlockedIds(userId));
+  // Takes out pictures this viewer may not see.
+  const privacy = await privacyFor(userId, [
+    ...pendingInvites.map((item) => item.senderId),
+    ...postCorrections.map((item) => item.user.id),
+    ...acceptedInvites.flatMap((item) => [item.senderId, item.recipientId]),
+  ]);
+
   return (
     <div className="space-y-5">
       <BackLink href="/community" />
@@ -63,7 +75,7 @@ export default async function CommunityInboxPage() {
             <UserProfileLink
               userId={report.user.id}
               name={report.user.name}
-              imageUrl={report.user.profileImageUrl}
+              imageUrl={hidePicture(privacy, report.user).profileImageUrl}
               size={32}
             />
             <Bi label={timeAgoLabel(report.createdAt)} reportable={false} />
@@ -92,7 +104,7 @@ export default async function CommunityInboxPage() {
           pendingInvites.map((invitation) => (
             <article key={invitation.id} className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
               <div className="flex items-center gap-3">
-                <UserProfileLink userId={invitation.sender.id} name={invitation.sender.name} imageUrl={invitation.sender.profileImageUrl} size={40} />
+                <UserProfileLink userId={invitation.sender.id} name={invitation.sender.name} imageUrl={hidePicture(privacy, invitation.sender).profileImageUrl} size={40} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <CommunityRoleBadge role={invitation.sender.role} nativeSpeaker={invitation.sender.nativeSpeaker} />
@@ -114,7 +126,7 @@ export default async function CommunityInboxPage() {
           </div>
         ) : (
           acceptedInvites.map((invitation) => {
-            const other = invitation.senderId === userId ? invitation.recipient : invitation.sender;
+            const other = hidePicture(privacy, invitation.senderId === userId ? invitation.recipient : invitation.sender);
             return (
               <article key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-sm">
                 <div className="flex min-w-0 items-center gap-3">
@@ -124,9 +136,9 @@ export default async function CommunityInboxPage() {
                   </div>
                 </div>
                 <CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} />
-                <Link href={`/community/messages/${other.id}`} className="flex min-h-11 items-center justify-center rounded-lg bg-teal-100 px-3 text-xs font-medium text-teal-900">
+                {blockedIds.has(other.id) ? <BlockedButton label={PROFILE.openChat} /> : <Link href={`/community/messages/${other.id}`} className="flex min-h-11 items-center justify-center rounded-lg bg-teal-100 px-3 text-xs font-medium text-teal-900">
                   <Bi label={PROFILE.openChat} />
-                </Link>
+                </Link>}
               </article>
             );
           })

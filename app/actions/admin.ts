@@ -7,14 +7,16 @@ import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
 import { SWITCHES, type SwitchKey } from "@/lib/app-settings";
+import { KIND_WORDS_MAX, KIND_WORDS_TAG } from "@/lib/kind-words";
 import { labelKey } from "@/lib/label-key";
 import { LABELS_TAG } from "@/lib/label-overrides";
 import labelList from "@/lib/data/label-list.json";
-import { isMissingTable, NOT_READY } from "@/lib/new-tables";
+import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { deleteAudio } from "@/lib/storage";
+import { deleteVideoFile, isVideoPath, videoToken } from "@/lib/video";
 
 type Result = { ok: true } | { ok: false; error: string };
 const id = z.string().min(1).max(60);
@@ -120,6 +122,8 @@ export async function suspendUserAction(input: unknown): Promise<Result> {
     if (!user) return "This person could not be found.";
     const state = { suspendedAt: suspend ? new Date() : null, suspendReason: suspend ? reason : null };
     await prisma.accountState.upsert({ where: { userId }, create: { userId, ...state }, update: state });
+    // Kind words of a suspended person are not shown on the first page.
+    updateTag(KIND_WORDS_TAG);
     await logAdmin(suspend ? "Person suspended" : "Person let back in", `${user.name}${reason ? `: ${reason}` : ""}`);
   });
 }
@@ -133,6 +137,72 @@ export async function setUserRoleAction(input: unknown): Promise<Result> {
     await prisma.user.update({ where: { id: userId }, data: { role, isTeacher: role === "teacher" }, select: { id: true } });
     await notify({ userId, type: "admin_message", message: `The admin changed your role to ${role}.`, link: `/people/${userId}` });
     await logAdmin("Role changed", `${user.name}: ${user.role} → ${role}`);
+  });
+}
+
+// ---------- Native speaker badge ----------
+
+// The admin's answer to a person who asked for the Native speaker badge.
+export async function decideNativeAction(input: unknown): Promise<Result> {
+  return asAdmin(z.object({ userId: id, approve: z.boolean(), message: z.string().trim().max(500) }), input, async ({ userId, approve, message }) => {
+    if (!approve && message.length < 3) return "Please write a short reason. The person will read it.";
+    const done = await prisma.$transaction(async (tx) => {
+      const changed = await tx.nativeSpeakerRequest.updateMany({ where: { userId, status: "waiting" }, data: { status: approve ? "approved" : "declined", message: approve ? null : message, reviewedAt: new Date() } });
+      if (!changed.count) return null;
+      // The level stays saved in "role", so it can come back if the badge is taken away later.
+      return tx.user.update({ where: { id: userId }, data: approve ? { nativeSpeaker: true } : {}, select: { name: true } });
+    });
+    if (!done) return "This request was already answered.";
+    await notify({ userId, type: "admin_message", message: approve ? "You now have the Native speaker badge. Thank you for helping learners!" : `Your request for the Native speaker badge was not approved. Reason: ${message}`, link: approve ? `/people/${userId}` : "/me" });
+    await logAdmin(approve ? "Native badge given" : "Native badge request declined", done.name);
+  });
+}
+
+// Takes the Native speaker badge away. The person goes back to their last level.
+export async function removeNativeBadgeAction(input: unknown): Promise<Result> {
+  return asAdmin(z.object({ userId: id, message: z.string().trim().min(3, "Please write a short reason. The person will read it.").max(500) }), input, async ({ userId, message }) => {
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, nativeSpeaker: true } });
+    if (!user?.nativeSpeaker) return "This person does not have the badge any more.";
+    await prisma.user.update({ where: { id: userId }, data: { nativeSpeaker: false }, select: { id: true } });
+    // Remembered like a "no", so the person waits two weeks before asking again.
+    const answer = { status: "declined", message, reviewedAt: new Date() };
+    await ifReady(() => prisma.nativeSpeakerRequest.upsert({ where: { userId }, create: { userId, ...answer }, update: answer }), null);
+    await notify({ userId, type: "admin_message", message: `The Native speaker badge was taken away. Reason: ${message}`, link: "/me" });
+    await logAdmin("Native badge removed", `${user.name}: ${message}`);
+  });
+}
+
+// ---------- Feedback ----------
+
+// Marks a message as read, hides it, shows a kind word on the first page, or deletes the message.
+export async function feedbackAction(input: unknown): Promise<Result> {
+  return asAdmin(z.object({ id, action: z.enum(["read", "hidden", "shown", "delete"]) }), input, async ({ id: feedbackId, action }) => {
+    const row = await prisma.feedback.findUnique({ where: { id: feedbackId }, select: { kind: true, mayShow: true, user: { select: { name: true } } } });
+    if (!row) return "This message is already gone.";
+    if (action === "shown") {
+      // Permission check: only kind words, and only when the person ticked the box.
+      if (row.kind !== "kind" || !row.mayShow) return "This person did not allow you to show these words.";
+      const shown = await prisma.feedback.count({ where: { status: "shown", id: { not: feedbackId } } });
+      if (shown >= KIND_WORDS_MAX) return `The first page already shows ${KIND_WORDS_MAX} kind words. Please hide one first.`;
+    }
+    if (action === "delete") await prisma.feedback.delete({ where: { id: feedbackId }, select: { id: true } });
+    else await prisma.feedback.update({ where: { id: feedbackId }, data: { status: action }, select: { id: true } });
+    updateTag(KIND_WORDS_TAG);
+    await logAdmin({ read: "Feedback read", hidden: "Feedback hidden", shown: "Kind word on the first page", delete: "Feedback deleted" }[action], row.user.name);
+  });
+}
+
+// ---------- Loose videos ----------
+
+// Deletes one video file that no application uses. It runs only when the admin pressed Delete and confirmed.
+export async function deleteLooseVideoAction(input: unknown): Promise<Result> {
+  return asAdmin(z.object({ path: z.string().max(200).refine(isVideoPath, "This video could not be found.") }), input, async ({ path }) => {
+    if (!videoToken()) return "The video store is not connected. Please check the setting in Vercel.";
+    // Checked again here, because the person may have sent the application a moment ago.
+    const used = await prisma.teacherProfile.findFirst({ where: { OR: [{ videoPath: path }, { pendingVideoPath: path }] }, select: { userId: true } });
+    if (used) return "An application uses this video now. Please look under Teacher applications.";
+    await deleteVideoFile(path);
+    await logAdmin("Loose video deleted", path);
   });
 }
 

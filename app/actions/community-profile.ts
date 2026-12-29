@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
+import { textProblem } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { deleteAudio } from "@/lib/storage";
@@ -23,8 +24,9 @@ export async function updatePublicProfileContentAction(input: unknown): Promise<
   const userId = await requireUserId();
   const parsed = contentSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Check the text and try again." };
-  // Only teachers and the admin may share links. Checked here too, so a link cannot be added later by editing.
-  if (await linksBlocked(userId, [parsed.data.text, parsed.data.meaning])) return { ok: false, error: LINK_ERROR };
+  // Links and contact details are checked here too, so they cannot be added later by editing.
+  const problem = await textProblem(userId, [parsed.data.text, parsed.data.meaning]);
+  if (problem) return { ok: false, error: problem };
 
   if (parsed.data.contentType === "question") {
     if (parsed.data.text.length > 500) return { ok: false, error: "Post text must be 500 characters or fewer." };
@@ -42,9 +44,11 @@ export async function updatePublicProfileContentAction(input: unknown): Promise<
   } else {
     const response = await prisma.teacherResponse.findFirst({
       where: { id: parsed.data.contentId, teacherId: userId },
-      select: { id: true, examplePinyin: true, question: { select: { groupId: true } } },
+      select: { id: true, examplePinyin: true, question: { select: { groupId: true, userId: true } } },
     });
     if (!response) return { ok: false, error: "This reply is no longer available to edit." };
+    // Permission check: with a block, an old reply cannot be changed either. That would be a way to keep talking.
+    if (await hasBlockBetweenUsers(userId, response.question.userId)) return { ok: false, error: BLOCK_ERROR };
     if (response.examplePinyin !== null && parsed.data.text.length > 240) {
       return { ok: false, error: "Pinyin examples must be 240 characters or fewer." };
     }

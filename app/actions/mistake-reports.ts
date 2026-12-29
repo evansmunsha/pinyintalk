@@ -3,10 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
-import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { hasBlockBetweenUsers } from "@/lib/community-access";
+import { textProblem } from "@/lib/link-permission";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
+import { BLOCKED_NOTICE, errorLabel } from "@/lib/ui-text";
 
 const reportSchema = z.object({
   exactText: z.string().trim().min(1).max(1000),
@@ -68,10 +70,11 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
       return { ok: false, error: { py: "Wénzì yǐjīng gēnggǎi huò wúxiào.", en: "That text is no longer available to report." } };
     }
     targetOwnerId = post.ownerId;
-    // The owner of the post reads this note, so only teachers and the admin may put a link in it.
-    if (await linksBlocked(userId, [parsed.data.note])) {
-      return { ok: false, error: { py: "Zhǐyǒu lǎoshī kěyǐ fēnxiǎng liànjiē", en: LINK_ERROR } };
-    }
+    // Permission check: a block in either direction stops corrections to the owner. Reports to the admin always work.
+    if (post.ownerId !== userId && (await hasBlockBetweenUsers(userId, post.ownerId))) return { ok: false, error: BLOCKED_NOTICE };
+    // The owner of the post reads this note, so the rules for links and contact details count here too.
+    const problem = await textProblem(userId, [parsed.data.note]);
+    if (problem) return { ok: false, error: errorLabel(problem) };
   }
 
   try {

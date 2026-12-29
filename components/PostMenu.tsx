@@ -12,18 +12,20 @@ import { DialogButtons } from "@/components/DialogButtons";
 import { MistakeReportDialog } from "@/components/ReportMistake";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { showToast } from "@/lib/toast";
-import { PROFILE, T } from "@/lib/ui-text";
+import { BLOCKED_NOTICE, PROFILE, T } from "@/lib/ui-text";
 
 // The three dots menu on every post and reply.
 // The author can edit or delete. Everyone else can report the post (goes to the admin)
 // or report a mistake in the words (goes to the author). These two are never mixed up.
-export function PostMenu({ contentType, contentId, questionId, text, meaning, owner }: {
+export function PostMenu({ contentType, contentId, questionId, text, meaning, owner, blocked = false }: {
   contentType: "question" | "response";
   contentId: string;
   questionId: string;
   text: string;
   meaning: string | null;
   owner: boolean;
+  /** A block between the viewer and the author: corrections are not possible, a report to the admin still is. */
+  blocked?: boolean;
 }) {
   const router = useRouter();
   const [view, setView] = useState<"closed" | "menu" | "report" | "mistake" | "edit" | "delete">("closed");
@@ -77,7 +79,8 @@ export function PostMenu({ contentType, contentId, questionId, text, meaning, ow
               </>
             ) : (
               <>
-                <button type="button" className="button" onClick={() => show("mistake")}>
+                <button type="button" className={`button ${blocked ? "button--blocked" : ""}`} aria-disabled={blocked || undefined}
+                  onClick={() => (blocked ? showToast({ type: "error", ...BLOCKED_NOTICE }) : show("mistake"))}>
                   <Bi label={{ py: "Bàogào cuòwù", en: "Report a mistake in the words" }} reportable={false} />
                 </button>
                 <button type="button" className="button" onClick={() => { setNote(""); show("report"); }}>

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
-import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { textProblem } from "@/lib/link-permission";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
@@ -32,8 +32,9 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
     ]);
     if (!user) return { ok: false, error: "Your account could not be found." };
     if (!user.profileImageUrl) return { ok: false, error: "Please add a photo of your face first." };
-    // Only teachers and the admin may share links. The lesson link has its own field and is checked by the form rules.
-    if (await linksBlocked(userId, [form.displayName, form.bio, ...form.languages.map((item) => item.name)])) return { ok: false, error: LINK_ERROR };
+    // No contact details, and links only from teachers. The lesson link has its own field and is checked by the form rules.
+    const problem = await textProblem(userId, [form.displayName, form.bio, ...form.languages.map((item) => item.name)]);
+    if (problem) return { ok: false, error: problem };
 
     const answers = {
       displayName: form.displayName,

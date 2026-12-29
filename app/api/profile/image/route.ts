@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { put, del } from "@vercel/blob";
+import { logAdmin } from "@/lib/admin-log";
+import { deleteOldPictures, pictureFolder, pictureToken } from "@/lib/profile-picture";
 import sharp from "sharp";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
@@ -14,6 +16,8 @@ const MIME_FORMATS: Record<string, string> = {
 
 export const runtime = "nodejs";
 
+// Saves a new profile picture, small and square. A person keeps one picture: the old file is deleted
+// only after the new one is saved and its address is in the database.
 export async function POST(request: Request) {
   const session = await auth();
   const userId = session?.user?.id;
@@ -56,17 +60,17 @@ export async function POST(request: Request) {
     return Response.json({ error: "This file type is not supported. Choose a JPG, PNG, or WebP image." }, { status: 400 });
   }
 
-  let previous: { profileImageUrl: string | null } | null;
+  let person: { name: string } | null;
   try {
-    previous = await prisma.user.findUnique({
+    person = await prisma.user.findUnique({
       where: { id: userId },
-      select: { profileImageUrl: true },
+      select: { name: true },
     });
   } catch (error) {
     console.error("[profile-image] database lookup failed:", error);
     return Response.json({ error: "Your account could not be checked. Please retry; if it continues, contact support." }, { status: 500 });
   }
-  if (!previous) return Response.json({ error: "Your account could not be found." }, { status: 404 });
+  if (!person) return Response.json({ error: "Your account could not be found." }, { status: 404 });
 
   let processed: Buffer;
   try {
@@ -87,7 +91,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "This image could not be processed. Choose another JPG, PNG, or WebP and retry." }, { status: 400 });
   }
 
-  const profileToken = process.env.PROFILE_READ_WRITE_TOKEN || process.env.PROFILE_BLOB_READ_WRITE_TOKEN;
+  const profileToken = pictureToken();
   if (!profileToken) {
     console.error("[profile-image] profile Blob token missing; expected PROFILE_READ_WRITE_TOKEN or PROFILE_BLOB_READ_WRITE_TOKEN");
     return Response.json({ error: "The profile image store is not connected to this deployment. Check the Production Blob token in Vercel, then retry." }, { status: 500 });
@@ -95,7 +99,7 @@ export async function POST(request: Request) {
 
   let blob: Awaited<ReturnType<typeof put>>;
   try {
-    blob = await put(`profile-images/${userId}/${randomUUID()}.webp`, processed, {
+    blob = await put(`${pictureFolder(userId)}${randomUUID()}.webp`, processed, {
       access: "public",
       token: profileToken,
       addRandomSuffix: false,
@@ -111,18 +115,21 @@ export async function POST(request: Request) {
     await prisma.user.update({
       where: { id: userId },
       data: { profileImageUrl: blob.url },
+      select: { id: true },
     });
   } catch (error) {
     console.error("[profile-image] database save failed after Blob upload:", error);
+    // The new file is not used by anybody, so it is taken away. The old picture stays as it was.
+    await del(blob.url, { token: profileToken }).catch(() => undefined);
     return Response.json({ error: "The image uploaded, but your profile could not be updated. Retry or contact support." }, { status: 500 });
   }
 
-  if (previous.profileImageUrl) {
-    try {
-      await del(previous.profileImageUrl, { token: profileToken });
-    } catch (error) {
-      console.error("[profile-image] previous image could not be removed:", error);
-    }
+  // The upload is already good here. A problem with the old file only goes into the admin log.
+  try {
+    await deleteOldPictures(userId, blob.url);
+  } catch (error) {
+    console.error("[profile-image] old picture could not be removed:", error);
+    await logAdmin("Old picture not deleted", `${person.name}: the new picture works, but the old file is still in the picture store. The next upload tries again.`);
   }
 
   console.info("[profile-image] upload complete: public Blob saved and profile URL updated");

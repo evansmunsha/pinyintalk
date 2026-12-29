@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { communityQuestionSchema } from "@/lib/community-schemas";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
-import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { textProblem } from "@/lib/link-permission";
 import { topicToSave } from "@/lib/post-topic";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -21,8 +21,9 @@ export async function postQuestionAction(input: unknown): Promise<{ ok: true } |
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
   // New accounts confirm their email before writing to others. See lib/email-check.ts.
   if (await emailCheckBlocks(userId)) return { ok: false, error: EMAIL_CHECK_ERROR };
-  // Only teachers and the admin may share links.
-  if (await linksBlocked(userId, [parsed.data.text])) return { ok: false, error: LINK_ERROR };
+  // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
+  const problem = await textProblem(userId, [parsed.data.text]);
+  if (problem) return { ok: false, error: problem };
 
   try {
     const result = await prisma.$transaction(async (tx) => {

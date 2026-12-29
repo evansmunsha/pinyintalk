@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, BookOpen, FileWarning, GraduationCap, Languages, Megaphone, Settings, ShieldAlert, UserRoundX, Users } from "lucide-react";
+import { Activity, BookOpen, FileWarning, Globe, GraduationCap, Languages, Megaphone, MessageSquareHeart, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { requireAdmin } from "@/lib/admin-log";
@@ -26,6 +26,8 @@ export default async function AdminHomePage() {
     weekPosts,
     meiToday,
     voiceToday,
+    newFeedback,
+    nativeWaiting,
   ] = await Promise.all([
     prisma.teacherApplication.count({ where: { status: "pending" } }),
     prisma.mistakeReport.count({ where: { status: "open", targetType: "app_label" } }),
@@ -38,6 +40,8 @@ export default async function AdminHomePage() {
     prisma.communityQuestion.count({ where: { createdAt: { gte: weekAgo } } }),
     prisma.meiUsage.aggregate({ where: { day: today }, _sum: { count: true } }),
     prisma.geminiVoiceUsage.findUnique({ where: { day: today }, select: { count: true } }),
+    ifReady(() => prisma.feedback.count({ where: { status: "new" } }), 0),
+    ifReady(() => prisma.nativeSpeakerRequest.count({ where: { status: "waiting" } }), 0),
   ]);
 
   const cards = [
@@ -73,6 +77,22 @@ export default async function AdminHomePage() {
       countLabel: { py: "Wèi chǔlǐ", en: "Open" },
       urgent: openUserReports > 0,
     },
+    {
+      href: "/admin/feedback",
+      icon: <MessageSquareHeart size={22} aria-hidden="true" />,
+      label: { py: "Fǎnkuì", en: "Feedback" },
+      count: newFeedback,
+      countLabel: { py: "Xīn de", en: "New" },
+      urgent: newFeedback > 0,
+    },
+    {
+      href: "/admin/native",
+      icon: <Globe size={22} aria-hidden="true" />,
+      label: { py: "Mǔyǔ zhě", en: "Native speaker badges" },
+      count: nativeWaiting,
+      countLabel: { py: "Děngdài shěnchá", en: "Pending" },
+      urgent: nativeWaiting > 0,
+    },
   ];
 
   const tools = [
@@ -81,6 +101,7 @@ export default async function AdminHomePage() {
     { href: "/admin/lessons", icon: <BookOpen size={18} aria-hidden="true" />, label: { py: "Kèchéng", en: "Lessons" } },
     { href: "/admin/announcement", icon: <Megaphone size={18} aria-hidden="true" />, label: { py: "Gōnggào", en: "Announcement" } },
     { href: "/admin/settings", icon: <Settings size={18} aria-hidden="true" />, label: { py: "Shèzhì", en: "Settings" } },
+    { href: "/admin/videos", icon: <Video size={18} aria-hidden="true" />, label: { py: "Duōyú de shìpín", en: "Loose videos" } },
     { href: "/admin/log", icon: <Activity size={18} aria-hidden="true" />, label: { py: "Cāozuò jìlù", en: "Activity log" } },
   ];
   const stats = [

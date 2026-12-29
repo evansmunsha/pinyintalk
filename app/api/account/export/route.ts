@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
+import { ownPrivacy } from "@/lib/privacy";
 
 // "Download my data": one file with everything this person saved. Only their own data, never the password.
 export async function GET() {
@@ -12,7 +13,7 @@ export async function GET() {
   const limit = await rateLimitTake(`export:${userId}`, 5, 24 * 60 * 60 * 1000);
   if (!limit.allowed) return Response.json({ error: "You can download your data 5 times a day. Please try tomorrow." }, { status: 429 });
 
-  const [account, teacherProfile, stories] = await Promise.all([
+  const [account, teacherProfile, stories, privacy, nativeSpeakerRequest, feedback] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -33,6 +34,9 @@ export async function GET() {
     }),
     ifReady(() => prisma.teacherProfile.findUnique({ where: { userId }, omit: { videoPath: true, pendingVideoPath: true } }), null),
     ifReady(() => prisma.story.findMany({ where: { userId }, select: { lines: true, createdAt: true } }), []),
+    ownPrivacy(userId),
+    ifReady(() => prisma.nativeSpeakerRequest.findUnique({ where: { userId }, select: { status: true, message: true, createdAt: true, reviewedAt: true } }), null),
+    ifReady(() => prisma.feedback.findMany({ where: { userId }, select: { kind: true, text: true, mayShow: true, createdAt: true } }), []),
   ]);
   if (!account) return Response.json({ error: "Your account could not be found." }, { status: 404 });
 
@@ -41,7 +45,7 @@ export async function GET() {
     createdAt: story.createdAt,
     lines: Array.isArray(story.lines) ? story.lines.map((line) => { const { pinyin, english } = line as { pinyin?: string; english?: string }; return { pinyin, english }; }) : [],
   }));
-  return new Response(JSON.stringify({ downloadedAt: new Date(), account, teacherProfile, stories: cleanStories }, null, 2), {
+  return new Response(JSON.stringify({ downloadedAt: new Date(), account, privacy, teacherProfile, nativeSpeakerRequest, feedback, stories: cleanStories }, null, 2), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": 'attachment; filename="pinyin-talk-my-data.json"' },
   });
 }

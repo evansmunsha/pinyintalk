@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { FileText, Hash, Mic, Users } from "lucide-react";
+import { FileText, Hash, HeartHandshake, Mic, Users } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { LinkedText } from "@/components/LinkedText";
 import { PinyinText } from "@/components/PinyinText";
 import { PostMenu } from "@/components/PostMenu";
 import { splitLinks } from "@/lib/links";
+import type { PersonKind } from "@/lib/person-kind";
 import { PROFILE, type Label } from "@/lib/ui-text";
 
 export type PublicProfilePost = {
@@ -28,6 +29,8 @@ export type PublicProfilePost = {
   questionId: string;
   replyCount: number | null;
   feedbackCount: number | null;
+  /** "3 people answered you". Filled in only when the owner looks at their own profile. */
+  help: Label | null;
 };
 
 export type PublicProfileGroup = {
@@ -43,11 +46,17 @@ export function PublicProfileTabsRebuilt({
   voicePosts,
   groups,
   owner,
+  kind,
+  blocked,
 }: {
   posts: PublicProfilePost[];
   voicePosts: PublicProfilePost[];
   groups: PublicProfileGroup[];
   owner: boolean;
+  /** Gives the colour of the border and glow. */
+  kind: PersonKind;
+  /** A block between the viewer and this person. */
+  blocked: boolean;
 }) {
   const [activeTab, setActiveTab] = useState<"posts" | "voice" | "groups">("posts");
   const tabs = [
@@ -100,14 +109,14 @@ export function PublicProfileTabsRebuilt({
         {activeTab === "posts" && (
           posts.length ? (
             <div className="profile-rebuild__post-list">
-              {posts.map((post) => <PostCard key={post.id} post={post} owner={owner} />)}
+              {posts.map((post) => <PostCard key={post.id} post={post} owner={owner} kind={kind} blocked={blocked} />)}
             </div>
           ) : <EmptyState label={PROFILE.noPosts} icon={<FileText size={22} aria-hidden="true" />} />
         )}
         {activeTab === "voice" && (
           voicePosts.length ? (
             <div className="profile-rebuild__post-list">
-              {voicePosts.map((post) => <PostCard key={post.id} post={post} voice owner={owner} />)}
+              {voicePosts.map((post) => <PostCard key={post.id} post={post} voice owner={owner} kind={kind} blocked={blocked} />)}
             </div>
           ) : <EmptyState label={PROFILE.noVoice} icon={<Mic size={22} aria-hidden="true" />} />
         )}
@@ -135,9 +144,9 @@ export function PublicProfileTabsRebuilt({
 }
 
 // One post or voice reply on a profile.
-function PostCard({ post, voice = false, owner }: { post: PublicProfilePost; voice?: boolean; owner: boolean }) {
+function PostCard({ post, voice = false, owner, kind, blocked }: { post: PublicProfilePost; voice?: boolean; owner: boolean; kind: PersonKind; blocked: boolean }) {
   return (
-    <article id={`profile-post-${post.contentId}`} className="profile-rebuild__card profile-rebuild__post">
+    <article id={`profile-post-${post.contentId}`} className="profile-rebuild__card profile-rebuild__post kind-glow" data-kind={kind}>
       <div className="profile-rebuild__post-head">
         <div className="profile-rebuild__post-byline">
           <span className="profile-rebuild__post-author">{post.authorName}</span>
@@ -158,6 +167,7 @@ function PostCard({ post, voice = false, owner }: { post: PublicProfilePost; voi
           text={post.text}
           meaning={post.meaning}
           owner={owner}
+          blocked={blocked}
         />
       </div>
       {post.text && (
@@ -171,6 +181,7 @@ function PostCard({ post, voice = false, owner }: { post: PublicProfilePost; voi
             <Bi
               label={{ py: post.text, en: post.meaning ?? "" }}
               align="start"
+              reportable={!blocked}
               reportTarget={{ type: "post_owner", targetId: post.contentId }}
             />
           )}
@@ -186,6 +197,7 @@ function PostCard({ post, voice = false, owner }: { post: PublicProfilePost; voi
           reportable
         />
       )}
+      {post.help && <p className="post-help"><HeartHandshake size={18} aria-hidden="true" /><Bi label={post.help} reportable={false} /></p>}
       <div className="profile-rebuild__post-footer">
         {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" />}
         {voice && post.feedbackCount !== null && <Bi label={PROFILE.feedback(post.feedbackCount)} align="start" />}

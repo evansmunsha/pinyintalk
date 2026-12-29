@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
-import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
+import { textProblem } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
@@ -20,8 +21,9 @@ export async function submitCommunityVoiceFeedbackAction(input: unknown): Promis
   const userId = await requireUserId();
   const parsed = feedbackSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Choose a feedback rating and keep any comment under 300 characters." };
-  // Only teachers and the admin may share links.
-  if (await linksBlocked(userId, [parsed.data.comment])) return { ok: false, error: LINK_ERROR };
+  // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
+  const problem = await textProblem(userId, [parsed.data.comment]);
+  if (problem) return { ok: false, error: problem };
 
   const question = await prisma.communityQuestion.findUnique({
     where: { id: parsed.data.questionId },
@@ -29,6 +31,8 @@ export async function submitCommunityVoiceFeedbackAction(input: unknown): Promis
   });
   if (!question?.voiceNoteUrl) return { ok: false, error: "This recording is no longer available for feedback." };
   if (question.userId === userId) return { ok: false, error: "You cannot give feedback on your own recording." };
+  // Permission check: a block in either direction stops feedback.
+  if (await hasBlockBetweenUsers(userId, question.userId)) return { ok: false, error: BLOCK_ERROR };
   if (question.groupId) {
     const membership = await prisma.communityGroupMember.findUnique({
       where: { groupId_userId: { groupId: question.groupId, userId } },

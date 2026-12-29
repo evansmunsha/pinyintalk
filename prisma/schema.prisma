@@ -23,6 +23,10 @@ model User {
   role               CommunityRole @default(beginner)
   nativeSpeaker      Boolean      @default(false)
   chatInvitesEnabled Boolean      @default(true)
+  // Private profile: only followers see more than the name and the picture. Always read these two through lib/privacy.ts.
+  // "dbgenerated" lets the database fill in false by itself, so sign up keeps working before the push.
+  privateProfile     Boolean      @default(dbgenerated("false"))
+  hidePicture        Boolean      @default(dbgenerated("false"))
   pinyinName         String?
   bio                String?
   spokenLanguages    String[]      @default([])
@@ -67,6 +71,8 @@ model User {
   accountState                AccountState?
   teacherProfile              TeacherProfile?
   stories                     Story[]
+  nativeSpeakerRequest        NativeSpeakerRequest?
+  feedback                    Feedback[]
 
   @@index([email])
 }
@@ -661,6 +667,21 @@ model TeacherProfile {
   @@index([publishedAt])
 }
 
+// A person asks for the Native speaker badge and sends one short voice note as proof. One row for each person.
+// status: "waiting", "approved" or "declined". The badge itself is User.nativeSpeaker, and only the admin turns it on.
+// The voice note is private to the admin. Its place in the audio store is made from the person's id (lib/native-speaker.ts).
+model NativeSpeakerRequest {
+  userId     String    @id
+  status     String    @default("waiting")
+  // The admin's words when the answer was no.
+  message    String?
+  createdAt  DateTime  @default(now())
+  reviewedAt DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
 // ---------- My Story ----------
 
 // A short story made only from the learner's own saved phrases. Private to that learner.
@@ -673,6 +694,25 @@ model Story {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, createdAt])
+}
+
+// ---------- Feedback ----------
+
+// A message to the admin, sent inside the app. It is deleted together with the person's account.
+// kind: "problem", "idea" or "kind". status: "new", "read", "shown" (on the first page) or "hidden".
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      String
+  text      String
+  // The person allows the admin to show these words on the first page with their first name.
+  mayShow   Boolean  @default(false)
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
   @@index([userId, createdAt])
 }
 

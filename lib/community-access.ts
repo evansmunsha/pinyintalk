@@ -1,4 +1,8 @@
 import prisma from "@/lib/prisma";
+import { BLOCKED_NOTICE } from "@/lib/ui-text";
+
+// What a person reads when a block stops something. The pages show the same words with pinyin.
+export const BLOCK_ERROR = BLOCKED_NOTICE.en;
 
 // Days a person must wait before inviting someone again after a decline.
 export const INVITE_WAIT_DAYS = 14;
@@ -10,7 +14,9 @@ export type ChatState =
   | { kind: "accepted" | "sent" | "received" | "follow" | "off" | "invite" }
   | { kind: "wait"; until: string };
 
-// A block in either direction stops following, inviting and messaging.
+// The one block check of the app. It does not matter who pressed Block.
+// A block stops: messages, invitations, following, replies, voice feedback and corrections.
+// It never hides posts, groups or profiles, and reports to the admin always work.
 export async function hasBlockBetweenUsers(firstUserId: string, secondUserId: string) {
   const block = await prisma.userBlock.findFirst({
     where: {

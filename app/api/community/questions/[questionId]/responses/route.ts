@@ -1,11 +1,14 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { isMistakeReportAdmin } from "@/lib/admin";
 import { auth } from "@/lib/auth";
+import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
 import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { isSwitchOn } from "@/lib/app-settings";
 import { teacherResponseSchema } from "@/lib/community-schemas";
+import { LIMITS } from "@/lib/config";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
-import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { textProblem } from "@/lib/link-permission";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 import { canReplyToPost } from "@/lib/reply-permission";
@@ -30,6 +33,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
   if (!canReplyToPost({ role: author.role, isOwner, learnersCanReply: await isSwitchOn("learnersCanReply") })) {
     return NextResponse.json({ error: "Only teachers and the person who posted can reply." }, { status: 403 });
   }
+  // Permission check: a block in either direction stops replies.
+  if (!isOwner && (await hasBlockBetweenUsers(userId, question.userId))) return NextResponse.json({ error: BLOCK_ERROR }, { status: 403 });
   if (question.groupId) {
     const membership = await prisma.communityGroupMember.findUnique({
       where: { groupId_userId: { groupId: question.groupId, userId } },
@@ -50,8 +55,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
     examplePinyin: form.get("examplePinyin") ?? "",
   });
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid reply." }, { status: 400 });
-  // Only teachers and the admin may share links.
-  if (await linksBlocked(userId, [parsed.data.text, parsed.data.examplePinyin])) return NextResponse.json({ error: LINK_ERROR }, { status: 403 });
+  // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
+  const problem = await textProblem(userId, [parsed.data.text, parsed.data.examplePinyin]);
+  if (problem) return NextResponse.json({ error: problem }, { status: 403 });
+  // At most 30 replies a day for each person, counted in the database. The admin has no limit.
+  const dayStart = new Date();
+  dayStart.setUTCHours(0, 0, 0, 0);
+  const today = await prisma.teacherResponse.count({ where: { teacherId: userId, createdAt: { gte: dayStart } } });
+  if (today >= LIMITS.repliesPerDay && !(await isMistakeReportAdmin(userId))) {
+    return NextResponse.json({ error: `You wrote ${LIMITS.repliesPerDay} replies today. Thank you for helping! Please come back tomorrow.` }, { status: 429 });
+  }
   const audioValidation = await validateCommunityWav(form.get("audio"));
   if (!audioValidation.ok) return NextResponse.json({ error: audioValidation.error }, { status: 400 });
   const audio = audioValidation.file;

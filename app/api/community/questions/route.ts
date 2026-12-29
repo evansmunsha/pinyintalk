@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { communityVoiceQuestionSchema } from "@/lib/community-schemas";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
-import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { textProblem } from "@/lib/link-permission";
 import { topicToSave } from "@/lib/post-topic";
 import prisma from "@/lib/prisma";
 import { deleteAudio, saveAudio } from "@/lib/storage";
@@ -42,8 +42,9 @@ export async function POST(request: Request) {
     ...(groupId ? { groupId } : {}),
   });
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid question." }, { status: 400 });
-  // Only teachers and the admin may share links.
-  if (await linksBlocked(userId, [parsed.data.text, parsed.data.meaning])) return NextResponse.json({ error: LINK_ERROR }, { status: 403 });
+  // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
+  const problem = await textProblem(userId, [parsed.data.text, parsed.data.meaning]);
+  if (problem) return NextResponse.json({ error: problem }, { status: 403 });
 
   let questionId: string | null = null;
   let audioPath: string | null = null;

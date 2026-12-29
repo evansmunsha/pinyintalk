@@ -12,10 +12,14 @@ import { FollowButton } from "@/components/FollowButton";
 import { LeavingLink } from "@/components/LeavingLink";
 import { LinkedText } from "@/components/LinkedText";
 import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
+import { BlockedButton } from "@/components/BlockedButton";
+import { ProfilePicture } from "@/components/ProfilePicture";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
 import { PublicProfileTabsRebuilt } from "@/components/PublicProfileTabsRebuilt";
-import { UserAvatar } from "@/components/UserAvatar";
 import { UserProfileLink } from "@/components/UserProfileLink";
+import { countHelpers, helpLine } from "@/lib/help-line";
+import { personKind } from "@/lib/person-kind";
+import { hidePicture, ownPrivacy, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { getChatState } from "@/lib/community-access";
 import { adminUserId } from "@/lib/admin";
@@ -24,7 +28,7 @@ import { mayShareLinks } from "@/lib/link-permission";
 import { isSafeLink } from "@/lib/links";
 import { postTopic } from "@/lib/post-topic";
 import { requireUserId } from "@/lib/session";
-import { PROFILE } from "@/lib/ui-text";
+import { BLOCKED_NOTICE, PRIVATE_PROFILE, PROFILE, T } from "@/lib/ui-text";
 
 // The public profile page. Visitors reach it at /people/[id] (see proxy.ts).
 export default async function PublicProfileRebuiltPage({
@@ -34,6 +38,8 @@ export default async function PublicProfileRebuiltPage({
 }) {
   const { id } = await params;
   const viewerId = await requireUserId();
+  // Checked first, so nothing else of a private profile is ever read or sent to a stranger.
+  if ((await privacyFor(viewerId, [id])).limited.has(id)) return <PrivateProfile viewerId={viewerId} id={id} />;
   const profile = await prisma.user.findUnique({
     where: { id },
     select: {
@@ -70,6 +76,12 @@ export default async function PublicProfileRebuiltPage({
     },
   });
   if (!profile) notFound();
+  const owner = viewerId === profile.id;
+  // Only the owner sees how many people answered and listened.
+  const helpers = { take: owner ? 200 : 0, select: { id: true, teacherId: true } } as const;
+  // People in the two lists may have hidden their picture.
+  const connections = await privacyFor(viewerId, [...profile.followers.map((item) => item.follower.id), ...profile.following.map((item) => item.following.id)]);
+  const privacySwitches = owner ? await ownPrivacy(profile.id) : null;
 
   const [viewerFollow, blocks, posts, voicePosts, voiceResponses, publicPostCount, publicTeacherReplyCount, savedTeacher, adminId] =
     await Promise.all([
@@ -99,6 +111,7 @@ export default async function PublicProfileRebuiltPage({
           level: true,
           createdAt: true,
           voiceNoteUrl: true,
+          responses: helpers,
           _count: { select: { responses: true, voiceFeedback: true } },
         },
       }),
@@ -113,6 +126,7 @@ export default async function PublicProfileRebuiltPage({
           level: true,
           createdAt: true,
           voiceNoteUrl: true,
+          responses: helpers,
           _count: { select: { responses: true, voiceFeedback: true } },
         },
       }),
@@ -156,8 +170,9 @@ export default async function PublicProfileRebuiltPage({
     authorName: profile.name,
     text: post.text,
     meaning: post.meaning,
-    topic: postTopic(post.level, { role: profile.role, nativeSpeaker: profile.nativeSpeaker, isAdmin: isAdminProfile }),
+    topic: postTopic(post.level, post.createdAt, profile),
     links,
+    help: owner ? helpLine(countHelpers(profile.id, post.responses), post._count.voiceFeedback) : null,
     createdAt: post.createdAt.toISOString(),
     dateLabel: fullDateLabel(post.createdAt),
     audioSrc: post.voiceNoteUrl ? `/api/community/audio/question/${post.id}` : null,
@@ -178,6 +193,7 @@ export default async function PublicProfileRebuiltPage({
     meaning: response.examplePinyin ? response.text : null,
     topic: null,
     links,
+    help: null,
     createdAt: response.createdAt.toISOString(),
     dateLabel: fullDateLabel(response.createdAt),
     audioSrc: `/api/community/audio/response/${response.id}`,
@@ -191,7 +207,7 @@ export default async function PublicProfileRebuiltPage({
     ...voicePosts.map(formatVoicePost),
     ...voiceResponses.map(formatVoiceResponse),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
-  const owner = viewerId === profile.id;
+  const kind = personKind(profile.role, profile.nativeSpeaker);
   const blockedBetween = blocks.length > 0;
   const viewerBlockedProfile = blocks.some((block) => block.blockerId === viewerId);
   const chatState = owner || blockedBetween ? null : await getChatState(viewerId, profile, Boolean(viewerFollow));
@@ -209,16 +225,16 @@ export default async function PublicProfileRebuiltPage({
       <BackLink href="/community" />
       {owner && (
         <div className="app-banner">
-          <Bi label={{ py: "Bié rén kàn dào de zīliào", en: "This is your profile as others see it" }} reportable={false} />
-          <Link href="/me#privacy" className="form-link">Privacy settings</Link>
+          <Bi label={{ py: "Bié rén kàn dào de zīliào", en: privacySwitches?.privateProfile ? "Your profile is private. Only people who follow you see it like this." : "This is your profile as others see it" }} reportable={false} />
+          <Link href="/me/profile" className="form-link">Edit profile and privacy</Link>
         </div>
       )}
 
       <div className="profile-rebuild__layout">
         <aside className="profile-rebuild__sidebar">
-          <section className="profile-rebuild__card profile-rebuild__identity">
-            <div className="profile-rebuild__avatar">
-              <UserAvatar name={profile.name} imageUrl={profile.profileImageUrl} size={94} />
+          <section className="profile-rebuild__card profile-rebuild__identity kind-glow" data-kind={kind}>
+            <div className="profile-rebuild__avatar kind-ring">
+              <ProfilePicture name={profile.name} imageUrl={profile.profileImageUrl} size={90} />
             </div>
             <h1 className="profile-rebuild__name">
               <Bi label={{ py: profile.pinyinName?.trim() ?? "", en: teacher?.displayName ?? profile.name }} align="center" reportable={false} />
@@ -234,12 +250,12 @@ export default async function PublicProfileRebuiltPage({
               <ConnectionStat
                 label={PROFILE.followers}
                 count={profile._count.followers}
-                people={profile.followers.map(({ follower }) => follower)}
+                people={profile.followers.map(({ follower }) => hidePicture(connections, follower))}
               />
               <ConnectionStat
                 label={PROFILE.following}
                 count={profile._count.following}
-                people={profile.following.map(({ following }) => following)}
+                people={profile.following.map(({ following }) => hidePicture(connections, following))}
               />
             </div>
             {owner ? (
@@ -259,12 +275,11 @@ export default async function PublicProfileRebuiltPage({
                   </div>
                 )}
                 {blockedBetween && (
-                  <p className="profile-rebuild__blocked-note">
-                    <Bi
-                      label={{ py: "Liáotiān hé guānzhù wúfǎ shǐyòng", en: "Messaging and following are unavailable." }}
-                      reportable={false}
-                    />
-                  </p>
+                  <div className="profile-rebuild__actions">
+                    <BlockedButton label={T.follow} />
+                    <BlockedButton label={T.message} />
+                    <Bi label={BLOCKED_NOTICE} reportable={false} />
+                  </div>
                 )}
               </>
             )}
@@ -369,6 +384,8 @@ export default async function PublicProfileRebuiltPage({
             voicePosts={voiceItems}
             groups={groups}
             owner={owner}
+            kind={kind}
+            blocked={blockedBetween}
           />
         </section>
       </div>
@@ -376,6 +393,36 @@ export default async function PublicProfileRebuiltPage({
   );
 }
 
+// What a stranger sees of a private profile: the name, the picture (if allowed) and one line.
+// Only these fields are read from the database. Following opens the full profile.
+async function PrivateProfile({ viewerId, id }: { viewerId: string; id: string }) {
+  const [found, privacy, blocks, follow] = await Promise.all([
+    prisma.user.findUnique({ where: { id }, select: { id: true, name: true, profileImageUrl: true } }),
+    privacyFor(viewerId, [id]),
+    prisma.userBlock.findMany({ where: { OR: [{ blockerId: viewerId, blockedId: id }, { blockerId: id, blockedId: viewerId }] }, select: { blockerId: true } }),
+    prisma.follow.findUnique({ where: { followerId_followingId: { followerId: viewerId, followingId: id } }, select: { id: true } }),
+  ]);
+  if (!found) notFound();
+  const person = hidePicture(privacy, found);
+  return (
+    <div className="profile-rebuild">
+      <BackLink href="/community" />
+      <section className="profile-rebuild__card profile-rebuild__identity">
+        <div className="profile-rebuild__avatar"><ProfilePicture name={person.name} imageUrl={person.profileImageUrl} size={94} /></div>
+        <h1 className="profile-rebuild__name">{person.name}</h1>
+        <Bi label={PRIVATE_PROFILE} align="center" reportable={false} />
+        <div className="profile-rebuild__actions">
+          {blocks.length > 0 ? <><BlockedButton label={T.follow} /><Bi label={BLOCKED_NOTICE} reportable={false} /></> : <FollowButton userId={person.id} initial={Boolean(follow)} />}
+        </div>
+      </section>
+      <div className="profile-private-actions">
+        <ProfileBlockButton userId={person.id} initialBlocked={blocks.some((block) => block.blockerId === viewerId)} />
+      </div>
+    </div>
+  );
+}
+
+// The number of followers or of people followed. A tap opens the names.
 function ConnectionStat({
   label,
   count,

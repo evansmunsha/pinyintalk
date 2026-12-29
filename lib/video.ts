@@ -37,6 +37,32 @@ export async function videoPlayUrl(path: string): Promise<string | null> {
   return (await presignUrl(signed, { access: "private", operation: "get", pathname: path, validUntil })).presignedUrl;
 }
 
+// True for a path that this app made itself. Checked before the admin opens or deletes a file by its path.
+export const isVideoPath = (path: string) => /^teacher-videos\/[\w-]{1,60}\/[\w-]{8,60}\.(mp4|webm|mov)$/.test(path);
+
+export type StoredVideo = { path: string; userId: string; sentAt: Date; megabytes: number };
+
+// Lists every video file in the store. The page "Loose videos" compares them with the applications.
+export async function listAllVideos(): Promise<StoredVideo[]> {
+  const token = videoToken();
+  if (!token) return [];
+  const videos: StoredVideo[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: "teacher-videos/", token, cursor });
+    for (const blob of page.blobs) {
+      if (isVideoPath(blob.pathname)) videos.push({ path: blob.pathname, userId: blob.pathname.split("/")[1], sentAt: new Date(blob.uploadedAt), megabytes: Math.max(1, Math.round(blob.size / 1024 / 1024)) });
+    }
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return videos;
+}
+
+// Removes one video file from the store. Call it only when the admin pressed Delete and confirmed.
+export async function deleteVideoFile(path: string): Promise<void> {
+  await del(path, { token: videoToken() });
+}
+
 // Removes every application video of one person from the store. There is no backup.
 // Call it only when the admin pressed "Delete video", or when a person deletes the whole account.
 // All files are removed, because an older video can still be there after someone applied again.

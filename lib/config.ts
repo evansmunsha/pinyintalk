@@ -8,4 +8,10 @@ export const LIMITS = {
   storiesPerDay: 2,
   storyMinPhrases: 5,
   storyMaxPhrases: 60,
+  // Replies one person may write in a day. The admin has no limit.
+  repliesPerDay: 30,
+  // Messages one person may send to the admin with "Send feedback" in a day.
+  feedbackPerDay: 5,
+  // Posts on the Community page, and how many more each tap on "Show more" adds.
+  postsPerPage: 30,
 } as const;

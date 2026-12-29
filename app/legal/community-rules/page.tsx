@@ -22,7 +22,9 @@ export default function CommunityRulesPage() {
           <li>Keep feedback focused on tone, wording, or learning progress.</li>
           <li>Do not spam, post repeated nonsense, or flood the app with repetitive content.</li>
           <li>Only teachers can share web links. Links from learners are not saved.</li>
+          <li>Email addresses and phone numbers in posts, replies, groups and profiles are not saved, to keep everybody safe.</li>
           <li>Do not share private contact details, money requests, passwords, or personal details.</li>
+          <li>After a block, both people can still see each other&apos;s posts, but they cannot message, reply, follow, give voice feedback or send corrections to each other.</li>
         </ul>
       </section>
 

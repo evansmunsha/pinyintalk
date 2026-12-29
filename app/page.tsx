@@ -3,6 +3,8 @@ import { AppLogo } from "@/components/AppLogo";
 import Link from "next/link";
 import { AudioLines, Bookmark, ChartNoAxesColumnIncreasing } from "lucide-react";
 import { ContactEmail } from "@/components/ContactEmail";
+import { FounderPhoto } from "@/components/FounderPhoto";
+import { KindWords } from "@/components/KindWords";
 import { Pair } from "@/components/pair";
 import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
 
@@ -113,11 +115,13 @@ export default function WelcomePage() {
           <section className="landing-section story">
             <h2>Our story</h2>
             <div>
+              <FounderPhoto />
               <p>Pinyin Talk began as a tool for one person learning Mandarin on his own. I wanted a place to keep the Chinese I already knew, hear it spoken back to me, and remember it before it slipped away.</p>
               <p>I made it for myself, and I kept it simple: listen, speak, review, and come back often. nǐ hǎo is not just a greeting here, it is part of the everyday rhythm of learning.</p>
               <p>It is not built to compete with big apps. It is a quiet partner for people who study alone and want a patient place to practise, remember, and keep going.</p>
             </div>
           </section>
+          <KindWords sectionClass="landing-section" cardClass="card" />
           <section className="card closing">
             <div className="stack">
               <Pair py="Bǎ nǐ huì de Zhōngwén jìláo" en="Keep the Mandarin you know" />

@@ -6,7 +6,6 @@ import { TeacherCountry } from "@/components/TeacherDetails";
 import { TeacherFilters } from "@/components/TeacherFilters";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import type { Prisma } from "@/generated/prisma/client";
-import { getBlockedIds } from "@/lib/community-access";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -17,16 +16,15 @@ const PER_PAGE = 12;
 
 // Find a teacher: 12 cards on a page, with filters. Application videos are private and never shown here.
 export default async function TeachersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const userId = await requireUserId();
+  await requireUserId();
   const params = await searchParams;
   const read = (key: string) => (typeof params[key] === "string" ? (params[key] as string).trim().slice(0, 60) : "");
   const [query, country, topic, level] = [read("q"), read("country"), read("topic"), read("level")];
   const page = Math.max(1, Math.min(500, Number.parseInt(read("page"), 10) || 1));
 
-  // Only teachers the admin approved, never suspended people or people with a block between them.
+  // Only teachers the admin approved, never suspended people. A block does not hide a teacher; it only stops messages, replies and following.
   const open: Prisma.TeacherProfileWhereInput = {
     publishedAt: { not: null },
-    userId: { notIn: await getBlockedIds(userId) },
     user: { role: "teacher", OR: [{ accountState: null }, { accountState: { suspendedAt: null } }] },
   };
   const where: Prisma.TeacherProfileWhereInput = {

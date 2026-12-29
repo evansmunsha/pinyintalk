@@ -265,6 +265,10 @@ export const COMMUNITY_ROLE_LABELS: Record<string, Label> = {
   nativeSpeaker: L("Mǔyǔ zhě", "Native speaker"),
 };
 
+// Shown when something is not possible because of a block. The server sends the same English words.
+export const BLOCKED_NOTICE = L("Nǐmen zhōng yǒu yí gè rén lāhēi le duìfāng, suǒyǐ bù kěyǐ", "One of you has blocked the other, so this is not possible.");
+export const PRIVATE_PROFILE = L("Zhège zīliào shì sīrén de", "This profile is private");
+
 // Counts and names are built here so the pinyin and English stay together.
 export const hello = (name: string): Label => L(`Nǐ hǎo, ${name}!`, `Hello, ${name}!`);
 export const CONFIRM_DELETE_CONVERSATION =
@@ -286,6 +290,11 @@ export const progress = (i: number, n: number, streak: number): Label =>
 
 // Known error messages (English from the server) get a pinyin headline. Anything else uses "Chū cuò le".
 const ERRORS: [RegExp, string][] = [
+  [/has blocked the other/i, BLOCKED_NOTICE.py],
+  [/email addresses or phone numbers/i, "Qǐng bú yào xiě yóuxiāng huò diànhuà hàomǎ"],
+  [/30 replies today/i, "Nǐ jīntiān yǐjīng huífù le sānshí cì, míngtiān zài lái"],
+  [/5 messages today/i, "Nǐ jīntiān yǐjīng fā le wǔ tiáo xiāoxi, míngtiān zài lái"],
+  [/not switched on yet/i, "Zhège gōngnéng hái méi kāifàng"],
   [/only teachers can share links/i, "Zhǐyǒu lǎoshī kěyǐ fēnxiǎng liànjiē"],
   [/invalid email or password/i, "Yóuxiāng huò mìmǎ bú duì"],
   [/already exists/i, "Zhège yóuxiāng yǐjīng zhùcè le"],

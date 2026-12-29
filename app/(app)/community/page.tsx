@@ -3,70 +3,44 @@ import { AskQuestion } from "@/components/AskQuestion";
 import { Bi } from "@/components/Bi";
 import { CommunityPost } from "@/components/CommunityPost";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
+import { ShowMoreButton } from "@/components/ShowMoreButton";
 import { adminUserId } from "@/lib/admin";
 import { isSwitchOn } from "@/lib/app-settings";
+import { getBlockedIds } from "@/lib/community-access";
+import { loadPosts } from "@/lib/community-posts";
+import { LIMITS } from "@/lib/config";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T, postCount } from "@/lib/ui-text";
 import "./community.css";
 
+const STEP = LIMITS.postsPerPage;
+// The longest list this page builds, so one visit can never ask the database for everything.
+const MOST = STEP * 33;
+
 // The Community page: ask something, and read the newest posts.
-export default async function CommunityPage() {
+// It starts with 30 posts. "Show more" adds 30 each time (?show=60, ?show=90).
+export default async function CommunityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const userId = await requireUserId();
-  const [user, questions, pendingInvites, learnersCanReply, adminId] = await Promise.all([
+  const asked = Number.parseInt(String((await searchParams).show ?? ""), 10) || STEP;
+  const show = Math.min(MOST, Math.max(STEP, Math.ceil(asked / STEP) * STEP));
+  const [user, found, pendingInvites, learnersCanReply, adminId, blocked] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { role: true, nativeSpeaker: true },
     }),
-    prisma.communityQuestion.findMany({
-      where: { groupId: null },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-      include: {
-        user: {
-          select: {
-            name: true,
-            profileImageUrl: true,
-            role: true,
-            nativeSpeaker: true,
-          },
-        },
-        group: { select: { name: true } },
-        responses: {
-          orderBy: { createdAt: "asc" },
-          include: {
-            teacher: {
-              select: {
-                name: true,
-                profileImageUrl: true,
-                role: true,
-                nativeSpeaker: true,
-              },
-            },
-          },
-        },
-        voiceFeedback: {
-          orderBy: { createdAt: "asc" },
-          include: {
-            user: {
-              select: {
-                id: true,
-                name: true,
-                profileImageUrl: true,
-                role: true,
-                nativeSpeaker: true,
-              },
-            },
-          },
-        },
-      },
-    }),
+    // One extra post is read, only to know if there are more.
+    loadPosts(userId, { groupId: null }, show + 1),
     prisma.directMessageInvitation.count({
       where: { recipientId: userId, status: "pending" },
     }),
     isSwitchOn("learnersCanReply"),
     adminUserId(),
+    getBlockedIds(userId),
   ]);
+  const questions = found.slice(0, show);
+  const hasMore = found.length > show && show < MOST;
+  const blockedIds = new Set(blocked);
 
   const navLinks = [
     { href: "/community/teachers", label: { py: "Zhǎo lǎoshī", en: "Find a teacher" } },
@@ -212,8 +186,10 @@ export default async function CommunityPage() {
                   currentUserRole={user?.role}
                   learnersCanReply={learnersCanReply}
                   adminId={adminId}
+                  blockedIds={blockedIds}
                 />
               ))}
+              {hasMore && <ShowMoreButton href={`/community?show=${show + STEP}`} />}
             </div>
           )}
         </div>

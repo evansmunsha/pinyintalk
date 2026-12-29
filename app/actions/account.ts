@@ -2,7 +2,7 @@
 
 // Server actions for a person's own account: confirm email, change email, change password, delete account.
 import { compare, hash } from "bcryptjs";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { deleteAccountAndFiles } from "@/lib/account-delete";
@@ -11,6 +11,7 @@ import { isMistakeReportAdmin } from "@/lib/admin";
 import { signIn, signOut } from "@/lib/auth";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { getEmailStatus, hashToken, sendEmailLink } from "@/lib/email-check";
+import { KIND_WORDS_TAG } from "@/lib/kind-words";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -123,6 +124,9 @@ export async function deleteAccountAction(password: string): Promise<Result> {
     const check = await checkPassword(userId, password);
     if (!check.ok) return check;
     await deleteAccountAndFiles(userId);
+    // Their kind words leave the first page and the About page too.
+    updateTag(KIND_WORDS_TAG);
+    revalidatePath("/", "layout");
   } catch (error) {
     console.error("[account] could not delete account:", error);
     return { ok: false, error: "Your account could not be deleted. Please try again." };
