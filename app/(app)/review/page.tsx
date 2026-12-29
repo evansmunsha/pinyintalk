@@ -4,6 +4,7 @@ import { ReviewGame } from "@/components/ReviewGame";
 import { LIMITS } from "@/lib/config";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
+import { chineseFor } from "@/lib/speech-text";
 import { T } from "@/lib/ui-text";
 import "./review.css";
 
@@ -14,6 +15,9 @@ const select = {
   note: true,
   speechText: true,
 } as const;
+
+// A phrase a learner typed has only pinyin. The voice also gets the hidden Chinese words, when the app knows them.
+const withSpeech = <T extends { pinyin: string; speechText: string | null }>(phrase: T): T => ({ ...phrase, speechText: phrase.speechText ?? chineseFor(phrase.pinyin) });
 
 export default async function ReviewPage() {
   const userId = await requireUserId();
@@ -81,5 +85,5 @@ export default async function ReviewPage() {
   }
 
   /* ── Review game ───────────────────────────────────────────────── */
-  return <ReviewGame due={due} all={all} seed={now.getTime()} />;
+  return <ReviewGame due={due.map(withSpeech)} all={all.map(withSpeech)} seed={now.getTime()} />;
 }

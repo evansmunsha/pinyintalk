@@ -45,7 +45,7 @@ export function VideoInput({ title, folder, uploadUrl, maxSeconds, maxMegabytes,
   value: string | null;
   /** Plays the uploaded video again after coming back to the page. */
   watchUrl?: string;
-  onChange: (path: string | null, info?: { seconds: number; bytes: number }) => void;
+  onChange: (path: string | null, info?: { seconds: number; bytes: number; /** The file itself, for example to make a picture from it. */ video: Blob }) => void;
   onBusy: (busy: boolean) => void;
   /** Words shown while recording. */
   liveLabel?: (seconds: number) => Label;
@@ -106,7 +106,7 @@ export function VideoInput({ title, folder, uploadUrl, maxSeconds, maxMegabytes,
         onUploadProgress: ({ percentage }) => setPercent(Math.round(percentage)),
       });
       setPreview({ ...preview, used: true });
-      onChange(result.pathname, { seconds: preview.seconds, bytes: preview.video.size });
+      onChange(result.pathname, { seconds: preview.seconds, bytes: preview.video.size, video: preview.video });
     } catch {
       setError("The video could not be sent. Check your internet, or try again tomorrow if you sent many today.");
     } finally {

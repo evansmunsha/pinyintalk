@@ -23,10 +23,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ mess
     select: { voiceNoteUrl: true, senderId: true, recipientId: true },
   });
   if (!message?.voiceNoteUrl) return NextResponse.json({ error: "Not found." }, { status: 404 });
-  if (await hasBlockBetweenUsers(message.senderId, message.recipientId)) {
+  // After a block the other person cannot play it any more. The sender still can, for example on the page "My data".
+  const own = message.senderId === userId;
+  if (!own && await hasBlockBetweenUsers(message.senderId, message.recipientId)) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
-  const acceptedInvite = await prisma.directMessageInvitation.findFirst({
+  const acceptedInvite = own || await prisma.directMessageInvitation.findFirst({
     where: {
       status: "accepted",
       OR: [

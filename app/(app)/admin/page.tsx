@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, BookOpen, Clapperboard, FileWarning, Globe, GraduationCap, Languages, ListChecks, Megaphone, MessageSquareHeart, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
+import { Activity, AudioLines, BookOpen, Clapperboard, FileWarning, Globe, GraduationCap, Languages, ListChecks, Megaphone, MessageSquareHeart, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { PageHeader } from "@/components/PageHeader";
 import { RowCard, RowCards } from "@/components/RowCard";
@@ -30,6 +30,7 @@ export default async function AdminHomePage() {
     newFeedback,
     nativeWaiting,
     reportedVideos,
+    reportedComments,
   ] = await Promise.all([
     prisma.teacherApplication.count({ where: { status: "pending" } }),
     prisma.mistakeReport.count({ where: { status: "open", targetType: "app_label" } }),
@@ -45,6 +46,7 @@ export default async function AdminHomePage() {
     ifReady(() => prisma.feedback.count({ where: { status: "new" } }), 0),
     ifReady(() => prisma.nativeSpeakerRequest.count({ where: { status: "waiting" } }), 0),
     ifReady(() => prisma.teachingVideo.count({ where: { reports: { some: { status: "open" } } } }), 0),
+    ifReady(() => prisma.teachingVideoComment.count({ where: { reports: { some: { status: "open" } } } }), 0),
   ]);
 
   const cards = [
@@ -99,10 +101,10 @@ export default async function AdminHomePage() {
     {
       href: "/admin/teacher-videos",
       icon: <Clapperboard size={22} aria-hidden="true" />,
-      label: { py: "Jǔbào de shìpín", en: "Reported videos" },
-      count: reportedVideos,
+      label: { py: "Jǔbào de shìpín", en: "Reported videos and comments" },
+      count: reportedVideos + reportedComments,
       countLabel: { py: "Wèi chǔlǐ", en: "Open" },
-      urgent: reportedVideos > 0,
+      urgent: reportedVideos + reportedComments > 0,
     },
   ];
 
@@ -110,6 +112,7 @@ export default async function AdminHomePage() {
     { href: "/admin/setup", icon: ListChecks, label: { py: "Jiǎnchá shèzhì", en: "Setup check" }, help: { py: "Kàn shénme hái méi zhǔnbèi hǎo", en: "See which setting or store is missing." } },
     { href: "/admin/users", icon: Users, label: { py: "Yònghù", en: "People" }, help: { py: "Zhǎo rén, gǎi juésè, tíngyòng", en: "Find people, change a role, suspend." } },
     { href: "/admin/teacher-videos", icon: Clapperboard, label: { py: "Lǎoshī de shìpín", en: "Teacher videos" }, help: { py: "Yǐncáng huò shānchú shìpín", en: "Hide or delete teaching videos." } },
+    { href: "/admin/sounds", icon: AudioLines, label: { py: "Jiǎnchá shēngyīn", en: "Check the sounds" }, help: { py: "Tīng měi gè duǎnyǔ, chóng zuò bú duì de", en: "Hear every phrase, and make a wrong one again." } },
     { href: "/admin/videos", icon: Video, label: { py: "Duōyú de shìpín", en: "Loose videos" }, help: { py: "Méiyǒu shēnqǐng yòng de shìpín", en: "Application videos nobody uses." } },
     { href: "/admin/labels", icon: Languages, label: { py: "Biāoqiān", en: "Labels" }, help: { py: "Gǎi pīnyīn huò Yīngwén", en: "Correct the pinyin or English in the app." } },
     { href: "/admin/lessons", icon: BookOpen, label: { py: "Kèchéng", en: "Lessons" }, help: { py: "Gǎi kèchéng de zì", en: "Change the words of a lesson." } },

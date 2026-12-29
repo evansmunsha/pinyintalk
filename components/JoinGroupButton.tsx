@@ -19,7 +19,7 @@ export function JoinGroupButton({ groupId, isMember }: { groupId: string; isMemb
         const result = await orNetworkError(joinCommunityGroupAction(groupId));
         if (result.ok) router.refresh();
         else setError(result.error);
-      })} className="min-h-11 rounded-lg bg-teal-700 px-5 text-white disabled:opacity-60">
+      })} className="button primary">
         <Bi label={{ py: pending ? "Zhèngzài jiārù" : "Jiārù xiǎozǔ", en: pending ? "Joining…" : "Join group" }} />
       </button>
       <ErrorBox message={error} />

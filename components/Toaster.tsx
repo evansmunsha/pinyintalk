@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { Pair } from "@/components/pair";
 import { TOAST_EVENT, type ToastMessage } from "@/lib/toast";
 
@@ -25,6 +26,7 @@ export function Toaster() {
   if (!toast) return null;
   return (
     <div role={toast.type === "error" ? "alert" : "status"} className={`app-toast app-toast--${toast.type}`}>
+      {toast.type === "success" && <Check size={18} aria-hidden="true" />}
       <Pair py={toast.py} en={toast.en} reportable={false} />
     </div>
   );

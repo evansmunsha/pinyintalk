@@ -1,20 +1,24 @@
 "use server";
 
-// Server actions for teaching videos: post, delete, like and report. The admin actions are at the end.
+// Server actions for teaching videos: post, delete, like, report and comment. The admin actions are at the end.
 import { after } from "next/server";
 import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
 import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
+import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { textProblem } from "@/lib/link-permission";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
-import { tellAboutNewVideo, tellAboutVideoLike } from "@/lib/post-notices";
+import { tellAboutNewVideo, tellAboutVideoComment, tellAboutVideoLike } from "@/lib/post-notices";
 import prisma from "@/lib/prisma";
+import { canReplyToPost } from "@/lib/reply-permission";
+import { repliesProblem } from "@/lib/reply-limit";
+import { isSwitchOn } from "@/lib/app-settings";
 import { requireUserId } from "@/lib/session";
-import { DESCRIPTION_MAX, TEACHING_VIDEO_SECONDS, TITLE_MAX } from "@/lib/teaching-video-rules";
-import { checkUpload, mayPostVideos, openableVideo, postingProblem, removeTeachingVideo, removeUnpostedFiles } from "@/lib/teaching-videos";
+import { COMMENT_MAX, DESCRIPTION_MAX, TEACHING_VIDEO_SECONDS, TITLE_MAX } from "@/lib/teaching-video-rules";
+import { changeThumbnail, checkUpload, mayPostVideos, openableVideo, postingProblem, removeTeachingVideo, removeUnpostedFiles, saveVideoExtra } from "@/lib/teaching-videos";
 
 type Result = { ok: true } | { ok: false; error: string };
 const DAY = 86_400_000;
@@ -38,6 +42,10 @@ const videoSchema = z.object({
   description: z.string().trim().max(DESCRIPTION_MAX),
   path: z.string().min(1, "Please add your video first.").max(200),
   seconds: z.number().int().min(1).max(TEACHING_VIDEO_SECONDS + 2),
+  /** Also show the video in the Community. */
+  inCommunity: z.boolean(),
+  /** The chosen picture as a small JPEG, or null. */
+  thumb: z.string().max(200_000).nullable(),
 });
 
 // Posts a video that is already uploaded. Followers hear about it.
@@ -45,7 +53,7 @@ export async function postTeachingVideoAction(input: unknown): Promise<Result> {
   const userId = await requireUserId();
   const parsed = videoSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };
-  const { path, title, description, seconds } = parsed.data;
+  const { path, title, description, seconds, inCommunity, thumb } = parsed.data;
   return safely(async () => {
     // Permission check: only the admin and teachers the admin allowed.
     if (!(await mayPostVideos(userId))) return "Only teachers the admin allowed can post videos.";
@@ -55,7 +63,15 @@ export async function postTeachingVideoAction(input: unknown): Promise<Result> {
     if (bytes === null) return "The video could not be found. Please send it again.";
     // "path" is unique, so two quick taps make one video.
     const made = await prisma.teachingVideo.createManyAndReturn({ data: [{ teacherId: userId, title, description, path, bytes, seconds }], skipDuplicates: true, select: { id: true } });
-    if (made[0]) after(async () => { await tellAboutNewVideo(made[0].id); await removeUnpostedFiles(userId); });
+    if (!made[0]) return;
+    // The video is already safe. Before the database push these two are left out: the switch then counts as on.
+    try {
+      if (!inCommunity) await saveVideoExtra(made[0].id, { inCommunity });
+      if (thumb) await changeThumbnail(made[0].id, userId, thumb);
+    } catch (error) {
+      console.error("[teaching videos] the picture or the switch could not be saved:", error);
+    }
+    after(async () => { await tellAboutNewVideo(made[0].id); await removeUnpostedFiles(userId); });
   });
 }
 
@@ -68,9 +84,32 @@ export async function deleteTeachingVideoAction(videoId: string): Promise<Result
     const removed = video && (await removeTeachingVideo(video.id));
     if (!removed) return GONE;
     if (isAdmin && removed.teacherId !== userId) {
-      await notify({ userId: removed.teacherId, type: "admin_message", message: `The admin deleted your video “${removed.title}”.`, link: "/legal/community-rules" });
+      await notify({ userId: removed.teacherId, type: "admin_message", message: `The admin deleted your video “${removed.title}”.`, link: "/me/settings/teaching/videos" });
       await logAdmin("Teacher video deleted", removed.title);
     }
+  });
+}
+
+// Changes something small on a video: the Community switch or the thumbnail. Only the teacher who posted it.
+async function changeOwn(videoId: string, change: (id: string, userId: string) => Promise<string | void>): Promise<Result> {
+  const userId = await requireUserId();
+  return safely(async () => {
+    const video = await prisma.teachingVideo.findFirst({ where: { id: idSchema.parse(videoId), teacherId: userId }, select: { id: true } });
+    return video ? change(video.id, userId) : GONE;
+  });
+}
+
+// "Also show this video in Community", on or off.
+export async function setVideoInCommunityAction(videoId: string, on: boolean): Promise<Result> {
+  return changeOwn(videoId, async (id) => { if (!(await saveVideoExtra(id, { inCommunity: on === true }))) return NOT_READY; });
+}
+
+// Changes the picture of a video.
+export async function setThumbnailAction(videoId: string, picture: string): Promise<Result> {
+  return changeOwn(videoId, async (id, userId) => {
+    if (!(await rateLimitTake(`thumbnail:${userId}`, 30, DAY)).allowed) return "You changed many pictures today. Please come back tomorrow.";
+    const result = await changeThumbnail(id, userId, z.string().max(200_000).parse(picture));
+    if (result !== "saved") return result === "bad" ? "This picture cannot be used. Please choose another one." : NOT_READY;
   });
 }
 
@@ -107,6 +146,79 @@ export async function reportVideoAction(videoId: string, note: string): Promise<
   });
 }
 
+// ---------- Comments ----------
+
+// Writes a comment under a video, or an answer to a comment. The same rules as replies in the Community:
+// the admin's switch "learners can reply", blocks, links, the confirmed email, and 30 a day together with the replies.
+export async function addVideoCommentAction(videoId: string, text: string, parentId: string | null): Promise<Result> {
+  const userId = await requireUserId();
+  return safely(async () => {
+    if (await emailCheckBlocks(userId)) return EMAIL_CHECK_ERROR;
+    const words = z.string().trim().min(2, "Please write a few words.").max(COMMENT_MAX, "This text is too long.").refine((value) => !/[\u3400-\u9fff]/.test(value), "Please use pinyin or English, not Chinese characters.").safeParse(text);
+    if (!words.success) return words.error.issues[0]?.message ?? "Please write a few words.";
+    const [video, author] = await Promise.all([
+      openableVideo(idSchema.parse(videoId), userId),
+      prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, role: true } }),
+    ]);
+    if (!video) return GONE;
+    if (!canReplyToPost({ role: author.role, isOwner: video.teacherId === userId, learnersCanReply: await isSwitchOn("learnersCanReply") })) return "Only teachers can write here now.";
+    if (await hasBlockBetweenUsers(userId, video.teacherId)) return BLOCK_ERROR;
+    const answered = parentId ? await prisma.teachingVideoComment.findFirst({ where: { id: idSchema.parse(parentId), videoId: video.id }, select: { id: true, parentId: true, authorId: true } }) : null;
+    if (parentId && !answered) return "This comment is no longer here.";
+    if (answered && answered.authorId !== userId && (await hasBlockBetweenUsers(userId, answered.authorId))) return BLOCK_ERROR;
+    const problem = (await textProblem(userId, [words.data])) ?? (await repliesProblem(userId));
+    if (problem) return problem;
+    // Answers are one step deep: an answer to an answer sits under the same first comment.
+    await prisma.teachingVideoComment.create({ data: { videoId: video.id, authorId: userId, text: words.data, parentId: answered ? answered.parentId ?? answered.id : null }, select: { id: true } });
+    await tellAboutVideoComment({ videoId: video.id, title: video.title, teacherId: video.teacherId, writer: { id: userId, name: author.name }, answeredId: answered?.authorId ?? null });
+  });
+}
+
+// Deletes a comment and its answers: the writer, the teacher of the video, or the admin.
+export async function deleteVideoCommentAction(commentId: string): Promise<Result> {
+  const userId = await requireUserId();
+  return safely(async () => {
+    const isAdmin = await isMistakeReportAdmin(userId);
+    const { count } = await prisma.teachingVideoComment.deleteMany({ where: { id: idSchema.parse(commentId), ...(isAdmin ? {} : { OR: [{ authorId: userId }, { video: { teacherId: userId } }] }) } });
+    if (!count) return "This comment is no longer here.";
+    if (isAdmin) await logAdmin("Video comment deleted", commentId);
+  });
+}
+
+// Finds a comment on a video this person may open.
+async function openableComment(commentId: string, userId: string) {
+  const comment = await prisma.teachingVideoComment.findUnique({ where: { id: idSchema.parse(commentId) }, select: { id: true, videoId: true, authorId: true } });
+  return comment && (await openableVideo(comment.videoId, userId)) ? comment : null;
+}
+
+// Likes a comment, or takes the like away. Nobody sees who liked it, only the number.
+export async function setCommentLikeAction(commentId: string, like: boolean): Promise<Result> {
+  const userId = await requireUserId();
+  return safely(async () => {
+    const comment = await openableComment(commentId, userId);
+    if (!comment) return "This comment is no longer here.";
+    if (comment.authorId === userId) return "You cannot like your own comment.";
+    if (like !== true) return void (await prisma.teachingVideoCommentLike.deleteMany({ where: { commentId: comment.id, userId } }));
+    if (await hasBlockBetweenUsers(userId, comment.authorId)) return BLOCK_ERROR;
+    if (!(await rateLimitTake(`like:${userId}`, 200, DAY)).allowed) return "You liked many things today. Please come back tomorrow.";
+    await prisma.teachingVideoCommentLike.createMany({ data: [{ commentId: comment.id, userId }], skipDuplicates: true });
+  });
+}
+
+// Reports a comment to the admin. One report for each person and comment.
+export async function reportVideoCommentAction(commentId: string, note: string): Promise<Result> {
+  const userId = await requireUserId();
+  return safely(async () => {
+    const words = z.string().trim().min(3, "Please write what is wrong.").max(500).safeParse(note);
+    if (!words.success) return words.error.issues[0]?.message ?? "Please write what is wrong.";
+    const comment = await openableComment(commentId, userId);
+    if (!comment) return "This comment is no longer here.";
+    if (!(await rateLimitTake(`video-report:${userId}`, 10, DAY)).allowed) return "You sent many reports today. Please come back tomorrow.";
+    const report = { note: words.data, status: "open", createdAt: new Date() };
+    await prisma.teachingVideoCommentReport.upsert({ where: { commentId_reporterId: { commentId: comment.id, reporterId: userId } }, create: { commentId: comment.id, reporterId: userId, ...report }, update: report, select: { id: true } });
+  });
+}
+
 // ---------- Only the admin ----------
 
 async function asAdmin(step: () => Promise<string | void>): Promise<Result> {
@@ -123,6 +235,24 @@ export async function hideVideoAction(videoId: string, hidden: boolean): Promise
     await prisma.teachingVideo.update({ where: { id: video.id }, data: { hidden: hidden === true }, select: { id: true } });
     await notify({ userId: video.teacherId, type: "admin_message", message: hidden ? `The admin hid your video “${video.title}”. Learners cannot see it now.` : `Learners can see your video “${video.title}” again.`, link: `/community/videos/${video.id}` });
     await logAdmin(hidden ? "Teacher video hidden" : "Teacher video shown again", video.title);
+  });
+}
+
+// Takes a video out of the Community feed, or puts it back. It stays on the teacher's profile.
+export async function hideFromCommunityAction(videoId: string, hidden: boolean): Promise<Result> {
+  return asAdmin(async () => {
+    const video = await prisma.teachingVideo.findUnique({ where: { id: idSchema.parse(videoId) }, select: { id: true, title: true } });
+    if (!video) return GONE;
+    if (!(await saveVideoExtra(video.id, { hiddenFromCommunity: hidden === true }))) return NOT_READY;
+    await logAdmin(hidden ? "Teacher video taken out of Community" : "Teacher video back in Community", video.title);
+  });
+}
+
+// Closes the reports about one comment. The comment stays.
+export async function closeCommentReportsAction(commentId: string): Promise<Result> {
+  return asAdmin(async () => {
+    await prisma.teachingVideoCommentReport.updateMany({ where: { commentId: idSchema.parse(commentId), status: "open" }, data: { status: "closed" } });
+    await logAdmin("Comment reports closed", commentId);
   });
 }
 

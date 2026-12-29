@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, Camera, MessageSquareHeart, Settings, ShieldBan, UserPlus, UserRound } from "lucide-react";
+import { Camera, MessageSquareHeart, Settings, UserPlus, UserRound } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PageHeader } from "@/components/PageHeader";
@@ -8,7 +8,8 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { personKind } from "@/lib/person-kind";
 import { HELP, T } from "@/lib/ui-text";
 
-// The Me page: who you are, two big buttons, and shortcuts to the Settings pages people need most.
+// The Me page: who you are, two big buttons, and two shortcuts: people who wait for an answer, and writing to us.
+// Notifications have the bell at the top, and blocked people are under People and privacy.
 // Nothing can be changed here. Every setting is in one place only, under Settings (app/(app)/me/settings).
 export function MeShell({ userId, name, imageUrl, role, nativeSpeaker, waitingRequests }: { userId: string; name: string; imageUrl: string | null; role: string; nativeSpeaker: boolean; /** People who wait for a yes to follow. */ waitingRequests: number }) {
   return (
@@ -40,8 +41,6 @@ export function MeShell({ userId, name, imageUrl, role, nativeSpeaker, waitingRe
 
       <RowCards label="Shortcuts">
         <RowCard href="/me/settings/people/requests" icon={UserPlus} title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={HELP.shortcutRequests} count={waitingRequests} />
-        <RowCard href="/me/settings/notifications" icon={Bell} title={{ py: "Tōngzhī", en: "Notifications" }} help={HELP.settingsNotifications} />
-        <RowCard href="/me/settings/people#blocked" icon={ShieldBan} title={{ py: "Lāhēi de rén", en: "Blocked people" }} help={HELP.shortcutBlocked} />
         <RowCard href="/me/settings/help" icon={MessageSquareHeart} title={{ py: "Fāsòng fǎnkuì", en: "Send feedback" }} help={HELP.shortcutFeedback} />
       </RowCards>
     </section>

@@ -199,11 +199,11 @@ export const HELP = {
   settingsTeaching: L("Xuéshēng zhǎo lǎoshī shí kàndào de zīliào", "What learners see in Find a teacher."),
   settingsAccount: L("Yóuxiāng, mìmǎ hé nǐ de shùjù", "Your email, password and data."),
   settingsNotifications: L("Xuǎnzé nǐ xiǎng shōudào de tōngzhī", "Choose what you want to hear about."),
-  settingsPeople: L("Shéi kěyǐ kàn nǐ, shéi kěyǐ zhǎo nǐ liáotiān", "Who can see you, and who can invite you to chat."),
+  settingsPeople: L("Shéi kěyǐ kàn nǐ, guānzhù nǐ, zhǎo nǐ liáotiān", "Who can see you, follow you and invite you to chat."),
   settingsVoice: L("Yào bu yào tīng Yīngwén", "Hear English after the Chinese, or not."),
-  settingsHelp: L("Xiě gěi wǒmen, kàn biāozhì hé guīzé", "Write to us, and see the badges and rules."),
+  settingsHelp: L("Xiě gěi wǒmen, kàn biāozhì de yìsi", "Write to us, and see what the badges mean."),
   settingsAdmin: L("Zhǐyǒu guǎnlǐyuán néng kàndào", "Only the admin sees this."),
-  signOut: L("Zài zhège shèbèi shàng tuìchū", "Sign out on this device."),
+  signOut: L("Zhǐ zài zhège shèbèi shàng tuìchū", "This signs you out on this device only."),
   shortcutRequests: L("Shéi xiǎng guānzhù nǐ", "Who wants to follow you."),
   shortcutBlocked: L("Nǐ lāhēi de rén", "People you blocked."),
   shortcutFeedback: L("Gàosu wǒmen nǐ de xiǎngfǎ", "Tell us what you think."),
@@ -214,6 +214,9 @@ export const HELP = {
   teacherLanguages: L("Lìrú: Pǔtōnghuà, mǔyǔ", "Example: Mandarin, first language"),
   teacherYears: L("Gāng kāishǐ jiù xiě 0", "Write 0 if you are new."),
   chooseMany: L("Kěyǐ xuǎn hěn duō", "Choose one or more."),
+  aboutEverybody: L("Suǒyǒu rén dōu kàndào", "This is for everybody."),
+  aboutLearners: L("Gěi xiǎng gēn nǐ xué de rén kàn", "This is for people who want to learn from you."),
+  oneName: L("Yào gǎi míngzi, qù “Biānjí zīliào”", "This is your name everywhere. Change it in Edit profile."),
   teacherBio: L("Lìrú: Wǒ de kè hěn màn, hěn qīngsōng", "Example: My lessons are slow and relaxed."),
   lessonLink: L("Nǐ de kèchéng liànjiē, yǐ https kāitóu", "Your lesson link, starting with https"),
   teacherPreviewLater: L("Fāsòng yǐhòu kěyǐ kàn nǐ de zīliào", "You can see your profile after you send this."),
@@ -230,6 +233,12 @@ export const HELP = {
   teachingVideoLimit: L("Zuì duō liǎng fēnzhōng, 60 MB", "Up to 2 minutes and 60 MB."),
   videoPrivate: L("Zhǐyǒu guǎnlǐyuán néng kàn", "Only the admin can watch it."),
 };
+
+// The one name of the page where a teacher tells learners about their lessons.
+export const TEACHING_PROFILE: Label = L("Jiāoxué zīliào", "Teaching profile");
+
+// The one name of the page where everybody changes their picture, name and short text.
+export const EDIT_PROFILE: Label = L("Biānjí zīliào", "Edit profile");
 
 export const PROFILE = {
   profile: L("Gèrén zīliào", "Public profile"),
@@ -359,8 +368,9 @@ const ERRORS: [RegExp, string][] = [
   [/session expired|sign in again/i, "Qǐng zài dēnglù yí cì"],
   [/account is suspended/i, "Zhège zhànghào yǐ tíngyòng"],
   [/empty or could not be read|recording was empty|recording is empty|not a valid wav|not an audio file|must include a recording|record a short voice note/i, "Qǐng zài lù yí cì"],
-  [/voice notes must be under/i, "Lùyīn tài cháng le"],
+  [/voice (notes|messages) must be under/i, "Lùyīn tài cháng le"],
   [/voice limit was reached/i, "Mei de shēngyīn jīntiān yòng wán le"],
+  [/sound is being repaired/i, "Zhège shēngyīn zhèngzài xiūlǐ"],
   [/still being prepared/i, "Shēngyīn hái zài zhǔnbèi, qǐng děng yíxià"],
   [/recording could not be played|could not play audio|no audio returned/i, "Lùyīn bù néng bōfàng, qǐng zài shì"],
   [/video could not be played/i, "Shìpín bù néng bōfàng, qǐng zài shì"],
@@ -371,7 +381,7 @@ const ERRORS: [RegExp, string][] = [
   [/photo of your face/i, "Qǐng xiān fàng yì zhāng nǐ de zhàopiàn"],
   [/video could not be (sent|uploaded)/i, "Shìpín méi fā chūqù, qǐng zài shì"],
   [/only teachers the admin allowed/i, "Zhǐyǒu guǎnlǐyuán tóngyì de lǎoshī kěyǐ fā shìpín"],
-  [/jpg, png|image|choose another file/i, "Zhè zhāng túpiàn bù néng yòng, qǐng huàn yì zhāng"],
+  [/jpg, png|image|choose another file|picture cannot be used/i, "Zhè zhāng túpiàn bù néng yòng, qǐng huàn yì zhāng"],
   [/only the admin/i, "Zhǐyǒu guǎnlǐyuán kěyǐ zuò zhège"],
   [/only approved teachers/i, "Zhǐyǒu lǎoshī kěyǐ jiàn xiǎozǔ"],
   [/only teachers and the person who posted/i, "Zhǐyǒu lǎoshī hé fā tiězi de rén kěyǐ huífù"],

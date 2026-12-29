@@ -1,9 +1,11 @@
-import Link from "next/link";
 import { Help } from "@/components/Help";
 import { AskQuestion } from "@/components/AskQuestion";
 import { Bi } from "@/components/Bi";
+import { ClosableCard } from "@/components/ClosableCard";
 import { CommunityPost } from "@/components/CommunityPost";
+import { CommunityVideoCard } from "@/components/CommunityVideoCard";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
+import { TabRow } from "@/components/TabRow";
 import { ShowMoreButton } from "@/components/ShowMoreButton";
 import { adminUserId } from "@/lib/admin";
 import { isSwitchOn } from "@/lib/app-settings";
@@ -11,8 +13,10 @@ import { getBlockedIds } from "@/lib/community-access";
 import { loadPosts } from "@/lib/community-posts";
 import { LIMITS } from "@/lib/config";
 import prisma from "@/lib/prisma";
+import { openCards } from "@/lib/seen-cards";
 import { requireUserId } from "@/lib/session";
-import { T, postCount } from "@/lib/ui-text";
+import { communityVideos, videoCards } from "@/lib/teaching-videos";
+import { T, TEACHING_PROFILE, postCount } from "@/lib/ui-text";
 import "./community.css";
 
 const STEP = LIMITS.postsPerPage;
@@ -25,7 +29,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const userId = await requireUserId();
   const asked = Number.parseInt(String((await searchParams).show ?? ""), 10) || STEP;
   const show = Math.min(MOST, Math.max(STEP, Math.ceil(asked / STEP) * STEP));
-  const [user, found, pendingInvites, learnersCanReply, adminId, blocked] = await Promise.all([
+  const [user, found, pendingInvites, learnersCanReply, adminId, blocked, newVideos, tips] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { role: true, nativeSpeaker: true },
@@ -38,29 +42,22 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     isSwitchOn("learnersCanReply"),
     adminUserId(),
     getBlockedIds(userId),
+    communityVideos(userId, show),
+    openCards(userId, ["community-new", "community-tones"]),
   ]);
   const questions = found.slice(0, show);
   const hasMore = found.length > show && show < MOST;
   const blockedIds = new Set(blocked);
-
-  const navLinks = [
-    { href: "/community/teachers", label: { py: "Zhǎo lǎoshī", en: "Find a teacher" } },
-    { href: "/community/people", label: T.people },
-    { href: "/community/messages", label: T.messages },
-    {
-      href: "/community/inbox",
-      label: { py: "Shōujiànxiāng", en: "Inbox" },
-      badge: pendingInvites > 0 ? pendingInvites : 0,
-    },
-    {
-      href: "/community/groups",
-      label: { py: "Xuéxí xiǎozǔ", en: "Learning groups" },
-    },
-    {
-      href: "/me/settings/teaching",
-      label: user?.role === "teacher" ? { py: "Wǒ de jiāoxué", en: "My teaching" } : { py: "Shēnqǐng jiāoxué", en: "Apply to teach" },
-    },
-  ];
+  // Teaching videos sit between the posts, by time. Videos older than the last post on this page come with "Show more".
+  const oldest = hasMore ? questions.at(-1)?.createdAt.getTime() ?? 0 : 0;
+  const videos = newVideos.filter((video) => video.createdAt.getTime() >= oldest);
+  const cards = await videoCards(videos);
+  const likedVideos = videos.length ? await prisma.teachingVideoLike.findMany({ where: { userId, videoId: { in: videos.map((video) => video.id) } }, select: { videoId: true } }) : [];
+  const liked = new Set(likedVideos.map((row) => row.videoId));
+  const feed = [
+    ...questions.map((question) => ({ kind: "post" as const, at: question.createdAt.getTime(), question })),
+    ...videos.map((video, index) => ({ kind: "video" as const, at: video.createdAt.getTime(), video, card: cards[index] })),
+  ].sort((a, b) => b.at - a.at);
 
   return (
     <section className="pt-community" aria-labelledby="community-title">
@@ -92,31 +89,15 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
       </header>
 
       {/* ── Navigation tabs ─────────────────────────────────────── */}
-      <nav className="tab-row tab-row--many" aria-label="Community sections">
-        <span className="button" aria-current="page">
-          <Bi label={{ py: "Tǎolùn", en: "Discussion" }} />
-        </span>
-        {navLinks.map((link) => (
-          <Link key={link.href} href={link.href} className="button">
-            <Bi label={link.label} />
-            {link.badge ? (
-              <span
-                style={{
-                  marginLeft: "0.375rem",
-                  borderRadius: "8px",
-                  background: "var(--green)",
-                  color: "var(--bg)",
-                  fontSize: "var(--size-small)",
-                  padding: "0.1rem 0.375rem",
-                }}
-                aria-label={`${link.badge} pending`}
-              >
-                {link.badge}
-              </span>
-            ) : null}
-          </Link>
-        ))}
-      </nav>
+      <TabRow label="Community sections" active="discussion" tabs={[
+        { key: "discussion", label: { py: "Tǎolùn", en: "Discussion" }, href: "/community" },
+        { key: "teachers", label: { py: "Zhǎo lǎoshī", en: "Find a teacher" }, href: "/community/teachers" },
+        { key: "people", label: T.people, href: "/community/people" },
+        { key: "messages", label: T.messages, href: "/community/messages" },
+        { key: "inbox", label: { py: "Shōujiànxiāng", en: "Inbox" }, href: "/community/inbox", count: pendingInvites },
+        { key: "groups", label: { py: "Xuéxí xiǎozǔ", en: "Learning groups" }, href: "/community/groups" },
+        { key: "teaching", label: user?.role === "teacher" ? TEACHING_PROFILE : { py: "Shēnqǐng jiāoxué", en: "Apply to teach" }, href: "/me/settings/teaching" },
+      ]} />
 
       {/* ── Main layout ─────────────────────────────────────────── */}
       <div className="pt-community-layout">
@@ -151,7 +132,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           <div className="pt-community-recent">
             <h2>
               <Bi
-                label={{ py: "Zuìjìn wèntí", en: "Recent questions" }}
+                label={{ py: "Zuìjìn de tiězi hé shìpín", en: "Recent posts and videos" }}
               />
             </h2>
             <span>
@@ -168,7 +149,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           </div>
 
           {/* Post list */}
-          {questions.length === 0 ? (
+          {feed.length === 0 ? (
             <div className="pt-community-posts">
               <div className="pt-community-post">
                 <Bi label={T.noQuestions} align="start" />
@@ -177,25 +158,27 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
             </div>
           ) : (
             <div className="pt-community-posts">
-              {questions.map((question) => (
+              {feed.map((item) => item.kind === "post" ? (
                 <CommunityPost
-                  key={question.id}
-                  question={question}
+                  key={item.question.id}
+                  question={item.question}
                   currentUserId={userId}
                   currentUserRole={user?.role}
                   learnersCanReply={learnersCanReply}
                   adminId={adminId}
                   blockedIds={blockedIds}
                 />
+              ) : (
+                <CommunityVideoCard key={item.video.id} card={item.card} teacher={item.video.teacher} mine={item.video.teacher.id === userId} liked={liked.has(item.video.id)} />
               ))}
               {hasMore && <ShowMoreButton href={`/community?show=${show + STEP}`} />}
             </div>
           )}
         </div>
 
-        {/* ── Aside (desktop only) ─────────────────────────────── */}
-        <aside className="pt-community-aside" aria-label="Community tips">
-          <div className="pt-community-tip">
+        {/* ── Tips. Each one can be closed for good ───────────────── */}
+        {tips.size > 0 && <aside className="pt-community-aside" aria-label="Community tips">
+          {tips.has("community-new") && <ClosableCard card="community-new" className="pt-community-tip" label="New here">
             <div className="pt-community-tip-heading">
               <Bi
                 label={{ py: "Nǐ shì xīnlái de ma?", en: "New here?" }}
@@ -209,8 +192,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               className="pair--small"
             />
             <Help label={{ py: "Xiě nǐ tīngdào de duǎnyǔ, zài wèn", en: "Write the phrase you heard, then ask." }} />
-          </div>
-          <div className="pt-community-tip">
+          </ClosableCard>}
+          {tips.has("community-tones") && <ClosableCard card="community-tones" className="pt-community-tip" label="Tone reminder">
             <Bi
               label={{ py: "Shēngdiào tíxǐng", en: "Tone reminder" }}
             />
@@ -221,8 +204,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               <span className="four">mà 4</span>
             </div>
             <Help label={{ py: "Měi gè shēngdiào yǒu yí gè yánsè", en: "Every tone has its own colour." }} />
-          </div>
-        </aside>
+          </ClosableCard>}
+        </aside>}
       </div>
     </section>
   );

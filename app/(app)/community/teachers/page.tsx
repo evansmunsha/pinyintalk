@@ -3,16 +3,17 @@ import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
+import { TabRow } from "@/components/TabRow";
 import { TeacherCountry } from "@/components/TeacherDetails";
 import { TeacherFilters } from "@/components/TeacherFilters";
-import { toVideoCard, VideoCard } from "@/components/VideoCard";
+import { VideoCard } from "@/components/VideoCard";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import type { Prisma } from "@/generated/prisma/client";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { countryName, TEACHER_LEVELS, TEACHER_TOPICS } from "@/lib/teacher-options";
-import { teachingVideosReady, videoCardFields, visibleVideos } from "@/lib/teaching-videos";
+import { teachingVideosReady, videoCardFields, videoCards, visibleVideos } from "@/lib/teaching-videos";
 
 const PER_PAGE = 12;
 
@@ -26,7 +27,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
   const page = Math.max(1, Math.min(500, Number.parseInt(read("page"), 10) || 1));
 
   const videosReady = await teachingVideosReady();
-  if (videosReady && read("view") === "videos") return <VideosTab page={page} />;
+  if (videosReady && read("view") === "videos") return <VideosTab page={page} viewerId={userId} />;
 
   // Only teachers the admin approved, never suspended people. A block does not hide a teacher; it only stops messages, replies and following.
   const open: Prisma.TeacherProfileWhereInput = {
@@ -38,12 +39,12 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
     ...(country ? { country } : {}),
     ...(topic in TEACHER_TOPICS ? { topics: { has: topic } } : {}),
     ...(level in TEACHER_LEVELS ? { levelsTaught: { has: level } } : {}),
-    ...(query ? { OR: [{ displayName: { contains: query, mode: "insensitive" } }, { bio: { contains: query, mode: "insensitive" } }] } : {}),
+    ...(query ? { OR: [{ user: { name: { contains: query, mode: "insensitive" } } }, { bio: { contains: query, mode: "insensitive" } }] } : {}),
   };
   const [teachers, total, countries] = await ifReady(() => Promise.all([
     prisma.teacherProfile.findMany({
       where, orderBy: [{ publishedAt: "desc" }, { userId: "asc" }], skip: (page - 1) * PER_PAGE, take: PER_PAGE,
-      select: { userId: true, displayName: true, country: true, livingIn: true, bio: true, topics: true, user: { select: { profileImageUrl: true, role: true, nativeSpeaker: true } } },
+      select: { userId: true, country: true, livingIn: true, bio: true, topics: true, user: { select: { name: true, profileImageUrl: true, role: true, nativeSpeaker: true } } },
     }),
     prisma.teacherProfile.count({ where }),
     prisma.teacherProfile.findMany({ where: open, distinct: ["country"], select: { country: true } }),
@@ -60,7 +61,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
       {nobody && (
         <div className="card form-stack">
           <Bi label={{ py: "Zhǎo lǎoshī: hái méiyǒu lǎoshī", en: "Find a teacher: no teachers yet. Teachers who are approved by the admin will show here." }} reportable={false} />
-          <Link href="/me/settings/teaching" className="button primary"><Bi label={viewer?.role === "teacher" ? { py: "Tiánxiě wǒ de jiāoxué zīliào", en: "Fill in my teaching profile" } : { py: "Shēnqǐng dāng lǎoshī", en: "Apply to teach" }} reportable={false} /></Link>
+          <Link href="/me/settings/teaching" className="button primary"><Bi label={viewer?.role === "teacher" ? { py: "Tiánxiě wǒ de jiāoxué zīliào", en: "Fill in my Teaching profile" } : { py: "Shēnqǐng dāng lǎoshī", en: "Apply to teach" }} reportable={false} /></Link>
         </div>
       )}
       {!nobody && <TeacherFilters
@@ -77,7 +78,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
       <div className="teacher-grid">
         {teachers.map((teacher) => (
           <article key={teacher.userId} className="card form-stack">
-            <UserProfileLink userId={teacher.userId} name={teacher.displayName} imageUrl={teacher.user.profileImageUrl} size={48} />
+            <UserProfileLink userId={teacher.userId} name={teacher.user.name} imageUrl={teacher.user.profileImageUrl} size={48} />
             <CommunityRoleBadge role={teacher.user.role} nativeSpeaker={teacher.user.nativeSpeaker} reportable={false} />
             <TeacherCountry country={teacher.country} livingIn={teacher.livingIn} />
             <p className="teacher-short-bio">{teacher.bio}</p>
@@ -97,27 +98,28 @@ function Top({ tab, videosReady }: { tab: "teachers" | "videos"; videosReady: bo
     <>
       <PageHeader back="/community" title={{ py: "Zhǎo lǎoshī", en: "Find a teacher" }} help={{ py: "Guǎnlǐyuán yǐjīng jiǎnchá guo zhèxiē lǎoshī", en: "The admin checked these teachers." }} />
       {videosReady && (
-        <nav className="tab-row" aria-label="Teachers and videos">
-          <Link href="/community/teachers" className="button" aria-current={tab === "teachers" ? "page" : undefined}><Bi label={{ py: "Lǎoshī", en: "Teachers" }} reportable={false} /></Link>
-          <Link href="/community/teachers?view=videos" className="button" aria-current={tab === "videos" ? "page" : undefined}><Bi label={{ py: "Shìpín", en: "Videos" }} reportable={false} /></Link>
-        </nav>
+        <TabRow label="Teachers and videos" active={tab} tabs={[
+          { key: "teachers", label: { py: "Lǎoshī", en: "Teachers" }, href: "/community/teachers" },
+          { key: "videos", label: { py: "Shìpín", en: "Videos" }, href: "/community/teachers?view=videos" },
+        ]} />
       )}
     </>
   );
 }
 
 // The tab "Videos": the newest teaching videos of all teachers, 12 on a page.
-async function VideosTab({ page }: { page: number }) {
-  const where = await visibleVideos();
+async function VideosTab({ page, viewerId }: { page: number; viewerId: string }) {
+  const where = await visibleVideos(viewerId);
   const [videos, total] = await Promise.all([
     prisma.teachingVideo.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip: (page - 1) * PER_PAGE, take: PER_PAGE, select: videoCardFields }),
     prisma.teachingVideo.count({ where }),
   ]);
+  const cards = await videoCards(videos, true);
   return (
     <section className="stack-page">
       <Top tab="videos" videosReady />
       {videos.length === 0 && <div className="card"><Help label={{ py: "Hái méiyǒu shìpín", en: "No videos yet. Teachers will post short lessons here." }} /></div>}
-      <div className="teacher-grid">{videos.map((video) => <VideoCard key={video.id} video={toVideoCard(video, true)} />)}</div>
+      <div className="video-grid">{cards.map((video) => <VideoCard key={video.id} video={video} />)}</div>
       <Pages page={page} pages={Math.ceil(total / PER_PAGE)} link={(to) => `/community/teachers?view=videos&page=${to}`} />
     </section>
   );

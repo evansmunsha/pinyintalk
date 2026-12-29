@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { X } from "lucide-react";
+import { closeCardAction } from "@/app/actions/seen-cards";
 import { Bi } from "@/components/Bi";
 
 const KEY = "pinyin-talk-hidden-announcement";
@@ -14,7 +15,7 @@ const readHidden = () => {
   try { return localStorage.getItem(KEY); } catch { return null; }
 };
 
-// The admin's short message at the top of the app. Closing it hides it on this device.
+// The admin's short message at the top of the app. After closing it, it never comes back.
 export function AnnouncementBanner({ announcement }: { announcement: { id: string; py: string; en: string } }) {
   const hiddenId = useSyncExternalStore(subscribe, readHidden, () => announcement.id);
   if (hiddenId === announcement.id) return null;
@@ -28,6 +29,7 @@ export function AnnouncementBanner({ announcement }: { announcement: { id: strin
         onClick={() => {
           try { localStorage.setItem(KEY, announcement.id); } catch { /* private windows may refuse */ }
           window.dispatchEvent(new Event(EVENT));
+          void closeCardAction(`announcement:${announcement.id}`).catch(() => undefined);
         }}
       >
         <X size={18} aria-hidden="true" />

@@ -1,17 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Play } from "lucide-react";
+import { LoaderCircle, Play, Snail } from "lucide-react";
 import { recordAnswerAction } from "@/app/actions/phrases";
 import { Bi } from "@/components/Bi";
-import { HintCards } from "@/components/HintCards";
-import { Pinyin } from "@/components/Pinyin";
+import { AnswerSheet } from "@/components/AnswerSheet";
+import { Help } from "@/components/Help";
 import { PinyinText } from "@/components/PinyinText";
 import { FILLER_MEANINGS } from "@/lib/data/starterPhrases";
-import { useSpeech } from "@/lib/useSpeech";
+import { prepareVoice, useMeiVoice, type Part } from "@/lib/useMeiVoice";
 import type { PhraseDTO } from "@/lib/types";
-import { T, progress, sessionScore } from "@/lib/ui-text";
+import { T, errorLabel, progress, sessionScore } from "@/lib/ui-text";
 
 // Mixes a list. The same seed always gives the same order, on the server and on the phone.
 function shuffle<T>(arr: T[], seed: string): T[] {
@@ -42,6 +42,9 @@ function buildOptions(current: PhraseDTO, all: PhraseDTO[], seed: string) {
   return shuffle([current.meaning, ...shuffle(pool, `${seed}a`).slice(0, 3)], `${seed}b`);
 }
 
+// What the voice gets: the hidden Chinese text. Only a phrase the app does not know is sent as pinyin.
+const partOf = (phrase: PhraseDTO): Part => ({ text: phrase.speechText ?? phrase.pinyin, lang: "zh" });
+
 // The review game: hear a phrase and pick its meaning. A wrong answer comes back once.
 export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDTO[]; seed: number }) {
   const [queue, setQueue] = useState(due);
@@ -51,13 +54,18 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
   const [retried, setRetried] = useState<string[]>([]);
-  const { speak, slow, setSlow, noVoice } = useSpeech();
+  const voice = useMeiVoice();
+  const [slow, setSlow] = useState(false);
 
   const current = queue[index];
   const options = useMemo(
     () => (current ? buildOptions(current, all, `${seed}-${index}-${current.id}`) : []),
     [current, all, seed, index]
   );
+
+  // This phrase and the next one load quietly, so the sound plays at once after a tap.
+  const following = queue[index + 1];
+  useEffect(() => { prepareVoice([following, current].filter(Boolean).map(partOf), true); }, [current, following]);
 
   /* ── Session complete ──────────────────────────────────────────── */
   if (!current) {
@@ -105,20 +113,24 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
   }
 
   const isCorrect = picked === current.meaning;
-  const speechText = current.speechText ?? current.pinyin;
+  const comesBack = !isCorrect && queue.length > index + 1 && queue.slice(index + 1).some((phrase) => phrase.id === current.id);
+  const part = partOf(current);
+
+  // The next question always starts at the top.
+  function next() {
+    voice.stop();
+    setPicked(null);
+    setIndex((i) => i + 1);
+    window.scrollTo(0, 0);
+  }
 
   return (
-    <section className="pt-review" aria-labelledby="review-title">
-      {/* Title */}
-      <div className="pt-review-title-row">
-        <h1 id="review-title">
-          <Bi label={T.review} align="start" />
-        </h1>
-      </div>
+    <section className={`pt-review${picked ? " pt-review--answered" : ""}`} aria-labelledby="review-title">
+      {/* The name of the page is only read aloud. The screen of a small phone is needed for the question. */}
+      <h1 id="review-title" className="sr-only">Review</h1>
 
-      {/* Progress row */}
       <div className="pt-review-progress">
-        <Bi label={progress(index + 1, queue.length, streak)} />
+        <Bi label={progress(index + 1, queue.length, streak)} reportable={false} />
         <progress
           value={index + 1}
           max={queue.length}
@@ -126,110 +138,49 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
         />
       </div>
 
-      {/* Player card */}
+      {/* Play and speed in one row */}
       <div className="card pt-review-player">
         <button
           type="button"
-          className="pt-review-play"
+          className="button primary pt-review-play"
           aria-label="Play phrase"
-          onClick={() => speak(speechText)}
+          aria-busy={voice.loading}
+          onClick={() => voice.play([part], slow)}
         >
-          <Play size={20} aria-hidden="true" />
+          {voice.loading ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
         </button>
-        <div className="pt-review-label">
-          <Bi label={T.listenPick} />
-        </div>
-        <div className="pt-review-speed">
-          <button
-            type="button"
-            className="button"
-            onClick={() => setSlow(!slow)}
-          >
-            <Bi
-              label={{
-                py: `${T.speed.py}: ${slow ? T.slow.py : T.normal.py}`,
-                en: `${T.speed.en}: ${slow ? T.slow.en : T.normal.en}`,
-              }}
-            />
-          </button>
-        </div>
-        {noVoice && (
-          <p className="pt-review-audio" role="status">
-            <Bi label={T.noVoice} />
-          </p>
-        )}
+        <Bi label={T.listenPick} />
+        <button type="button" className="button" aria-pressed={slow} onClick={() => setSlow(!slow)}>
+          <Snail size={16} aria-hidden="true" />
+          <Bi label={slow ? T.slow : T.normal} reportable={false} />
+        </button>
       </div>
+      {voice.error && <div role="status"><Help label={errorLabel(voice.error)} /></div>}
 
-      {/* Answer options */}
       <div className="pt-review-options" aria-label="Choose the meaning">
         {options.map((o) => {
-          const isRight = o === current.meaning;
-          const cls = picked
-            ? isRight
-              ? " is-correct"
-              : o === picked
-                ? " is-wrong"
-                : ""
-            : "";
+          const mark = !picked ? "" : o === current.meaning ? " is-correct" : o === picked ? " is-wrong" : "";
           return (
-            <button
-              key={o}
-              type="button"
-              className={`pt-review-option${cls}`}
-              onClick={() => choose(o)}
-              disabled={picked !== null}
-            >
+            <button key={o} type="button" className={`pt-review-option${mark}`} onClick={() => choose(o)} disabled={picked !== null}>
               <PinyinText text={o} />
             </button>
           );
         })}
       </div>
 
-      {/* Feedback after answering */}
       {picked && (
-        <>
-          <div
-            className={`card pt-review-feedback${isCorrect ? "" : " is-wrong"}`}
-            role="status"
-          >
-            <div className="pt-review-label">
-              <Bi label={isCorrect ? T.correct : T.notQuite} align="start" />
-            </div>
-            <div className="pt-review-divider" />
-            <div className="pt-review-label">
-              <Pinyin text={current.pinyin} />
-            </div>
-            <p style={{ margin: "4px 0 0", fontSize: "var(--size-help)", color: "var(--muted)" }}>
-              <PinyinText text={current.meaning} />
-            </p>
-            <HintCards pinyin={current.pinyin} />
-            {!isCorrect && !retried.slice(0, -1).includes(current.id) && (
-              <p className="pt-review-retry">
-                <Bi
-                  label={{
-                    py: "Zhège duǎnyǔ huì zài chūxiàn yí cì",
-                    en: "This phrase will return once more in this session.",
-                  }}
-                  className="pair--small"
-                />
-              </p>
-            )}
-          </div>
-
-          {/* Next button */}
-          <div className="pt-review-label" style={{ marginTop: "0.625rem" }}>
-            <button
-              type="button"
-              className="button primary"
-              onClick={() => {
-                setPicked(null);
-                setIndex((i) => i + 1);
-              }}
-            >
-              <Bi label={T.next} />
+        <AnswerSheet
+          key={index}
+          correct={isCorrect}
+          title={isCorrect ? T.correct : comesBack ? { py: `${T.notQuite.py}, děng yíxià zài lái`, en: `${T.notQuite.en}. It comes back once.` } : T.notQuite}
+          answer={{ py: current.pinyin, en: current.meaning }}
+          play={
+            <button type="button" className="app-icon-button app-icon-button--boxed" aria-label="Play the right answer" aria-busy={voice.loading} onClick={() => voice.play([part], slow)}>
+              {voice.loading ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
             </button>
-          </div>
-        </>
+          }
+          onNext={next}
+        />
       )}
     </section>
   );

@@ -1,29 +1,10 @@
-import Link from "next/link";
-import { Bi } from "@/components/Bi";
 import { ContactEmail } from "@/components/ContactEmail";
 
-// The links at the bottom of the About and legal pages.
+// The bottom of the About and legal pages. The links to these pages are only on the first page of the site (app/page.tsx).
 export function SiteFooter() {
   return (
     <footer className="pt-site-footer border-t border-stone-200">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 py-4 text-center text-help text-stone-600">
-        <Link href="/about" className="min-h-10 rounded-md px-2 py-1 hover:text-teal-700">
-          <Bi label={{ py: "Guānyú wǒmen", en: "About" }} />
-        </Link>
-        <Link href="/legal/privacy" className="min-h-10 rounded-md px-2 py-1 hover:text-teal-700">
-          <Bi label={{ py: "Yǐnsī zhèngcè", en: "Privacy policy" }} />
-        </Link>
-        <Link href="/legal/terms" className="min-h-10 rounded-md px-2 py-1 hover:text-teal-700">
-          <Bi label={{ py: "Fúwù tiáokuǎn", en: "Terms of use" }} />
-        </Link>
-        <Link href="/legal/community-rules" className="min-h-10 rounded-md px-2 py-1 hover:text-teal-700">
-          <Bi label={{ py: "Shèqū guīzé", en: "Community rules" }} />
-        </Link>
-        <Link href="/legal/cookies" className="min-h-10 rounded-md px-2 py-1 hover:text-teal-700">
-          <Bi label={{ py: "Qiǎokè shēngmíng", en: "Cookie notice" }} />
-        </Link>
-      </div>
-      <p className="pb-4 text-center text-help"><ContactEmail /></p>
+      <p className="py-4 text-center text-help"><ContactEmail /></p>
     </footer>
   );
 }

@@ -1,35 +1,21 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { togglePrivateChatSettingsAction } from "@/app/actions/social";
-import { ErrorBox } from "@/components/Bi";
-import { Help } from "@/components/Help";
-import { SwitchRow } from "@/components/SwitchRow";
-import { orNetworkError } from "@/lib/safe-action";
-import { showToast } from "@/lib/toast";
+import { ChoiceCard } from "@/components/ChoiceCard";
 
-// "Allow private chat invitations", under Settings, People and privacy. The server checks it before every invitation.
+// Settings, People and privacy: who can invite me to a private chat. The server checks it before every invitation.
 export function PrivateChatSettingsToggle({ initial }: { initial: boolean }) {
-  const [on, setOn] = useState(initial);
-  const [error, setError] = useState("");
-  const [pending, start] = useTransition();
-
-  function change(next: boolean) {
-    setError("");
-    setOn(next);
-    start(async () => {
-      const result = await orNetworkError(togglePrivateChatSettingsAction(next));
-      if (result.ok) return showToast({ type: "success", py: "Bǎocún le", en: "Saved" });
-      setOn(!next);
-      setError(result.error);
-    });
-  }
-
   return (
-    <section className="card form-stack" aria-label="Private chat invitations">
-      <SwitchRow label={{ py: "Yǔnxǔ sīxiàng liáotiān yāoqǐng", en: "Allow private chat invitations" }} on={on} disabled={pending} onChange={change} />
-      <Help label={on ? { py: "Guānzhù nǐ de rén kěyǐ yāoqǐng nǐ", en: "People who follow you can invite you." } : { py: "Méiyǒu rén kěyǐ yāoqǐng nǐ. Jiù de liáotiān hái zài", en: "Nobody can invite you. Your open chats stay." }} />
-      <ErrorBox message={error} />
-    </section>
+    <ChoiceCard
+      id="invite"
+      title={{ py: "Shéi kěyǐ yāoqǐng wǒ liáotiān", en: "Who can invite me to chat" }}
+      help={{ py: "Nǐ kěyǐ jiēshòu huò jùjué měi gè yāoqǐng", en: "You can accept or decline every invitation." }}
+      choices={[
+        { key: "followers", label: { py: "Guānzhù wǒ de rén", en: "People who follow me" }, help: { py: "Tāmen kěyǐ gěi nǐ fā yí gè yāoqǐng", en: "They can send you an invitation." } },
+        { key: "nobody", label: { py: "Méiyǒu rén", en: "Nobody" }, help: { py: "Jiù de liáotiān hái zài", en: "No new invitations. Your open chats stay." } },
+      ]}
+      initial={initial ? "followers" : "nobody"}
+      onSave={(key) => togglePrivateChatSettingsAction(key === "followers")}
+    />
   );
 }

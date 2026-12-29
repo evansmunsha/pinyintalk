@@ -36,7 +36,7 @@ export default async function CommunityGroupsPage() {
       {groups.map((group) => (
         <article key={group.id} className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
           <Link href={`/community/groups/${group.id}`} className="block">
-            <h2 className="text-section font-semibold">{group.name}</h2>
+            <h3 className="text-section font-semibold">{group.name}</h3>
             <p className="mt-1 text-stone-700"><PinyinText text={group.description} /></p>
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-help text-stone-500">

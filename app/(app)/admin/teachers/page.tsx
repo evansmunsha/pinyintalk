@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
+import { TabRow } from "@/components/TabRow";
 import { DeleteVideoButton, TeacherChangeButtons, TeacherDecisionButtons } from "@/components/AdminForms";
 import { Bi } from "@/components/Bi";
 import { TeacherCountry, TeacherDetails } from "@/components/TeacherDetails";
@@ -53,18 +53,14 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
   return (
     <section className="teacher-applications" aria-labelledby="teachers-title">
       <PageHeader id="teachers-title" back="/admin" title={{ py: "Lǎoshī shēnqǐng", en: "Teacher applications" }} help={{ py: "Kàn shìpín hé huídá, zài juédìng", en: "Look at the video and the answers, then decide." }} />
-      <div className="tab-row tab-row--many" role="group" aria-label="Filter applications">
-        {Object.entries(FILTERS).map(([key, label]) => (
-          <Link key={key} href={`/admin/teachers?filter=${key}`} className="button" aria-current={filter === key ? "page" : undefined}><Bi label={label} reportable={false} /></Link>
-        ))}
-      </div>
+      <TabRow label="Filter applications" active={filter} tabs={Object.entries(FILTERS).map(([key, label]) => ({ key, label, href: `/admin/teachers?filter=${key}` }))} />
       {(filter === "changes" ? profiles : applications).length === 0 && (
         <div className="card teacher-empty"><Bi label={{ py: "Zhèlǐ méiyǒu shēnqǐng", en: "Nothing here right now." }} reportable={false} /></div>
       )}
 
       {filter === "changes" && profiles.map((profile) => (
         <article key={profile.userId} className="card form-stack">
-          <UserProfileLink userId={profile.userId} name={profile.displayName} imageUrl={profile.user.profileImageUrl} size={48} />
+          <UserProfileLink userId={profile.userId} name={profile.user.name} imageUrl={profile.user.profileImageUrl} size={48} />
           {profile.pendingCountry && (
             <div className="form-field">
               <Bi label={{ py: "Xīn guójiā", en: "New country" }} reportable={false} />
@@ -83,7 +79,7 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
         const decided = application.status === "approved" || application.status === "rejected";
         return (
           <article key={application.id} className="card form-stack">
-            <UserProfileLink userId={application.userId} name={profile?.displayName ?? application.user.name} imageUrl={application.user.profileImageUrl} size={64} />
+            <UserProfileLink userId={application.userId} name={application.user.name} imageUrl={application.user.profileImageUrl} size={64} />
             <p className="admin-report-meta">{application.user.name} · {application.user.email}</p>
             <Bi label={fullDateLabel(application.createdAt)} reportable={false} />
             {hasVideo && <TeacherVideo userId={application.userId} />}

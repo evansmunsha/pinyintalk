@@ -13,6 +13,7 @@ import { messageKey } from "@/lib/notification-kinds";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
+import { voiceMessageSeconds } from "@/lib/voice-message";
 
 // A private chat with one person. It opens only after an accepted invitation.
 export default async function ThreadPage({ params }: { params: Promise<{ userId: string }> }) {
@@ -91,7 +92,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
         <DirectThread
           recipientId={other.id}
           canSend
-          messages={messages.map((m) => ({ id: m.id, senderId: m.senderId, mine: m.senderId === me, text: m.text, createdAt: m.createdAt.toISOString(), senderName: m.sender.name, senderImageUrl: m.senderId === other.id ? other.profileImageUrl : m.sender.profileImageUrl, senderRole: m.sender.role, senderNativeSpeaker: m.sender.nativeSpeaker, hasVoiceNote: !!m.voiceNoteUrl, links: mayShareLinks({ role: m.sender.role, isAdmin: m.senderId === adminId }) }))}
+          messages={messages.map((m) => ({ id: m.id, senderId: m.senderId, mine: m.senderId === me, text: m.text, createdAt: m.createdAt.toISOString(), senderName: m.sender.name, senderImageUrl: m.senderId === other.id ? other.profileImageUrl : m.sender.profileImageUrl, senderRole: m.sender.role, senderNativeSpeaker: m.sender.nativeSpeaker, hasVoiceNote: !!m.voiceNoteUrl, seconds: voiceMessageSeconds(m.voiceNoteUrl), links: mayShareLinks({ role: m.sender.role, isAdmin: m.senderId === adminId }) }))}
         />
       ) : pendingInvite ? (
         <p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-900"><Bi label={{ py: "Yāoqǐng hái zài děngdài jiēshòu.", en: "This invitation is waiting for acceptance. The private chat will open after it is accepted." }} align="start" /></p>

@@ -2,12 +2,13 @@ import "server-only";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { ownPrivacy } from "@/lib/privacy";
+import { voiceMessageSeconds } from "@/lib/voice-message";
 
 // Everything one person wrote or saved in the app. Words that other people wrote are never here: no messages they sent,
 // no replies they wrote and no notes of the admin. Used by the readable page and by the raw file for developers.
 // Always call it with the id of the signed in person. The password is never read.
 export async function readMyData(userId: string) {
-  const [account, teacherProfile, savedStories, privacy, nativeSpeakerRequest, feedback, feedbackNames, likes, followRequests, mutes, teacherDraft, teachingVideos, videoLikes, alertPhones] = await Promise.all([
+  const [account, teacherProfile, savedStories, privacy, nativeSpeakerRequest, feedback, feedbackNames, likes, followRequests, mutes, teacherDraft, teachingVideos, videoLikes, alertPhones, videoExtras, videoComments, commentLikes, replyLikes] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -18,7 +19,7 @@ export async function readMyData(userId: string) {
         communityQuestions: { orderBy: { createdAt: "asc" }, select: { text: true, meaning: true, level: true, createdAt: true } },
         teacherResponses: { orderBy: { createdAt: "asc" }, select: { text: true, examplePinyin: true, createdAt: true } },
         voiceFeedback: { select: { rating: true, comment: true, createdAt: true } },
-        sentMessages: { orderBy: { createdAt: "asc" }, select: { text: true, createdAt: true, recipient: { select: { name: true } } } },
+        sentMessages: { orderBy: { createdAt: "asc" }, select: { id: true, text: true, voiceNoteUrl: true, createdAt: true, recipient: { select: { name: true } } } },
         following: { select: { createdAt: true, following: { select: { name: true } } } },
         groupMemberships: { select: { createdAt: true, group: { select: { name: true } } } },
         mistakeReports: { select: { exactText: true, note: true, createdAt: true } },
@@ -36,10 +37,14 @@ export async function readMyData(userId: string) {
     ifReady(() => prisma.followRequest.findMany({ where: { requesterId: userId, status: "waiting" }, select: { createdAt: true, owner: { select: { name: true } } } }), []),
     ifReady(() => prisma.notificationMute.findMany({ where: { userId }, select: { kind: true } }), []),
     ifReady(() => prisma.teacherDraft.findUnique({ where: { userId }, select: { answers: true, updatedAt: true } }), null),
-    ifReady(() => prisma.teachingVideo.findMany({ where: { teacherId: userId }, orderBy: { createdAt: "asc" }, select: { title: true, description: true, seconds: true, createdAt: true } }), []),
+    ifReady(() => prisma.teachingVideo.findMany({ where: { teacherId: userId }, orderBy: { createdAt: "asc" }, select: { id: true, title: true, description: true, seconds: true, createdAt: true } }), []),
     ifReady(() => prisma.teachingVideoLike.findMany({ where: { userId }, select: { videoId: true, createdAt: true } }), []),
     // Only when each phone was added. Its secret address is never shown.
     ifReady(() => prisma.pushPhone.findMany({ where: { userId }, select: { createdAt: true } }), []),
+    ifReady(() => prisma.teachingVideoExtra.findMany({ where: { video: { teacherId: userId } }, select: { videoId: true, inCommunity: true, thumbPath: true } }), []),
+    ifReady(() => prisma.teachingVideoComment.findMany({ where: { authorId: userId }, orderBy: { createdAt: "asc" }, select: { text: true, createdAt: true, video: { select: { title: true } } } }), []),
+    ifReady(() => prisma.teachingVideoCommentLike.findMany({ where: { userId }, select: { commentId: true, createdAt: true } }), []),
+    ifReady(() => prisma.replyLike.findMany({ where: { userId }, select: { responseId: true, createdAt: true } }), []),
   ]);
   if (!account) return null;
 
@@ -48,5 +53,16 @@ export async function readMyData(userId: string) {
     createdAt: story.createdAt,
     lines: Array.isArray(story.lines) ? story.lines.map((line) => { const { pinyin, english } = line as { pinyin?: string; english?: string }; return { pinyin, english }; }) : [],
   }));
-  return { account, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, likes, followRequests, teacherDraft, teachingVideos, videoLikes, alertPhones, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
+  // Only the person's own recordings are here. The addresses work only while this person is signed in.
+  const sentMessages = account.sentMessages.map(({ id, voiceNoteUrl, ...message }) => ({
+    ...message,
+    voiceMessage: voiceNoteUrl ? { seconds: voiceMessageSeconds(voiceNoteUrl) ?? null, address: `/api/community/messages/${id}/audio` } : null,
+  }));
+  const extraOf = new Map(videoExtras.map((extra) => [extra.videoId, extra] as const));
+  const myVideos = teachingVideos.map(({ id, ...video }) => ({
+    ...video,
+    inCommunity: extraOf.get(id)?.inCommunity ?? true,
+    thumbnail: extraOf.get(id)?.thumbPath ? `/api/teaching-video/${id}/thumb` : null,
+  }));
+  return { account: { ...account, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
 }

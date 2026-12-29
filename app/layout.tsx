@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
 import { LabelProvider } from "@/components/LabelProvider";
 import { getLabelOverrides } from "@/lib/label-overrides";
+import { StepMemory } from "@/components/StepMemory";
 import { Toaster } from "@/components/Toaster";
 import "./globals.css";
 
@@ -57,7 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full"><LabelProvider overrides={await getLabelOverrides()}>{children}<Toaster /></LabelProvider></body>
+      <body className="min-h-full"><LabelProvider overrides={await getLabelOverrides()}>{children}<Toaster /><StepMemory /></LabelProvider></body>
     </html>
   );
 }

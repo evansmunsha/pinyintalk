@@ -62,7 +62,7 @@ export function TeacherReplyForm({ questionId }: { questionId: string }) {
       </div>
       <VoiceNoteInput key={voiceInputKey} onChange={setVoiceNote} />
       <ErrorBox message={error} />
-      <button disabled={pending} className="min-h-11 w-full bg-teal-700 px-4 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
+      <button disabled={pending} className="button primary w-full">
         <Bi label={{ py: "Fābiǎo huífù", en: "Post reply" }} />
       </button>
     </form>

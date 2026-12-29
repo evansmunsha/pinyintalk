@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
+import { TabRow } from "@/components/TabRow";
 import { FeedbackButtons } from "@/components/AdminForms";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
@@ -55,16 +56,8 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
   return (
     <section className="teacher-applications" aria-labelledby="feedback-title">
       <PageHeader id="feedback-title" back="/admin" title={{ py: "Fǎnkuì", en: "Feedback" }} help={{ py: "Dàjiā xiě gěi nǐ de xiāoxi", en: "What people wrote to you." }} />
-      <div className="tab-row tab-row--many" role="group" aria-label="Kind of message">
-        {Object.entries({ "": ALL, ...FEEDBACK_KINDS }).map(([key, label]) => (
-          <Link key={key || "all"} href={link({ kind: key })} className="button" aria-current={kind === key ? "page" : undefined}><Bi label={label} reportable={false} /></Link>
-        ))}
-      </div>
-      <div className="tab-row tab-row--many" role="group" aria-label="New or read">
-        {Object.entries({ "": ALL, ...STATES }).map(([key, label]) => (
-          <Link key={key || "all"} href={link({ state: key })} className="button" aria-current={state === key ? "page" : undefined}><Bi label={label} reportable={false} /></Link>
-        ))}
-      </div>
+      <TabRow label="Kind of message" active={kind} tabs={Object.entries({ "": ALL, ...FEEDBACK_KINDS }).map(([key, label]) => ({ key, label, href: link({ kind: key }) }))} />
+      <TabRow label="New or read" active={state} tabs={Object.entries({ "": ALL, ...STATES }).map(([key, label]) => ({ key, label, href: link({ state: key }) }))} />
 
       {rows === null && <p className="card">{NOT_READY}</p>}
       {rows?.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Zhèlǐ méiyǒu xiāoxi", en: "No messages here." }} reportable={false} /></div>}

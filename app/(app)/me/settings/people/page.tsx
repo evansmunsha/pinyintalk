@@ -32,10 +32,17 @@ export default async function PeoplePrivacyPage() {
 
       {/* Teachers and the admin always have a public profile. */}
       {user.role === "teacher" || isAdmin
-        ? <div className="card"><Help label={{ py: "Lǎoshī de zīliào shéi dōu kěyǐ kàn", en: "A teacher's profile is always public. Everybody can follow you." }} /></div>
+        ? (
+          <section className="card form-stack">
+            <h2><Bi label={{ py: "Shéi kěyǐ kàn hé guānzhù wǒ", en: "Who can see and follow me" }} reportable={false} /></h2>
+            <Bi label={{ py: "Suǒyǒu rén", en: "Everyone" }} reportable={false} />
+            <Help label={{ py: "Jiāoxué zīliào yízhí shì gōngkāi de, shéi dōu kěyǐ guānzhù nǐ", en: "A Teaching profile is always public, and everyone can follow you." }} />
+          </section>
+        )
         : <PrivacySwitches initial={own} />}
 
-      <RowCard href="/me/settings/people/requests" icon={UserPlus} title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={HELP.shortcutRequests} count={waiting} />
+      {/* A public profile has no requests, so teachers see this only when somebody still waits. */}
+      {(waiting > 0 || !(user.role === "teacher" || isAdmin)) && <RowCard href="/me/settings/people/requests" icon={UserPlus} title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={HELP.shortcutRequests} count={waiting} />}
 
       <PrivateChatSettingsToggle initial={user.chatInvitesEnabled} />
 

@@ -11,6 +11,7 @@ import { textProblem } from "@/lib/link-permission";
 import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
+import { finishCard } from "@/lib/seen-cards";
 import { requireUserId } from "@/lib/session";
 import { REAPPLY_DAYS, teacherFormSchema } from "@/lib/teacher-options";
 import { deleteAllVideos, isOwnVideo, videoToken } from "@/lib/video";
@@ -29,18 +30,18 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
 
   try {
     const [user, current, last] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId }, select: { role: true, profileImageUrl: true } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { name: true, role: true, profileImageUrl: true } }),
       prisma.teacherProfile.findUnique({ where: { userId } }),
       prisma.teacherApplication.findFirst({ where: { userId }, orderBy: { createdAt: "desc" }, select: { status: true, reviewedAt: true } }),
     ]);
     if (!user) return { ok: false, error: "Your account could not be found." };
     if (!user.profileImageUrl) return { ok: false, error: "Please add a photo of your face first." };
     // No contact details, and links only from teachers. The lesson link has its own field and is checked by the form rules.
-    const problem = await textProblem(userId, [form.displayName, form.bio, ...form.languages.map((item) => item.name)]);
+    const problem = await textProblem(userId, [form.bio, ...form.languages.map((item) => item.name)]);
     if (problem) return { ok: false, error: problem };
 
+    // The name comes from Edit profile. The old column "displayName" is only filled for a new row, and never read again.
     const answers = {
-      displayName: form.displayName,
       livingIn: form.livingIn || null,
       languages: form.languages,
       nativeMandarin: form.nativeMandarin,
@@ -58,7 +59,7 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
       // The application video is not part of the profile, so nothing about it changes here.
       await prisma.teacherProfile.upsert({
         where: { userId },
-        create: { userId, ...answers, country: form.country, rulesAgreedAt: new Date(), publishedAt: new Date() },
+        create: { userId, displayName: user.name, ...answers, country: form.country, rulesAgreedAt: new Date(), publishedAt: new Date() },
         update: { ...answers, country: newCountry ? undefined : form.country, pendingCountry: newCountry, publishedAt: published ?? new Date() },
       });
       // Find a teacher shows only people with the Teacher role.
@@ -66,6 +67,8 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
         await prisma.user.update({ where: { id: userId }, data: { role: "teacher", isTeacher: true }, select: { id: true } });
         await acceptRequests(userId);
       }
+      // The welcome card for new teachers has done its work.
+      await finishCard(userId, "teacher-welcome");
     } else {
       if (last?.status === "pending") return { ok: false, error: "Your application is already being checked." };
       // After a "no", people wait two weeks, so the admin is not asked again and again.
@@ -86,7 +89,7 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
       const sent = await prisma.$transaction(async (tx) => {
         // Checked again inside the transaction, so two quick taps cannot make two applications.
         if (await tx.teacherApplication.findFirst({ where: { userId, status: "pending" }, select: { id: true } })) return false;
-        await tx.teacherProfile.upsert({ where: { userId }, create: { userId, ...saved }, update: saved });
+        await tx.teacherProfile.upsert({ where: { userId }, create: { userId, displayName: user.name, ...saved }, update: saved });
         await tx.teacherApplication.create({ data: { userId, note: form.bio, languages: form.languages.map((item) => item.name), teachingTopics: form.topics, lessonLinks: form.lessonUrl ? [form.lessonUrl] : [] }, select: { id: true } });
         return true;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
@@ -156,7 +159,7 @@ export async function decideTeacherChangeAction(input: unknown): Promise<Result>
   if (!parsed.success) return { ok: false, error: "This change could not be reviewed." };
   const { userId, approve, message } = parsed.data;
   try {
-    const profile = await prisma.teacherProfile.findUnique({ where: { userId }, select: { displayName: true, country: true, pendingCountry: true } });
+    const profile = await prisma.teacherProfile.findUnique({ where: { userId }, select: { country: true, pendingCountry: true, user: { select: { name: true } } } });
     if (!profile?.pendingCountry) return { ok: false, error: "This change was already reviewed." };
     const country = approve ? profile.pendingCountry : profile.country;
     // The old value is part of the search, so a change sent a moment ago is never approved unseen.
@@ -166,7 +169,7 @@ export async function decideTeacherChangeAction(input: unknown): Promise<Result>
     });
     if (!saved.count) return { ok: false, error: "The teacher just changed this again. Please look once more." };
     await notify({ userId, type: "admin_message", message: approve ? "Your new country is approved." : `Your new country was not approved. ${message}`.trim(), link: approve ? `/people/${userId}` : FORM_PAGE });
-    await logAdmin(`Teacher change ${approve ? "approved" : "declined"}`, profile.displayName);
+    await logAdmin(`Teacher change ${approve ? "approved" : "declined"}`, profile.user.name);
   } catch (error) {
     console.error("[teacher] could not review change:", error);
     return { ok: false, error: "This change could not be reviewed. Please try again." };

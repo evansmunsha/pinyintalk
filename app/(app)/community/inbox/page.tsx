@@ -41,6 +41,9 @@ export default async function CommunityInboxPage() {
     }),
   ]);
 
+  // The person sees the invitations now, so their lines in the bell are read.
+  await prisma.notification.updateMany({ where: { userId, readAt: null, groupKey: { startsWith: "invitation:" } }, data: { readAt: new Date() } }).catch(() => undefined);
+
   // A chat with a block stays in the list, but it cannot be opened until the block is gone.
   const blockedIds = new Set(await getBlockedIds(userId));
   // A correction can be about a reply. Then the post it answers is opened.
@@ -58,7 +61,7 @@ export default async function CommunityInboxPage() {
       <PageHeader back="/community" title={{ py: "Shōujiànxiāng", en: "Inbox" }} help={{ py: "Liáotiān yāoqǐng hé duì nǐ tiězi de xiūzhèng", en: "Chat invitations, and corrections of your posts." }} />
 
       {/* Who may invite this person is a setting, so it is in Settings and not here. */}
-      <Link href="/me/settings/people" className="button"><Bi label={{ py: "Shéi kěyǐ yāoqǐng wǒ", en: "Choose who can invite me" }} reportable={false} /></Link>
+      <Link href="/me/settings/people#invite" className="button"><Bi label={{ py: "Shéi kěyǐ yāoqǐng wǒ", en: "Choose who can invite me" }} reportable={false} /></Link>
 
       <section className="space-y-3">
         <h2 className="text-section font-semibold"><Bi label={{ py: "Tiězi xiūzhèng", en: "Post corrections" }} align="start" /></h2>
@@ -82,7 +85,7 @@ export default async function CommunityInboxPage() {
             <p className="whitespace-pre-wrap break-words">{report.note}</p>
             <Link
               href={`/community/posts/${encodeURIComponent(postOfReply.get(report.targetId ?? "") ?? report.targetId ?? "")}`}
-              className="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-3"
+              className="button"
             >
               <Bi label={{ py: "Chákàn tiězi", en: "View post" }} />
             </Link>
@@ -90,7 +93,7 @@ export default async function CommunityInboxPage() {
         ))}
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-3" id="invitations">
         <h2 className="text-section font-semibold"><Bi label={{ py: "Dài chǔlǐ de yāoqǐng", en: "Pending invitations" }} align="start" /></h2>
         {pendingInvites.length === 0 ? (
           <div className="rounded-lg bg-white p-4 text-stone-600 shadow-sm">
@@ -133,7 +136,7 @@ export default async function CommunityInboxPage() {
                   </div>
                 </div>
                 <CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} />
-                {blockedIds.has(other.id) ? <BlockedButton label={PROFILE.openChat} /> : <Link href={`/community/messages/${other.id}`} className="flex min-h-11 items-center justify-center rounded-lg bg-teal-100 px-3 text-small font-medium text-teal-900">
+                {blockedIds.has(other.id) ? <BlockedButton label={PROFILE.openChat} /> : <Link href={`/community/messages/${other.id}`} className="button primary">
                   <Bi label={PROFILE.openChat} />
                 </Link>}
               </article>

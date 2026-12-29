@@ -17,7 +17,6 @@ import { BlockedButton } from "@/components/BlockedButton";
 import { ProfilePicture } from "@/components/ProfilePicture";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
 import { PublicProfileTabsRebuilt } from "@/components/PublicProfileTabsRebuilt";
-import { toVideoCard } from "@/components/VideoCard";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { countHelpers, helpLine } from "@/lib/help-line";
 import { personKind } from "@/lib/person-kind";
@@ -31,8 +30,8 @@ import { mayShareLinks } from "@/lib/link-permission";
 import { isSafeLink } from "@/lib/links";
 import { postTopic } from "@/lib/post-topic";
 import { requireUserId } from "@/lib/session";
-import { mayPostVideos, videosOf } from "@/lib/teaching-videos";
-import { BLOCKED_NOTICE, FOLLOW_BLOCKED_NOTICE, PRIVATE_PROFILE, PROFILE, T } from "@/lib/ui-text";
+import { videoCards, videosOf } from "@/lib/teaching-videos";
+import { BLOCKED_NOTICE, EDIT_PROFILE, FOLLOW_BLOCKED_NOTICE, PRIVATE_PROFILE, PROFILE, T } from "@/lib/ui-text";
 
 // The public profile page. Visitors reach it at /people/[id] (see proxy.ts).
 export default async function PublicProfileRebuiltPage({
@@ -91,7 +90,7 @@ export default async function PublicProfileRebuiltPage({
   const connections = await privacyFor(viewerId, [...profile.followers.map((item) => item.follower.id), ...profile.following.map((item) => item.following.id)]);
   const privacySwitches = owner ? await ownPrivacy(profile.id) : null;
 
-  const [followState, blocks, posts, voicePosts, voiceResponses, publicPostCount, publicTeacherReplyCount, savedTeacher, adminId] =
+  const [followState, blocks, posts, voiceResponses, publicPostCount, publicTeacherReplyCount, savedTeacher, adminId] =
     await Promise.all([
       followStates(viewerId, [profile.id]).then((states) => states.get(profile.id) ?? "none"),
       viewerId === profile.id
@@ -107,21 +106,6 @@ export default async function PublicProfileRebuiltPage({
           }),
       prisma.communityQuestion.findMany({
         where: { userId: profile.id, groupId: null },
-        orderBy: { createdAt: "desc" },
-        take: 30,
-        select: {
-          id: true,
-          text: true,
-          meaning: true,
-          level: true,
-          createdAt: true,
-          voiceNoteUrl: true,
-          responses: helpers,
-          _count: { select: { responses: true, voiceFeedback: true } },
-        },
-      }),
-      prisma.communityQuestion.findMany({
-        where: { userId: profile.id, groupId: null, voiceNoteUrl: { not: null } },
         orderBy: { createdAt: "desc" },
         take: 30,
         select: {
@@ -170,10 +154,13 @@ export default async function PublicProfileRebuiltPage({
   // In the preview the person already has the Teacher badge, because that is what learners will see.
   const shownRole = previewOnly ? "teacher" : profile.role;
 
-  const groups = [
+  // A teacher shows only the groups they made. Other people also show the groups they are in.
+  const foundGroups = [
     ...profile.ownedGroups.map((group) => ({ ...group, role: "owner" as const })),
-    ...profile.groupMemberships.map(({ group }) => ({ ...group, role: "member" as const })),
+    ...(profile.role === "teacher" ? [] : profile.groupMemberships.map(({ group }) => ({ ...group, role: "member" as const }))),
   ].filter((group, index, all) => all.findIndex((candidate) => candidate.id === group.id) === index);
+  const memberships = foundGroups.length ? await prisma.communityGroupMember.findMany({ where: { userId: viewerId, groupId: { in: foundGroups.map((group) => group.id) } }, select: { groupId: true } }) : [];
+  const groups = foundGroups.map((group) => ({ ...group, joined: memberships.some((item) => item.groupId === group.id) }));
   const formatPost = (post: (typeof posts)[number]) => ({
     id: post.id,
     authorName: profile.name,
@@ -190,10 +177,6 @@ export default async function PublicProfileRebuiltPage({
     questionId: post.id,
     replyCount: post._count.responses,
     feedbackCount: post._count.voiceFeedback,
-  });
-  const formatVoicePost = (post: (typeof voicePosts)[number]) => ({
-    ...formatPost(post),
-    audioSrc: `/api/community/audio/question/${post.id}`,
   });
   const formatVoiceResponse = (response: (typeof voiceResponses)[number]) => ({
     id: response.id,
@@ -212,14 +195,11 @@ export default async function PublicProfileRebuiltPage({
     replyCount: null,
     feedbackCount: null,
   });
-  const voiceItems = [
-    ...voicePosts.map(formatVoicePost),
-    ...voiceResponses.map(formatVoiceResponse),
-  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
-  // The Videos tab shows for people who may post videos, and for teachers who already have some.
-  const viewerIsAdmin = viewerId === adminId;
-  const videos = profile.role === "teacher" || isAdminProfile ? await videosOf(profile.id, owner || viewerIsAdmin) : [];
-  const showVideos = videos.length > 0 || (owner && (await mayPostVideos(profile.id)));
+  // Posts, voice notes and voice replies together, newest first.
+  const allPosts = [...posts.map(formatPost), ...voiceResponses.map(formatVoiceResponse)].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // Teaching videos of teachers and of the admin. A visitor sees every video the admin did not hide, follower or not.
+  const videos = profile.role === "teacher" || isAdminProfile ? await videosOf(profile.id, viewerId, owner || viewerId === adminId) : [];
+  const cards = await videoCards(videos);
   const kind = personKind(shownRole, profile.nativeSpeaker);
   const blockedBetween = blocks.length > 0;
   const viewerBlockedProfile = blocks.some((block) => block.blockerId === viewerId);
@@ -257,7 +237,7 @@ export default async function PublicProfileRebuiltPage({
               <ProfilePicture name={profile.name} imageUrl={profile.profileImageUrl} size={90} />
             </div>
             <h1 className="profile-rebuild__name">
-              <Bi label={{ py: profile.pinyinName?.trim() ?? "", en: teacher?.displayName ?? profile.name }} align="center" reportable={false} />
+              <Bi label={{ py: profile.pinyinName?.trim() ?? "", en: profile.name || teacher?.displayName || "" }} align="center" reportable={false} />
             </h1>
             <div className="profile-rebuild__badges">
               <CommunityRoleBadge role={shownRole} nativeSpeaker={profile.nativeSpeaker} />
@@ -282,7 +262,7 @@ export default async function PublicProfileRebuiltPage({
               <div className="profile-rebuild__actions">
                 <Link href="/me/settings/profile" className="profile-rebuild__button profile-rebuild__button--primary">
                   <UserPen size={16} aria-hidden="true" />
-                  <Bi label={{ py: "Biānjí zīliào", en: "Edit profile" }} reportable={false} />
+                  <Bi label={EDIT_PROFILE} reportable={false} />
                 </Link>
                 <ShareProfileButton userId={profile.id} name={profile.name} />
               </div>
@@ -400,10 +380,9 @@ export default async function PublicProfileRebuiltPage({
             </section>
           )}
           <PublicProfileTabsRebuilt
-            posts={posts.map(formatPost)}
-            voicePosts={voiceItems}
+            posts={allPosts}
             groups={groups}
-            videos={showVideos ? videos.map((video) => toVideoCard(video)) : null}
+            videos={cards}
             owner={owner}
             kind={kind}
             blocked={blockedBetween}

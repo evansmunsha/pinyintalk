@@ -6,7 +6,9 @@ import { ContactEmail } from "@/components/ContactEmail";
 import { FounderPhoto } from "@/components/FounderPhoto";
 import { KindWords } from "@/components/KindWords";
 import { Pair } from "@/components/pair";
+import { StoryLines } from "@/components/StoryLines";
 import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
+import { FIRST_PAGE_STORY } from "@/lib/story";
 
 const siteUrl = getSiteUrl();
 
@@ -116,9 +118,7 @@ export default function WelcomePage() {
             <h2><Pair py="Wǒmen de gùshi" en="Our story" /></h2>
             <div>
               <FounderPhoto />
-              <p>Pinyin Talk began as a tool for one person learning Mandarin on his own. I wanted a place to keep the Chinese I already knew, hear it spoken back to me, and remember it before it slipped away.</p>
-              <p>I made it for myself, and I kept it simple: listen, speak, review, and come back often. nǐ hǎo is not just a greeting here, it is part of the everyday rhythm of learning.</p>
-              <p>It is not built to compete with big apps. It is a quiet partner for people who study alone and want a patient place to practise, remember, and keep going.</p>
+              {FIRST_PAGE_STORY.map((lines) => <StoryLines key={lines[0].en} lines={lines} />)}
             </div>
           </section>
           <KindWords sectionClass="landing-section" cardClass="card" />

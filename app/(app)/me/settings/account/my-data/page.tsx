@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AudioClip } from "@/components/AudioClip";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { Help } from "@/components/Help";
@@ -64,7 +65,7 @@ export default async function MyDataPage() {
       </Part>
 
       <Part title={{ py: "Wǒ de sīxìn", en: "My messages" }} count={account.sentMessages.length} help={{ py: "Zhǐyǒu nǐ xiě de xiāoxi", en: "Only messages you wrote. Messages from other people are not here." }}>
-        {account.sentMessages.map((message, index) => <Item key={index} date={message.createdAt} note={`To ${message.recipient.name}`}><p>{message.text ? <PinyinText text={message.text} /> : "Voice note"}</p></Item>)}
+        {account.sentMessages.map((message, index) => <Item key={index} date={message.createdAt} note={`To ${message.recipient.name}`}>{message.text && <p><PinyinText text={message.text} /></p>}{message.voiceMessage && <AudioClip src={message.voiceMessage.address} seconds={message.voiceMessage.seconds ?? undefined} showDuration label={{ py: "Yǔyīn xiāoxi", en: "Voice message" }} />}</Item>)}
       </Part>
 
       <Part title={{ py: "Wǒ hé Mei de liáotiān", en: "My chats with Mei" }} count={account.conversations.length}>
@@ -81,8 +82,15 @@ export default async function MyDataPage() {
       </Part>
 
       {data.teachingVideos.length > 0 && (
-        <Part title={{ py: "Wǒ de jiāoxué shìpín", en: "My teaching videos" }} count={data.teachingVideos.length}>
-          {data.teachingVideos.map((video, index) => <Item key={index} date={video.createdAt}><p><PinyinText text={video.title} /></p>{video.description && <p><PinyinText text={video.description} /></p>}</Item>)}
+        <Part title={{ py: "Wǒ de shìpín", en: "My videos" }} count={data.teachingVideos.length}>
+          {data.teachingVideos.map((video, index) => <Item key={index} date={video.createdAt}><p><PinyinText text={video.title} /></p>{video.description && <p><PinyinText text={video.description} /></p>}{/* eslint-disable-next-line @next/next/no-img-element -- a private picture, already small */}
+            {video.thumbnail && <img src={video.thumbnail} alt="The picture of this video" loading="lazy" className="my-data-picture" />}</Item>)}
+        </Part>
+      )}
+
+      {data.videoComments.length > 0 && (
+        <Part title={{ py: "Wǒ de shìpín pínglùn", en: "My comments on videos" }} count={data.videoComments.length}>
+          {data.videoComments.map((comment, index) => <Item key={index} date={comment.createdAt} note={comment.video.title}><p><PinyinText text={comment.text} /></p></Item>)}
         </Part>
       )}
 

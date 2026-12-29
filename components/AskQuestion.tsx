@@ -105,15 +105,13 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
       <div className="flex flex-wrap gap-2" role="group" aria-label="Topic, optional">
         {TOPICS.map((l) => (
           // A second tap takes the topic away again.
-          <button key={l.value} type="button" aria-pressed={level === l.value} onClick={() => setLevel(level === l.value ? "" : l.value)}
-            className={`min-h-11 border px-4 ${level === l.value ? "border-teal-600 bg-teal-50 text-teal-800" : "border-stone-300"}`}
-            style={{ borderRadius: "8px" }}>
+          <button key={l.value} type="button" aria-pressed={level === l.value} onClick={() => setLevel(level === l.value ? "" : l.value)} className="button">
             <Bi label={l.label} reportable={false} />
           </button>
         ))}
       </div>
       <ErrorBox message={error} />
-      <button disabled={pending} className="min-h-12 w-full bg-teal-600 text-section text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
+      <button disabled={pending} className="button primary w-full">
         <Bi label={T.post} />
       </button>
     </form>

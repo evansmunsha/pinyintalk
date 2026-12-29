@@ -59,11 +59,11 @@ export default async function UserReportsPage() {
                   )}
                 </div>
                 <div>
-                  <h2>
+                  <h3>
                     <Link href={`/people/${encodeURIComponent(report.reportedUser.id)}`} style={{ textDecoration: "underline" }}>
                       {report.reportedUser.name}
                     </Link>
-                  </h2>
+                  </h3>
                   <span>{report.reportedUser.email}</span>
                 </div>
                 <span className="teacher-status">

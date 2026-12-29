@@ -4,6 +4,8 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
+**In the newest round (16 steps) there is no new setting.** You only need step 3 (database) and step 4 (code). If the stores and keys of the round before are ready, skip steps 1 and 2.
+
 Do it in this order.
 
 **1. Create the stores and keys**
@@ -46,21 +48,21 @@ pnpm dlx web-push generate-vapid-keys
 pnpm prisma db push
 ```
 
-New tables: TeacherDraft, TeacherPermission, TeachingVideo, TeachingVideoLike, TeachingVideoReport, PushPhone, SeenCard. New choices in NotificationType: followed_video, video_like, private_message. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
+New tables in this round: TeachingVideoExtra, TeachingVideoComment, TeachingVideoCommentLike, TeachingVideoCommentReport, ReplyLike, SoundCheck. New choices in NotificationType: chat_invitation, video_comment. The same command also adds the tables of the round before, if you did not push them yet. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
 
-**4. Push the code** to GitHub. On your own computer run `pnpm install` one time before `pnpm dev`, because of the one new package.
+**4. Push the code** to GitHub. No new package in this round.
 
 **5. Redeploy** in Vercel, if you changed a setting after the code was deployed.
 
 **6. Test.** Open Admin room, Setup check first. Then use the test lists above.
 
-**What will not work until you do this:** without step 3 there is no draft of the teacher form on the server, no teaching videos and no phone alerts. Without the four new settings, videos and alerts stay hidden. The rest works.
+**What will not work until the push:** no bell line for chat invitations, no videos in Community, no comments, no chosen video picture, no Like on replies, and nothing can be saved on Check the sounds. The rest works.
 
 ## Where I stopped
 
-Steps 1 to 12 of the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check" are written and read again. Nothing was built, type checked, linted or tested, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
+The 16 steps of the newest round are written and read again. Nothing was built, type checked, linted, tested or seen on a screen, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
 
-Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. One package is new: web-push. Do not run `pnpm install` without asking Evans.
+Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. Do not run `pnpm install` without asking Evans.
 
 Next: Evans does the list above, tests, and answers the list under "Things I found and need Evans to decide".
 
@@ -88,6 +90,235 @@ Next: Evans does the list above, tests, and answers the list under "Things I fou
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+The 16 steps after your answers. **There are no new settings.** Steps 3, 6, 9, 12, 13 and 14 need the database push for some parts. Test on a phone if you can. For some tests you need two accounts: a teacher (A) and a learner (B).
+
+### Step 1: one name for the teaching page, one name for teachers
+
+- The page is called **Teaching profile** everywhere.
+- A teacher has one name: the name in Edit profile. The second name field is gone from the form. The old name stays in the database. If the Edit profile name was empty, the old teaching name is copied there one time.
+- Both About texts stay. Above each one a line says who reads it.
+
+Test:
+
+1. Sign in as a teacher. Go to Settings. You see "Teaching profile". You do not see "My teaching".
+2. Open it. You see your name and a link to Edit profile. You do not see a box to type a name.
+3. Change your name in Edit profile. Open Find a teacher. You see the new name.
+
+### Step 2: pinyin on About and the first page story
+
+- Every line of your story has pinyin on top. The lines are short. "He" stays.
+- Your name is written Āi-wén-sī Mù-ēn-shā.
+- **No pinyin** on one line: the big heading "Learn Mandarin by voice" on the first page.
+- **Pinyin I am least sure about** (ask a native speaker):
+  - "Tā shì měi tiān xuéxí de yí bùfen" for "the everyday rhythm of learning"
+  - "Tā bāng xuéxí zhě bú wàngjì zhè mén yǔyán" for "keep the language alive"
+  - "tīng tā shuō gěi wǒ tīng" for "hear it spoken back to me"
+  - "tā hái zài zhèlǐ, yǒu nàixīn de péi nǐ" for "a patient partner"
+- The words are in `lib/story.ts`.
+
+Test: sign out. Open the first page, then About. Each line of the story has pinyin above the English.
+
+### Step 3: chat invitations in the bell and on the phone (push)
+
+- The bell says "(name) invites you to a private chat." It never shows the words of the invitation.
+- It follows the same rules as other alerts: blocks, 15 phone alerts a day, and its own switch in Settings, Notifications. The switch is on at the start.
+- Cancel, answer or block removes the line from the bell.
+
+Test:
+
+1. B follows A. B sends A a chat invitation.
+2. A opens the bell. You see the line with the name of B. You do not see the message.
+3. Tap it. The Inbox opens at the invitations.
+4. As A, go to Settings, Notifications. Switch "Someone invites me to a private chat" off. Let another person invite you. No line comes in the bell. The invitation is still in the Inbox.
+
+### Step 4: voice messages in private chats
+
+- A round microphone is next to the box. Tap: it records and the wave moves. Tap again: listen, then Send or Delete. The longest message is 2 minutes.
+- The sound is in the private audio store. Only the two people can play it. After a block only the sender can still hear it, in My data.
+- You can delete your own messages (small bin). The sound file is deleted too.
+- The bell and the phone alert only say that there is a message.
+- At most 50 voice messages a day for each person.
+- A message of 2 minutes is almost 4 MB. A short one of 10 seconds is about 0.3 MB.
+
+Test:
+
+1. A and B have an open chat. As B, open Community, Messages, and the chat.
+2. Tap the microphone. Allow it. Speak. The wave moves and the time runs.
+3. Tap the red button. Listen. Tap Delete. Nothing was sent.
+4. Record again and tap Send. You see the message with its length.
+5. As A, open the chat. Play it. Tap on the wave: it jumps there.
+6. As B, tap the bin on your message, then Delete. It is gone for both.
+7. As A, block B. B cannot write or record in this chat.
+8. Do not allow the microphone. You see how to allow it, with pinyin.
+9. As B, open Settings, Account and security, My data. You see only your own voice messages.
+
+### Step 5: headings
+
+- Every section heading has the same size and one thin line under it. The size and colour of the line are in `app/globals.css` (`--heading-line-size`, `--heading-line-color`).
+- No line: page titles, popups, the first page, and names of people inside a card.
+
+Test: open Me, Settings, Teaching profile, Community, People, Find a teacher, Messages, Admin room and Terms, in light and dark mode. Headings of a part have a thin line. The page title has no line.
+
+### Step 6: cards you can close (push)
+
+- The welcome card for teachers has an X. It also goes away after you save the Teaching profile once.
+- These also close for good: the phone alerts tip in the bell, the two tips in Community, the "confirm your email" line, and each announcement.
+- Before the push the phone remembers it. After the push the account remembers it, on every phone.
+
+Test: on Home tap the X on "Welcome, teacher!". Refresh. Sign out and in. It does not come back.
+
+### Step 7: legal and About links only on the first page
+
+Links were removed from:
+
+- Settings, Feedback and help (About, Terms, Privacy, Community rules, Cookies)
+- the small line at the bottom of the pages for signed in people (only the contact email is left)
+- the Teaching profile form ("Read the rules"; now a line says where the rules are)
+- the message after the admin removed a post (it opens Community now)
+
+They stay at the bottom of the first page, and in the sign up form, because people agree to them there. The pages work signed out and have a Back button.
+
+Test: sign in. Open Me and Settings, Feedback and help. You do not see these links. You still see Send feedback and Badges and rules. Sign out. At the bottom of the first page all links work. Tap Terms, then Back.
+
+### Step 8: one place for each thing
+
+| Removed | What is left |
+|---|---|
+| The second sign out button and its explanation | One sign out button at the bottom of Settings, with one short line |
+| Notifications card on Me | The bell, and Settings, Notifications |
+| Blocked people card on Me | Settings, People and privacy |
+| Send feedback in the help menu at the top | The card on Me, and Settings, Feedback and help |
+| "Who can see" card in Edit profile | Settings, People and privacy |
+
+Test: open Me, then Settings. You see each thing only once.
+
+### Step 9: kind words
+
+- The form says they can take the words off later.
+- Under Send feedback a person sees their own kind words. They can take them off the first page, or delete them.
+- Words show on the first page only when the person ticked the box **and** you approved them.
+
+Test:
+
+1. As B, send a kind word without the tick. As admin, open Admin room, Feedback. It cannot go on the first page.
+2. Send one with the tick. It is not on the first page yet. Approve it as admin. Now it is.
+3. As B, open Settings, Feedback and help. Tap "Do not show it". It is gone from the first page.
+
+### Step 10: the Back button
+
+- Back goes to the page you came from. Only when there is no such page (a link from an email or an alert) it opens a fixed page.
+
+Test, from two places each:
+
+| Open this | From here, then from here | Back goes to |
+|---|---|---|
+| A profile | People, then a post | The page you came from |
+| Follow requests | Me, then Settings, People and privacy | The page you came from |
+| A post | Community, then the bell | The page you came from |
+| A video | Community, then the teacher's profile | The page you came from |
+| Teaching profile | Community, then Settings | The page you came from |
+| Terms | The first page, then the sign up form | The page you came from |
+
+### Step 11: privacy choices
+
+- Settings, People and privacy has three cards: who can see my profile, who can follow me, who can invite me to chat. Each one says in words what is chosen now. After a change a small message with a check comes up.
+- **Choices that do not exist in the code. They are hidden:**
+  - See my profile: "people I follow" and "only me"
+  - Follow me: "nobody". This card only explains, because it depends on the first choice.
+  - Invite me: "everyone". Only people who follow you can invite you.
+- Teachers read that a Teaching profile is always public.
+
+Test: choose "Only followers I accept". You see the message. Refresh. The choice is still there. As another person, open the profile. It is closed.
+
+### Step 12: teacher videos everywhere (push)
+
+- When you post a video, the switch "Also show this video in Community" is on. My videos has the same switch.
+- Community shows videos between the posts. The profile of a teacher has the tabs Videos, Posts, Groups. Empty tabs do not show.
+- Each video shows a real picture. The teacher can choose a moment with the slider or upload a picture.
+- **What I found about visitors**: signed in people could already open the videos. On the profile they were hidden behind the second tab. Now Videos is the first tab. New: people with a block between them cannot open them.
+- Followers hear about a new video one time, also when it is in Community.
+- A video without a chosen picture shows its own first moment. The phone reads only the start of the file.
+
+Test:
+
+1. As A, open Settings, Teaching profile, My videos. Post a video. Move the slider and tap "Use this picture".
+2. As B, open Community. You see the video with this picture. Open the profile of A. Videos is the first tab.
+3. As A, switch "Also show this video in Community" off. As B, it is gone from Community. It is still on the profile.
+4. As A, tap "Change thumbnail" and upload a photo. As B, you see the new picture.
+5. As B, who follows A: you have one line in the bell for the video, not two.
+6. As A, delete the video. It is gone everywhere.
+7. As admin, open Teacher videos. You can hide a video from Community.
+
+### Step 13: the video page (push)
+
+- Like YouTube: video, title, teacher with Follow and Like, Share and the three dots, description with "show more", comments, more videos.
+- Likes show only a number, also on posts and replies. Nobody sees a list of names. Your own Like stays filled. The owner still reads the name in the bell.
+- Comments and replies follow the same rule as replies to posts: when learners cannot reply, only teachers can write.
+- A teacher can delete comments on their own video. Everybody can report a comment. You see the reports in Admin room, Teacher videos.
+
+Test:
+
+1. As B, open a video. It does not play by itself. Tap play.
+2. Tap Like. The number goes up. Refresh. It stays filled.
+3. As A, you see only a number under the video. In the bell you see the name of B.
+4. As B, write a comment. As A, reply to it, then delete the comment. Both are gone.
+5. As B, tap the three dots on a comment of another person. Tap Report. As admin, open Teacher videos. You see it.
+
+### Step 14: correct sound, and it plays at once (push for "Check the sounds")
+
+**What the voice gets:** the Chinese words of the phrase, for example the two Chinese words for zàijiàn, the language zh-CN, and this line: "Speak in clear, natural Mandarin Chinese (Putonghua), with correct tones, at a calm speed. Say every syllable fully, like a teacher for a beginner".
+
+**Why it sounded wrong:** Review did not use Mei. It used the voice of the phone, and it could take a Cantonese voice. Phrases people typed themselves sent only pinyin letters.
+
+- Every phrase of the app has Chinese text. No phrase is missing it.
+- Phrases people type get it too, when the app knows the words. For other words the voice still gets only pinyin. The page Check the sounds shows how many.
+- **Sounds I am least sure about.** Please check these first:
+  - zàijiàn
+  - all single words: mā, má, mǎ, mà, rén, nǚ, xīn, shǒu, kǒu, mù, yán, shuǐ, huǒ, yī
+  - "wǒ jiào Mei" (Chinese and a name together)
+  - "wǒ yī jiǔ jiǔ líng nián zài měiguó chūshēng" (a year)
+  - "yīzhí zǒu" (a speaker says yìzhí)
+- **Check the sounds** (Admin room): play each phrase, tap "This sound is good" or "This sound is wrong". Learners do not hear a wrong sound. "Make this audio again" makes one new sound. "Make all in this list again" makes them one after the other. Sounds marked as good stay. At most 40 a day. It stops when you close the page. Old files are not deleted.
+- The small flag now has the choice "The sound is wrong".
+- A phone that played a sound may keep the old one for up to 1 hour.
+
+| Place | What changed |
+|---|---|
+| Review | Mei's saved voice, not the voice of the phone. The next sound is loaded before the tap. |
+| My phrases, lessons | Loaded when you see the button |
+| Listening drills | Loaded when you see the button, small circle while it waits |
+| Chat with Mei, History | The same one player |
+| Stories | The next line is loaded while one plays |
+| Voice notes in Community, replies, profiles, private chats | The same one player. Tap the wave to jump. |
+| Check the sounds | New |
+
+All use one player, so two sounds never play together. The silence at the start of saved sounds (about a third of a second) is cut when it plays.
+
+Test:
+
+1. After the push, open Admin room, Check the sounds. Play zàijiàn. If it is wrong, tap "This sound is wrong".
+2. Open Wrong. Tap "Make this audio again", then Make again. Play it. Tap "This sound is good".
+3. The number of checked sounds went up.
+4. Open My phrases on a phone. Wait 2 seconds. Tap play. It starts at once, and the first sound is not cut.
+5. Tap play on two phrases quickly. Only the second one plays.
+6. Tap a small flag. Choose "The sound is wrong" and send. As admin, open Mistake reports. There is a button to Check the sounds.
+
+### Step 15: rows of tabs
+
+- One shared row: plain words, a thin line under the open tab, one line only. It moves to the side when it is too long. I could not see the V0 picture, but I read the code in the V0 folder.
+- Rows changed: Community, Find a teacher (Teachers, Videos), profile of a person, Mei (talk or type), Admin Teachers, Admin Feedback (two rows), Check the sounds.
+- Small buttons have one size (44px high, easy to tap).
+
+Test: open Community on a phone. The tabs are in one row. Pull it to the side with a finger. The open tab has a line under it.
+
+### Step 16: Review on one screen
+
+- The question and the answers fit on a phone. After you choose, the answer comes up from the bottom with Next.
+
+Test: open Review on a phone. You do not scroll to answer. Tap an answer. A panel comes up. Tap Next. The next question is there.
+
+## Changes in the round before
 
 This is the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check". It was written and read again in the code. **Not looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push.
 
@@ -380,7 +611,7 @@ Test: in `app/globals.css` change `--size-help` to 1.2rem on your computer and l
 
 Test: Admin room, Setup check. Before your push it says “Database push needed”. After the push it says “The database has all new tables”.
 
-## Changes in the round before
+## Changes two rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push. You need two accounts, A and B, in two browsers. Neither may be a teacher or the admin, because their profiles are always public.
 
@@ -486,7 +717,7 @@ How to find your own profile: tap **Me** in the menu (last icon at the bottom of
 9. **Switches** (after the push): as A, tap Settings, Notifications. Switch off "Someone likes my post". As B, like a post of A. A hears nothing.
 10. **Phone**: do 1, 2 and 8 on a phone. Nothing may be cut off at the sides.
 
-## Changes two rounds ago
+## Changes three rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**. Parts marked (push) needed the database push of that round.
 
@@ -569,21 +800,19 @@ This was reading the code, not looking at the screen.
 
 ## Things I found and need Evans to decide
 
-1. **One name**: "My teaching" and "Teaching profile" are the same page. Shall both be called "Teaching profile"? I suggest yes.
-2. **Two About texts and two names**: a teacher has one About text and one name in Edit profile, and another About text and name in the Teaching profile. Shall I make one of each? I suggest one name, and a line that explains the two About texts.
-3. **Your story in pinyin**: About and the first page still have your own story in English only. Shall I write a short pinyin version?
-4. **Chat invitations** make no line in the bell and no phone alert. People only see a number in Community. Shall I add it? I suggest yes.
-5. **Private chats have no recording button**. Old voice messages can be played. Shall people be able to send voice there?
-6. **Colours and glow**: please look at the table under "Chosen colours". Do you like them?
-7. **Who likes a post**: every signed in person who can read the post can see the names. Is that fine?
-8. **Asking to follow again**: after a "no", a person can ask again after 7 days, and is not told about the "no". Is 7 days right?
-9. **Heading size**: pinyin in headings has the same size as everywhere (15px), because of your one-size rule. Shall headings be bigger?
+The nine older questions are answered and done. New ones:
+
+1. **Pinyin of your story**: please let a native speaker read it. The list is in Step 2.
+2. **Privacy choices that do not exist**: shall I build "only me", "nobody can follow me" or "everyone can invite me"? They are new rules, so I did not add them.
+3. **Change thumbnail with the slider on a posted video**: it may not work with your video store. I could not test it. "Upload my own picture" works in every case.
+4. **Voice messages are big**: 2 minutes are almost 4 MB. Is 2 minutes right, or shall it be 1 minute?
+5. **Deleting a message** deletes it for both people. Is that fine?
 
 ## Later
 
 - **Picture addresses**: a profile picture has an open address. Somebody who saved it can still open it after the picture is hidden. To change this, pictures move to a private store, the app gives each picture out itself after a check, and old pictures are copied over. Every page would then ask the server for each picture, so it is slower and costs a little more. The risk is low, because nobody can guess the address. I suggest to wait.
 
-## Changes three rounds ago
+## Changes four rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
 
@@ -739,10 +968,16 @@ Before the push, old pages keep working. Nobody is private, there is no Like but
 
 **New in this round** (the full shapes are in `prisma/schema.prisma`):
 
+- New tables: `TeachingVideoExtra` (in Community or not, chosen picture), `TeachingVideoComment`, `TeachingVideoCommentLike`, `TeachingVideoCommentReport`, `ReplyLike` (likes on replies), `SoundCheck` (sounds marked as good or wrong).
+- New choices in `NotificationType`: `chat_invitation`, `video_comment`.
+- Voice messages in private chats need nothing new.
+
+**From the round before** (if you did not push them yet, the same command does it):
+
 - New tables: `TeacherDraft` (the saved form), `TeacherPermission` (can post videos), `TeachingVideo`, `TeachingVideoLike`, `TeachingVideoReport`, `PushPhone` (phones that get alerts), `SeenCard` (welcome cards that were closed).
 - New choices in `NotificationType`: `followed_video`, `video_like`, `private_message`.
 
-**From the last round** (already pushed by Evans):
+**From two rounds ago** (already pushed by Evans):
 
 ```prisma
 enum NotificationType {
@@ -801,7 +1036,7 @@ model FollowRequest {
 }
 ```
 
-**From the round before** (nothing happens again if you already pushed them):
+**From three rounds ago** (nothing happens again if you already pushed them):
 
 ```prisma
 model User {
@@ -869,6 +1104,7 @@ Things to create:
 4. **Pinyin**: please ask a native speaker to read the new labels and the headings on the legal pages. You can correct them in the admin room under Labels.
 5. **Long English texts**: answered. Everything has pinyin now, only the legal pages stay English.
 6. **Files nobody uses now**. I did not delete them. May I?
+   - `lib/useSpeech.ts`.
    - In `components`: PublicProfileTabs, CommunityPostMenu, ProfileDotsMenu, PublicProfilePostMenu, CommunityQuestionReport, CommunityReportReviewButtons, TeacherReplyForm, TeacherApplicationForm, TeacherApplicationReviewButtons, PrivateThreadModeration, CommunityProfileForm, ProfileImageUpload.
    - `app/(app)/me/me.css` and `app/(app)/mei/mei.css`.
    - `app/(app)/people/[id]/profile.module.css` and `lib/rate-limit.ts`.

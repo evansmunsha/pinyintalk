@@ -43,6 +43,12 @@ const readKindWords = unstable_cache(
   { tags: [KIND_WORDS_TAG] },
 );
 
+// The kind words of one person, for the list under Send feedback. Only they see it.
+export async function myKindWords(userId: string): Promise<{ id: string; text: string; mayShow: boolean; onFirstPage: boolean }[]> {
+  const rows = await ifReady(() => prisma.feedback.findMany({ where: { userId, kind: "kind" }, orderBy: { createdAt: "desc" }, take: 20, select: { id: true, text: true, mayShow: true, status: true } }), []);
+  return rows.map((row) => ({ id: row.id, text: row.text, mayShow: row.mayShow, onFirstPage: row.mayShow && row.status === "shown" }));
+}
+
 // If the table is not there yet, or the database cannot answer, the section simply does not show.
 export async function getKindWords(): Promise<KindWord[]> {
   try {

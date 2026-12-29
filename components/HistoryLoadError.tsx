@@ -26,7 +26,7 @@ export function HistoryLoadError({ timedOut }: { timedOut: boolean }) {
         type="button"
         disabled={pending}
         onClick={() => start(() => router.refresh())}
-        className="min-h-12 rounded-lg bg-teal-700 px-5 text-white disabled:opacity-60"
+        className="button primary"
       >
         <Bi label={{ py: pending ? "Zhèngzài chóngxīn jiāzài" : "Zài shì yí cì", en: pending ? "Retrying…" : "Retry" }} />
       </button>

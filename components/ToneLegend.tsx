@@ -1,15 +1,14 @@
 import { Bi } from "@/components/Bi";
 import { BadgeKey } from "@/components/CommunityRoleBadge";
-import { FeedbackButton } from "@/components/FeedbackButton";
 import { Pinyin } from "@/components/Pinyin";
 import { TONE_EXAMPLES } from "@/lib/tone-colors";
 
-// The help menu at the top: tone colours, what the badges mean, and the button to send feedback.
+// The help menu at the top: tone colours, and what the badges mean.
 export function ToneLegend() {
   return (
     <details className="relative z-30">
       <summary
-        aria-label="Help: tone colours, badges and feedback"
+        aria-label="Help: tone colours and badges"
         title="Help"
         className="flex h-11 w-11 cursor-pointer list-none items-center justify-center border border-stone-300 bg-white text-section font-semibold text-stone-700 shadow-sm"
         style={{ borderRadius: "8px" }}
@@ -28,10 +27,6 @@ export function ToneLegend() {
         </ul>
         <Bi label={{ py: "Biāozhì de yìsi", en: "What the badges mean" }} reportable={false} />
         <BadgeKey />
-        <div className="help-menu-row">
-          <Bi label={{ py: "Fāsòng fǎnkuì", en: "Send feedback" }} reportable={false} />
-          <FeedbackButton />
-        </div>
       </div>
     </details>
   );

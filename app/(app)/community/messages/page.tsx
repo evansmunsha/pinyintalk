@@ -76,9 +76,9 @@ export default async function MessagesPage() {
               {t.unread && <span className="shrink-0 rounded-lg bg-teal-600 px-3 py-1 text-help text-white"><Bi label={T.newBadge} /></span>}
             </div>
             {/* A message with only a voice note has no words. */}
-            {t.last?.text ? <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last.text} reportable={false} /></p> : <div className="mt-1"><Bi label={t.last ? { py: "Yǔyīn", en: "Voice note" } : NO_MESSAGE_YET} reportable={false} /></div>}
+            {t.last?.text ? <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last.text} reportable={false} /></p> : <div className="mt-1"><Bi label={t.last ? { py: "Yǔyīn xiāoxi", en: "Voice message" } : NO_MESSAGE_YET} reportable={false} /></div>}
           </div>
-          <Link href={`/community/messages/${t.id}`} className="flex min-h-11 items-center justify-center rounded-lg border border-stone-300 px-4">
+          <Link href={`/community/messages/${t.id}`} className="button">
             <Bi label={T.message} />
           </Link>
         </article>

@@ -42,3 +42,31 @@ export async function setLikeAction(questionId: string, like: boolean): Promise<
   }
   return { ok: true };
 }
+
+// Likes a reply, or takes the like away. Only the number is shown.
+export async function setReplyLikeAction(responseId: string, like: boolean): Promise<{ ok: true } | { ok: false; error: string }> {
+  const userId = await requireUserId();
+  const parsed = z.object({ responseId: z.string().min(1).max(60), like: z.boolean() }).safeParse({ responseId, like });
+  if (!parsed.success) return { ok: false, error: "This reply could not be found." };
+  try {
+    const reply = await prisma.teacherResponse.findUnique({ where: { id: parsed.data.responseId }, select: { id: true, teacherId: true, question: { select: { groupId: true } } } });
+    if (!reply) return { ok: false, error: "This reply is no longer here." };
+    if (reply.teacherId === userId) return { ok: false, error: "You cannot like your own reply." };
+    if (parsed.data.like) {
+      // Permission check: the same rules as for a post.
+      if (reply.teacherId && (await hasBlockBetweenUsers(userId, reply.teacherId))) return { ok: false, error: BLOCK_ERROR };
+      const { groupId } = reply.question;
+      if (groupId && !(await prisma.communityGroupMember.findUnique({ where: { groupId_userId: { groupId, userId } }, select: { id: true } }))) return { ok: false, error: "Join this group first." };
+      if (!(await rateLimitTake(`like:${userId}`, 200, 24 * 60 * 60 * 1000)).allowed) return { ok: false, error: "You liked many things today. Please come back tomorrow." };
+      await prisma.replyLike.createMany({ data: [{ responseId: reply.id, userId }], skipDuplicates: true });
+    } else {
+      await prisma.replyLike.deleteMany({ where: { responseId: reply.id, userId } });
+    }
+    revalidatePath("/community");
+  } catch (error) {
+    if (isMissingTable(error)) return { ok: false, error: NOT_READY };
+    console.error("[likes] could not save:", error);
+    return { ok: false, error: "This could not be saved. Please try again." };
+  }
+  return { ok: true };
+}

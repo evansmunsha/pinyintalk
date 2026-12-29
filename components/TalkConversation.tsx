@@ -203,7 +203,7 @@ export function TalkConversation({
         {preview && previewUrl && status === "preview" ? (
           <div className="form-stack">
             <AudioClip src={previewUrl} label={T.previewTitle} />
-            <div className="tab-row">
+            <div className="button-row">
               <button type="button" onClick={clearPreview} className="button"><Bi label={T.reRecord} /></button>
               <button type="button" onClick={send} className="button primary"><Bi label={T.send} /></button>
             </div>

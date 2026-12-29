@@ -64,6 +64,16 @@
   --size-button: 15px;             /* words on buttons, when they are plain text */
   --size-input: 16px;              /* words in text boxes. Below 16px an iPhone zooms in when you tap a box */
   --size-number: 2rem;             /* big numbers and the biggest words on the first page */
+  /* The thin line under every section heading and under the open tab. Change its thickness and colour here only. */
+  --heading-line-size: 2px;
+  --heading-line-color: color-mix(in srgb, var(--muted) 45%, transparent);
+  /* Tabs: the height of the row and the space between two tabs. */
+  --tab-height: 52px;
+  --tab-gap: 22px;
+  /* Every normal button: Reply, Like, Post, Record, Next. One height, one inside space, one corner. */
+  --button-height: 44px;
+  --button-space: 7px 11px;
+  --corner: 8px;
   /* Post and message bubble backgrounds — adjust these two values to restyle all content boxes at once */
   --post-bg: #edeef1;
   --post-border: #c9cdd5;
@@ -239,13 +249,14 @@ button:disabled {
 
 .button {
   display: inline-flex;
-  min-height: 44px;
+  min-height: var(--button-height);
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 7px 11px;
+  padding: var(--button-space);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--corner);
+  font-size: var(--size-button);
   background: var(--raised);
   color: var(--text);
   text-align: left;
@@ -287,8 +298,34 @@ button:disabled {
   margin: 0.5rem 0 0;
 }
 
-.button.small {
-  padding: 6px 10px;
+/* A choice that is on, for example the topic of a post. */
+.button[aria-pressed="true"] { border-color: var(--green); background: var(--card); }
+
+/* The round arrow while a sound is loading. */
+.spin { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* The small play button beside a phrase. */
+.play-button {
+  display: flex;
+  min-width: var(--button-height);
+  height: var(--button-height);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--green);
+  border-radius: var(--corner);
+  background: var(--raised);
+  color: var(--text);
+}
+.play-button--on { border-color: var(--pt-accent); color: var(--pt-accent); }
+
+/* Every section heading has the same thin line under it. Not the title of the page, not a popup, not the first page. */
+h2:not(.app-dialog h2, .landing h2),
+.section-line {
+  align-self: stretch;
+  padding-bottom: 6px;
+  border-bottom: var(--heading-line-size) solid var(--heading-line-color);
 }
 
 .button .pair {
@@ -2004,6 +2041,9 @@ select {
 }
 
 .app-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   position: fixed;
   top: 16px;
   right: 16px;
@@ -2018,6 +2058,41 @@ select {
 }
 
 .app-toast--error { border-left-color: var(--red); }
+.app-toast > svg { flex: none; color: var(--green); }
+
+/* A card with a small X in the corner (components/ClosableCard.tsx) */
+section.closable-card { position: relative; padding-right: 52px; }
+.closable-card-x { position: absolute; top: 4px; right: 4px; }
+
+/* One question with answers in clear words (components/ChoiceCard.tsx) */
+.choice-list { display: grid; gap: 8px; }
+.choice-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  background: transparent;
+  text-align: left;
+}
+.choice-row[aria-pressed="true"] { border-color: var(--pt-accent); }
+.choice-mark {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.choice-row[aria-pressed="true"] .choice-mark { border-color: var(--pt-accent); color: var(--pt-accent); }
+
+/* The story on the first page and the About page: short lines, pinyin on top */
+.story-lines { display: grid; gap: 10px; }
 
 button.app-icon-button {
   display: inline-flex;
@@ -2378,25 +2453,67 @@ button.app-icon-button.app-icon-button--boxed {
 
 .teacher-filter-row { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 
-/* A teaching video in a list: a play picture on the left, the words on the right. */
-.video-card { display: flex; align-items: stretch; gap: 12px; padding: 12px; color: var(--text); }
-.video-card-play {
+/* Teaching videos in a list: the picture on top, and the title, the time and the likes under it. */
+.video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 12px; }
+.video-grid--one { grid-template-columns: minmax(0, 240px); }
+.video-card { display: flex; min-width: 0; flex-direction: column; gap: 6px; color: var(--text); }
+.video-card-words { display: flex; min-width: 0; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.video-card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); }
+.video-card-likes,
+.like-count { display: inline-flex; align-items: center; gap: 4px; }
+.like-count { min-height: var(--button-height); }
+
+/* The picture of a video. The whole picture is always visible: nothing is stretched or cut off. */
+.video-preview {
+  position: relative;
   display: flex;
-  width: 88px;
-  min-height: 72px;
-  flex: none;
-  flex-direction: column;
+  width: 100%;
+  height: 96px;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  border-radius: 8px;
-  background: var(--raised);
-  color: var(--pt-accent);
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: #22272d;
 }
-.video-card-words { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
-.video-card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); }
-.video-card-likes { display: inline-flex; align-items: center; gap: 4px; }
-.video-own { gap: 8px; }
+.video-preview > img,
+.video-preview > video { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.video-preview-play {
+  position: absolute;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--corner);
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+}
+.video-preview-length { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 4px; background: rgb(0 0 0 / 0.7); color: #fff; font-size: var(--size-small); }
+/* In the Community the picture is as wide as the card. */
+.video-wide { display: flex; min-width: 0; flex-direction: column; gap: 8px; color: var(--text); }
+.video-wide .video-preview { height: auto; aspect-ratio: 16 / 9; }
+
+.thumb-slider { width: 100%; min-height: 44px; accent-color: var(--pt-accent); }
+.thumb-chosen { display: flex; align-items: center; gap: 12px; }
+.thumb-chosen img { width: auto; max-width: 160px; height: 96px; border-radius: var(--corner); object-fit: contain; background: #22272d; }
+
+/* The page of one video. On a phone the video touches both sides of the screen. */
+.video-page { display: grid; min-width: 0; gap: 24px; }
+.video-page-main { display: flex; min-width: 0; flex-direction: column; gap: 12px; }
+.video-page h1 { margin: 0; font-size: var(--size-page-heading); overflow-wrap: anywhere; }
+.video-page h2 { margin: 0; font-size: var(--size-section-heading); }
+.video-player { display: block; width: 100%; height: auto; max-height: 80dvh; background: #000; }
+.video-page-teacher { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.video-page-like { margin-left: auto; }
+.show-more { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.show-more-short { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+@media (max-width: 767px) {
+  .video-page .video-player { width: calc(100% + 32px); max-width: none; margin-inline: -16px; }
+}
+@media (min-width: 1100px) {
+  .video-page { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+  .video-player { border-radius: var(--corner); }
+}
 
 /* ---------- My Story ---------- */
 
@@ -2684,25 +2801,103 @@ button.app-icon-button.app-icon-button--boxed {
 /* Sign out stays away from the other cards, so nobody taps it by accident. */
 .row-card-apart { margin-top: 24px; }
 
-/* Tabs and other rows of buttons. Always a gap between them, and a space below. */
-.tab-row {
+/* Two or more buttons beside each other, all with the same width. */
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.button-row > .button { min-width: 0; flex: 1 1 0; }
+
+/* ---------- Tabs: components/TabRow.tsx ---------- */
+
+/* Plain words in one row. The open tab has the same thin line as the headings. The row moves sideways and never wraps. */
+.tabs-box { min-width: 0; margin-bottom: 12px; }
+
+.tabs {
+  --fade-left: 0px;
+  --fade-right: 0px;
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  height: var(--tab-height);
+  align-items: stretch;
+  gap: var(--tab-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs[data-more-left] { --fade-left: 28px; }
+.tabs[data-more-right] { --fade-right: 28px; }
+
+.tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--heading-line-size) solid transparent;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.8;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tab:hover { opacity: 1; }
+.tab[data-open] { border-bottom-color: var(--muted); opacity: 1; }
+.tab:focus-visible { outline-offset: -3px; }
+.tab .pair { align-items: flex-start; text-align: left; }
+.tab .pinyin { font-weight: 600; }
+.tab[data-open] .pinyin { font-weight: 800; }
+/* The small flag stays on the same line as the pinyin. */
+.tab .pair-pinyin-row { flex-wrap: nowrap; }
+.tab .english { margin-top: 1px; overflow-wrap: normal; }
+
+.tab-count {
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: var(--corner);
+  background: var(--red);
+  color: var(--card);
+  font-size: var(--size-small);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
 }
 
-.tab-row > * { display: flex; min-width: 0; min-height: 48px; flex: 1 1 0; }
-.tab-row > * > .button { flex: 1; }
-/* A row with many choices: all the same width, on more than one line, so nothing hides at the side. */
-.tab-row--many { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 100px), 1fr)); }
-.tab-row > .button { padding-inline: 8px; }
-.tab-row .button .pair { white-space: normal; }
-@media (max-width: 639px) {
-  .profile-tabs svg { display: none; }
+/* ---------- Answer panel: components/AnswerSheet.tsx ---------- */
+
+/* Fixed at the bottom, over the menu, so it does not cover the answers above it. */
+.answer-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  border-top: 4px solid var(--green);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 -6px 20px rgb(0 0 0 / 18%);
 }
-.tab-row .button[aria-selected="true"],
-.tab-row .button[aria-current="page"] { border-color: var(--green); background: var(--card); box-shadow: inset 0 -2px var(--green); }
+.answer-sheet--wrong { border-top-color: var(--red); }
+.answer-sheet-words { display: flex; min-width: 0; max-height: 34dvh; flex: 1; flex-direction: column; gap: 6px; overflow-y: auto; overflow-wrap: anywhere; }
+.answer-sheet-result { display: flex; align-items: flex-start; gap: 8px; }
+.answer-sheet-result > svg { flex: none; color: var(--green); }
+.answer-sheet--wrong .answer-sheet-result > svg { color: var(--red); }
+.answer-sheet-buttons { display: flex; flex: none; flex-direction: column; align-items: stretch; gap: 6px; }
+.answer-sheet-buttons > .app-icon-button { width: 100%; }
+
+@media (min-width: 768px) {
+  /* Beside the menu, in the middle of the page. */
+  .answer-sheet { right: 2rem; bottom: 16px; left: 17rem; max-width: 47.5rem; margin-inline: auto; border: 1px solid var(--line); border-top: 4px solid var(--green); border-radius: var(--corner); }
+  .answer-sheet--wrong { border-top-color: var(--red); }
+}
 
 /* ---------- Voice waves: components/PlayWave.tsx and components/LiveWave.tsx ---------- */
 
@@ -2765,7 +2960,7 @@ button.app-icon-button.app-icon-button--boxed {
 
 .chat-page,
 .chat-body { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; }
-.chat-page > .tab-row { margin-top: 8px; }
+.chat-page > .tabs-box { margin-top: 4px; margin-bottom: 8px; }
 .chat-page h1 { margin: 0; font-size: var(--size-page-heading); line-height: 1.2; }
 .chat-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; }
 
@@ -2821,6 +3016,12 @@ button.app-icon-button.app-icon-button--boxed {
   background: var(--pt-accent);
   color: var(--bg);
 }
+/* The microphone in private chats: as high as the box beside it. */
+.chat-mic--small { flex: none; width: var(--button-height, 44px); height: var(--button-height, 44px); min-width: 44px; min-height: 44px; }
+.voice-message-row { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.voice-message-row > .live-wave { min-width: 0; flex: 1; }
+.message-foot { display: flex; min-height: 24px; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.message-delete { display: inline-flex; min-width: 36px; min-height: 36px; align-items: center; justify-content: center; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .chat-mic[data-recording] { border-color: var(--red); background: var(--red); }
 
 /* On phones the bar stays just above the menu with the icons. */
@@ -2967,6 +3168,13 @@ button.app-icon-button.app-icon-button--boxed {
 .my-data dt { color: var(--muted); font-size: var(--size-help); }
 .my-data dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .my-data-item { overflow-wrap: anywhere; }
+.my-data-picture { width: 100%; max-width: 240px; height: auto; margin-top: 8px; border-radius: var(--corner, 8px); }
+
+/* ---------- Admin: Check the sounds ---------- */
+.sound-row { display: flex; min-width: 0; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.sound-state { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); }
+.sound-state[data-state="good"] { color: var(--green); }
+.sound-state[data-state="wrong"] { color: var(--red); }
 .my-data-item + .my-data-item { padding-top: 12px; border-top: 1px solid var(--line); }
 
 /* On paper there is only the page itself, in dark letters on white. */

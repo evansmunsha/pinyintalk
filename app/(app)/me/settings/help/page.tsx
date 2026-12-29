@@ -1,23 +1,19 @@
-import { BookOpen, Cookie, FileText, Info, Music, Shield } from "lucide-react";
+import { Music } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { BadgeKey } from "@/components/CommunityRoleBadge";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { Help } from "@/components/Help";
+import { MyKindWords } from "@/components/MyKindWords";
 import { SettingsHeader } from "@/components/PageHeader";
-import { RowCard, RowCards } from "@/components/RowCard";
-import { HELP, T } from "@/lib/ui-text";
+import { RowCard } from "@/components/RowCard";
+import { myKindWords } from "@/lib/kind-words";
+import { requireUserId } from "@/lib/session";
+import { HELP } from "@/lib/ui-text";
 
-const LINKS = [
-  { href: "/about", icon: Info, label: { py: "Guānyú wǒmen", en: "About" } },
-  { href: "/tone-guide", icon: Music, label: { py: "Shēngdiào zhǐnán", en: "Tone guide" } },
-  { href: "/legal/community-rules", icon: BookOpen, label: T.communityRules },
-  { href: "/legal/privacy", icon: Shield, label: T.privacyPolicy },
-  { href: "/legal/terms", icon: FileText, label: T.terms },
-  { href: "/legal/cookies", icon: Cookie, label: T.cookieNotice },
-];
-
-// Settings, Feedback and help: write to the admin, the badge key, and pages about the app.
-export default function HelpSettingsPage() {
+// Settings, Feedback and help: write to the admin, your kind words, the badge key and the tone guide.
+// About, Terms, Privacy, Community rules and Cookies are only at the bottom of the first page of the site.
+export default async function HelpSettingsPage() {
+  const words = await myKindWords(await requireUserId());
   return (
     <section className="stack-page">
       <SettingsHeader title={{ py: "Fǎnkuì hé bāngzhù", en: "Feedback and help" }} help={HELP.settingsHelp} />
@@ -26,13 +22,12 @@ export default function HelpSettingsPage() {
         <Help label={{ py: "Shuōshuo wèntí, xiǎngfǎ huò xǐhuan de dìfang", en: "Tell us a problem, an idea or a kind word." }} />
         <FeedbackButton withWords />
       </section>
+      <MyKindWords words={words} />
       <section className="card form-stack">
         <h2><Bi label={{ py: "Biāozhì de yìsi", en: "What the badges mean" }} /></h2>
         <BadgeKey />
       </section>
-      <RowCards label="About the app">
-        {LINKS.map((link) => <RowCard key={link.href} href={link.href} icon={link.icon} title={link.label} />)}
-      </RowCards>
+      <RowCard href="/tone-guide" icon={Music} title={{ py: "Shēngdiào zhǐnán", en: "Tone guide" }} help={{ py: "Sì gè shēngdiào zěnme shuō", en: "How to say the four tones." }} />
     </section>
   );
 }

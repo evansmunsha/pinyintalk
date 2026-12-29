@@ -22,11 +22,12 @@ export async function loadPosts(viewerId: string, where: Prisma.CommunityQuestio
   });
   const privacy = await privacyFor(viewerId, posts.flatMap((post) => [post.userId, ...post.responses.map((reply) => reply.teacherId), ...post.voiceFeedback.map((vote) => vote.userId)]));
   const likes = await readLikes(viewerId, posts.map((post) => post.id));
+  const replyLikes = await readReplyLikes(viewerId, posts.flatMap((post) => post.responses.map((reply) => reply.id)));
   return posts.map((post) => ({
     ...post,
     likes: likes ? { count: likes.counts.get(post.id) ?? 0, mine: likes.mine.has(post.id) } : null,
     user: hidePicture(privacy, post.user),
-    responses: post.responses.map((reply) => ({ ...reply, teacher: reply.teacher ? hidePicture(privacy, reply.teacher) : null })),
+    responses: post.responses.map((reply) => ({ ...reply, likes: replyLikes ? { count: replyLikes.counts.get(reply.id) ?? 0, mine: replyLikes.mine.has(reply.id) } : null, teacher: reply.teacher ? hidePicture(privacy, reply.teacher) : null })),
     voiceFeedback: post.voiceFeedback.map((vote) => ({ ...vote, user: hidePicture(privacy, vote.user) })),
   }));
 }
@@ -42,13 +43,14 @@ export async function readLikes(viewerId: string, questionIds: string[]) {
   }, null);
 }
 
-// The people who like one post, newest first. The name of a person hidden from this viewer (a private profile or a block)
-// stays, with the badge, but without the picture and the way to the profile.
-export async function loadLikers(viewerId: string, questionId: string, blockedIds: ReadonlySet<string>) {
-  const rows = await ifReady(() => prisma.postLike.findMany({ where: { questionId }, orderBy: { createdAt: "desc" }, take: 100, select: { user: { select: PERSON } } }), []);
-  const privacy = await privacyFor(viewerId, rows.map((row) => row.user.id));
-  return rows.map(({ user }) => {
-    const hidden = privacy.limited.has(user.id) || blockedIds.has(user.id);
-    return { ...user, hidden, profileImageUrl: hidden ? null : user.profileImageUrl };
-  });
+// The same for replies. Null before the database push.
+// Only numbers leave the server. Nobody can see who likes something.
+async function readReplyLikes(viewerId: string, responseIds: string[]) {
+  return ifReady(async () => {
+    const [counted, own] = await Promise.all([
+      prisma.replyLike.groupBy({ by: ["responseId"], where: { responseId: { in: responseIds } }, _count: { _all: true } }),
+      prisma.replyLike.findMany({ where: { userId: viewerId, responseId: { in: responseIds } }, select: { responseId: true } }),
+    ]);
+    return { counts: new Map(counted.map((row) => [row.responseId, row._count._all])), mine: new Set(own.map((row) => row.responseId)) };
+  }, null);
 }

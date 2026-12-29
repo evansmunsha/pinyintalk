@@ -54,7 +54,7 @@ export function CommunityQuestionReport({ questionId, compact = false }: { quest
             />
           </div>
           <ErrorBox message={message} />
-          <button disabled={pending} className="min-h-10 rounded-lg bg-amber-800 px-4 text-white">
+          <button disabled={pending} className="button primary">
             <Bi label={pending ? PROFILE.sending : PROFILE.sendReport} />
           </button>
         </form>

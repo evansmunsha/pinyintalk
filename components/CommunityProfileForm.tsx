@@ -44,7 +44,7 @@ export function CommunityProfileForm({
         <input type="checkbox" checked={isNative} onChange={(event) => setIsNative(event.target.checked)} className="h-5 w-5" />
         <Bi label={{ py: "Wǒ shì hànyǔ mǔyǔ zhě", en: "I am a native Mandarin speaker" }} align="start" />
       </label>
-      <button type="button" onClick={save} disabled={pending} className="min-h-11 bg-teal-700 px-5 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
+      <button type="button" onClick={save} disabled={pending} className="button primary">
         <Bi label={{ py: pending ? "zhèngzài bǎocún" : "bǎocún", en: pending ? "Saving…" : "Save" }} />
       </button>
       {message && <p role="status" className="text-help text-stone-600">{message}</p>}

@@ -28,7 +28,7 @@ export default function ToneGuidePage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-4 py-8 text-stone-800">
       <AppLogo />
-      <PageHeader title={{ py: "Shēngdiào zhǐnán", en: "Mandarin tones guide" }} help={{ py: "Shēngdiào bù tóng, yìsi yě bù tóng", en: "A different tone gives a different meaning." }} />
+      <PageHeader back="/" title={{ py: "Shēngdiào zhǐnán", en: "Mandarin tones guide" }} help={{ py: "Shēngdiào bù tóng, yìsi yě bù tóng", en: "A different tone gives a different meaning." }} />
 
       <section className="card form-stack">
         <h2><Bi label={{ py: "Sì gè shēngdiào", en: "The four tones" }} reportable={false} /></h2>
@@ -61,7 +61,7 @@ export default function ToneGuidePage() {
       </section>
 
       <div className="pt-2">
-        <Link href="/signup" className="block min-h-12 rounded-lg bg-teal-600 py-3 text-center text-section text-white">
+        <Link href="/signup" className="button primary w-full">
           <Bi label={{ py: "Kāishǐ xuéxí", en: "Start learning" }} />
         </Link>
       </div>

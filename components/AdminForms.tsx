@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { decideNativeAction, deleteLooseVideoAction, feedbackAction, moderatePostAction, removeNativeBadgeAction, saveAnnouncementAction, saveLabelAction, saveLessonAction, setSwitchAction, setUserRoleAction, stopAnnouncementAction, suspendUserAction, undoLabelAction } from "@/app/actions/admin";
-import { closeVideoReportsAction, deleteTeachingVideoAction, hideVideoAction, setVideoPermissionAction, setVideosPerDayAction } from "@/app/actions/teaching-videos";
+import { closeCommentReportsAction, closeVideoReportsAction, deleteTeachingVideoAction, deleteVideoCommentAction, hideFromCommunityAction, hideVideoAction, setVideoPermissionAction, setVideosPerDayAction } from "@/app/actions/teaching-videos";
 import { decideTeacherAction, decideTeacherChangeAction, deleteApplicationVideoAction } from "@/app/actions/teacher";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -259,7 +259,7 @@ export function VideosPerDay({ initial }: { initial: number }) {
   return (
     <div className="card form-stack">
       <Bi label={{ py: "Lǎoshī měi tiān kěyǐ fā jǐ gè shìpín", en: "Videos a teacher can post in a day" }} reportable={false} />
-      <div className="tab-row" role="group" aria-label="Videos a day">
+      <div className="button-row" role="group" aria-label="Videos a day">
         {[1, 2, 3].map((number) => <button key={number} type="button" aria-pressed={count === number} disabled={pending} className={`button${count === number ? " primary" : ""}`} onClick={() => run(() => setVideosPerDayAction(number), () => setCount(number))}>{number}</button>)}
       </div>
       <ErrorBox message={error} />
@@ -268,17 +268,33 @@ export function VideosPerDay({ initial }: { initial: number }) {
 }
 
 // Hide, delete, or close the reports of one teaching video.
-export function TeacherVideoButtons({ videoId, hidden, reports }: { videoId: string; hidden: boolean; reports: number }) {
+export function TeacherVideoButtons({ videoId, hidden, reports, community }: { videoId: string; hidden: boolean; reports: number; /** Null before the database push. */ community: { inCommunity: boolean; hiddenFromCommunity: boolean } | null }) {
   const { error, pending, run } = useAdminAction();
   const [asking, setAsking] = useState(false);
   const title = { py: "Shānchú shìpín", en: "Delete video" };
   return (
     <div className="teacher-actions">
       <button type="button" className="button" disabled={pending} onClick={() => run(() => hideVideoAction(videoId, !hidden))}><Bi label={hidden ? { py: "Zài xiǎnshì", en: "Show again" } : { py: "Yǐncáng", en: "Hide" }} reportable={false} /></button>
+      {community?.inCommunity && <button type="button" className="button" disabled={pending} onClick={() => run(() => hideFromCommunityAction(videoId, !community.hiddenFromCommunity))}><Bi label={community.hiddenFromCommunity ? { py: "Fàng huí shèqū", en: "Show in Community again" } : { py: "Cóng shèqū yǐncáng", en: "Hide from Community" }} reportable={false} /></button>}
       {reports > 0 && <button type="button" className="button" disabled={pending} onClick={() => run(() => closeVideoReportsAction(videoId))}><Bi label={{ py: "Méiyǒu wèntí", en: "It is fine, close the reports" }} reportable={false} /></button>}
       <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={title} reportable={false} /></button>
       <ErrorBox message={error} />
       {asking && <ConfirmDialog title={title} message={{ py: "Shìpín huì yǒngyuǎn shānchú, bù néng huīfù", en: "The video will be removed for good. The teacher is told." }} confirmLabel={T.delete} danger onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); run(() => deleteTeachingVideoAction(videoId)); }} />}
+    </div>
+  );
+}
+
+// Delete a reported comment, or close the reports and keep it.
+export function CommentReportButtons({ commentId }: { commentId: string }) {
+  const { error, pending, run } = useAdminAction();
+  const [asking, setAsking] = useState(false);
+  const title = { py: "Shānchú pínglùn", en: "Delete comment" };
+  return (
+    <div className="teacher-actions">
+      <button type="button" className="button" disabled={pending} onClick={() => run(() => closeCommentReportsAction(commentId))}><Bi label={{ py: "Méiyǒu wèntí", en: "It is fine, close the reports" }} reportable={false} /></button>
+      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={title} reportable={false} /></button>
+      <ErrorBox message={error} />
+      {asking && <ConfirmDialog title={title} message={{ py: "Pínglùn hé tā de huífù dōu huì shānchú", en: "The comment and its replies will be removed for good." }} confirmLabel={T.delete} danger onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); run(() => deleteVideoCommentAction(commentId)); }} />}
     </div>
   );
 }

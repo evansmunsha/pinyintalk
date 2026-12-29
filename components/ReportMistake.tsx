@@ -6,8 +6,10 @@ import { Flag } from "lucide-react";
 import { submitMistakeReport } from "@/app/actions/mistake-reports";
 import { Dialog } from "@/components/Dialog";
 import { DialogButtons } from "@/components/DialogButtons";
+import { CheckField } from "@/components/FormParts";
 import { Pair } from "@/components/pair";
 import { ToneTextInput } from "@/components/ToneTextInput";
+import { SOUND_NOTE } from "@/lib/report-words";
 import { showToast } from "@/lib/toast";
 
 type Target = { type: "post_owner"; targetId: string };
@@ -57,6 +59,7 @@ export function MistakeReportDialog({ exactText, target, labelKey, onClose }: {
 }) {
   const pathname = usePathname();
   const [note, setNote] = useState("");
+  const [soundWrong, setSoundWrong] = useState(false);
   const [error, setError] = useState<{ py: string; en: string } | null>(null);
   const [pending, start] = useTransition();
   const noteId = useId();
@@ -71,7 +74,7 @@ export function MistakeReportDialog({ exactText, target, labelKey, onClose }: {
         const result = await submitMistakeReport({
           exactText: flaggedText,
           page: pathname || "/",
-          note,
+          note: soundWrong ? `${SOUND_NOTE} ${note}`.trim() : note,
           targetType: target?.type ?? "app_label",
           targetId: target?.targetId ?? labelKey ?? flaggedText,
         });
@@ -89,9 +92,15 @@ export function MistakeReportDialog({ exactText, target, labelKey, onClose }: {
     <Dialog title={{ py: "Bàogào cuòwù", en: "Report a mistake" }} onClose={onClose} busy={pending}>
       <form onSubmit={submit}>
         <div className="app-quote"><Pair py={firstLine} en={otherLines.join("\n")} reportable={false} /></div>
+        {/* Words in the app are also spoken by Mei. A post of a person is not. */}
+        {!target && (
+          <div className="app-dialog-field">
+            <CheckField checked={soundWrong} onChange={setSoundWrong}><Pair py="Shēngyīn bú duì" en="The sound is wrong" align="start" reportable={false} /></CheckField>
+          </div>
+        )}
         <div className="app-dialog-field">
           <label htmlFor={noteId}><Pair py="Qǐng jiǎnduǎn shuōmíng wèntí" en="What is wrong, or what should it say?" reportable={false} /></label>
-          <ToneTextInput as="textarea" value={note} onChange={setNote} inputProps={{ id: noteId, required: true, minLength: 3, maxLength: 500, rows: 3 }} />
+          <ToneTextInput as="textarea" value={note} onChange={setNote} inputProps={{ id: noteId, required: !soundWrong, minLength: soundWrong ? undefined : 3, maxLength: 460, rows: 3 }} />
         </div>
         {error && <p role="alert"><Pair py={error.py} en={error.en} reportable={false} /></p>}
         <DialogButtons pending={pending} label={{ py: "Tíjiāo", en: "Submit" }} onCancel={onClose} />

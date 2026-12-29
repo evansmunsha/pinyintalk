@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { MeiChat } from "@/components/MeiChat";
+import { TabRow } from "@/components/TabRow";
 import { TalkConversation } from "@/components/TalkConversation";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -48,10 +48,7 @@ export default async function MeiPage({
       <h1 id="mei-title"><Bi label={{ py: "Mei", en: "Talk with Mei" }} align="start" /></h1>
 
       {/* Mode tabs — Talk and Type */}
-      <div className="tab-row" role="tablist" aria-label="Conversation mode">
-        <Link href={talkHref} role="tab" aria-selected={!typing} className="button"><Bi label={T.talkMode} /></Link>
-        <Link href={typeHref} role="tab" aria-selected={typing} className="button"><Bi label={T.typeMode} /></Link>
-      </div>
+      <TabRow label="Conversation mode" active={typing ? "type" : "talk"} tabs={[{ key: "talk", label: T.talkMode, href: talkHref }, { key: "type", label: T.typeMode, href: typeHref }]} />
 
       {/* Conversation area — real actions wired inside each component */}
       {typing ? (

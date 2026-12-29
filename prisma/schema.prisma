@@ -84,6 +84,10 @@ model User {
   teachingVideoReports        TeachingVideoReport[]
   pushPhones                  PushPhone[]
   seenCards                   SeenCard[]
+  videoComments               TeachingVideoComment[]
+  videoCommentLikes           TeachingVideoCommentLike[]
+  videoCommentReports         TeachingVideoCommentReport[]
+  replyLikes                  ReplyLike[]
 
   @@index([email])
 }
@@ -272,6 +276,8 @@ enum NotificationType {
   followed_video
   video_like
   private_message
+  chat_invitation
+  video_comment
 }
 
 enum VoiceFeedbackRating {
@@ -326,6 +332,7 @@ model TeacherResponse {
   question      CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
   teacher       User?             @relation("TeacherAuthoredResponses", fields: [teacherId], references: [id], onDelete: SetNull)
   contentReports CommunityContentReport[]
+  likes          ReplyLike[]
 
   @@index([questionId])
 }
@@ -873,6 +880,8 @@ model TeachingVideo {
   teacher     User                   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
   likes       TeachingVideoLike[]
   reports     TeachingVideoReport[]
+  extra       TeachingVideoExtra?
+  comments    TeachingVideoComment[]
 
   @@index([teacherId, createdAt])
   @@index([hidden, createdAt])
@@ -903,6 +912,88 @@ model TeachingVideoReport {
 
   @@unique([videoId, reporterId])
   @@index([status, createdAt])
+}
+
+// More about one teaching video. It has its own table, so the videos keep working before the push. No row means: the defaults.
+// thumbPath is a small JPEG next to the video in the same private store.
+model TeachingVideoExtra {
+  videoId             String        @id
+  // The teacher's switch "Also show this video in Community".
+  inCommunity         Boolean       @default(true)
+  // The admin took the video out of the Community feed. It stays on the profile.
+  hiddenFromCommunity Boolean       @default(false)
+  thumbPath           String?
+  video               TeachingVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+// A comment under a teaching video. With a parentId it is a reply to another comment.
+model TeachingVideoComment {
+  id        String                       @id @default(cuid())
+  videoId   String
+  authorId  String
+  parentId  String?
+  text      String
+  createdAt DateTime                     @default(now())
+  video     TeachingVideo                @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  author    User                         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent    TeachingVideoComment?        @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   TeachingVideoComment[]       @relation("CommentReplies")
+  likes     TeachingVideoCommentLike[]
+  reports   TeachingVideoCommentReport[]
+
+  @@index([videoId, createdAt])
+  @@index([parentId])
+  @@index([authorId])
+}
+
+model TeachingVideoCommentLike {
+  commentId String
+  userId    String
+  createdAt DateTime             @default(now())
+  comment   TeachingVideoComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
+  @@index([userId])
+}
+
+// A report about a comment for the admin. status: "open" or "closed".
+model TeachingVideoCommentReport {
+  id         String               @id @default(cuid())
+  commentId  String
+  reporterId String
+  note       String               @default("")
+  status     String               @default("open")
+  createdAt  DateTime             @default(now())
+  comment    TeachingVideoComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  reporter   User                 @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, reporterId])
+  @@index([status, createdAt])
+}
+
+// One like for each person and Community reply.
+model ReplyLike {
+  responseId String
+  userId     String
+  createdAt  DateTime        @default(now())
+  response   TeacherResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([responseId, userId])
+  @@index([userId])
+}
+
+// What the admin heard on the page "Check the sounds". No row means: not checked yet.
+// verdict: "good", "wrong", or "new" after the sound was made again. "key" is the cacheKey of SpeechClip.
+model SoundCheck {
+  key       String    @id
+  text      String
+  verdict   String
+  checkedAt DateTime  @updatedAt
+  remadeAt  DateTime?
+
+  @@index([verdict])
 }
 
 // A phone or computer that gets phone alerts. The browser makes the endpoint and the two keys.

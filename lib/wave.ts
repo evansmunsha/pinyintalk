@@ -7,28 +7,85 @@ export const BARS = 48;
 /** The wave when nothing is known yet, or when the file cannot be measured. */
 export const STEADY: readonly number[] = Array.from({ length: BARS }, (_, i) => 0.3 + 0.12 * Math.sin(i * 0.9));
 
-const MAX_CLIPS = 40;
+const MAX_CLIPS = 60;
+// Bigger files than this are never loaded before a tap. They play straight from the internet instead.
+const QUIET_LIMIT = 1_000_000;
 const clips = new Map<string, Promise<string>>();
+// The clips that are completely on this phone now. They can start in the same moment as the tap.
+const here = new Map<string, string>();
 const peaks = new Map<string, Promise<readonly number[]>>();
+
+export class ClipProblem extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
+/** The local address when this clip is on the phone already. */
+export const clipHere = (src: string): string | null => (src.startsWith("blob:") ? src : here.get(src) ?? null);
 
 function trim(map: Map<string, unknown>) {
   while (map.size > MAX_CLIPS) map.delete(map.keys().next().value as string);
 }
 
 // Gets a saved clip as a local address. A clip that is local already is used as it is.
-export function localClip(src: string): Promise<string> {
+export function localClip(src: string, init?: RequestInit, limit = Infinity): Promise<string> {
   if (src.startsWith("blob:")) return Promise.resolve(src);
   const known = clips.get(src);
   if (known) return known;
   const clip = (async () => {
-    const response = await fetch(src);
-    if (!response.ok) throw new Error(`clip ${response.status}`);
-    return URL.createObjectURL(await response.blob());
+    const response = await fetch(src, init);
+    if (response.status !== 200) {
+      const body = await response.json().catch(() => ({}));
+      throw new ClipProblem([body.error ?? "Voice failed", body.detail].filter(Boolean).join(" — "), response.status);
+    }
+    if (Number(response.headers.get("content-length") ?? 0) > limit) {
+      void response.body?.cancel();
+      throw new ClipProblem("too big", 0);
+    }
+    const url = URL.createObjectURL(await response.blob());
+    if (clips.get(src) === clip) here.set(src, url);
+    return url;
   })();
   clips.set(src, clip);
-  clip.catch(() => clips.delete(src));
-  trim(clips);
+  clip.catch(() => { if (clips.get(src) === clip) clips.delete(src); });
+  while (clips.size > MAX_CLIPS) {
+    // Forget the oldest one. The page may still play it, so its memory is given back a little later.
+    const [oldSrc, old] = clips.entries().next().value!;
+    clips.delete(oldSrc);
+    here.delete(oldSrc);
+    old.then((url) => setTimeout(() => URL.revokeObjectURL(url), 120_000), () => undefined);
+  }
   return clip;
+}
+
+/** Forgets one clip, for example after the admin made it again. */
+export function forgetClip(src: string) {
+  clips.delete(src);
+  here.delete(src);
+}
+
+// ---------- Loading quietly, before the tap ----------
+// One clip after the other, so it never slows the page. Not at all when the person saves data or has very slow internet.
+
+const waiting: { src: string; init?: RequestInit }[] = [];
+let loading = false;
+
+function mayLoadQuietly() {
+  const line = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return navigator.onLine !== false && !line?.saveData && !/2g/.test(line?.effectiveType ?? "");
+}
+
+export function loadQuietly(src: string, init?: RequestInit) {
+  if (src.startsWith("blob:") || clips.has(src) || waiting.some((next) => next.src === src) || !mayLoadQuietly()) return;
+  waiting.push({ src, init });
+  if (waiting.length > 12) waiting.shift();
+  void work();
+}
+
+async function work() {
+  if (loading) return;
+  loading = true;
+  for (let next = waiting.pop(); next; next = waiting.pop()) await localClip(next.src, next.init, QUIET_LIMIT).catch(() => undefined);
+  loading = false;
 }
 
 // Measures a local clip. It never fails: a clip that cannot be measured gets steady bars.

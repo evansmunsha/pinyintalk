@@ -9,13 +9,14 @@ import { TeacherWelcome } from "@/components/TeacherWelcome";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
-import { mayShowCard } from "@/lib/seen-cards";
+import { fillEmptyName } from "@/lib/person-name";
 import { requireUserId } from "@/lib/session";
 import { draftToForm, readTeacherDraft } from "@/lib/teacher-draft";
 import { readLanguages, REAPPLY_DAYS } from "@/lib/teacher-options";
+import { findTeacherWelcome } from "@/lib/teacher-welcome";
 import { mayPostVideos } from "@/lib/teaching-videos";
 import { videoToken } from "@/lib/video";
-import { HELP, type Label } from "@/lib/ui-text";
+import { HELP, TEACHING_PROFILE, type Label } from "@/lib/ui-text";
 
 // Settings, Teaching profile: apply to become a teacher, see the answer, or change a teaching profile.
 export default async function TeachingSettingsPage() {
@@ -26,12 +27,13 @@ export default async function TeachingSettingsPage() {
     ifReady(() => prisma.teacherProfile.findUnique({ where: { userId } }), "not-ready" as const),
     isMistakeReportAdmin(userId),
     readTeacherDraft(userId),
-    mayShowCard(userId, "teacher-welcome"),
+    findTeacherWelcome(userId),
     mayPostVideos(userId),
   ]);
   const teacher = user?.role === "teacher";
   const teaching = teacher || isAdmin;
   const saved = profile === "not-ready" ? null : profile;
+  const name = await fillEmptyName(userId, user?.name ?? "", saved?.displayName);
   const reapplyAt = application?.status === "rejected" && application.reviewedAt ? new Date(application.reviewedAt.getTime() + REAPPLY_DAYS * 86_400_000) : null;
   const mustWait = Boolean(reapplyAt && reapplyAt > new Date());
 
@@ -53,7 +55,6 @@ export default async function TeachingSettingsPage() {
   // A draft is newer than the saved answers, so it wins.
   const { ready, draft } = draftState;
   const initial = draft ? { ...draftToForm(draft.answers), videoPath: draft.videoPath ?? oldVideo } : {
-    displayName: saved?.displayName ?? user?.name ?? "",
     country: saved?.pendingCountry ?? saved?.country ?? "",
     livingIn: saved?.livingIn ?? "",
     languages: saved ? readLanguages(saved.languages) : [{ name: "", level: "good" }],
@@ -69,8 +70,8 @@ export default async function TeachingSettingsPage() {
 
   return (
     <section className="stack-page">
-      <SettingsHeader title={teaching || application ? { py: "Jiāoxué zīliào", en: "Teaching profile" } : { py: "Shēnqǐng dāng lǎoshī", en: "Apply to teach" }} help={HELP.settingsTeaching} />
-      {teacher && welcome && <TeacherWelcome canPublish={false} />}
+      <SettingsHeader title={teaching || application ? TEACHING_PROFILE : { py: "Shēnqǐng dāng lǎoshī", en: "Apply to teach" }} help={HELP.settingsTeaching} />
+      {welcome && <TeacherWelcome canPublish={false} />}
 
       <div className="card form-stack" role="status">
         <Bi label={status} reportable={false} />
@@ -79,7 +80,7 @@ export default async function TeachingSettingsPage() {
 
       {/* Before the admin approves, only the person themself can open this preview. */}
       {saved
-        ? <Link href={`/people/${encodeURIComponent(userId)}?preview=teaching`} className="button"><Eye size={16} aria-hidden="true" /><Bi label={{ py: "Kàn xuéshēng kàndào de zīliào", en: "See how learners see my profile" }} reportable={false} /></Link>
+        ? <Link href={`/people/${encodeURIComponent(userId)}?preview=teaching`} className="button"><Eye size={16} aria-hidden="true" /><Bi label={{ py: "Kàn xuéshēng kàndào de zīliào", en: "See how learners see my Teaching profile" }} reportable={false} /></Link>
         : showForm && <Help label={HELP.teacherPreviewLater} />}
 
       {canPostVideos && <RowCard href="/me/settings/teaching/videos" icon={Video} title={{ py: "Wǒ de shìpín", en: "My videos" }} help={{ py: "Fābiǎo hé shānchú nǐ de jiāoxué shìpín", en: "Post or delete your teaching videos." }} />}
@@ -87,6 +88,7 @@ export default async function TeachingSettingsPage() {
       {showForm && (
         <TeacherProfileForm
           userId={userId}
+          name={name}
           imageUrl={user?.profileImageUrl ?? null}
           mode={isAdmin ? "admin" : teacher ? "teacher" : "apply"}
           videoReady={!teaching && Boolean(videoToken())}

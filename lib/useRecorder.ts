@@ -6,8 +6,8 @@ import { blobToWav } from "@/lib/toWav";
 export const MAX_RECORD_SECONDS = 15;
 export type RecorderState = "ready" | "recording" | "blocked" | "error";
 
-// MediaRecorder with a 15 second cap. Returns a WAV blob from stop().
-export function useRecorder() {
+// MediaRecorder that stops by itself after maxSeconds. Returns a WAV blob from stop().
+export function useRecorder(maxSeconds = MAX_RECORD_SECONDS) {
   const [state, setState] = useState<RecorderState>("ready");
   const [seconds, setSeconds] = useState(0);
   // The open microphone while recording. The live wave (components/LiveWave.tsx) reads the loudness from it.
@@ -24,9 +24,14 @@ export function useRecorder() {
   };
 
   // Leaving the page stops the timer and lets the microphone go.
-  useEffect(() => () => {
-    clear();
-    microphone.current?.getTracks().forEach((track) => track.stop());
+  const left = useRef(false);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+      clear();
+      microphone.current?.getTracks().forEach((track) => track.stop());
+    };
   }, []);
 
   const stop = useCallback((): Promise<Blob | null> => {
@@ -40,6 +45,8 @@ export function useRecorder() {
   const start = useCallback(async (onAutoStop: (blob: Blob | null) => void) => {
     try {
       const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // The person left the page while the phone was still asking for permission.
+      if (left.current) return mic.getTracks().forEach((track) => track.stop());
       microphone.current = mic;
       chunks.current = [];
       const rec = new MediaRecorder(mic);
@@ -51,6 +58,8 @@ export function useRecorder() {
         microphone.current = null;
         setStream(null);
         setState("ready");
+        // Nobody is here any more to hear or send it.
+        if (left.current) return;
         let wav: Blob | null = null;
         try {
           wav = chunks.current.length ? await blobToWav(new Blob(chunks.current, { type: rec.mimeType })) : null;
@@ -68,7 +77,7 @@ export function useRecorder() {
       setState("recording");
       timer.current = setInterval(() => {
         setSeconds((s) => {
-          if (s + 1 >= MAX_RECORD_SECONDS && rec.state === "recording") rec.stop();
+          if (s + 1 >= maxSeconds && rec.state === "recording") rec.stop();
           return s + 1;
         });
       }, 1000);
@@ -76,7 +85,7 @@ export function useRecorder() {
       microphone.current?.getTracks().forEach((track) => track.stop());
       setState(e instanceof DOMException && e.name === "NotAllowedError" ? "blocked" : "error");
     }
-  }, []);
+  }, [maxSeconds]);
 
   return { state, seconds, stream, start, stop };
 }

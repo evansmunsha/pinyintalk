@@ -12,6 +12,7 @@ import { TeacherVideoInput } from "@/components/TeacherVideoInput";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { Help } from "@/components/Help";
 import { timeAgoLabel } from "@/lib/dates";
+import { closeHere } from "@/lib/useClosed";
 import { useTeacherDraft } from "@/lib/useTeacherDraft";
 import { HELP, type Label } from "@/lib/ui-text";
 import { orNetworkError } from "@/lib/safe-action";
@@ -21,8 +22,10 @@ import { BIO_MAX, BIO_MIN, COUNTRIES, LANGUAGE_LEVELS, TEACHER_LEVELS, TEACHER_T
 // The teacher form. It reads like a résumé: who you are, languages, experience, about you, lesson link, video and rules.
 // New people send it as an application. Teachers use the same form to change their answers. The admin's answers are public at once.
 // Everything typed here is kept as a draft on the server (lib/useTeacherDraft.ts), so nobody loses work.
-export function TeacherProfileForm({ userId, imageUrl, initial, mode, videoReady, draft }: {
+export function TeacherProfileForm({ userId, name, imageUrl, initial, mode, videoReady, draft }: {
   userId: string;
+  /** The name under Edit profile. It is the same everywhere. */
+  name: string;
   imageUrl: string | null;
   initial: TeacherFormValues;
   /** "apply" is a new person. "teacher" and "admin" change a profile that is already theirs. */
@@ -63,7 +66,11 @@ export function TeacherProfileForm({ userId, imageUrl, initial, mode, videoReady
       saver.finish();
       // The person stays on this page. The status card at the top says what happens next.
       showToast({ type: "success", ...(applying ? { py: "Xièxie nǐ de shēnqǐng!", en: "Sent. The admin will read it. The answer comes to the bell." } : { py: "Bǎocún le", en: "Saved. Learners can see it now." }) });
-      if (!applying) saver.resume();
+      if (!applying) {
+        // The teacher knows this page now, so the welcome card is finished.
+        closeHere("teacher-welcome");
+        saver.resume();
+      }
       router.refresh();
       window.scrollTo({ top: 0 });
     });
@@ -76,10 +83,15 @@ export function TeacherProfileForm({ userId, imageUrl, initial, mode, videoReady
       <Part title={{ py: "Nǐ shì shéi", en: "Who you are" }}>
         <div className="form-field">
           <Bi label={{ py: "Nǐ de zhàopiàn", en: "Your photo" }} reportable={false} />
-          <ProfilePictureInput name={form.displayName || "?"} imageUrl={imageUrl} />
+          <ProfilePictureInput name={name || "?"} imageUrl={imageUrl} />
           <Help label={HELP.teacherPhoto} />
         </div>
-        <ToneField label={{ py: "Nǐ de míngzi", en: "Your name" }} value={form.displayName} onChange={(value) => set("displayName", value)} min={2} max={60} required help={HELP.teacherName} />
+        {/* A person has one name in the whole app. It is changed in one place only. */}
+        <div className="form-field">
+          <Bi label={{ py: "Nǐ de míngzi", en: "Your name" }} reportable={false} />
+          <strong>{name}</strong>
+          <Link href="/me/settings/profile" className="form-link"><Bi label={HELP.oneName} reportable={false} /></Link>
+        </div>
         <div className="form-field">
           <label htmlFor={countryId}><Bi label={{ py: "Nǐ láizì nǎge guójiā", en: "The country you come from" }} reportable={false} /></label>
           <select id={countryId} required value={form.country} onChange={(event) => set("country", event.target.value)}>
@@ -137,7 +149,7 @@ export function TeacherProfileForm({ userId, imageUrl, initial, mode, videoReady
         <ChoiceField label={{ py: "Nǐ jiāo shénme shuǐpíng", en: "Levels you teach" }} options={TEACHER_LEVELS} value={form.levelsTaught} onChange={(value) => set("levelsTaught", value)} help={HELP.chooseMany} />
       </Part>
 
-      <Part title={{ py: "Guānyú nǐ hé nǐ de kè", en: "About you and how you teach" }}>
+      <Part title={{ py: "Guānyú nǐ hé nǐ de kè", en: "About you and how you teach" }} help={HELP.aboutLearners}>
         <ToneField label={{ py: "Jièshào nǐ zìjǐ", en: "Write about yourself" }} value={form.bio} onChange={(value) => set("bio", value)} min={BIO_MIN} max={BIO_MAX} rows={6} counter required help={HELP.teacherBio} />
       </Part>
 
@@ -167,7 +179,7 @@ export function TeacherProfileForm({ userId, imageUrl, initial, mode, videoReady
         <CheckField checked={form.agreed} onChange={(value) => set("agreed", value)}>
           <Bi label={{ py: "Wǒ tóngyì guīzé, wǒ xiě de dōu shì zhēn de", en: "I agree to the rules, and my answers are true" }} reportable={false} />
         </CheckField>
-        <Link href="/legal/community-rules" target="_blank" className="form-link"><Bi label={{ py: "Kàn guīzé", en: "Read the rules" }} reportable={false} /></Link>
+        <Help label={{ py: "Guīzé zài shǒuyè de zuì xiàmian", en: "You can read the Community rules at the bottom of the first page, pinyintalk.com." }} />
       </Part>
 
       <ErrorBox message={error} />

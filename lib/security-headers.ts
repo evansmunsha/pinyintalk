@@ -13,7 +13,9 @@ export function applySecurityHeaders(request: NextRequest, response: NextRespons
     response.headers.set(key, value);
   });
 
-  if (request.nextUrl.pathname.startsWith("/api/")) {
+  // The voice clips of phrases and the pictures of teaching videos say themselves how long a phone may keep them.
+  const path = request.nextUrl.pathname;
+  if (path.startsWith("/api/") && path !== "/api/voice/clip" && !/^\/api\/teaching-video\/[^/]+\/thumb$/.test(path)) {
     response.headers.set("Cache-Control", "no-store");
   }
 

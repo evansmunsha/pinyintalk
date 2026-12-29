@@ -13,9 +13,11 @@ import { BLOCK_ERROR, getBlockers, hasBlockBetweenUsers, INVITES_PER_DAY, invite
 import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
 import { acceptRequests, askToFollow, cancelRequest, declineRequest, type FollowState, removeFollowsBetween } from "@/lib/follow";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
-import { messageKey } from "@/lib/notification-kinds";
-import { notify } from "@/lib/notify";
+import { invitationKey } from "@/lib/notification-kinds";
+import { notify, removeNotice } from "@/lib/notify";
 import { isPrivateProfile } from "@/lib/privacy";
+import { chatProblem, tellAboutMessage } from "@/lib/private-chat";
+import { deleteOwnAudio } from "@/lib/storage";
 import { FOLLOW_BLOCKED_NOTICE } from "@/lib/ui-text";
 
 const idSchema = z.string().min(1).max(60);
@@ -164,6 +166,11 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
   }
   await rateLimitHit(dayKey, 24 * 60 * 60 * 1000);
 
+  // The bell and the phone alert only say who it is from. The words of the invitation stay in the Inbox.
+  after(async () => {
+    const sender = await prisma.user.findUnique({ where: { id: userId }, select: { name: true } });
+    if (sender) await notify({ userId: recipient.id, type: "chat_invitation", kind: "chat_invitation", key: invitationKey(userId), message: `${sender.name} invites you to a private chat.`, link: "/community/inbox#invitations" });
+  });
   revalidatePath("/community/inbox");
   return { ok: true };
 }
@@ -177,6 +184,7 @@ export async function cancelPrivateChatInviteAction(recipientId: string): Promis
     where: { senderId: userId, recipientId: parsed.data, status: "pending" },
   });
   if (!removed.count) return { ok: false, error: "This invitation was already answered." };
+  await removeNotice(parsed.data, invitationKey(userId));
   revalidatePath("/community/inbox");
   return { ok: true };
 }
@@ -215,6 +223,8 @@ export async function respondToPrivateChatInviteAction(input: unknown): Promise<
     console.error("[social] could not answer invitation:", error);
     return { ok: false, error: "This invitation could not be updated. Please try again." };
   }
+  // It is answered, so the line in the bell is not needed any more.
+  await removeNotice(userId, invitationKey(invitation.senderId));
 
   revalidatePath("/community/inbox");
   revalidatePath("/community/messages");
@@ -246,6 +256,7 @@ export async function blockUserAction(targetId: string): Promise<Result> {
       OR: [{ senderId: userId, recipientId: parsed.data }, { senderId: parsed.data, recipientId: userId }],
     },
   });
+  await Promise.all([removeNotice(userId, invitationKey(parsed.data)), removeNotice(parsed.data, invitationKey(userId))]);
   await removeFollowsBetween(userId, parsed.data);
   // Buttons on posts, profiles and lists change at once.
   revalidatePath("/", "layout");
@@ -305,20 +316,8 @@ export async function sendMessageAction(input: unknown): Promise<Result> {
     return { ok: false, error: parsed.success ? "Invalid input" : (parsed.error.issues[0]?.message ?? "Invalid input") };
   }
 
-  if (await hasBlockBetweenUsers(userId, parsed.data.recipientId)) {
-    return { ok: false, error: BLOCK_ERROR };
-  }
-
-  const acceptedInvite = await prisma.directMessageInvitation.findFirst({
-    where: {
-      OR: [
-        { senderId: userId, recipientId: parsed.data.recipientId, status: "accepted" },
-        { senderId: parsed.data.recipientId, recipientId: userId, status: "accepted" },
-      ],
-    },
-    select: { id: true },
-  });
-  if (!acceptedInvite) return { ok: false, error: "A private-chat invitation must be accepted before you can send messages." };
+  const closed = await chatProblem(userId, parsed.data.recipientId);
+  if (closed) return { ok: false, error: closed };
 
   // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
   const problem = await textProblem(userId, [parsed.data.text]);
@@ -326,9 +325,28 @@ export async function sendMessageAction(input: unknown): Promise<Result> {
 
   const { recipientId, text } = parsed.data;
   const message = await prisma.directMessage.create({ data: { senderId: userId, recipientId, text }, select: { sender: { select: { name: true } } } });
-  // One line in the bell for each person who writes. The phone alert only says "You have a new message."
-  after(() => notify({ userId: recipientId, type: "private_message", kind: "message", key: messageKey(userId), message: `${message.sender.name} sent you a message.`, link: `/community/messages/${userId}` }));
+  tellAboutMessage(userId, message.sender.name, recipientId);
   revalidatePath(`/community/messages/${parsed.data.recipientId}`);
+  revalidatePath("/community/messages");
+  return { ok: true };
+}
+
+// Deletes one message for both people. Only the person who sent it can do this. A recording is deleted with it.
+export async function deleteMessageAction(messageId: string): Promise<Result> {
+  const userId = await requireUserId();
+  const parsed = idSchema.safeParse(messageId);
+  // Permission check: only the person's own messages are searched.
+  const message = parsed.success ? await prisma.directMessage.findFirst({ where: { id: parsed.data, senderId: userId }, select: { id: true, recipientId: true, voiceNoteUrl: true } }) : null;
+  if (!message) return { ok: false, error: "This message could not be found." };
+  try {
+    // The recording goes first. When that fails, the message stays and the person can try again.
+    await deleteOwnAudio(message.voiceNoteUrl);
+    await prisma.directMessage.deleteMany({ where: { id: message.id } });
+  } catch (error) {
+    console.error("[social] could not delete message:", error);
+    return { ok: false, error: "This message could not be deleted. Please try again." };
+  }
+  revalidatePath(`/community/messages/${message.recipientId}`);
   revalidatePath("/community/messages");
   return { ok: true };
 }

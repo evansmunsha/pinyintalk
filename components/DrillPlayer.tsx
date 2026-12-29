@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Play, Snail } from "lucide-react";
+import { useRef, useState, useTransition } from "react";
+import { LoaderCircle, Play, Snail } from "lucide-react";
 import { submitDrillAction, type DrillResult } from "@/app/actions/learn";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pair } from "@/components/pair";
 import { PinyinText } from "@/components/PinyinText";
 import { VoiceWave } from "@/components/VoiceWave";
-import { useMeiVoice } from "@/lib/useMeiVoice";
+import { prepareVoice, useMeiVoice } from "@/lib/useMeiVoice";
+import { useOnScreen } from "@/lib/useOnScreen";
 import { T, drillScore } from "@/lib/ui-text";
 import { orNetworkError } from "@/lib/safe-action";
 
@@ -30,6 +31,10 @@ export function DrillPlayer({
   const [pending, start] = useTransition();
 
   const part = [{ text: speech, lang: "zh" as const }];
+  // The saved sound loads quietly when the buttons are on the screen, so it plays at once after a tap.
+  const box = useRef<HTMLDivElement>(null);
+  useOnScreen(box, () => prepareVoice(part), speech);
+  const waiting = <LoaderCircle size={16} className="spin" aria-hidden="true" />;
   const allAnswered = answers.every((a) => a >= 0);
 
   function submit() {
@@ -43,12 +48,13 @@ export function DrillPlayer({
 
   return (
     <div className="space-y-5">
-      <div className="space-y-3 bg-white p-5 text-center shadow-sm" style={{ borderRadius: "8px" }}>
+      <div ref={box} className="space-y-3 bg-white p-5 text-center shadow-sm" style={{ borderRadius: "8px" }}>
         <VoiceWave voice={voice} />
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => voice.play(part)} className="flex min-h-12 items-center justify-center gap-2 bg-teal-600 text-white" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.play} className="inline-flex" /></button>
-          <button onClick={() => voice.play(part, true)} className="flex min-h-12 items-center justify-center gap-2 border-2 border-teal-600 text-teal-700" style={{ borderRadius: "8px" }}><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" /></button>
+          <button onClick={() => voice.play(part)} aria-busy={voice.loading} className="button primary">{voice.loading ? waiting : <Play size={16} aria-hidden="true" />} <Bi label={T.play} className="inline-flex" /></button>
+          <button onClick={() => voice.play(part, true)} className="button"><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" /></button>
         </div>
+        <ErrorBox message={voice.fallbackUsed ? "" : voice.error} />
         {voice.fallbackUsed && (
           <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}><Bi label={T.voiceFallback} /></div>
         )}
@@ -92,7 +98,7 @@ export function DrillPlayer({
           <p className="break-words text-help"><Pair py={result.transcriptPinyin} en={result.transcriptEnglish} align="start" className="pair--small" /></p>
         </div>
       ) : (
-        <button onClick={submit} disabled={!allAnswered || pending} className="min-h-12 w-full bg-teal-600 text-section text-white disabled:opacity-50" style={{ borderRadius: "8px" }}>
+        <button onClick={submit} disabled={!allAnswered || pending} className="button primary w-full">
           <Bi label={T.submitAnswers} />
         </button>
       )}

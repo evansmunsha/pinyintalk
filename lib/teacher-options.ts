@@ -46,7 +46,6 @@ const country = z.string().refine((code) => COUNTRY_CODES.includes(code), "Choos
 export type TeacherLanguage = { name: string; level: string };
 
 export const teacherFormSchema = z.object({
-  displayName: z.string().trim().min(2, "Write the name learners will see.").max(60).refine(noHanzi, "Please use pinyin or English letters."),
   country,
   livingIn: country.or(z.literal("")),
   languages: z.array(z.object({

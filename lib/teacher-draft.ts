@@ -9,7 +9,7 @@ import { readLanguages, type TeacherFormValues } from "@/lib/teacher-options";
 // A draft may be unfinished, so only the size is checked here. The real rules are checked when the form is sent.
 const short = z.string().max(300);
 export const draftAnswersSchema = z.object({
-  displayName: short, country: short, livingIn: short,
+  country: short, livingIn: short,
   languages: z.array(z.object({ name: short, level: short })).max(8),
   nativeMandarin: z.boolean(),
   bio: z.string().max(2000),

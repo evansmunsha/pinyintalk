@@ -224,19 +224,19 @@ export function ProfileImageUpload({
         {selectedFile && previewUrl ? (
           <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-300 bg-white p-3">
             <Image src={previewUrl} alt="Selected profile picture preview" width={64} height={64} unoptimized className="h-16 w-16 shrink-0 rounded-full object-cover" />
-            <button type="button" disabled={pending || shrinking} onClick={() => inputRef.current?.click()} className="min-h-11 px-3 disabled:opacity-60">
+            <button type="button" disabled={pending || shrinking} onClick={() => inputRef.current?.click()} className="button">
               Change
             </button>
           </div>
         ) : (
-          <button type="button" disabled={pending} onClick={() => inputRef.current?.click()} className="min-h-11 px-4">
+          <button type="button" disabled={pending} onClick={() => inputRef.current?.click()} className="button">
             Choose picture
           </button>
         )}
         {tooLarge && selectedFile && (
           <div className="space-y-2" role="status">
             <p className="text-help">This image is over 2 MB. Shrink it in your browser before uploading.</p>
-            <button type="button" disabled={shrinking || pending} onClick={shrinkSelectedImage} className="min-h-11 px-4 disabled:opacity-60">
+            <button type="button" disabled={shrinking || pending} onClick={shrinkSelectedImage} className="button">
               {shrinking ? "Shrinking image…" : "Shrink image"}
             </button>
             {shrinking && (
@@ -249,10 +249,10 @@ export function ProfileImageUpload({
         )}
         {selectedFile && (
           <div className="flex gap-2">
-            <button type="submit" disabled={pending || tooLarge || shrinking} className="min-h-11 px-5 disabled:opacity-60">
+            <button type="submit" disabled={pending || tooLarge || shrinking} className="button">
               <Bi label={{ py: pending ? "zhèngzài shàngchuán" : "shàngchuán zhàopiàn", en: pending ? `Uploading ${progress}%` : "Upload picture" }} />
             </button>
-            <button type="button" disabled={pending || shrinking} onClick={cancelChoice} className="min-h-11 px-4 disabled:opacity-60">
+            <button type="button" disabled={pending || shrinking} onClick={cancelChoice} className="button">
               Cancel
             </button>
           </div>
@@ -275,7 +275,7 @@ export function ProfileImageUpload({
             type="button"
             disabled={pending}
             onClick={() => formRef.current?.requestSubmit()}
-            className="min-h-11 rounded-lg border border-stone-400 px-4 disabled:opacity-60"
+            className="button"
           >
             Retry upload
           </button>}

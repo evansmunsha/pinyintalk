@@ -1,11 +1,12 @@
 "use server";
 
 // Server action for the "Send feedback" button. The admin reads the messages under Admin room, Feedback.
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { LIMITS } from "@/lib/config";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { FEEDBACK_MAX, SHOW_NAME_MAX } from "@/lib/feedback";
+import { KIND_WORDS_TAG } from "@/lib/kind-words";
 import { LINK_ERROR, linksBlocked, textProblem } from "@/lib/link-permission";
 import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
@@ -46,5 +47,26 @@ export async function sendFeedbackAction(input: unknown): Promise<{ ok: true } |
     return { ok: false, error: "Your message could not be sent. Please try again." };
   }
   revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+// The person takes their own kind word off the first page, or deletes it for good.
+export async function changeMyKindWordAction(input: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
+  const userId = await requireUserId();
+  const parsed = z.object({ id: z.string().min(1).max(60), action: z.enum(["take-off", "delete"]) }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "This did not work. Please try again." };
+  // Permission check: the search has the person's own id in it, so nobody can change the words of somebody else.
+  const mine = { id: parsed.data.id, userId, kind: "kind" };
+  try {
+    // Without the tick the words can never be shown again, also not by the admin.
+    if (parsed.data.action === "delete") await prisma.feedback.deleteMany({ where: mine });
+    else await prisma.feedback.updateMany({ where: mine, data: { mayShow: false, status: "read" } });
+  } catch (error) {
+    if (isMissingTable(error)) return { ok: false, error: NOT_READY };
+    console.error("[feedback] could not change:", error);
+    return { ok: false, error: "This could not be saved. Please try again." };
+  }
+  updateTag(KIND_WORDS_TAG);
+  revalidatePath("/", "layout");
   return { ok: true };
 }

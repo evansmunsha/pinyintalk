@@ -66,7 +66,7 @@ export function HistoryConversation({ id, turns }: { id: string; turns: TurnDTO[
           onCancel={() => setConfirmConversation(false)}
         />
       )}
-      <div className="tab-row">
+      <div className="button-row">
         <Link href={`/mei?c=${id}`} className="button primary">
           <Bi label={T.continueConversation} />
         </Link>

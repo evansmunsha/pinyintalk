@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
-import { closeCardAction } from "@/app/actions/seen-cards";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
 import { NoticeList } from "@/components/NoticeList";
 import { NOTICES_READ_EVENT } from "@/lib/mark-read";
 import type { NoticeItem } from "@/lib/notification-kinds";
+import { useClosed } from "@/lib/useClosed";
 
 // The bell asks the server for a new number at most once a minute. This saves internet and money.
 const COUNT_AGAIN_MS = 60_000;
@@ -75,7 +75,7 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
   }
   const close = () => setPlace(null);
   // The line about phone alerts shows once. After any tap on it, it never comes back.
-  const closeOffer = () => { setOfferAlerts(false); void closeCardAction("phone-alerts").catch(() => undefined); };
+  const [offerClosed, closeOffer] = useClosed("phone-alerts");
 
   return (
     <>
@@ -89,7 +89,7 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
           {!items && !error && <Bi label={{ py: "Zhèngzài dǎkāi", en: "Opening…" }} reportable={false} />}
           {items?.length === 0 && <Bi label={{ py: "Hái méiyǒu tōngzhī", en: "Nothing yet. Replies to your posts will appear here." }} reportable={false} />}
           {items && items.length > 0 && <NoticeList items={items} onOpen={close} />}
-          {offerAlerts && (
+          {offerAlerts && !offerClosed && (
             <div className="app-banner">
               <Bi label={{ py: "Xiǎng zài shǒujī shàng shōudào tíxǐng ma?", en: "Do you want alerts on your phone?" }} reportable={false} />
               <div className="form-actions">

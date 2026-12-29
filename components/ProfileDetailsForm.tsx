@@ -41,7 +41,10 @@ export function ProfileDetailsForm({ imageUrl, initial }: { imageUrl: string | n
       </div>
       <ToneField label={{ py: "Míngzi", en: "Name" }} value={form.name} onChange={set("name")} min={2} max={80} required />
       <ToneField label={{ py: "Pīnyīn míngzi", en: "Your name in pinyin (optional)" }} value={form.pinyinName} onChange={set("pinyinName")} max={60} help={HELP.teacherName} />
-      <ToneField label={{ py: "Gèrén jièshào", en: "About you (optional)" }} value={form.bio} onChange={set("bio")} max={600} rows={4} counter />
+      <div className="form-field">
+        <Help label={HELP.aboutEverybody} />
+        <ToneField label={{ py: "Gèrén jièshào", en: "About you (optional)" }} value={form.bio} onChange={set("bio")} max={600} rows={4} counter />
+      </div>
       <ToneField label={{ py: "Shuō de yǔyán", en: "Languages you speak" }} value={form.languages} onChange={set("languages")} max={300} help={HELP.languagesComma} />
       {draft.restored && <Help label={HELP.profileDraft} />}
       <ErrorBox message={error} />

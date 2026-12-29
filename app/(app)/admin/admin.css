@@ -88,7 +88,8 @@
   gap: 0.75rem;
 }
 
-.teacher-person h2 {
+.teacher-person h2,
+.teacher-person h3 {
   margin: 0;
   font-size: var(--size-body);
 }

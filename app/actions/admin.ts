@@ -109,9 +109,9 @@ export async function moderatePostAction(input: unknown): Promise<Result> {
     }
     if (ownerId && action !== "dismiss") {
       const start = action === "remove" ? `Your post was removed: "${shortText}".` : `A warning about your post "${shortText}".`;
-      // A warning opens the post itself. A removed post is gone, so that message opens the rules.
+      // A warning opens the post itself. A removed post is gone, so that message opens Community.
       const warnedPost = report.questionId ?? report.response?.questionId;
-      await notify({ userId: ownerId, type: "admin_message", message: `${start} ${message}`.trim(), link: action === "warn" && warnedPost ? postPage(warnedPost) : "/legal/community-rules" });
+      await notify({ userId: ownerId, type: "admin_message", message: `${start} ${message}`.trim(), link: action === "warn" && warnedPost ? postPage(warnedPost) : "/community" });
     }
     await logAdmin({ remove: "Post removed", warn: "Owner warned", dismiss: "Post report dismissed" }[action], shortText);
   });

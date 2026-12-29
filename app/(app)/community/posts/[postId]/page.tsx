@@ -1,20 +1,17 @@
 import Link from "next/link";
-import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { CommunityPost } from "@/components/CommunityPost";
-import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
-import { UserProfileLink } from "@/components/UserProfileLink";
 import { adminUserId } from "@/lib/admin";
 import { isSwitchOn } from "@/lib/app-settings";
 import { getBlockedIds } from "@/lib/community-access";
-import { loadLikers, loadPosts } from "@/lib/community-posts";
+import { loadPosts } from "@/lib/community-posts";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import "../../community.css";
 
-// The page of one post: the post, its replies, and who likes it. Notifications about a post open this page.
+// The page of one post: the post, and its replies. Notifications about a post open this page.
 export default async function PostPage({ params }: { params: Promise<{ postId: string }> }) {
   const userId = await requireUserId();
   const { postId } = await params;
@@ -39,30 +36,12 @@ export default async function PostPage({ params }: { params: Promise<{ postId: s
   ]);
   const post = posts[0];
   const blockedIds = new Set(blocked);
-  const likers = post?.likes?.count ? await loadLikers(userId, postId, blockedIds) : [];
 
   return (
     <section className="pt-community stack-page" aria-labelledby="post-title">
       <BackLink href={place.groupId ? `/community/groups/${place.groupId}` : "/community"} />
-      <PageHeader id="post-title" title={{ py: "Tiězi", en: "Post" }} help={{ py: "Yí gè tiězi hé suǒyǒu huífù", en: "One post, with all replies and likes." }} />
+      <PageHeader id="post-title" title={{ py: "Tiězi", en: "Post" }} help={{ py: "Yí gè tiězi hé suǒyǒu huífù", en: "One post, with all replies." }} />
       {post && <CommunityPost question={post} currentUserId={userId} currentUserRole={viewer?.role} learnersCanReply={learnersCanReply} adminId={adminId} blockedIds={blockedIds} />}
-
-      {post?.likes && (
-        <section className="card form-stack" id="likes">
-          <h2><Bi label={{ py: "Shéi xǐhuan zhège tiězi", en: `Who likes this post (${post.likes.count})` }} reportable={false} /></h2>
-          {likers.length === 0 && <Bi label={{ py: "Hái méiyǒu rén", en: "Nobody yet" }} reportable={false} />}
-          <ul className="form-stack">
-            {likers.map((person) => (
-              <li key={person.id} className="post-card-author">
-                {/* A hidden person stays as a name and a badge, without a picture and a link. */}
-                {person.hidden ? <span className="font-medium">{person.name}</span> : <UserProfileLink userId={person.id} name={person.name} imageUrl={person.profileImageUrl} />}
-                <CommunityRoleBadge role={person.role} nativeSpeaker={person.nativeSpeaker} single reportable={false} />
-              </li>
-            ))}
-          </ul>
-          {post.likes.count > likers.length && <Help label={{ py: `Zhèlǐ shì zuì xīn de ${likers.length} gè rén`, en: `The newest ${likers.length} people are shown.` }} />}
-        </section>
-      )}
     </section>
   );
 }

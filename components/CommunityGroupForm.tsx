@@ -52,7 +52,7 @@ export function CommunityGroupForm() {
         />
       </div>
       <ErrorBox message={error} />
-      <button disabled={pending} className="min-h-12 w-full bg-teal-700 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
+      <button disabled={pending} className="button primary w-full">
         <Bi label={{ py: pending ? "Zhèngzài chuàngjiàn…" : "Chuàngjiàn xiǎozǔ", en: pending ? "Creating…" : "Create group" }} />
       </button>
     </form>

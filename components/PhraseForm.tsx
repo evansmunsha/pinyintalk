@@ -65,7 +65,7 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
           />
         </div>
         <ErrorBox message={error} />
-        <button disabled={pending} className="min-h-12 w-full bg-teal-600 text-section text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
+        <button disabled={pending} className="button primary w-full">
           <Bi label={T.add} />
         </button>
       </form>

@@ -22,7 +22,7 @@ export default async function FollowRequestsPage() {
 
   return (
     <section className="stack-page">
-      <PageHeader back="/me/settings/people" title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={{ py: "Nǐ jùjué, tāmen bú huì zhīdào", en: "If you decline, they are not told. They can ask again after 7 days." }} />
+      <PageHeader back="/me/settings/people" title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={{ py: "Jiēshòu: tā kěyǐ kàn nǐ de zīliào. Jùjué: tā bú huì zhīdào", en: "Accept: this person can see your profile. Decline: they are not told, and can ask again after 7 days." }} />
       {requests.length === 0 && <div className="card"><Bi label={{ py: "Méiyǒu guānzhù qǐngqiú", en: "Nobody is waiting. New requests will appear here." }} reportable={false} /></div>}
       {requests.map(({ id, requester }) => (
         <article key={id} className="card form-stack">

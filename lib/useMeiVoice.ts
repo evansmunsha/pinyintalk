@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getPlayer, leavePlayer, playSound, stopSound, usePlayer } from "@/lib/player";
+import { clipHere, ClipProblem, loadQuietly, localClip } from "@/lib/wave";
 
 // `turnId` (optional): the server also saves the normal-speed clip to that saved conversation turn.
 export type Part = { text: string; lang: "zh" | "en"; speechText?: string; turnId?: string };
@@ -19,68 +21,77 @@ export const COMMON_PARTS: Part[] = [
   { text: "I said, my name is Mei.", lang: "en" },
 ];
 
-// Clips already downloaded on this visit. A replay uses these and does not call the server.
-const clipUrls = new Map<string, Promise<string>>();
-const MAX_CLIPS = 60;
+export const clipAddress = (text: string, lang: "zh" | "en" = "zh") => `/api/voice/clip?lang=${lang}&text=${encodeURIComponent(text.trim())}`;
+const MAKE: RequestInit = { headers: { "X-Make": "1" } };
 
-// Gets one clip from the server, or from the list above.
-function loadClip(part: Part): Promise<string> {
-  const text = speakText(part);
-  const key = `${part.lang}|${part.turnId ?? ""}|${text}`;
-  const known = clipUrls.get(key);
+// Answers of Mei in a chat. They are asked with POST, because the server also saves the clip to the chat.
+const turnClips = new Map<string, Promise<string>>();
+
+function loadTurnClip(part: Part): Promise<string> {
+  const key = `${part.turnId}|${part.lang}|${speakText(part)}`;
+  const known = turnClips.get(key);
   if (known) return known;
   const clip = (async () => {
     const res = await fetch("/api/voice/speak", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, lang: part.lang, turnId: part.turnId }),
+      body: JSON.stringify({ text: speakText(part), lang: part.lang, turnId: part.turnId }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      throw new Error([body.error ?? "Voice failed", body.detail].filter(Boolean).join(" — "));
+      throw new ClipProblem([body.error ?? "Voice failed", body.detail].filter(Boolean).join(" — "), res.status);
     }
     return URL.createObjectURL(await res.blob());
   })();
-  clipUrls.set(key, clip);
-  clip.catch(() => clipUrls.delete(key));
-  if (clipUrls.size > MAX_CLIPS) {
-    const [oldestKey, oldest] = clipUrls.entries().next().value!;
-    clipUrls.delete(oldestKey);
-    oldest.then(URL.revokeObjectURL, () => undefined);
-  }
+  turnClips.set(key, clip);
+  clip.catch(() => turnClips.delete(key));
   return clip;
 }
 
-export function warmUpCommonClips() {
-  COMMON_PARTS.forEach((p) => loadClip(p).catch(() => undefined));
+// Gets one clip: from this phone, or from the server. A clip that was never made is made now.
+async function loadClip(part: Part): Promise<string> {
+  if (part.turnId) return loadTurnClip(part);
+  const src = clipAddress(speakText(part), part.lang);
+  try {
+    return await localClip(src, MAKE);
+  } catch (error) {
+    // The quiet loading was still busy and only found out that the clip does not exist yet. Ask again and make it.
+    if (error instanceof ClipProblem && error.status === 204) return localClip(src, MAKE);
+    throw error;
+  }
 }
 
-// Plays Mei's voice from /api/voice/speak. Falls back to the browser voice (zh-CN) if Gemini fails.
+// Loads sounds before the tap. Without "make" only saved clips are loaded, so it never costs a voice call.
+export function prepareVoice(parts: Part[], make = false) {
+  parts.forEach((part) => { if (!part.turnId) loadQuietly(clipAddress(speakText(part), part.lang), make ? MAKE : undefined); });
+}
+
+export function warmUpCommonClips() {
+  prepareVoice(COMMON_PARTS);
+}
+
+// The phone's own Mandarin voice. Cantonese ("zh-HK") says the same words in a completely different way, so it is never used.
+function mandarinVoice() {
+  const voices = window.speechSynthesis.getVoices();
+  const code = (voice: SpeechSynthesisVoice) => voice.lang.toLowerCase().replace("_", "-");
+  return voices.find((voice) => /^(zh-cn|cmn-cn|cmn-hans|zh-hans)/.test(code(voice))) ?? voices.find((voice) => /^(zh-tw|cmn)/.test(code(voice)));
+}
+
+// Plays Mei's saved voice. The phone's own voice is only used when Mei's voice cannot be loaded.
 export function useMeiVoice() {
+  const [me] = useState<object>(() => ({}));
+  const player = usePlayer();
   const [speaking, setSpeaking] = useState(false);
+  // True from the tap until the first sound. The button shows a small spinner in that time.
+  const [loading, setLoading] = useState(false);
   const [fallbackUsed, setFallbackUsed] = useState(false);
   const [error, setError] = useState("");
-  const audio = useRef<HTMLAudioElement | null>(null);
-  // The clip that plays now. The wave (components/VoiceWave.tsx) reads it. Null while the phone's own voice speaks.
-  const [now, setNow] = useState<{ audio: HTMLAudioElement; url: string } | null>(null);
   const run = useRef(0);
 
-  const fetchClip = useCallback((part: Part) => loadClip(part), []);
+  // The clip that plays now. The wave (components/VoiceWave.tsx) reads it. Null while the phone's own voice speaks.
+  const now = player.who === me && player.url ? { audio: getPlayer(), url: player.url } : null;
 
-  const playUrl = (url: string, id: number, slow: boolean) =>
-    new Promise<void>((resolve, reject) => {
-      if (id !== run.current) return resolve();
-      const el = new Audio(url);
-      el.playbackRate = slow ? 0.6 : 1;
-      audio.current = el;
-      setNow({ audio: el, url });
-      el.onended = () => resolve();
-      el.onpause = () => {
-        if (id !== run.current) resolve();
-      };
-      el.onerror = () => reject(new Error("Could not play audio"));
-      el.play().catch(reject);
-    });
+  useEffect(() => () => { run.current += 1; leavePlayer(me); }, [me]);
 
   const browserVoice = useCallback(
     (part: Part, slow: boolean) =>
@@ -88,7 +99,9 @@ export function useMeiVoice() {
         if (!("speechSynthesis" in window)) return resolve();
         const u = new SpeechSynthesisUtterance(speakText(part));
         u.lang = part.lang === "zh" ? "zh-CN" : "en-US";
-        u.rate = slow ? 0.6 : 0.95;
+        u.rate = slow ? 0.6 : 0.9;
+        const voice = part.lang === "zh" ? mandarinVoice() : undefined;
+        if (voice) u.voice = voice;
         u.onend = () => resolve();
         u.onerror = () => resolve();
         window.speechSynthesis.speak(u);
@@ -96,45 +109,53 @@ export function useMeiVoice() {
     []
   );
 
-  // Fetches every part at once, then plays them in order with a short pause between.
+  // Asks for every part at once, then plays them in order with a short pause between.
   const play = useCallback(
     async (parts: Part[], slow = false) => {
       const id = ++run.current;
-      audio.current?.pause();
+      stopSound();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       setError("");
       setSpeaking(true);
-      const clips = parts.map((part) => fetchClip(part));
+      const ready = parts[0] && !parts[0].turnId && clipHere(clipAddress(speakText(parts[0]), parts[0].lang));
+      setLoading(!ready);
+      const clips = parts.map((part) => loadClip(part));
       clips.forEach((clip) => clip.catch(() => undefined));
       for (let i = 0; i < parts.length; i++) {
-        if (id !== run.current) {
-          return;
-        }
         try {
-          await playUrl(await clips[i], id, slow);
+          // A clip that is already here starts inside the tap itself.
+          const url = i === 0 && ready ? ready : await clips[i];
+          if (id !== run.current) return;
+          setLoading(false);
+          const how = await playSound(me, url, { rate: slow ? 0.7 : 1 });
+          if (id !== run.current) return;
+          // Another sound or a video took over.
+          if (how === "stopped") break;
         } catch (e) {
-          if (id !== run.current) {
-            return;
-          }
+          if (id !== run.current) return;
+          setLoading(false);
           setError(e instanceof Error ? e.message : "Voice failed");
+          // A sound the admin marked as wrong stays silent until it is made again.
+          if (e instanceof ClipProblem && e.status === 410) continue;
           setFallbackUsed(true);
-          setNow(null);
           await browserVoice(parts[i], slow);
+          if (id !== run.current) return;
         }
         if (i < parts.length - 1) await new Promise((r) => setTimeout(r, 300));
       }
       if (id === run.current) setSpeaking(false);
     },
-    [browserVoice, fetchClip]
+    [browserVoice, me]
   );
 
   // Stops the voice at once. The run number tells the loop above to end.
   const stop = useCallback(() => {
     run.current += 1;
-    audio.current?.pause();
+    stopSound(me);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(false);
-  }, []);
+    setLoading(false);
+  }, [me]);
 
-  return { play, stop, now, speaking, fallbackUsed, error };
+  return { play, stop, now, speaking, loading, fallbackUsed, error };
 }

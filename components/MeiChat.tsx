@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Play, Plus } from "lucide-react";
+import { LoaderCircle, Play, Plus } from "lucide-react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
@@ -10,7 +10,7 @@ import { PinyinText } from "@/components/PinyinText";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { VoiceWave } from "@/components/VoiceWave";
 import type { TurnDTO } from "@/components/Thread";
-import { useMeiVoice, type Part } from "@/lib/useMeiVoice";
+import { prepareVoice, useMeiVoice, type Part } from "@/lib/useMeiVoice";
 import type { MeiReply } from "@/lib/types";
 import { T, messagesLeft } from "@/lib/ui-text";
 import { orNetworkError } from "@/lib/safe-action";
@@ -67,6 +67,10 @@ export function MeiChat({
     const list = listRef.current;
     list?.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
   }, [msgs.length, loading, error]);
+
+  // The last answer loads quietly, so "Play" works at once when an old chat opens.
+  const last = msgs.at(-1)?.reply;
+  useEffect(() => { if (last) prepareVoice([{ text: last.pinyin, lang: "zh", speechText: last.speech }]); }, [last]);
 
   function speak(reply: MeiReply, turnId: string | undefined, index: number) {
     setHeard(index);
@@ -169,7 +173,7 @@ export function MeiChat({
               )}
               {voice.speaking && heard === i && <VoiceWave voice={voice} />}
               <div className="form-actions">
-                <button type="button" onClick={() => m.reply && speak(m.reply, m.turnId, i)} className="button"><Play size={16} aria-hidden="true" /><Bi label={T.play} /></button>
+                <button type="button" onClick={() => m.reply && speak(m.reply, m.turnId, i)} aria-busy={voice.loading && heard === i} className="button">{voice.loading && heard === i ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}<Bi label={T.play} /></button>
                 {m.reply?.newPhrase && (
                   <button type="button" disabled={m.added} onClick={() => addNew(i)} className="button"><Bi label={m.added ? T.added : T.addToPhrases} /></button>
                 )}

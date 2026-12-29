@@ -1,10 +1,14 @@
 "use client";
 
-import { Play } from "lucide-react";
-import { useMeiVoice } from "@/lib/useMeiVoice";
-import type { ReactNode } from "react";
+import { LoaderCircle, Play } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { showToast } from "@/lib/toast";
+import { errorLabel } from "@/lib/ui-text";
+import { prepareVoice, useMeiVoice } from "@/lib/useMeiVoice";
+import { useOnScreen } from "@/lib/useOnScreen";
 
-// Plays with Mei's Gemini voice (cached after the first play); falls back to the phone's Mandarin voice.
+// Plays with Mei's saved voice; falls back to the phone's Mandarin voice.
+// The sound loads quietly when the button comes into view, so it plays at once after a tap.
 export function PlayButton({
   text,
   label = "Play",
@@ -16,15 +20,21 @@ export function PlayButton({
   className?: string;
   children?: ReactNode;
 }) {
-  const { play, speaking } = useMeiVoice();
+  const { play, speaking, loading, error } = useMeiVoice();
+  const button = useRef<HTMLButtonElement>(null);
+  useOnScreen(button, () => prepareVoice([{ text, lang: "zh" }]), text);
+  useEffect(() => { if (error) showToast({ type: "error", ...errorLabel(error) }); }, [error]);
+
   return (
     <button
+      ref={button}
       type="button"
       onClick={() => play([{ text, lang: "zh" }])}
       aria-label={label}
-      className={`flex h-11 min-w-11 items-center justify-center rounded-lg px-3 text-white active:bg-teal-700 ${speaking ? "animate-pulse bg-teal-500" : "bg-teal-600"} ${className}`}
+      aria-busy={loading}
+      className={`play-button${speaking && !loading ? " play-button--on" : ""} ${className}`}
     >
-      {children}
+      {loading ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : children}
     </button>
   );
 }

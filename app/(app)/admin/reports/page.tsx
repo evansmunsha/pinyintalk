@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/admin-log";
 import { labelKey } from "@/lib/label-key";
 import labelList from "@/lib/data/label-list.json";
 import prisma from "@/lib/prisma";
+import { SOUND_NOTE } from "@/lib/report-words";
 import "../admin.css";
 
 export default async function MistakeReportsPage() {
@@ -79,6 +80,9 @@ export default async function MistakeReportsPage() {
                 <div className="admin-report-note">{report.note}</div>
               )}
 
+              {report.note?.startsWith(SOUND_NOTE) && (
+                <Link href="/admin/sounds" className="button"><Bi label={{ py: "Jiǎnchá shēngyīn", en: "Check the sounds" }} reportable={false} /></Link>
+              )}
               {/* Labels from the code can be corrected right away. Lesson words are corrected under Lessons. */}
               {correctionKey(report) && (
                 <Link href={`/admin/labels?key=${encodeURIComponent(correctionKey(report)!)}`} className="button"><Bi label={{ py: "Gǎi biāoqiān", en: "Correct this label" }} reportable={false} /></Link>

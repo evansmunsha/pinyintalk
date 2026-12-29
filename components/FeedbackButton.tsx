@@ -17,8 +17,7 @@ import { HELP, T } from "@/lib/ui-text";
 const TITLE = { py: "Fāsòng fǎnkuì", en: "Send feedback" };
 const KINDS = Object.keys(FEEDBACK_KINDS) as FeedbackKind[];
 
-// The button that opens "Send feedback". It is in Settings under Feedback and help (with words),
-// and a small icon in the help menu at the top.
+// The button that opens "Send feedback". It is in Settings under Feedback and help.
 export function FeedbackButton({ withWords = false }: { withWords?: boolean }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<FeedbackKind | null>(null);
@@ -70,6 +69,7 @@ export function FeedbackButton({ withWords = false }: { withWords?: boolean }) {
                 <CheckField checked={mayShow} onChange={setMayShow}>
                   <Bi label={{ py: "Nǐ kěyǐ zài shǒuyè xiǎnshì wǒ de huà", en: "You may show my words on the first page, with a name" }} reportable={false} />
                 </CheckField>
+                <Help label={{ py: "Nǐ suíshí kěyǐ ná xiàlái: zài Shèzhì, “Fǎnkuì hé bāngzhù”", en: "The admin reads them first. You can take them off at any time under Settings, Feedback and help, or by writing to us." }} />
                 {mayShow && (
                   <>
                     <ToneField label={{ py: "Gēn wǒ de huà yìqǐ xiǎnshì de míngzi", en: "The name to show with my words" }} value={showName} onChange={setShowName} max={SHOW_NAME_MAX} />

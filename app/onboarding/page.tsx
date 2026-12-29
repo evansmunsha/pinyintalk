@@ -25,7 +25,7 @@ export default async function OnboardingPage() {
         <p className="text-stone-600"><Bi label={T.onboardingHelp} align="start" /></p>
       </div>
       <PhraseForm existing={phrases.map((p) => p.pinyin)} showStarters />
-      <Link href="/dashboard" className="block min-h-12 rounded-lg border-2 border-teal-600 py-3 text-center text-section text-teal-700">
+      <Link href="/dashboard" className="button w-full">
         <Bi label={phrases.length ? T.continue : T.skip} />
       </Link>
     </main>

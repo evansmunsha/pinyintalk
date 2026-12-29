@@ -1,12 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { GoogleGenAI } from "@google/genai";
 import { GEMINI_LISTEN_MODEL, GEMINI_TTS_MODEL, TALK_MAX_OUTPUT_TOKENS, VOICES } from "@/lib/ai/config";
 import { TALK_SCHEMA } from "@/lib/ai/schemas";
 import { FAST_THINKING, getClient } from "@/lib/gemini";
 import { nameResponse } from "@/lib/mei/name-response";
 import { stripHanzi } from "@/lib/pinyin";
-import { readAudio, saveAudio } from "@/lib/storage";
 import { toneFeedbackSchema } from "@/lib/tone-analysis";
 
 export type SpeakLang = "zh" | "en";
@@ -19,15 +17,9 @@ export function speechCachePath(text: string, lang: SpeakLang, slow: boolean): s
   return `tts/${speechCacheKey(text, lang, slow)}.wav`;
 }
 
-// Survives dev hot-reloads. Also remembers requests still in progress so two identical
-// requests (for example a warm-up and a real one) share one Gemini call.
-const g = globalThis as unknown as { __ttsCache?: Map<string, Buffer>; __ttsPending?: Map<string, Promise<Buffer>> };
-const cache = (g.__ttsCache ??= new Map<string, Buffer>());
-const pending = (g.__ttsPending ??= new Map<string, Promise<Buffer>>());
-const CACHE_MAX = 500;
-
-// Gemini TTS returns raw 24kHz 16-bit mono PCM in some paths; make sure we always send a WAV.
-function ensureWav(buf: Buffer): Buffer {
+// The voice can send bare sound numbers (PCM) without a file header. Then we write the header ourselves.
+// The sample rate must be the real one. A wrong rate makes a voice too fast, too slow or unclear.
+function ensureWav(buf: Buffer, sampleRate: number): Buffer {
   if (buf.subarray(0, 4).toString("ascii") === "RIFF") return buf;
   const header = Buffer.alloc(44);
   header.write("RIFF", 0);
@@ -36,8 +28,8 @@ function ensureWav(buf: Buffer): Buffer {
   header.writeUInt32LE(16, 16);
   header.writeUInt16LE(1, 20);
   header.writeUInt16LE(1, 22);
-  header.writeUInt32LE(24000, 24);
-  header.writeUInt32LE(48000, 28);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * 2, 28);
   header.writeUInt16LE(2, 32);
   header.writeUInt16LE(16, 34);
   header.write("data", 36);
@@ -45,86 +37,41 @@ function ensureWav(buf: Buffer): Buffer {
   return Buffer.concat([header, buf]);
 }
 
-function isCompleteWav(buf: Buffer): boolean {
-  return buf.length >= 12 &&
-    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
-    buf.subarray(8, 12).toString("ascii") === "WAVE" &&
-    buf.readUInt32LE(4) + 8 === buf.length;
-}
+type SpokenAudio = { data?: string; mime_type?: string; sample_rate?: number };
 
-// Each language part is sent separately with its own voice and style, so the model never guesses.
-// Uses the fastest TTS model (see GEMINI_TTS_MODEL in lib/ai/config.ts).
-export async function synthesize(
-  text: string,
-  lang: SpeakLang,
-  slow: boolean,
-  onGeminiCall?: () => Promise<void>,
-): Promise<Buffer> {
-  const key = speechCacheKey(text, lang, slow);
-  const hit = cache.get(key);
-  if (hit) {
-    console.log(`[timing] tts ${lang}: cache hit`);
-    return hit;
-  }
-  const inFlight = pending.get(key);
-  if (inFlight) return inFlight;
+const STYLE: Record<SpeakLang, string> = {
+  zh: "Speak in clear, natural Mandarin Chinese (Putonghua), with correct tones, at a calm speed. Say every syllable fully, like a teacher for a beginner",
+  en: "Speak in clear, friendly English, at a calm speed",
+};
 
-  const job = loadOrGenerateSpeech(text, lang, slow, key, onGeminiCall).finally(() => pending.delete(key));
-  pending.set(key, job);
-  return job;
-}
+// The voice language is set too, so the model never guesses it.
+const LANGUAGE: Record<SpeakLang, string> = { zh: "zh-CN", en: "en-US" };
 
-function remember(key: string, wav: Buffer) {
-  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
-  cache.set(key, wav);
-}
-
-async function loadOrGenerateSpeech(
-  text: string,
-  lang: SpeakLang,
-  slow: boolean,
-  key: string,
-  onGeminiCall?: () => Promise<void>,
-): Promise<Buffer> {
-  const path = speechCachePath(text, lang, slow);
-  const stored = await readAudio(path);
-  if (stored && isCompleteWav(stored)) {
-    remember(key, stored);
-    console.log(`[timing] tts ${lang}: disk cache hit`);
-    return stored;
-  }
-
-  await onGeminiCall?.();
-  const wav = await generateSpeech(text, lang, slow);
-  await saveAudio(path, wav);
-  remember(key, wav);
-  return wav;
-}
-
-async function generateSpeech(text: string, lang: SpeakLang, slow: boolean): Promise<Buffer> {
+// Asks Gemini for one clip. It always costs one voice call, so only lib/speech-clips.ts uses it, and it saves the result.
+export async function generateSpeech(text: string, lang: SpeakLang): Promise<Buffer> {
   const started = Date.now();
+  const ask = async (speech: { voice: string; language?: string }) =>
+    (await getClient().interactions.create({
+      model: GEMINI_TTS_MODEL,
+      input: [{ type: "user_input", content: [{ type: "text", text, annotations: [{ type: "speech_metadata", style: STYLE[lang] }] }] }],
+      response_format: { type: "audio" },
+      generation_config: { speech_config: [speech] },
+    } as never)) as unknown as { output_audio?: SpokenAudio };
 
-  const style =
-    lang === "zh"
-      ? `Speak in clear, natural Mandarin Chinese (Putonghua) with correct tones${slow ? ", slowly and carefully" : ""}`
-      : `Speak in clear, friendly English${slow ? ", slowly" : ""}`;
+  let answer;
+  try {
+    answer = await ask({ voice: VOICES[lang], language: LANGUAGE[lang] });
+  } catch (error) {
+    // If this voice model does not accept the language field, ask one more time without it. The style line still says Mandarin.
+    const { status, message = "" } = error as { status?: number; message?: string };
+    if (status !== 400 && !/\b400\b|INVALID_ARGUMENT/.test(message)) throw error;
+    answer = await ask({ voice: VOICES[lang] });
+  }
 
-  const client: GoogleGenAI = getClient();
-  const interaction = await client.interactions.create({
-    model: GEMINI_TTS_MODEL,
-    input: [
-      {
-        type: "user_input",
-        content: [{ type: "text", text, annotations: [{ type: "speech_metadata", style }] }],
-      },
-    ],
-    response_format: { type: "audio" },
-    generation_config: { speech_config: [{ voice: VOICES[lang] }] },
-  } as never) as unknown as { output_audio?: { data?: string } };
-
-  const data = interaction.output_audio?.data;
-  if (!data) throw new Error("No audio returned");
-  const wav = ensureWav(Buffer.from(data, "base64"));
+  const audio = answer.output_audio;
+  if (!audio?.data) throw new Error("No audio returned");
+  const rate = audio.sample_rate ?? (Number(/rate=(\d+)/.exec(audio.mime_type ?? "")?.[1]) || 24_000);
+  const wav = ensureWav(Buffer.from(audio.data, "base64"), rate);
 
   console.log(`[timing] tts ${lang}: ${Date.now() - started}ms (${GEMINI_TTS_MODEL})`);
   return wav;

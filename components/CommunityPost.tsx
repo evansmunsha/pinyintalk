@@ -5,7 +5,7 @@ import { Bi } from "@/components/Bi";
 import { BlockedButton } from "@/components/BlockedButton";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { CommunityVoiceFeedback } from "@/components/CommunityVoiceFeedback";
-import { LikeButton } from "@/components/LikeButton";
+import { LikeButton, LikeCount } from "@/components/LikeButton";
 import { LinkedText } from "@/components/LinkedText";
 import { Pinyin } from "@/components/Pinyin";
 import { PostMenu } from "@/components/PostMenu";
@@ -40,6 +40,8 @@ type CommunityPostData = {
     voiceNoteUrl: string | null;
     createdAt: Date;
     teacher: Person | null;
+    /** Null while likes on replies are not in the database yet. */
+    likes: { count: number; mine: boolean } | null;
   }>;
   /** Null while likes are not in the database yet. */
   likes: { count: number; mine: boolean } | null;
@@ -48,7 +50,6 @@ type CommunityPostData = {
 
 const VOICE_NOTE = { py: "Yǔyīn", en: "Voice note" };
 const LIKE = { py: "Xǐhuan", en: "Like" };
-const LIKES = { py: "Xǐhuan de rén", en: "Likes" };
 // Every post has its own page. Notifications open it too.
 const postPage = (id: string) => `/community/posts/${id}`;
 
@@ -138,6 +139,11 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
             {response.examplePinyin && <p className="break-words"><MainWords text={response.examplePinyin} links={links} /></p>}
             <p className="break-words"><LinkedText text={response.text} links={links} /></p>
             {response.voiceNoteUrl && <AudioClip src={`/api/community/audio/response/${response.id}`} label={VOICE_NOTE} />}
+            {response.likes && (response.teacherId === currentUserId
+              ? <LikeCount count={response.likes.count} />
+              : response.teacherId !== null && blockedIds.has(response.teacherId)
+                ? <BlockedButton label={LIKE} icon={<Heart size={16} aria-hidden="true" />} />
+                : <div><LikeButton kind="reply" id={response.id} likes={response.likes} /></div>)}
           </div>
           );
         })}
@@ -146,12 +152,12 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
       {(canReply || question.voiceNoteUrl || question.likes) && (
         <div className="post-card-actions">
           {canReply && (blocked ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} /> : <ReplyButton questionId={question.id} />)}
-          {/* The owner cannot like their own post. They see how many people do, and a tap shows who. */}
+          {/* The owner cannot like their own post. Everybody sees only the number, never who. */}
           {question.likes && (isOwner
-            ? question.likes.count > 0 && <Link href={`${postPage(question.id)}#likes`} prefetch={false} className="button"><Heart size={16} aria-hidden="true" /><Bi label={LIKES} reportable={false} /><strong>{question.likes.count}</strong></Link>
+            ? <LikeCount count={question.likes.count} />
             : blocked
               ? <BlockedButton label={LIKE} icon={<Heart size={16} aria-hidden="true" />} />
-              : <LikeButton questionId={question.id} likes={question.likes} />)}
+              : <LikeButton id={question.id} likes={question.likes} />)}
           {question.voiceNoteUrl && (
             <CommunityVoiceFeedback questionId={question.id} votes={question.voiceFeedback} currentUserId={currentUserId} isOwner={isOwner} blocked={blocked} />
           )}

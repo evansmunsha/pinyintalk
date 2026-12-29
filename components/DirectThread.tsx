@@ -2,14 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { sendMessageAction } from "@/app/actions/social";
+import { Trash2 } from "lucide-react";
+import { deleteMessageAction, sendMessageAction } from "@/app/actions/social";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { LinkedText } from "@/components/LinkedText";
 import { PinyinText } from "@/components/PinyinText";
 import { AudioClip } from "@/components/AudioClip";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { ToneTextInput } from "@/components/ToneTextInput";
+import { VoiceMessageBox } from "@/components/VoiceMessageBox";
 import { T } from "@/lib/ui-text";
 import { orNetworkError } from "@/lib/safe-action";
 
@@ -24,6 +27,8 @@ export type DirectMessageDTO = {
   senderRole: string;
   senderNativeSpeaker: boolean;
   hasVoiceNote: boolean;
+  /** The length of the voice message. Very old ones do not know it. */
+  seconds?: number;
   /** True when the sender may share links. */
   links: boolean;
 };
@@ -33,6 +38,8 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
   const router = useRouter();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  // The own message a person wants to delete. The popup asks first.
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const endRef = useRef<HTMLDivElement>(null);
   const messageInputId = useId();
@@ -62,6 +69,16 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
     });
   }
 
+  function remove(id: string) {
+    setDeleting(null);
+    setError("");
+    start(async () => {
+      const res = await orNetworkError(deleteMessageAction(id));
+      if (res.ok) router.refresh();
+      else setError(res.error);
+    });
+  }
+
   return (
     <div className="flex min-h-[calc(100dvh-14rem)] flex-col md:min-h-[calc(100dvh-10rem)]">
       {/* A short chat sits at the bottom, close to the box, so there is no big empty space between them. */}
@@ -81,24 +98,32 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
               <UserProfileLink userId={m.senderId} name={m.senderName} imageUrl={m.senderImageUrl} size={28} nameClassName="text-stone-700" />
               <CommunityRoleBadge role={m.senderRole} nativeSpeaker={m.senderNativeSpeaker} />
             </div>
-            {m.links ? <LinkedText text={m.text} links /> : <PinyinText text={m.text} reportable />}
+            {!m.text ? null : m.links ? <LinkedText text={m.text} links /> : <PinyinText text={m.text} reportable />}
             {m.hasVoiceNote && (
               <AudioClip
                 src={`/api/community/messages/${m.id}/audio`}
-                label={{ py: "Lùyīn xiāoxi", en: "Voice message" }}
+                seconds={m.seconds}
+                showDuration
+                label={{ py: "Yǔyīn xiāoxi", en: "Voice message" }}
               />
             )}
-            <time dateTime={m.createdAt} suppressHydrationWarning className="mt-1 block text-small text-stone-400">
-              {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-            </time>
+            <div className="message-foot">
+              <time dateTime={m.createdAt} suppressHydrationWarning className="text-small text-stone-400">
+                {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </time>
+              {m.mine && (
+                <button type="button" className="message-delete" disabled={pending} onClick={() => setDeleting(m.id)} aria-label="Delete this message" title="Delete this message"><Trash2 size={16} aria-hidden="true" /></button>
+              )}
+            </div>
           </div>
         ))}
         <div ref={endRef} />
       </div>
       {canSend && (
-        <form onSubmit={submit} className="sticky bottom-16 mt-3 space-y-2 bg-stone-50 py-2 md:bottom-0">
+        <div className="sticky bottom-16 mt-3 space-y-2 bg-stone-50 py-2 md:bottom-0">
           <ErrorBox message={error} />
-          <div className="flex items-start gap-2">
+          <VoiceMessageBox recipientId={recipientId} onSent={() => router.refresh()}>
+          <form onSubmit={submit} className="flex min-w-0 flex-1 items-start gap-2">
             <ToneTextInput
               value={text}
               onChange={setText}
@@ -112,8 +137,19 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
               }}
             />
             <button disabled={pending || !text.trim()} className="button primary"><Bi label={T.send} /></button>
-          </div>
-        </form>
+          </form>
+          </VoiceMessageBox>
+        </div>
+      )}
+      {deleting && (
+        <ConfirmDialog
+          title={{ py: "Shānchú xiāoxi", en: "Delete message" }}
+          message={{ py: "Nǐmen liǎng gè rén dōu bú huì zài kàn dào tā", en: "It is deleted for both of you, and it cannot be brought back." }}
+          confirmLabel={{ py: "Shānchú", en: "Delete" }}
+          danger
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => remove(deleting)}
+        />
       )}
     </div>
   );

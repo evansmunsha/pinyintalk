@@ -43,7 +43,7 @@ export function PrivateThreadModeration({ targetUserId }: { targetUserId: string
           type="button"
           disabled={pending}
           onClick={handleBlock}
-          className="min-h-10 rounded-lg border border-stone-300 bg-white px-3 text-help font-medium text-stone-700 disabled:opacity-60"
+          className="button"
         >
           <Bi label={{ py: "Zhǎng", en: "Block" }} />
         </button>
@@ -51,7 +51,7 @@ export function PrivateThreadModeration({ targetUserId }: { targetUserId: string
           type="button"
           disabled={pending}
           onClick={() => setOpen((current) => !current)}
-          className="min-h-10 rounded-lg border border-stone-300 bg-white px-3 text-help font-medium text-stone-700 disabled:opacity-60"
+          className="button"
         >
           <Bi label={{ py: "Bàogào", en: "Report" }} />
         </button>
@@ -77,7 +77,7 @@ export function PrivateThreadModeration({ targetUserId }: { targetUserId: string
           <button
             type="submit"
             disabled={pending || note.trim().length < 3}
-            className="min-h-10 rounded-lg bg-teal-600 px-3 text-help font-medium text-white disabled:opacity-60"
+            className="button primary"
           >
             <Bi label={{ py: "Fāsòng bàogào", en: "Send report" }} />
           </button>

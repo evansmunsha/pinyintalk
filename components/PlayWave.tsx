@@ -8,7 +8,7 @@ import { BARS, peaksOf, STEADY } from "@/lib/wave";
 export function PlayWave({ audio, url, playing, onJump }: {
   /** The player. The wave reads the time from it. */
   audio: HTMLAudioElement | null;
-  /** The clip on this phone (a "blob:" address), or null when it is not loaded yet. Then the bars are steady. */
+  /** The clip on this phone (a "blob:" address). Null or a normal address: it is not loaded, and the bars are steady. */
   url: string | null;
   playing: boolean;
   /** A tap on the wave gives the place, from 0 to 1. */
