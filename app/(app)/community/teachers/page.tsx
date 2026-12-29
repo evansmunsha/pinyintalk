@@ -15,7 +15,7 @@ import { T } from "@/lib/ui-text";
 
 const PER_PAGE = 12;
 
-// Find a teacher: 12 cards on a page, with filters. Videos are only on the teacher's own profile.
+// Find a teacher: 12 cards on a page, with filters. Application videos are private and never shown here.
 export default async function TeachersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const userId = await requireUserId();
   const params = await searchParams;

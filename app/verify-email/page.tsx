@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLogo } from "@/components/AppLogo";
 import { ConfirmEmailButton } from "@/components/ConfirmEmailButton";
 import { V0Pair } from "@/components/V0Pair";
 
@@ -10,7 +10,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
   const { token } = await searchParams;
   return (
     <main className="auth-wrap auth-page">
-      <Link className="brand" href="/">Pinyin<span>Talk</span></Link>
+      <AppLogo />
       <div className="card auth-card">
         <h1><V0Pair py="Quèrèn yóuxiāng" en="Confirm your email" /></h1>
         <ConfirmEmailButton token={typeof token === "string" ? token : ""} />

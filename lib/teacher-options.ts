@@ -1,5 +1,6 @@
 import { z } from "zod";
 import countryList from "@/lib/data/countries.json";
+import { isSafeLink } from "@/lib/links";
 import type { Label } from "@/lib/ui-text";
 
 // Choices and checks for the teacher application. The form and the server use the same rules.
@@ -33,7 +34,6 @@ export const LANGUAGE_LEVELS: Record<string, Label> = {
   native: { py: "Mǔyǔ", en: "Native" },
 };
 
-// Two-letter country codes. The browser and the server turn them into English names.
 // Fixed names, because phones and the server can spell or sort country names differently.
 const countryNames: Record<string, string> = countryList;
 const COUNTRY_CODES = Object.keys(countryNames);
@@ -60,21 +60,12 @@ export const teacherFormSchema = z.object({
   levelsTaught: z.array(z.string().refine((level) => level in TEACHER_LEVELS)).min(1, "Choose at least one level."),
   // Only secure web links are allowed, because learners will open this page.
   lessonUrl: z.string().trim().max(300).refine((value) => value === "" || isSafeLink(value), "The lesson link must start with https://"),
+  // The private application video. Only new applications send it.
   videoPath: z.string().max(200).nullable(),
   agreed: z.boolean().refine(Boolean, "Please agree to the rules."),
 });
 
 export type TeacherFormValues = z.infer<typeof teacherFormSchema>;
-
-// True only for normal https web links. This stops links that could run code or hide a password.
-export function isSafeLink(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.includes(".") && !url.username && !url.password;
-  } catch {
-    return false;
-  }
-}
 
 // Reads the saved list of languages safely.
 export function readLanguages(value: unknown): TeacherLanguage[] {

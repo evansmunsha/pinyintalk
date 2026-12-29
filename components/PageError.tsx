@@ -27,7 +27,7 @@ export function PageError({ reset }: { reset: () => void }) {
         <Bi label={T.oops} />
       </h1>
       <p>
-        <Bi label={{ py: "Zhège yèmiàn dǎ bù kāi, qǐng zài shì yī cì.", en: "This page could not load. Please try again." }} />
+        <Bi label={{ py: "Zhège yèmiàn dǎ bù kāi, qǐng zài shì yí cì.", en: "This page could not load. Please try again." }} />
       </p>
       <div className="flex w-full flex-wrap gap-2">
         <button

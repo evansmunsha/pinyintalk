@@ -7,6 +7,7 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { orNetworkError } from "@/lib/safe-action";
 
+// The form to make a learning group. Only teachers see it, and the server checks again.
 export function CommunityGroupForm() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -52,7 +53,7 @@ export function CommunityGroupForm() {
       </div>
       <ErrorBox message={error} />
       <button disabled={pending} className="min-h-12 w-full bg-teal-700 text-white disabled:opacity-60" style={{ borderRadius: "8px" }}>
-        <Bi label={{ py: pending ? "zhèngzài chuàngjiàn" : "chuàngjiàn", en: pending ? "Creating…" : "Create group" }} />
+        <Bi label={{ py: pending ? "Zhèngzài chuàngjiàn…" : "Chuàngjiàn xiǎozǔ", en: pending ? "Creating…" : "Create group" }} />
       </button>
     </form>
   );

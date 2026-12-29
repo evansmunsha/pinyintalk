@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { AppLogo } from "@/components/AppLogo";
 import { useActionState } from "react";
 import { resetPasswordAction } from "@/app/actions/auth";
 import { PasswordInput } from "@/components/PasswordInput";
 import { V0Pair } from "@/components/V0Pair";
+import { errorLabel } from "@/lib/ui-text";
 
 const DONE_MESSAGE = {
   py: "Mìmǎ yǐ gēnggǎi. Qǐng yòng xīn mìmǎ dēnglù.",
@@ -16,13 +18,14 @@ const INVALID_MESSAGE = {
   en: "This reset link is missing, expired, or already used.",
 };
 
+// Chooses a new password. Opened from the link in the email.
 export function ResetPasswordForm({ token }: { token: string }) {
   const [state, formAction, pending] = useActionState(resetPasswordAction, null);
 
   if (!token) {
     return (
       <main className="auth-wrap auth-page">
-        <Link className="brand" href="/">Pinyin<span>Talk</span></Link>
+        <AppLogo />
         <div className="card auth-card">
           <h1><V0Pair py="Liànjiē wúxiào" en="Link not valid" /></h1>
           <p className="auth-error" role="alert">
@@ -38,13 +41,14 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <main className="auth-wrap auth-page">
-      <Link className="brand" href="/">Pinyin<span>Talk</span></Link>
+      <AppLogo />
       <div className="card auth-card">
         <h1><V0Pair py="Xīn mìmǎ" en="Choose a new password" /></h1>
-        <p className="muted">Use at least 8 characters.</p>
-        <form action={formAction} className="stack">
+        {/* The form goes away when the new password is saved. */}
+        {!state?.success && <p className="muted">Use at least 8 characters.</p>}
+        {!state?.success && <form action={formAction} className="stack">
           <input type="hidden" name="token" value={token} />
-          {state?.error && <p className="auth-error" role="alert">{state.error}</p>}
+          {state?.error && <p className="auth-error" role="alert"><V0Pair py={errorLabel(state.error).py} en={state.error} /></p>}
           <label>
             <V0Pair py="Xīn mìmǎ" en="New password" />
             <PasswordInput
@@ -57,7 +61,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
             />
           </label>
           <label>
-            <V0Pair py="Zài shū yī cì xīn mìmǎ" en="Repeat the new password" />
+            <V0Pair py="Zài shū yí cì xīn mìmǎ" en="Repeat the new password" />
             <PasswordInput
               name="passwordRepeat"
               required
@@ -73,7 +77,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
               en={pending ? "Saving…" : "Save new password"}
             />
           </button>
-        </form>
+        </form>}
         {state?.success && (
           <p className="auth-sent" role="status">
             <V0Pair py={DONE_MESSAGE.py} en={DONE_MESSAGE.en} />
@@ -81,7 +85,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         )}
         {state?.success && (
           <Link className="button primary" href="/signin">
-            <V0Pair py="Qù dēng lù" en="Go to sign in" />
+            <V0Pair py="Qù dēnglù" en="Go to sign in" />
           </Link>
         )}
       </div>

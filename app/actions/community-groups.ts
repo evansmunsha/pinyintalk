@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
 type ActionResult = { ok: true; groupId?: string } | { ok: false; error: string };
 
+// Makes a learning group. Only teachers can do this.
 export async function createCommunityGroupAction(input: unknown): Promise<ActionResult> {
   const userId = await requireUserId();
   const parsed = z.object({
@@ -16,6 +18,8 @@ export async function createCommunityGroupAction(input: unknown): Promise<Action
   if (!parsed.success) return { ok: false, error: "Add a group name and a description of at least 10 characters." };
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
   if (user?.role !== "teacher") return { ok: false, error: "Only approved teachers can create groups." };
+  // Teachers may share links today. The check is here too, in case others may make groups later.
+  if (await linksBlocked(userId, [parsed.data.name, parsed.data.description])) return { ok: false, error: LINK_ERROR };
 
   const group = await prisma.communityGroup.create({
     data: {
@@ -29,6 +33,7 @@ export async function createCommunityGroupAction(input: unknown): Promise<Action
   return { ok: true, groupId: group.id };
 }
 
+// Adds the signed in person to a group.
 export async function joinCommunityGroupAction(groupId: string): Promise<ActionResult> {
   const userId = await requireUserId();
   const parsed = z.string().min(1).max(60).safeParse(groupId);

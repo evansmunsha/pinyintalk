@@ -3,7 +3,7 @@ import { Resend } from "resend";
 import { getSiteUrl } from "@/lib/site";
 
 // Sends the app's emails through Resend.
-// Settings: RESEND_API_KEY, EMAIL_FROM (for example "Pinyin Talk <hello@yourdomain.com>") and NEXT_PUBLIC_SITE_URL.
+// Settings: RESEND_API_KEY, EMAIL_FROM (for example "Pinyin Talk <hello@pinyintalk.com>") and NEXT_PUBLIC_SITE_URL.
 
 type SendResult = { ok: true } | { ok: false; error: string };
 

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { AppLogo } from "@/components/AppLogo";
 import Link from "next/link";
 import { AudioLines, Bookmark, ChartNoAxesColumnIncreasing } from "lucide-react";
+import { ContactEmail } from "@/components/ContactEmail";
 import { Pair } from "@/components/pair";
-import { getSiteUrl } from "@/lib/site";
+import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
 
@@ -16,14 +18,17 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "Pinyin Talk",
     type: "website",
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Pinyin Talk",
     description: "Learn Mandarin by voice with pinyin, tones, and a patient AI partner.",
+    images: [SHARE_IMAGE],
   },
 };
 
+// The first page visitors see before they sign in.
 export default function WelcomePage() {
   const structuredData = {
     "@context": "https://schema.org",
@@ -49,10 +54,10 @@ export default function WelcomePage() {
       <div className="landing-wrap">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <header className="landing-nav">
-          <Link className="brand" href="/">Pinyin<span>Talk</span></Link>
+          <AppLogo />
           <div className="actions">
-            <Link className="nav-signin" href="/signin"><Pair py="Wǒ yǒu zhàng hào le" en="I already have an account" /></Link>
-            <Link className="button primary" href="/signup"><Pair py="Kāi shǐ ba" en="Get started" /></Link>
+            <Link className="nav-signin" href="/signin"><Pair py="Wǒ yǒu zhànghào le" en="I already have an account" /></Link>
+            <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" /></Link>
           </div>
         </header>
         <main>
@@ -62,27 +67,27 @@ export default function WelcomePage() {
               <h1>Learn Mandarin<br />by voice</h1>
               <p className="intro">Pinyin Talk helps you learn Mandarin with pinyin, tones, and spoken practice that feels like having a patient partner nearby.</p>
               <div className="actions">
-                <Link className="button primary" href="/signup"><Pair py="Kāi shǐ ba" en="Get started" /></Link>
-                <Link className="button" href="/signin"><Pair py="Wǒ yǒu zhàng hào le" en="I already have an account" /></Link>
+                <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" /></Link>
+                <Link className="button" href="/signin"><Pair py="Wǒ yǒu zhànghào le" en="I already have an account" /></Link>
               </div>
-              <Link className="tone-link" href="/tone-guide"><Pair py="Shēng diào zhǐ nán" en="Tone guide" /></Link>
+              <Link className="tone-link" href="/tone-guide"><Pair py="Shēngdiào zhǐnán" en="Tone guide" /></Link>
             </div>
             <div>
               <div className="preview card">
                 <div className="preview-head">
-                  <Pair py="Hé Mei liáo tiān" en="Talk with Mei" />
+                  <Pair py="Hé Mei liáotiān" en="Talk with Mei" />
                   <span className="muted">Example</span>
                 </div>
                 <div className="actions preview-modes">
-                  <span className="button primary"><Pair py="Shuō huà" en="Talk" /></span>
-                  <span className="button"><Pair py="Dǎ zì" en="Type" /></span>
+                  <span className="button primary"><Pair py="Shuōhuà" en="Talk" /></span>
+                  <span className="button"><Pair py="Dǎzì" en="Type" /></span>
                 </div>
                 <div className="stack">
                   <div className="bubble"><Pair py="nǐ hǎo" en="hello" /></div>
-                  <div className="bubble right"><Pair py="Bǎ nǐ huì de Zhōng wén jì láo" en="Keep the Mandarin you know" /></div>
+                  <div className="bubble right"><Pair py="Bǎ nǐ huì de Zhōngwén jìláo" en="Keep the Mandarin you know" /></div>
                 </div>
               </div>
-              <p className="muted caption">A visual example using words from the landing page.</p>
+              <p className="muted caption">An example of a chat with Mei.</p>
             </div>
           </section>
           <section className="landing-section">
@@ -115,17 +120,18 @@ export default function WelcomePage() {
           </section>
           <section className="card closing">
             <div className="stack">
-              <Pair py="Bǎ nǐ huì de Zhōng wén jì láo" en="Keep the Mandarin you know" />
-              <Pair py="Tīng yī tīng, shuō yī shuō, hé Mei liáo tiān" en="Hear it, say it, chat with Mei" />
+              <Pair py="Bǎ nǐ huì de Zhōngwén jìláo" en="Keep the Mandarin you know" />
+              <Pair py="Tīng yī tīng, shuō yī shuō, hé Mei liáotiān" en="Hear it, say it, chat with Mei" />
             </div>
-            <Link className="button primary" href="/signup"><Pair py="Kāi shǐ ba" en="Get started" /></Link>
+            <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" /></Link>
           </section>
         </main>
         <footer className="landing-footer">
-          <Link className="brand" href="/">Pinyin<span>Talk</span></Link>
+          <AppLogo />
           <p className="muted">Learn Mandarin, one conversation at a time.</p>
+          <p><ContactEmail /></p>
           <nav className="landing-footer-links" aria-label="Information">
-            <Link href="/tone-guide"><Pair py="Shēng diào zhǐ nán" en="Tone guide" /></Link>
+            <Link href="/tone-guide"><Pair py="Shēngdiào zhǐnán" en="Tone guide" /></Link>
             <Link href="/about"><Pair py="Guānyú wǒmen" en="About" /></Link>
             <Link href="/legal/privacy"><Pair py="Yǐnsī zhèngcè" en="Privacy policy" /></Link>
             <Link href="/legal/terms"><Pair py="Fúwù tiáokuǎn" en="Terms of use" /></Link>

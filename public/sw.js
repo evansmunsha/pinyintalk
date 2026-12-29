@@ -1,5 +1,7 @@
-const CACHE_NAME = "pinyin-talk-shell-v20";
-const APP_SHELL = ["/", "/offline.html", "/manifest.webmanifest"];
+// Keeps a small copy of the app for times without internet.
+// Change the version name when an icon or the offline page changes. Phones then throw away the old copies.
+const CACHE_NAME = "pinyin-talk-shell-v21";
+const APP_SHELL = ["/", "/offline.html", "/manifest.webmanifest", "/icons/icon-b-pin.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

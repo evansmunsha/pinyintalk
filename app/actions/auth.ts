@@ -13,6 +13,7 @@ import { sendPasswordResetEmail } from "@/lib/email";
 import { endOldSessions } from "@/lib/account-state";
 import { sendEmailLink } from "@/lib/email-check";
 import { isMissingTable } from "@/lib/new-tables";
+import { containsLink } from "@/lib/links";
 import { getSiteUrl } from "@/lib/site";
 
 const RESET_WINDOW_MS = 60 * 60 * 1000; // one hour
@@ -90,6 +91,8 @@ export async function signUpAction(
   }
 
   const { name, email, password } = validatedFields.data;
+  // A new account is never a teacher yet, so its name may not be a web link.
+  if (containsLink(name)) return { error: "Please write a name without a web link." };
 
   try {
     const existingUser = await prisma.user.findUnique({

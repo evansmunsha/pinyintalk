@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { Play } from "lucide-react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
@@ -98,6 +99,15 @@ export function MeiChat({
     }
   }
 
+  // Empties the page for a new chat. The old one stays in History.
+  function startNew() {
+    voice.stop();
+    setMsgs([]);
+    setConversationId(null);
+    setError("");
+  }
+
+  // Saves the phrase Mei suggested.
   async function addNew(i: number) {
     const np = msgs[i].reply?.newPhrase;
     if (!np) return;
@@ -110,7 +120,7 @@ export function MeiChat({
     <div className="flex min-h-[calc(100dvh-9rem)] flex-col md:min-h-[calc(100dvh-4rem)]">
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-500"><Bi label={messagesLeft(remaining)} align="start" /></p>
-        <Link href="/mei?mode=type" className="flex min-h-11 items-center border border-stone-300 bg-white px-4 text-sm text-stone-800" style={{ borderRadius: "8px" }}>
+        <Link href="/mei?mode=type" onClick={startNew} className="flex min-h-11 items-center border border-stone-300 bg-white px-4 text-sm text-stone-800" style={{ borderRadius: "8px" }}>
           <Bi label={{ py: "Xīn duìhuà", en: "New chat" }} />
         </Link>
       </div>
@@ -162,8 +172,8 @@ export function MeiChat({
                 </div>
               )}
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => m.reply && voice.play(partsFor(m.reply, englishAfter, m.turnId))} className="min-h-11 border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
-                  ▶ <Bi label={T.play} className="inline-flex" />
+                <button onClick={() => m.reply && voice.play(partsFor(m.reply, englishAfter, m.turnId))} className="flex min-h-11 items-center gap-2 border border-stone-300 px-4" style={{ borderRadius: "8px" }}>
+                  <Play size={16} aria-hidden="true" /> <Bi label={T.play} className="inline-flex" />
                 </button>
                 {m.reply?.newPhrase && (
                   <button disabled={m.added} onClick={() => addNew(i)} className="min-h-11 border border-teal-300 px-4 text-teal-800 disabled:opacity-60" style={{ borderRadius: "8px" }}>

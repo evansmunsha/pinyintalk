@@ -9,6 +9,8 @@ import { ifReady } from "@/lib/new-tables";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowButton } from "@/components/FollowButton";
+import { LeavingLink } from "@/components/LeavingLink";
+import { LinkedText } from "@/components/LinkedText";
 import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
 import { PublicProfileTabsRebuilt } from "@/components/PublicProfileTabsRebuilt";
@@ -16,9 +18,13 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import prisma from "@/lib/prisma";
 import { getChatState } from "@/lib/community-access";
+import { adminUserId } from "@/lib/admin";
 import { fullDateLabel } from "@/lib/dates";
+import { mayShareLinks } from "@/lib/link-permission";
+import { isSafeLink } from "@/lib/links";
+import { postTopic } from "@/lib/post-topic";
 import { requireUserId } from "@/lib/session";
-import { PROFILE, T } from "@/lib/ui-text";
+import { PROFILE } from "@/lib/ui-text";
 
 // The public profile page. Visitors reach it at /people/[id] (see proxy.ts).
 export default async function PublicProfileRebuiltPage({
@@ -65,7 +71,7 @@ export default async function PublicProfileRebuiltPage({
   });
   if (!profile) notFound();
 
-  const [viewerFollow, blocks, posts, voicePosts, voiceResponses, publicPostCount, publicTeacherReplyCount, savedTeacher] =
+  const [viewerFollow, blocks, posts, voicePosts, voiceResponses, publicPostCount, publicTeacherReplyCount, savedTeacher, adminId] =
     await Promise.all([
       prisma.follow.findUnique({
         where: { followerId_followingId: { followerId: viewerId, followingId: profile.id } },
@@ -133,7 +139,11 @@ export default async function PublicProfileRebuiltPage({
       profile.role === "teacher"
         ? ifReady(() => prisma.teacherProfile.findUnique({ where: { userId: profile.id } }), null)
         : Promise.resolve(null),
+      adminUserId(),
     ]);
+  const isAdminProfile = adminId === profile.id;
+  // Only teachers and the admin may share links. For others, a saved link is plain text.
+  const links = mayShareLinks({ role: profile.role, isAdmin: isAdminProfile });
   // Only answers the admin approved are public.
   const teacher = savedTeacher?.publishedAt ? savedTeacher : null;
 
@@ -146,7 +156,8 @@ export default async function PublicProfileRebuiltPage({
     authorName: profile.name,
     text: post.text,
     meaning: post.meaning,
-    level: post.level,
+    topic: postTopic(post.level, { role: profile.role, nativeSpeaker: profile.nativeSpeaker, isAdmin: isAdminProfile }),
+    links,
     createdAt: post.createdAt.toISOString(),
     dateLabel: fullDateLabel(post.createdAt),
     audioSrc: post.voiceNoteUrl ? `/api/community/audio/question/${post.id}` : null,
@@ -165,7 +176,8 @@ export default async function PublicProfileRebuiltPage({
     authorName: profile.name,
     text: response.examplePinyin ?? response.text,
     meaning: response.examplePinyin ? response.text : null,
-    level: null,
+    topic: null,
+    links,
     createdAt: response.createdAt.toISOString(),
     dateLabel: fullDateLabel(response.createdAt),
     audioSrc: `/api/community/audio/response/${response.id}`,
@@ -183,7 +195,7 @@ export default async function PublicProfileRebuiltPage({
   const blockedBetween = blocks.length > 0;
   const viewerBlockedProfile = blocks.some((block) => block.blockerId === viewerId);
   const chatState = owner || blockedBetween ? null : await getChatState(viewerId, profile, Boolean(viewerFollow));
-  const lessonLinks = profile.lessonLinks.map(normalizeProfileLink).filter((link) => link.value.length > 0);
+  const lessonLinks = profile.lessonLinks.map((link) => link.trim()).filter(Boolean);
 
   const checklist = [
     { done: Boolean(profile.profileImageUrl), label: { py: "Zhàopiàn", en: "Picture" } },
@@ -276,7 +288,7 @@ export default async function PublicProfileRebuiltPage({
           {teacher && (
             <section className="profile-rebuild__card form-stack">
               <h2><Bi label={{ py: "Guānyú lǎoshī", en: "About this teacher" }} /></h2>
-              <TeacherDetails profile={teacher} />
+              <TeacherDetails profile={teacher} links={links} />
             </section>
           )}
 
@@ -297,7 +309,7 @@ export default async function PublicProfileRebuiltPage({
             {!teacher && profile.bio?.trim() && (
               <div className="profile-rebuild__about-copy">
                 <Bi label={{ py: "Gèrén jièshào", en: "About me" }} align="start" reportable={false} />
-                <p><Bi label={{ py: "", en: profile.bio }} align="start" /></p>
+                <p><LinkedText text={profile.bio} links={links} /></p>
               </div>
             )}
             <div className="profile-rebuild__about-row">
@@ -327,26 +339,9 @@ export default async function PublicProfileRebuiltPage({
             {!teacher && lessonLinks.length > 0 && (
               <div className="profile-rebuild__lesson-list">
                 <Bi label={{ py: "Kèchéng liànjiē", en: "Lesson links" }} align="start" />
-                {lessonLinks.map((link, index) => (
-                  link.href ? (
-                    <a
-                      key={`${link.value}-${index}`}
-                      href={link.href}
-                      target={link.external ? "_blank" : undefined}
-                      rel={link.external ? "noopener noreferrer" : undefined}
-                    >
-                      <Bi label={{ py: "", en: link.value }} align="start" />
-                    </a>
-                  ) : (
-                    <span
-                      key={`${link.value}-${index}`}
-                      className="profile-rebuild__invalid-link"
-                      title="This saved lesson link is not a valid web address."
-                    >
-                      <Bi label={{ py: "", en: link.value }} align="start" />
-                    </span>
-                  )
-                ))}
+                {lessonLinks.map((link, index) => links && isSafeLink(link)
+                  ? <LeavingLink key={index} url={link}>{link}</LeavingLink>
+                  : <span key={index} className="profile-rebuild__invalid-link">{link}</span>)}
               </div>
             )}
           </section>
@@ -379,23 +374,6 @@ export default async function PublicProfileRebuiltPage({
       </div>
     </div>
   );
-}
-
-function normalizeProfileLink(value: string) {
-  const trimmed = value.trim();
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
-    return { value: trimmed, href: trimmed, external: false };
-  }
-  try {
-    const url = new URL(trimmed);
-    // Only secure web links become tappable.
-    if (url.protocol === "https:") {
-      return { value: trimmed, href: url.toString(), external: true };
-    }
-  } catch {
-    return { value: trimmed, href: null, external: false };
-  }
-  return { value: trimmed, href: null, external: false };
 }
 
 function ConnectionStat({

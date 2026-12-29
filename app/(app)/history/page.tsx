@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
+import { fullDateLabel } from "@/lib/dates";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T, turnCount } from "@/lib/ui-text";
 import "./history.css";
 
+// The list of saved conversations with Mei, newest first.
 export default async function HistoryPage() {
   const userId = await requireUserId();
   const conversations = await prisma.conversation.findMany({
@@ -50,12 +52,8 @@ export default async function HistoryPage() {
             >
               {/* Meta: date on left, turn count on right */}
               <span className="pt-history-meta">
-                <time dateTime={c.updatedAt.toISOString()} suppressHydrationWarning>
-                  {c.updatedAt.toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                <time dateTime={c.updatedAt.toISOString()}>
+                  <Bi label={fullDateLabel(c.updatedAt)} reportable={false} />
                 </time>
                 <span>
                   <Bi label={turnCount(c._count.turns)} />

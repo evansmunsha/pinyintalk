@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, History, Home, MessageCircle, UserRound, Users } from "lucide-react";
@@ -23,7 +24,10 @@ export default function Navigation({ pendingInvitationCount, unreadNotifications
       aria-label="Main"
       className="pt-sidebar fixed inset-x-0 bottom-0 z-20 flex border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:flex-col md:gap-1 md:border-r md:border-t-0 md:p-3"
     >
-      <span className="pt-brand hidden px-3 py-4 text-xl font-bold text-teal-700 md:block">Pinyin Talk</span>
+      <span className="pt-brand hidden items-center gap-2 px-3 py-4 text-xl font-bold text-teal-700 md:flex">
+        <Image src="/icons/icon-b-pin.svg" alt="" width={32} height={32} unoptimized />
+        Pinyin Talk
+      </span>
       {TABS.map((t) => {
         const active = t.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
         const Icon = t.icon;

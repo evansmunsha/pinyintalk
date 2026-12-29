@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -24,6 +25,7 @@ const todayStart = () => {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 };
 
+// Saves a report about wrong words. It goes to the admin, or to the person who wrote the post.
 export async function submitMistakeReport(input: unknown): Promise<MistakeReportResult> {
   const userId = await requireUserId();
   const parsed = reportSchema.safeParse(input);
@@ -66,6 +68,10 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
       return { ok: false, error: { py: "Wénzì yǐjīng gēnggǎi huò wúxiào.", en: "That text is no longer available to report." } };
     }
     targetOwnerId = post.ownerId;
+    // The owner of the post reads this note, so only teachers and the admin may put a link in it.
+    if (await linksBlocked(userId, [parsed.data.note])) {
+      return { ok: false, error: { py: "Zhǐyǒu lǎoshī kěyǐ fēnxiǎng liànjiē", en: LINK_ERROR } };
+    }
   }
 
   try {

@@ -2211,6 +2211,22 @@ button.app-icon-button.app-icon-button--boxed {
 .form-error { color: var(--red); }
 .form-link { color: var(--pt-accent); text-decoration: underline; }
 
+/* A link a teacher wrote inside a text. Long addresses may break onto the next line. */
+.text-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pt-accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.contact-email { text-decoration: underline; overflow-wrap: anywhere; }
+
 .form-choices {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -2250,6 +2266,9 @@ button.app-icon-button.app-icon-button--boxed {
 
 .form-language { flex-direction: column; padding-bottom: 8px; }
 .form-picture { align-items: center; gap: 12px; }
+
+.form-tips { display: grid; gap: 6px; margin: 0; padding-left: 1.25rem; list-style: disc; }
+.form-timer { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .form-video {
   width: 100%;

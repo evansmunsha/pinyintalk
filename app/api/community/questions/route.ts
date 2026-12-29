@@ -5,6 +5,8 @@ import { auth } from "@/lib/auth";
 import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { communityVoiceQuestionSchema } from "@/lib/community-schemas";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { topicToSave } from "@/lib/post-topic";
 import prisma from "@/lib/prisma";
 import { deleteAudio, saveAudio } from "@/lib/storage";
 
@@ -13,6 +15,7 @@ const dayStartUtc = () => {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 };
 
+// Saves a new community post with a voice note.
 export async function POST(request: Request) {
   const session = await auth();
   const userId = session?.user?.id;
@@ -35,10 +38,12 @@ export async function POST(request: Request) {
   const parsed = communityVoiceQuestionSchema.safeParse({
     text: form.get("text"),
     meaning: form.get("meaning"),
-    level: form.get("level"),
+    level: form.get("level") ?? "",
     ...(groupId ? { groupId } : {}),
   });
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid question." }, { status: 400 });
+  // Only teachers and the admin may share links.
+  if (await linksBlocked(userId, [parsed.data.text, parsed.data.meaning])) return NextResponse.json({ error: LINK_ERROR }, { status: 403 });
 
   let questionId: string | null = null;
   let audioPath: string | null = null;
@@ -59,7 +64,7 @@ export async function POST(request: Request) {
             userId,
             text: parsed.data.text,
             meaning: parsed.data.meaning,
-            level: parsed.data.level,
+            level: topicToSave(parsed.data.level),
             groupId: parsed.data.groupId ?? null,
           },
           select: { id: true },

@@ -6,6 +6,7 @@ import { joinCommunityGroupAction } from "@/app/actions/community-groups";
 import { Bi } from "@/components/Bi";
 import { orNetworkError } from "@/lib/safe-action";
 
+// Joins a group, or says that you are in it already.
 export function JoinGroupButton({ groupId, isMember }: { groupId: string; isMember: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -14,6 +15,7 @@ export function JoinGroupButton({ groupId, isMember }: { groupId: string; isMemb
   return (
     <div>
       <button type="button" disabled={pending} onClick={() => start(async () => {
+        setError("");
         const result = await orNetworkError(joinCommunityGroupAction(groupId));
         if (result.ok) router.refresh();
         else setError(result.error);

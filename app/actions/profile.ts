@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
@@ -20,6 +21,8 @@ export async function saveProfileAction(input: unknown): Promise<{ ok: true } | 
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const { name, pinyinName, bio, languages } = parsed.data;
+  // Only teachers and the admin may share links.
+  if (await linksBlocked(userId, [name, pinyinName, bio, ...languages])) return { ok: false, error: LINK_ERROR };
   try {
     await prisma.user.update({ where: { id: userId }, data: { name, pinyinName: pinyinName || null, bio: bio || null, spokenLanguages: languages }, select: { id: true } });
   } catch (error) {

@@ -3,8 +3,9 @@
 // Small forms used only in the admin room.
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { moderatePostAction, saveAnnouncementAction, saveLabelAction, saveLessonAction, setUserRoleAction, stopAnnouncementAction, suspendUserAction, undoLabelAction } from "@/app/actions/admin";
-import { decideTeacherAction, decideTeacherChangeAction } from "@/app/actions/teacher";
+import { Trash2 } from "lucide-react";
+import { moderatePostAction, saveAnnouncementAction, saveLabelAction, saveLessonAction, setSwitchAction, setUserRoleAction, stopAnnouncementAction, suspendUserAction, undoLabelAction } from "@/app/actions/admin";
+import { decideTeacherAction, decideTeacherChangeAction, deleteApplicationVideoAction } from "@/app/actions/teacher";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Dialog } from "@/components/Dialog";
@@ -16,17 +17,17 @@ import { T, type Label } from "@/lib/ui-text";
 
 type Result = { ok: true } | { ok: false; error: string };
 
-// Runs an admin action, shows "Saved", and refreshes the page.
+// Runs an admin action, shows "Done" (or other words), and refreshes the page.
 function useAdminAction() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  function run(action: () => Promise<Result>, onDone?: () => void) {
+  function run(action: () => Promise<Result>, onDone?: () => void, doneText = "Done") {
     setError("");
     start(async () => {
       const result = await orNetworkError(action());
       if (!result.ok) return setError(result.error);
-      showToast({ type: "success", py: "Wánchéng le", en: "Done" });
+      showToast({ type: "success", py: "Wánchéng le", en: doneText });
       onDone?.();
       router.refresh();
     });
@@ -35,12 +36,12 @@ function useAdminAction() {
 }
 
 // A popup that asks for a message, for example the reason for a "no".
-function MessageDialog({ title, help, required, onSend, onClose }: { title: Label; help: string; required: boolean; onSend: (message: string) => Promise<Result>; onClose: () => void }) {
+function MessageDialog({ title, help, required, doneText, onSend, onClose }: { title: Label; help: string; required: boolean; /** The words shown when it worked. */ doneText?: string; onSend: (message: string) => Promise<Result>; onClose: () => void }) {
   const { error, pending, run } = useAdminAction();
   const [message, setMessage] = useState("");
   return (
     <Dialog title={title} onClose={onClose} busy={pending}>
-      <form onSubmit={(event) => { event.preventDefault(); run(() => onSend(message), onClose); }}>
+      <form onSubmit={(event) => { event.preventDefault(); run(() => onSend(message), onClose, doneText); }}>
         <p>{help}</p>
         <ToneField label={{ py: "Xiāoxi", en: "Message" }} value={message} onChange={setMessage} min={required ? 3 : undefined} max={500} rows={4} required={required} />
         <ErrorBox message={error} />
@@ -51,7 +52,7 @@ function MessageDialog({ title, help, required, onSend, onClose }: { title: Labe
 }
 
 // Approve, ask for more information, or decline a teacher application.
-export function TeacherDecisionButtons({ applicationId, name }: { applicationId: string; name: string }) {
+export function TeacherDecisionButtons({ applicationId, name, hasVideo }: { applicationId: string; name: string; hasVideo: boolean }) {
   const [open, setOpen] = useState<"approved" | "rejected" | "more_information" | null>(null);
   const text = {
     approved: { title: { py: "Pīzhǔn", en: "Approve" }, help: `${name} becomes a teacher and gets a message. You may add a few words.` },
@@ -63,12 +64,30 @@ export function TeacherDecisionButtons({ applicationId, name }: { applicationId:
       {(["approved", "more_information", "rejected"] as const).map((decision) => (
         <button key={decision} type="button" className={`button${decision === "approved" ? " primary" : ""}`} onClick={() => setOpen(decision)}><Bi label={text[decision].title} reportable={false} /></button>
       ))}
-      {open && <MessageDialog {...text[open]} required={open !== "approved"} onClose={() => setOpen(null)} onSend={(message) => decideTeacherAction({ applicationId, decision: open, message })} />}
+      {open && <MessageDialog {...text[open]} required={open !== "approved"} doneText={hasVideo && open !== "more_information" ? `Done. To save space, you can delete the video now under ${open === "approved" ? "Approved" : "Declined"}.` : undefined} onClose={() => setOpen(null)} onSend={(message) => decideTeacherAction({ applicationId, decision: open, message })} />}
     </div>
   );
 }
 
-// Accept or refuse a teacher's new country or video.
+// Deletes an application video after the admin confirms. This is the only place that deletes one.
+export function DeleteVideoButton({ applicationId }: { applicationId: string }) {
+  const [asking, setAsking] = useState(false);
+  const { error, pending, run } = useAdminAction();
+  return (
+    <div className="teacher-actions">
+      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}>
+        <Trash2 size={16} aria-hidden="true" />
+        <Bi label={{ py: "Shānchú shìpín", en: "Delete video" }} reportable={false} />
+      </button>
+      <ErrorBox message={error} />
+      {asking && (
+        <ConfirmDialog title={{ py: "Shānchú shìpín", en: "Delete video" }} message={{ py: "Shìpín huì yǒngyuǎn shānchú, bù néng huīfù", en: "The video will be removed for good. It cannot be brought back." }} confirmLabel={{ py: "Shānchú", en: "Delete" }} danger onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); run(() => deleteApplicationVideoAction({ applicationId })); }} />
+      )}
+    </div>
+  );
+}
+
+// Accept or refuse a teacher's new country.
 export function TeacherChangeButtons({ userId }: { userId: string }) {
   const [declining, setDeclining] = useState(false);
   const { error, pending, run } = useAdminAction();
@@ -171,6 +190,33 @@ export function UndoLabelButton({ changeId }: { changeId: string }) {
       <button type="button" className="button" disabled={pending} onClick={() => run(() => undoLabelAction(changeId))}><Bi label={{ py: "Chèxiāo", en: "Undo" }} reportable={false} /></button>
       <ErrorBox message={error} />
     </>
+  );
+}
+
+// One on/off switch on the Settings page. If saving fails, the switch goes back.
+export function SettingSwitch({ settingKey, label, help, initial }: { settingKey: string; label: Label; help: string; initial: boolean }) {
+  const { error, pending, run } = useAdminAction();
+  const [saved, setSaved] = useState(initial);
+  const [wanted, setWanted] = useState(initial);
+  // While saving, the switch already shows the new side. After an error it shows the saved side again.
+  const on = pending ? wanted : saved;
+  function toggle() {
+    const next = !saved;
+    setWanted(next);
+    run(() => setSwitchAction({ key: settingKey, on: next }), () => setSaved(next));
+  }
+  return (
+    <div className="card form-stack">
+      <button type="button" role="switch" aria-checked={on} disabled={pending} onClick={toggle} className="flex min-h-11 w-full items-center justify-between gap-3 text-left">
+        <Bi label={label} reportable={false} />
+        <span className="flex shrink-0 items-center gap-2" aria-hidden="true">
+          <span className="text-xs font-bold">{on ? "ON" : "OFF"}</span>
+          <span className="pt-switch-track" data-state={on ? "on" : "off"}><span className="pt-switch-thumb" /></span>
+        </span>
+      </button>
+      <p className="form-help">{help}</p>
+      <ErrorBox message={error} />
+    </div>
   );
 }
 

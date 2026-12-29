@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
 import { HistoryLoadError } from "@/components/HistoryLoadError";
 import { HistoryConversation } from "@/components/HistoryConversation";
+import { fullDateLabel } from "@/lib/dates";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { toTurnDTO } from "@/lib/turns";
@@ -50,6 +51,7 @@ async function findConversation(userId: string, id: string) {
   }
 }
 
+// One saved conversation, with buttons to continue or delete it.
 export default async function HistoryDetailPage({
   params,
 }: {
@@ -91,15 +93,8 @@ export default async function HistoryDetailPage({
 
       {/* Date */}
       <p className="pt-history-date">
-        <time
-          dateTime={conversation.createdAt.toISOString()}
-          suppressHydrationWarning
-        >
-          {conversation.createdAt.toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })}
+        <time dateTime={conversation.createdAt.toISOString()}>
+          <Bi label={fullDateLabel(conversation.createdAt)} reportable={false} />
         </time>
       </p>
 

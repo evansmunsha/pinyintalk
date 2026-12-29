@@ -1,10 +1,10 @@
 import { Globe } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { BookLessonsButton } from "@/components/BookLessonsButton";
-import { PinyinText } from "@/components/PinyinText";
-import { TeacherVideo } from "@/components/TeacherVideo";
+import { LinkedText } from "@/components/LinkedText";
 import type { TeacherProfile } from "@/generated/prisma/client";
-import { countryName, isSafeLink, LANGUAGE_LEVELS, readLanguages, TEACHER_LEVELS, TEACHER_TOPICS } from "@/lib/teacher-options";
+import { isSafeLink } from "@/lib/links";
+import { countryName, LANGUAGE_LEVELS, readLanguages, TEACHER_LEVELS, TEACHER_TOPICS } from "@/lib/teacher-options";
 import type { Label } from "@/lib/ui-text";
 
 const join = (keys: string[], options: Record<string, Label>): Label => {
@@ -23,11 +23,11 @@ export function TeacherCountry({ country, livingIn }: { country: string; livingI
 }
 
 // What a teacher wrote about themselves, always in the same order. Used on the profile and in the admin room.
-export function TeacherDetails({ profile, showLessons = true }: { profile: TeacherProfile; showLessons?: boolean }) {
+export function TeacherDetails({ profile, showLessons = true, links }: { profile: TeacherProfile; showLessons?: boolean; /** True when this person may share links. */ links: boolean }) {
   return (
     <div className="form-stack">
       <TeacherCountry country={profile.country} livingIn={profile.livingIn} />
-      <p className="app-quote teacher-bio"><PinyinText text={profile.bio} /></p>
+      <p className="app-quote teacher-bio"><LinkedText text={profile.bio} links={links} /></p>
       <div className="form-field">
         <Bi label={{ py: "Yǔyán", en: "Languages" }} reportable={false} />
         <span>{readLanguages(profile.languages).map((item) => `${item.name} (${LANGUAGE_LEVELS[item.level]?.en ?? item.level})`).join(", ")}</span>
@@ -46,7 +46,6 @@ export function TeacherDetails({ profile, showLessons = true }: { profile: Teach
           <span>{profile.yearsTeaching} {profile.yearsTeaching === 1 ? "year" : "years"}</span>
         </div>
       )}
-      {profile.videoPath && <TeacherVideo userId={profile.userId} />}
       {showLessons && profile.lessonUrl && isSafeLink(profile.lessonUrl) && <BookLessonsButton url={profile.lessonUrl} />}
     </div>
   );

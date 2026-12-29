@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { deleteAudio } from "@/lib/storage";
@@ -17,10 +18,13 @@ const contentSchema = z.object({
   meaning: z.string().trim().max(1000).refine((value) => !/[\u3400-\u9fff]/.test(value)).optional(),
 });
 
+// Saves changed words of a person's own post or reply.
 export async function updatePublicProfileContentAction(input: unknown): Promise<ActionResult> {
   const userId = await requireUserId();
   const parsed = contentSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Check the text and try again." };
+  // Only teachers and the admin may share links. Checked here too, so a link cannot be added later by editing.
+  if (await linksBlocked(userId, [parsed.data.text, parsed.data.meaning])) return { ok: false, error: LINK_ERROR };
 
   if (parsed.data.contentType === "question") {
     if (parsed.data.text.length > 500) return { ok: false, error: "Post text must be 500 characters or fewer." };
@@ -61,6 +65,7 @@ export async function updatePublicProfileContentAction(input: unknown): Promise<
   return { ok: true };
 }
 
+// Deletes a person's own post or reply and its voice notes.
 export async function deletePublicProfileContentAction(input: unknown): Promise<ActionResult> {
   const userId = await requireUserId();
   const parsed = z.object({

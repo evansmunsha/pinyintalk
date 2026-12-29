@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
@@ -14,10 +15,13 @@ const feedbackSchema = z.object({
   comment: z.string().trim().max(300),
 });
 
+// Saves one person's opinion about a voice note.
 export async function submitCommunityVoiceFeedbackAction(input: unknown): Promise<ActionResult> {
   const userId = await requireUserId();
   const parsed = feedbackSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Choose a feedback rating and keep any comment under 300 characters." };
+  // Only teachers and the admin may share links.
+  if (await linksBlocked(userId, [parsed.data.comment])) return { ok: false, error: LINK_ERROR };
 
   const question = await prisma.communityQuestion.findUnique({
     where: { id: parsed.data.questionId },

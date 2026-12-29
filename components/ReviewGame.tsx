@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Play } from "lucide-react";
 import { recordAnswerAction } from "@/app/actions/phrases";
 import { Bi } from "@/components/Bi";
 import { HintCards } from "@/components/HintCards";
@@ -41,6 +42,7 @@ function buildOptions(current: PhraseDTO, all: PhraseDTO[], seed: string) {
   return shuffle([current.meaning, ...shuffle(pool, `${seed}a`).slice(0, 3)], `${seed}b`);
 }
 
+// The review game: hear a phrase and pick its meaning. A wrong answer comes back once.
 export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDTO[]; seed: number }) {
   const [queue, setQueue] = useState(due);
   const [index, setIndex] = useState(0);
@@ -132,7 +134,7 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
           aria-label="Play phrase"
           onClick={() => speak(speechText)}
         >
-          ▶
+          <Play size={20} aria-hidden="true" />
         </button>
         <div className="pt-review-label">
           <Bi label={T.listenPick} />
@@ -205,7 +207,7 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
               <p className="pt-review-retry">
                 <Bi
                   label={{
-                    py: "Zhège duǎnyǔ huì zài chūxiàn yī cì",
+                    py: "Zhège duǎnyǔ huì zài chūxiàn yí cì",
                     en: "This phrase will return once more in this session.",
                   }}
                   className="pair--small"

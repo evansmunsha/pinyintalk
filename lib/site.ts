@@ -1,3 +1,7 @@
+// The picture shown when a page is shared. Every page that sets its own sharing words must also name it,
+// because those words replace the ones from app/layout.tsx.
+export const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Pinyin Talk — keep the Mandarin you know" };
+
 // The public address of the app, from the NEXT_PUBLIC_SITE_URL setting.
 // Every page tag, sitemap line and email link uses it. No address is written in the code.
 export function getSiteUrl() {

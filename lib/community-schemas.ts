@@ -9,7 +9,8 @@ export const communityQuestionSchema = z.object({
     .min(3, "Type your question")
     .max(500)
     .refine(noHanzi, "Please type pinyin, not Chinese characters"),
-  level: z.enum(["beginner", "tones", "travel"]),
+  // The topic is optional. An empty text means no topic was chosen. See lib/post-topic.ts.
+  level: z.enum(["", "beginner", "tones", "travel"]),
   groupId: z.string().trim().min(1).max(60).optional(),
 });
 

@@ -4,7 +4,7 @@ export default function HistoryDetailLoading() {
   return (
     <div className="space-y-4" role="status" aria-live="polite">
       <p className="text-teal-700">
-        <Pinyin text="qǐng děng yīxià" /> <span className="text-sm text-stone-600">Opening this conversation…</span>
+        <Pinyin text="qǐng děng yíxià" /> <span className="text-sm text-stone-600">Opening this conversation…</span>
       </p>
       <div className="h-11 w-36 animate-pulse rounded-lg bg-stone-200" />
       <div className="space-y-4">

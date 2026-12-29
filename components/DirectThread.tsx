@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { sendMessageAction } from "@/app/actions/social";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { LinkedText } from "@/components/LinkedText";
 import { PinyinText } from "@/components/PinyinText";
 import { AudioClip } from "@/components/AudioClip";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
@@ -23,8 +24,11 @@ export type DirectMessageDTO = {
   senderRole: string;
   senderNativeSpeaker: boolean;
   hasVoiceNote: boolean;
+  /** True when the sender may share links. */
+  links: boolean;
 };
 
+// The messages of one private chat and the box to write a new one.
 export function DirectThread({ recipientId, messages, canSend }: { recipientId: string; messages: DirectMessageDTO[]; canSend: boolean }) {
   const router = useRouter();
   const [text, setText] = useState("");
@@ -76,7 +80,7 @@ export function DirectThread({ recipientId, messages, canSend }: { recipientId: 
               <UserProfileLink userId={m.senderId} name={m.senderName} imageUrl={m.senderImageUrl} size={28} nameClassName="text-stone-700" />
               <CommunityRoleBadge role={m.senderRole} nativeSpeaker={m.senderNativeSpeaker} />
             </div>
-            <PinyinText text={m.text} reportable />
+            {m.links ? <LinkedText text={m.text} links /> : <PinyinText text={m.text} reportable />}
             {m.hasVoiceNote && (
               <AudioClip
                 src={`/api/community/messages/${m.id}/audio`}

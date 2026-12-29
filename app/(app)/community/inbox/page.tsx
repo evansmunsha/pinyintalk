@@ -6,10 +6,12 @@ import { PrivateChatInviteActions } from "@/components/PrivateChatInviteActions"
 import { PrivateChatSettingsToggle } from "@/components/PrivateChatSettingsToggle";
 import { Pinyin } from "@/components/Pinyin";
 import { UserProfileLink } from "@/components/UserProfileLink";
+import { timeAgoLabel } from "@/lib/dates";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { PROFILE } from "@/lib/ui-text";
 
+// The inbox: corrections for your posts, chat invitations and accepted chats.
 export default async function CommunityInboxPage() {
   const userId = await requireUserId();
 
@@ -64,7 +66,7 @@ export default async function CommunityInboxPage() {
               imageUrl={report.user.profileImageUrl}
               size={32}
             />
-            <p className="text-xs text-stone-500">{report.page} · {report.createdAt.toLocaleString()}</p>
+            <Bi label={timeAgoLabel(report.createdAt)} reportable={false} />
             <div className="rounded-lg bg-stone-50 p-3">
               <p className="mb-1 text-xs font-semibold text-stone-500"><Bi label={{ py: "Bèi biāojì de wénzì", en: "Flagged text" }} align="start" /></p>
               <Pinyin text={report.exactText} reportable={false} />

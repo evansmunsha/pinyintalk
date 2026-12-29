@@ -6,6 +6,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
+import { SWITCHES, type SwitchKey } from "@/lib/app-settings";
 import { labelKey } from "@/lib/label-key";
 import { LABELS_TAG } from "@/lib/label-overrides";
 import labelList from "@/lib/data/label-list.json";
@@ -165,6 +166,17 @@ export async function saveLessonAction(input: unknown): Promise<Result> {
       select: { id: true },
     });
     await logAdmin("Lesson changed", `${lesson.title} / ${lesson.titleEnglish}`);
+  });
+}
+
+// ---------- Settings ----------
+
+// Turns one switch on or off for the whole app.
+export async function setSwitchAction(input: unknown): Promise<Result> {
+  return asAdmin(z.object({ key: z.enum(Object.keys(SWITCHES) as [SwitchKey, ...SwitchKey[]]), on: z.boolean() }), input, async ({ key, on }) => {
+    const value = on ? "on" : "off";
+    await prisma.appSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+    await logAdmin("Setting changed", `${SWITCHES[key].label.en}: ${value}`);
   });
 }
 

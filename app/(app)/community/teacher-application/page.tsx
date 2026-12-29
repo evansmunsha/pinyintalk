@@ -26,7 +26,7 @@ export default async function TeacherApplicationPage() {
   else if (!teaching && application?.status === "rejected") notice = { py: "Méiyǒu tōngguò", en: mustWait ? `Your application was not approved. You can apply again after ${reapplyAt!.toLocaleDateString("en", { day: "numeric", month: "long" })}. Your answers are saved.` : "Your last application was not approved. You can change your answers and apply again." };
   else if (!teaching && application?.status === "more_information") notice = { py: "Xūyào gèng duō xìnxī", en: "The admin needs a little more information. Change your answers and send them again." };
   else if (profile === "not-ready") notice = { py: "Hěn kuài kāifàng", en: "Teacher applications open soon. Please come back later." };
-  else if (saved?.pendingCountry || saved?.pendingVideoPath) notice = { py: "Xīn xìnxī zhèngzài shěnchá", en: "Your new country or video is being checked. Learners still see the old one." };
+  else if (saved?.pendingCountry) notice = { py: "Xīn xìnxī zhèngzài shěnchá", en: "Your new country is being checked. Learners still see the old one." };
   const showForm = profile !== "not-ready" && (teaching || (application?.status !== "pending" && !mustWait));
 
   return (
@@ -46,7 +46,7 @@ export default async function TeacherApplicationPage() {
           userId={userId}
           imageUrl={user?.profileImageUrl ?? null}
           teaching={teaching}
-          videoReady={Boolean(videoToken())}
+          videoReady={!teaching && Boolean(videoToken())}
           initial={{
             displayName: saved?.displayName ?? user?.name ?? "",
             country: saved?.pendingCountry ?? saved?.country ?? "",
@@ -58,7 +58,8 @@ export default async function TeacherApplicationPage() {
             topics: saved?.topics ?? [],
             levelsTaught: saved?.levelsTaught ?? [],
             lessonUrl: saved?.lessonUrl ?? "",
-            videoPath: saved?.pendingVideoPath ?? saved?.videoPath ?? null,
+            // The old video counts only when the admin asked for more. A new application needs a new video.
+            videoPath: !teaching && application?.status === "more_information" ? saved?.videoPath ?? null : null,
             agreed: false,
           }}
         />

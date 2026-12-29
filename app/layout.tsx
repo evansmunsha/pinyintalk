@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { getSiteUrl } from "@/lib/site";
+import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
 import { LabelProvider } from "@/components/LabelProvider";
 import { getLabelOverrides } from "@/lib/label-overrides";
 import { Toaster } from "@/components/Toaster";
@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   description: "Learn Mandarin by voice with pinyin, tones, and a patient AI partner for spoken practice and memory review.",
   applicationName: "Pinyin Talk",
   manifest: "/manifest.webmanifest",
+  // app/favicon.ico is added by Next.js itself. These are the sharp icon and the iPhone home screen icon.
+  icons: {
+    icon: [{ url: "/icons/icon-b-pin.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   alternates: {
     canonical: "/",
   },
@@ -25,11 +30,13 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "Pinyin Talk",
     type: "website",
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Pinyin Talk",
     description: "Learn Mandarin by voice with pinyin, tones, and a patient AI partner for spoken practice and memory review.",
+    images: [SHARE_IMAGE],
   },
 };
 
@@ -37,7 +44,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0f766e",
+  themeColor: "#17212B",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

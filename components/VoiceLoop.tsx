@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Mic } from "lucide-react";
+import { Mic, Play, Snail } from "lucide-react";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -116,9 +116,9 @@ export function VoiceLoop() {
           <p className="break-words text-3xl font-semibold text-teal-950"><Pinyin text={said.pinyin} /></p>
           <p className="text-sm text-stone-700"><PinyinText text={said.english} /></p>
           <div className="flex flex-wrap gap-2 pt-1">
-            <button onClick={() => voice.play([partsOf(said)[0]])} className="min-h-11 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}>▶ <Bi label={T.replay} className="inline-flex" /></button>
-            <button onClick={() => voice.play([partsOf(said)[0]], true)} className="min-h-11 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}>🐢 <Bi label={T.slow} className="inline-flex" /></button>
-            <button onClick={() => voice.play([partsOf(said)[1]])} className="min-h-11 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}>▶ <Bi label={T.replayEnglish} className="inline-flex" /></button>
+            <button onClick={() => voice.play([partsOf(said)[0]])} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.replay} className="inline-flex" /></button>
+            <button onClick={() => voice.play([partsOf(said)[0]], true)} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" /></button>
+            <button onClick={() => voice.play([partsOf(said)[1]])} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.replayEnglish} className="inline-flex" /></button>
           </div>
         </div>
       )}

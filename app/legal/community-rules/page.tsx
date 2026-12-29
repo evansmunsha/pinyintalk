@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description: "Draft community rules for Pinyin Talk",
 };
 
+// The community rules. A draft until a lawyer has read it.
 export default function CommunityRulesPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 text-stone-700">
@@ -20,6 +21,7 @@ export default function CommunityRulesPage() {
           <li>Be respectful to other learners and teachers.</li>
           <li>Keep feedback focused on tone, wording, or learning progress.</li>
           <li>Do not spam, post repeated nonsense, or flood the app with repetitive content.</li>
+          <li>Only teachers can share web links. Links from learners are not saved.</li>
           <li>Do not share private contact details, money requests, passwords, or personal details.</li>
         </ul>
       </section>

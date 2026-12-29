@@ -6,9 +6,12 @@ import { DirectThread } from "@/components/DirectThread";
 import { FollowButton } from "@/components/FollowButton";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
+import { adminUserId } from "@/lib/admin";
+import { mayShareLinks } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
+// A private chat with one person. It opens only after an accepted invitation.
 export default async function ThreadPage({ params }: { params: Promise<{ userId: string }> }) {
   const me = await requireUserId();
   const { userId: otherId } = await params;
@@ -54,6 +57,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
     take: 300,
     include: { sender: { select: { name: true, profileImageUrl: true, role: true, nativeSpeaker: true } } },
   }) : [];
+  const adminId = await adminUserId();
 
   return (
     <div className="space-y-4">
@@ -77,7 +81,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
         <DirectThread
           recipientId={other.id}
           canSend
-          messages={messages.map((m) => ({ id: m.id, senderId: m.senderId, mine: m.senderId === me, text: m.text, createdAt: m.createdAt.toISOString(), senderName: m.sender.name, senderImageUrl: m.sender.profileImageUrl, senderRole: m.sender.role, senderNativeSpeaker: m.sender.nativeSpeaker, hasVoiceNote: !!m.voiceNoteUrl }))}
+          messages={messages.map((m) => ({ id: m.id, senderId: m.senderId, mine: m.senderId === me, text: m.text, createdAt: m.createdAt.toISOString(), senderName: m.sender.name, senderImageUrl: m.sender.profileImageUrl, senderRole: m.sender.role, senderNativeSpeaker: m.sender.nativeSpeaker, hasVoiceNote: !!m.voiceNoteUrl, links: mayShareLinks({ role: m.sender.role, isAdmin: m.senderId === adminId }) }))}
         />
       ) : pendingInvite ? (
         <p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-900"><Bi label={{ py: "Yāoqǐng hái zài děngdài jiēshòu.", en: "This invitation is waiting for acceptance. The private chat will open after it is accepted." }} align="start" /></p>

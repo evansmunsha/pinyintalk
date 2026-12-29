@@ -1,5 +1,6 @@
 "use client";
 
+import { Play } from "lucide-react";
 import { useMeiVoice } from "@/lib/useMeiVoice";
 import type { ReactNode } from "react";
 
@@ -8,7 +9,7 @@ export function PlayButton({
   text,
   label = "Play",
   className = "",
-  children = "▶",
+  children = <Play size={16} aria-hidden="true" />,
 }: {
   text: string;
   label?: string;

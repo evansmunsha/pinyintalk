@@ -22,13 +22,13 @@ export const T = {
   slow: L("Màn", "Slow"),
   normal: L("Zhèngcháng", "Normal"),
   speed: L("Sùdù", "Speed"),
-  next: L("Xià yī gè", "Next"),
+  next: L("Xià yí gè", "Next"),
   done: L("Wánchéng", "Done"),
   send: L("Fāsòng", "Send"),
   post: L("Fābiǎo", "Post"),
   continue: L("Jìxù", "Continue"),
   skip: L("Xiān tiàoguò", "Skip for now"),
-  tryAgain: L("Zài shì yī cì", "Try again"),
+  tryAgain: L("Zài shì yí cì", "Try again"),
   hint: L("Tíshì", "Hint"),
 
   // Account
@@ -43,7 +43,7 @@ export const T = {
   createAccount: L("Chuàngjiàn zhànghào", "Create your account"),
   creating: L("Zhèngzài chuàngjiàn…", "Creating account…"),
   signingIn: L("Zhèngzài dēnglù…", "Signing in…"),
-  newHere: L("Dì yī cì lái?", "New here?"),
+  newHere: L("Dì yí cì lái?", "New here?"),
   haveAccount: L("Yǐjīng yǒu zhànghào?", "Already have an account?"),
   iHaveAccount: L("Wǒ yǒu zhànghào le", "I already have an account"),
   getStarted: L("Kāishǐ ba", "Get started"),
@@ -98,7 +98,7 @@ export const T = {
   howSayGoodbye: L("Zěnme shuō zàijiàn?", "How do I say goodbye?"),
 
   // Voice
-  tapToTalk: L("Diǎn yīxià shuōhuà", "Tap to talk"),
+  tapToTalk: L("Diǎn yíxià shuōhuà", "Tap to talk"),
   youSaid: L("Nǐ shuō", "You said"),
   meiSaid: L("Mei shuō", "Mei said"),
   replay: L("Zài tīng yī biàn", "Replay"),
@@ -113,7 +113,7 @@ export const T = {
   hearMei: L("Tīng Mei shuō", "Hear Mei"),
   testSayHello: L("Gēn Mei shuō nǐ hǎo", "Say nǐ hǎo to Mei"),
   testTitle: L("Cèshì Mei", "Test Mei"),
-  testVoiceHelp: L("Diǎn yīxià, shuō nǐ hǎo, nǐ jiào shénme míngzi, huò nǐ hǎo ma, zài diǎn yīxià tíngzhǐ.", "Tap the mic, say nǐ hǎo, nǐ jiào shénme míngzi or nǐ hǎo ma, then tap again to stop."),
+  testVoiceHelp: L("Diǎn yíxià, shuō nǐ hǎo, nǐ jiào shénme míngzi, huò nǐ hǎo ma, zài diǎn yíxià tíngzhǐ.", "Tap the mic, say nǐ hǎo, nǐ jiào shénme míngzi or nǐ hǎo ma, then tap again to stop."),
 
   // Community
   askQuestion: L("Wèn gè wèntí", "Ask a question"),
@@ -164,7 +164,7 @@ export const T = {
   lessons: L("Kèchéng", "Lessons"),
   lessonsHelp: L("Àn zhǔtí xuéxí duǎnyǔ", "Learn phrases by theme"),
   drills: L("Tīnglì liànxí", "Listening drills"),
-  drillsHelp: L("Tīng yī duàn huà, huídá wèntí", "Listen, then answer questions"),
+  drillsHelp: L("Tīng yí duàn huà, huídá wèntí", "Listen, then answer questions"),
   addAllPhrases: L("Dōu tiānjiā dào wǒ de duǎnyǔ", "Add all to my phrases"),
   vocabulary: L("Cíhuì", "Vocabulary"),
   objectives: L("Mùbiāo", "Goals"),
@@ -237,7 +237,7 @@ export const PROFILE = {
   profileLoadError: L("Gèrén zīliào xiànzài wúfǎ jiāzài", "This profile could not be loaded"),
   backToCommunity: L("Fǎnhuí shèqū", "Back to community"),
   loading: L("Zhèngzài jiāzài gèrén zīliào", "Loading profile"),
-  tryAgain: L("Zài shì yī cì", "Try again"),
+  tryAgain: L("Zài shì yí cì", "Try again"),
   openChat: L("Dǎkāi liáotiān", "Open chat"),
   chatPrivately: L("Sīxiàng liáotiān", "Chat privately"),
   pauseVoice: L("Zàntíng lùyīn", "Pause recording"),
@@ -286,6 +286,7 @@ export const progress = (i: number, n: number, streak: number): Label =>
 
 // Known error messages (English from the server) get a pinyin headline. Anything else uses "Chū cuò le".
 const ERRORS: [RegExp, string][] = [
+  [/only teachers can share links/i, "Zhǐyǒu lǎoshī kěyǐ fēnxiǎng liànjiē"],
   [/invalid email or password/i, "Yóuxiāng huò mìmǎ bú duì"],
   [/already exists/i, "Zhège yóuxiāng yǐjīng zhùcè le"],
   [/at least 8/i, "Mìmǎ zhìshǎo yào 8 wèi"],
@@ -299,11 +300,11 @@ const ERRORS: [RegExp, string][] = [
   [/too many tries/i, "Cì shù tài duō, qǐng děng jǐ fēnzhōng"],
   [/quota/i, "Édù yòng wán le, qǐng shāohòu zài shì"],
   [/network/i, "Wǎngluò yǒu wèntí, qǐng zài shì"],
-  [/no clear speech|empty or could not|didn't catch/i, "Wǒ méi tīng qīngchǔ, qǐng zài shuō yī cì"],
+  [/no clear speech|empty or could not|didn't catch/i, "Wǒ méi tīng qīngchǔ, qǐng zài shuō yí cì"],
   [/microphone/i, "Màikèfēng yǒu wèntí"],
   [/key/i, "Mìyào yǒu wèntí"],
   [/sign in/i, "Qǐng xiān dēnglù"],
-  [/something went wrong/i, "Chū cuò le, qǐng zài shì yī cì"],
+  [/something went wrong/i, "Chū cuò le, qǐng zài shì yí cì"],
   [/invalid/i, "Shūrù bú duì"],
 ];
 

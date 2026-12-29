@@ -3,14 +3,17 @@ import { AskQuestion } from "@/components/AskQuestion";
 import { Bi } from "@/components/Bi";
 import { CommunityPost } from "@/components/CommunityPost";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
+import { adminUserId } from "@/lib/admin";
+import { isSwitchOn } from "@/lib/app-settings";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T, postCount } from "@/lib/ui-text";
 import "./community.css";
 
+// The Community page: ask something, and read the newest posts.
 export default async function CommunityPage() {
   const userId = await requireUserId();
-  const [user, questions, pendingInvites] = await Promise.all([
+  const [user, questions, pendingInvites, learnersCanReply, adminId] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { role: true, nativeSpeaker: true },
@@ -61,6 +64,8 @@ export default async function CommunityPage() {
     prisma.directMessageInvitation.count({
       where: { recipientId: userId, status: "pending" },
     }),
+    isSwitchOn("learnersCanReply"),
+    adminUserId(),
   ]);
 
   const navLinks = [
@@ -149,7 +154,7 @@ export default async function CommunityPage() {
             <div className="pt-community-form-heading">
               <h2>
                 <Bi
-                  label={{ py: "Tí yī gè wèntí", en: "Ask the community" }}
+                  label={{ py: "Tí yí gè wèntí", en: "Ask the community" }}
                   align="start"
                 />
               </h2>
@@ -163,7 +168,7 @@ export default async function CommunityPage() {
                 className="pair--small"
               />
             </div>
-            {/* AskQuestion handles pinyin input, voice note, level chips, and postQuestionAction */}
+            {/* AskQuestion handles pinyin input, voice note, the optional topic, and postQuestionAction */}
             <AskQuestion />
           </div>
 
@@ -184,7 +189,7 @@ export default async function CommunityPage() {
 
           {/* Said once here, so it is not repeated on every post. Rules: lib/reply-permission.ts */}
           <div className="pt-community-description">
-            <Bi label={{ py: "Lǎoshī huì huídá nǐ de wèntí", en: "Teachers answer here. You can also reply to your own posts." }} reportable={false} />
+            <Bi label={learnersCanReply ? { py: "Dàjiā dōu kěyǐ huífù", en: "Everybody can reply here, learners and teachers." } : { py: "Lǎoshī huì huídá nǐ de wèntí", en: "Teachers answer here. You can also reply to your own posts." }} reportable={false} />
           </div>
 
           {/* Post list */}
@@ -205,6 +210,8 @@ export default async function CommunityPage() {
                   question={question}
                   currentUserId={userId}
                   currentUserRole={user?.role}
+                  learnersCanReply={learnersCanReply}
+                  adminId={adminId}
                 />
               ))}
             </div>
@@ -227,8 +234,8 @@ export default async function CommunityPage() {
               className="pair--small"
             />
             <p>
-              Write the phrase you heard, then ask your question. Teachers
-              will reply with pinyin and an example.
+              Write the phrase you heard, then ask your question. Others
+              can answer with pinyin and an example.
             </p>
           </div>
           <div className="pt-community-tip">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bi } from "@/components/Bi";
+import { ContactEmail } from "@/components/ContactEmail";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -27,7 +28,8 @@ export default function PrivacyPage() {
           <li>Profile data: profile picture, role, native speaker flag, and settings such as English-after-Chinese preferences.</li>
           <li>Learning data: phrases, review records, lesson progress, and saved conversation history.</li>
           <li>Voice data: voice recordings, generated audio clips, and transcripts used for speech recognition or playback.</li>
-          <li>Community data: posts, replies, reports, teacher applications with country and introduction video, notifications, group data, and moderation actions.</li>
+          <li>Community data: posts, replies, reports, teacher applications with country, notifications, group data, and moderation actions.</li>
+          <li>Teacher application videos: a private video from people who apply to teach. Only the admin can watch it, to check the application. It is never shown to other users, and the admin can delete it after the decision.</li>
           <li>Private chat data: one-to-one messages, invitations, blocks, and safety notice logs.</li>
         </ul>
       </section>
@@ -54,7 +56,7 @@ export default function PrivacyPage() {
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-xl font-semibold text-stone-800"><Bi label={{ py: "Liánxì", en: "Contact" }} /></h2>
-        <p>Email: hello@pinyintalk.app</p>
+        <p>Email: <ContactEmail /></p>
         <p>Created by Evans Munsha, the creator of Pinyin Talk. This is a draft page and should be reviewed by a lawyer before real users arrive.</p>
       </section>
     </main>

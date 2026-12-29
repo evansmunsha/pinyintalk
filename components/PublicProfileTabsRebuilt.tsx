@@ -5,16 +5,21 @@ import { useState, type ReactNode } from "react";
 import { FileText, Hash, Mic, Users } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
+import { LinkedText } from "@/components/LinkedText";
 import { PinyinText } from "@/components/PinyinText";
 import { PostMenu } from "@/components/PostMenu";
-import { COMMUNITY_LEVEL_LABELS, PROFILE } from "@/lib/ui-text";
+import { splitLinks } from "@/lib/links";
+import { PROFILE, type Label } from "@/lib/ui-text";
 
 export type PublicProfilePost = {
   id: string;
   authorName: string;
   text: string;
   meaning: string | null;
-  level: string | null;
+  /** The topic tag, or null for no tag. See lib/post-topic.ts. */
+  topic: Label | null;
+  /** True when the writer may share links. */
+  links: boolean;
   createdAt: string;
   dateLabel: { py: string; en: string };
   audioSrc: string | null;
@@ -32,6 +37,7 @@ export type PublicProfileGroup = {
   role: "owner" | "member";
 };
 
+// The Posts, Voice and Groups tabs on a public profile.
 export function PublicProfileTabsRebuilt({
   posts,
   voicePosts,
@@ -128,16 +134,17 @@ export function PublicProfileTabsRebuilt({
   );
 }
 
+// One post or voice reply on a profile.
 function PostCard({ post, voice = false, owner }: { post: PublicProfilePost; voice?: boolean; owner: boolean }) {
   return (
     <article id={`profile-post-${post.contentId}`} className="profile-rebuild__card profile-rebuild__post">
       <div className="profile-rebuild__post-head">
         <div className="profile-rebuild__post-byline">
           <span className="profile-rebuild__post-author">{post.authorName}</span>
-          {post.level && (
+          {post.topic && (
             <span className="post-topic">
               <Hash size={14} aria-label="Topic" />
-              <Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} reportable={false} />
+              <Bi label={post.topic} reportable={false} />
             </span>
           )}
           <time className="profile-rebuild__post-date" dateTime={post.createdAt}>
@@ -155,11 +162,18 @@ function PostCard({ post, voice = false, owner }: { post: PublicProfilePost; voi
       </div>
       {post.text && (
         <div className="profile-rebuild__post-copy">
-          <Bi
-            label={{ py: post.text, en: post.meaning ?? "" }}
-            align="start"
-            reportTarget={{ type: "post_owner", targetId: post.contentId }}
-          />
+          {post.links && [post.text, post.meaning ?? ""].some((words) => splitLinks(words).some((part) => part.href)) ? (
+            <>
+              <p><LinkedText text={post.text} links /></p>
+              {post.meaning && <p><LinkedText text={post.meaning} links /></p>}
+            </>
+          ) : (
+            <Bi
+              label={{ py: post.text, en: post.meaning ?? "" }}
+              align="start"
+              reportTarget={{ type: "post_owner", targetId: post.contentId }}
+            />
+          )}
         </div>
       )}
       {post.audioSrc && (
@@ -180,6 +194,7 @@ function PostCard({ post, voice = false, owner }: { post: PublicProfilePost; voi
   );
 }
 
+// Shown when a tab has nothing in it.
 function EmptyState({ label, icon }: { label: { py: string; en: string }; icon: ReactNode }) {
   return (
     <div className="profile-rebuild__empty">

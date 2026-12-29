@@ -19,7 +19,7 @@ export function TeacherProfileForm({ userId, imageUrl, initial, teaching, videoR
   initial: TeacherFormValues;
   /** True for someone who already teaches. */
   teaching: boolean;
-  /** False while the video store is not connected. The video part is then hidden. */
+  /** False while the video store is not connected, and for people who already teach. The video part is then hidden. */
   videoReady: boolean;
 }) {
   const [form, setForm] = useState(initial);
@@ -52,7 +52,7 @@ export function TeacherProfileForm({ userId, imageUrl, initial, teaching, videoR
       <div className="card form-stack" role="status">
         <Bi label={teaching ? { py: "Bǎocún le", en: "Saved" } : { py: "Xièxie nǐ de shēnqǐng!", en: "Thank you for applying!" }} reportable={false} />
         <p>{teaching
-          ? "Learners can see your changes now. A new country or video is shown after the admin checks it."
+          ? "Learners can see your changes now. A new country is shown after the admin checks it."
           : "The admin will read your answers. You will find the answer under Notifications on your Me page."}</p>
         <Link href={teaching ? `/people/${userId}` : "/community"} className="button primary"><Bi label={{ py: "Jìxù", en: "Continue" }} reportable={false} /></Link>
       </div>

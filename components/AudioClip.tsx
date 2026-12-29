@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { PROFILE, type Label } from "@/lib/ui-text";
 
@@ -110,7 +111,7 @@ export function AudioClip({
       style={compact ? undefined : { borderRadius: "8px" }}
     >
       <span className={`flex items-center gap-2 ${compact ? "profile-audio-controls" : ""}`}>
-        <span aria-hidden>{playing ? "⏸" : "▶"}</span>
+        {playing ? <Pause size={16} className="shrink-0" aria-hidden="true" /> : <Play size={16} className="shrink-0" aria-hidden="true" />}
         <Bi label={playing ? pauseLabel ?? label : label} align="start" reportable={reportable} />
         {showDuration && duration !== null && !compact && (
           <span className="ml-auto text-xs opacity-75" aria-label={`${PROFILE.duration.py} — ${PROFILE.duration.en} ${formatDuration(duration)}`}>

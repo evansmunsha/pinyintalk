@@ -12,6 +12,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PROFILE, T } from "@/lib/ui-text";
 import { orNetworkError } from "@/lib/safe-action";
+import { showToast } from "@/lib/toast";
 
 /* ── Types ──────────────────────────────────────────────────────── */
 
@@ -113,7 +114,7 @@ export function MeShell({
     setEngAfter(next);
     startEng(async () => {
       const res = await orNetworkError(setEnglishAfterAction(next));
-      if (!res.ok) setEngAfter(!next);
+      if (!res.ok) { setEngAfter(!next); showToast({ type: "error", py: "Chū cuò le", en: res.error }); }
     });
   }
 
@@ -125,7 +126,7 @@ export function MeShell({
     setChatOn(next);
     startChat(async () => {
       const res = await orNetworkError(togglePrivateChatSettingsAction(next));
-      if (!res.ok) setChatOn(!next);
+      if (!res.ok) { setChatOn(!next); showToast({ type: "error", py: "Chū cuò le", en: res.error }); }
     });
   }
 

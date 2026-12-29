@@ -1,6 +1,7 @@
 "use client";
 
 import { signUpAction } from "@/app/actions/auth";
+import { AppLogo } from "@/components/AppLogo";
 import { PasswordInput } from "@/components/PasswordInput";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { V0Pair, V0Pinyin } from "@/components/V0Pair";
@@ -9,6 +10,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 
+// The form for a new account.
 export default function SignUpPage() {
   const [state, formAction, pending] = useActionState(signUpAction, null);
   const router = useRouter();
@@ -22,9 +24,9 @@ export default function SignUpPage() {
 
   return (
     <main className="auth-wrap auth-page">
-      <Link className="brand" href="/">Pinyin<span>Talk</span></Link>
+      <AppLogo />
       <div className="card auth-card">
-        <h1><V0Pair py="Kāi shǐ ba" en="Create your account" /></h1>
+        <h1><V0Pair py="Kāishǐ ba" en="Create your account" /></h1>
         <p className="muted">Create an account to save your phrases and practice.</p>
         <form action={formAction} className="stack">
           {state?.error && (
@@ -34,7 +36,7 @@ export default function SignUpPage() {
           )}
           <div className="auth-name-field">
             <label htmlFor={nameInputId}>
-              <V0Pair py="Nǐ de míng zi" en="Your name" />
+              <V0Pair py="Nǐ de míngzi" en="Your name" />
             </label>
             <ToneTextInput
               value={name}
@@ -58,7 +60,7 @@ export default function SignUpPage() {
             />
           </div>
           <label>
-            <V0Pair py="Diàn zǐ yóu xiāng" en="Email" />
+            <V0Pair py="Diànzǐ yóuxiāng" en="Email" />
             <input
               className="field-input"
               name="email"
@@ -70,7 +72,7 @@ export default function SignUpPage() {
             />
           </label>
           <label>
-            <V0Pair py="Mì mǎ" en="Password" />
+            <V0Pair py="Mìmǎ" en="Password" />
             <PasswordInput
               className="field-input"
               name="password"
@@ -101,13 +103,13 @@ export default function SignUpPage() {
           </label>
           <button className="button primary auth-submit" disabled={pending}>
             <V0Pair
-              py={pending ? T.creating.py : "Zhù cè"}
+              py={pending ? T.creating.py : "Zhùcè"}
               en={pending ? T.creating.en : "Create account"}
             />
           </button>
           <p className="muted auth-account-prompt">
             <V0Pair py={T.haveAccount.py} en={T.haveAccount.en} />
-            <Link href="/signin"><V0Pair py="Dēng lù" en="Sign in" /></Link>
+            <Link href="/signin"><V0Pair py="Dēnglù" en="Sign in" /></Link>
           </p>
         </form>
       </div>

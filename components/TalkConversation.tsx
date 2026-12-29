@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Mic } from "lucide-react";
+import { Mic, Plus, Snail } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi, ErrorBox } from "@/components/Bi";
@@ -78,6 +78,17 @@ export function TalkConversation({
     previewUrlRef.current = null;
     setPreviewUrl(null);
     setPreview(null);
+  }
+
+  // Empties the page for a new conversation. The old one stays in History.
+  function startNew() {
+    clearPreview();
+    voice.stop();
+    lastReply.current = null;
+    setTurns([]);
+    setConversationId(null);
+    setUnsaved(false);
+    setError("");
   }
 
   async function toggle() {
@@ -161,8 +172,8 @@ export function TalkConversation({
     <div className="flex min-h-[calc(100dvh-9rem)] flex-col md:min-h-[calc(100dvh-4rem)]">
       <div className="mb-3 flex items-center justify-between gap-3 text-sm text-stone-500">
         <Bi label={messagesLeft(remaining)} align="start" />
-        <Link href="/mei" className="flex min-h-11 items-center border border-stone-300 bg-white px-4 text-stone-800" style={{ borderRadius: "8px" }}>
-          + <Bi label={T.newConversation} className="ml-2" />
+        <Link href="/mei" onClick={startNew} className="flex min-h-11 items-center border border-stone-300 bg-white px-4 text-stone-800" style={{ borderRadius: "8px" }}>
+          <Plus size={16} aria-hidden="true" /> <Bi label={T.newConversation} className="ml-2" />
         </Link>
       </div>
 
@@ -174,8 +185,8 @@ export function TalkConversation({
         )}
         <Thread turns={turns} />
         {turns.length > 0 && (
-          <button onClick={slowReplay} className="min-h-11 border border-stone-300 bg-white px-4 text-sm" style={{ borderRadius: "8px" }}>
-            🐢 <Bi label={T.slow} className="inline-flex" />
+          <button onClick={slowReplay} className="flex min-h-11 items-center gap-2 border border-stone-300 bg-white px-4 text-sm" style={{ borderRadius: "8px" }}>
+            <Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" />
           </button>
         )}
         {unsaved && (

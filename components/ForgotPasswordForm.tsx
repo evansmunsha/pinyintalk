@@ -1,30 +1,33 @@
 "use client";
 
 import Link from "next/link";
+import { AppLogo } from "@/components/AppLogo";
 import { useActionState } from "react";
 import { requestPasswordResetAction } from "@/app/actions/auth";
 import { V0Pair } from "@/components/V0Pair";
+import { errorLabel } from "@/lib/ui-text";
 
 const SENT_MESSAGE = {
   py: "Rúguǒ nà ge yóuxiāng yǒu zhànghào, wǒmen yǐjīng fāsòng le liànjiē.",
   en: "If that email has an account, we have sent a link.",
 };
 
+// Asks for an email and sends a link to choose a new password.
 export function ForgotPasswordForm() {
   const [state, formAction, pending] = useActionState(requestPasswordResetAction, null);
 
   return (
     <main className="auth-wrap auth-page">
-      <Link className="brand" href="/">Pinyin<span>Talk</span></Link>
+      <AppLogo />
       <div className="card auth-card">
         <h1><V0Pair py="Wàngjì mìmǎ" en="Forgot password" /></h1>
         <p className="muted">
           Type your email. We will send you a link to choose a new password.
         </p>
         <form action={formAction} className="stack">
-          {state?.error && <p className="auth-error" role="alert">{state.error}</p>}
+          {state?.error && <p className="auth-error" role="alert"><V0Pair py={errorLabel(state.error).py} en={state.error} /></p>}
           <label>
-            <V0Pair py="Diàn zǐ yóuxiāng" en="Email" />
+            <V0Pair py="Diànzǐ yóuxiāng" en="Email" />
             <input
               name="email"
               type="email"
@@ -47,7 +50,7 @@ export function ForgotPasswordForm() {
           </p>
         )}
         <p className="muted">
-          <Link href="/signin"><V0Pair py="Huí dēng lù" en="Back to sign in" /></Link>
+          <Link href="/signin"><V0Pair py="Huí dēnglù" en="Back to sign in" /></Link>
         </p>
       </div>
     </main>

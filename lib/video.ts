@@ -2,7 +2,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { del, head, issueSignedToken, list, presignUrl } from "@vercel/blob";
 
-// Teacher introduction videos. They live in a private Blob store. The browser uploads and plays them
+// Application videos of people who want to teach. They are private proof for the admin and never public.
+// Do not use this store for anything else. They live in a private Blob store. The browser uploads and plays them
 // directly from the store with short-lived links, so big files never pass through our server.
 // Setting: VIDEO_READ_WRITE_TOKEN.
 
@@ -36,22 +37,12 @@ export async function videoPlayUrl(path: string): Promise<string | null> {
   return (await presignUrl(signed, { access: "private", operation: "get", pathname: path, validUntil })).presignedUrl;
 }
 
-// Removes a video that was replaced or whose owner left.
-export async function deleteVideo(path: string | null | undefined): Promise<void> {
-  const token = videoToken();
-  if (path && token) await del(path, { token });
-}
-
-// Removes every upload of this person except the ones still in use.
-// This also clears videos that were uploaded but never sent with the form.
-export async function cleanVideos(userId: string, keep: Array<string | null | undefined>): Promise<void> {
+// Removes every application video of one person from the store. There is no backup.
+// Call it only when the admin pressed "Delete video", or when a person deletes the whole account.
+// All files are removed, because an older video can still be there after someone applied again.
+export async function deleteAllVideos(userId: string): Promise<void> {
   const token = videoToken();
   if (!token) return;
-  try {
-    const { blobs } = await list({ prefix: videoFolder(userId), token });
-    const old = blobs.map((blob) => blob.pathname).filter((path) => !keep.includes(path));
-    if (old.length) await del(old, { token });
-  } catch (error) {
-    console.error("[video] could not remove old videos:", error);
-  }
+  const { blobs } = await list({ prefix: videoFolder(userId), token });
+  if (blobs.length) await del(blobs.map((blob) => blob.pathname), { token });
 }

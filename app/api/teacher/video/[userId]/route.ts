@@ -1,30 +1,22 @@
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { auth } from "@/lib/auth";
-import { hasBlockBetweenUsers } from "@/lib/community-access";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { videoPlayUrl } from "@/lib/video";
 
-// Opens a teacher's introduction video. The page asks for this only after a tap on play.
-export async function GET(request: Request, { params }: { params: Promise<{ userId: string }> }) {
-  const notFound = Response.json({ error: "Not found." }, { status: 404 });
+// Opens the private application video of one person. Only the admin may watch it.
+export async function GET(_request: Request, { params }: { params: Promise<{ userId: string }> }) {
+  const notFound = () => Response.json({ error: "Not found." }, { status: 404 });
+  // Permission check: the video is private proof for the admin. Everybody else, also the applicant,
+  // gets "not found", so nobody can even learn that a video exists.
   const session = await auth();
   const viewerId = session?.user?.id;
-  if (!viewerId) return Response.json({ error: "Please sign in." }, { status: 401 });
+  if (!viewerId || !(await isMistakeReportAdmin(viewerId))) return notFound();
 
   const { userId } = await params;
-  const profile = await ifReady(
-    () => prisma.teacherProfile.findUnique({ where: { userId }, select: { videoPath: true, pendingVideoPath: true, publishedAt: true, user: { select: { role: true } } } }),
-    null,
-  );
-  if (!profile) return notFound;
-
-  // Permission check: videos that are not approved yet are only for the teacher and the admin.
-  const trusted = viewerId === userId || (await isMistakeReportAdmin(viewerId));
-  if (!trusted && (!profile.publishedAt || profile.user.role !== "teacher" || (await hasBlockBetweenUsers(viewerId, userId)))) return notFound;
-  const wantsPending = trusted && new URL(request.url).searchParams.get("version") === "new";
-  const path = wantsPending ? profile.pendingVideoPath : profile.videoPath;
-  if (!path) return notFound;
-  const url = await videoPlayUrl(path);
-  return url ? new Response(null, { status: 302, headers: { Location: url } }) : notFound;
+  const profile = await ifReady(() => prisma.teacherProfile.findUnique({ where: { userId }, select: { videoPath: true } }), null);
+  if (!profile?.videoPath) return notFound();
+  const url = await videoPlayUrl(profile.videoPath);
+  // "no-store" because the link to the file stops working after a few minutes.
+  return url ? new Response(null, { status: 302, headers: { Location: url, "Cache-Control": "private, no-store" } }) : notFound();
 }

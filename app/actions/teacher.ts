@@ -1,18 +1,18 @@
 "use server";
 
 // Server actions for teachers: apply, edit the teaching profile, and the admin's decisions.
-import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { REAPPLY_DAYS, teacherFormSchema } from "@/lib/teacher-options";
-import { cleanVideos, isOwnVideo } from "@/lib/video";
+import { deleteAllVideos, isOwnVideo, videoToken } from "@/lib/video";
 
 type Result = { ok: true } | { ok: false; error: string };
 const FORM_PAGE = "/community/teacher-application";
@@ -32,9 +32,8 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
     ]);
     if (!user) return { ok: false, error: "Your account could not be found." };
     if (!user.profileImageUrl) return { ok: false, error: "Please add a photo of your face first." };
-    // A new video must be this person's own upload. An old one was checked before.
-    const knownVideo = form.videoPath !== null && (form.videoPath === current?.videoPath || form.videoPath === current?.pendingVideoPath);
-    if (form.videoPath && !knownVideo && !(await isOwnVideo(userId, form.videoPath))) return { ok: false, error: "The video could not be found. Please upload it again." };
+    // Only teachers and the admin may share links. The lesson link has its own field and is checked by the form rules.
+    if (await linksBlocked(userId, [form.displayName, form.bio, ...form.languages.map((item) => item.name)])) return { ok: false, error: LINK_ERROR };
 
     const answers = {
       displayName: form.displayName,
@@ -47,28 +46,34 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
       levelsTaught: form.levelsTaught,
       lessonUrl: form.lessonUrl || null,
     };
-    let keep: Array<string | null>;
 
     if (user.role === "teacher") {
       const published = current?.publishedAt ?? null;
-      // A new country or video waits for the admin. Learners keep seeing the old one until then.
-      const newVideo = form.videoPath && form.videoPath !== current?.videoPath ? form.videoPath : null;
+      // A new country waits for the admin. Learners keep seeing the old one until then.
       const newCountry = published && form.country !== current?.country ? form.country : null;
-      // Removing a video needs no check.
-      const videoPath = form.videoPath === null ? null : current?.videoPath ?? null;
+      // The application video is not part of the profile, so nothing about it changes here.
       await prisma.teacherProfile.upsert({
         where: { userId },
-        create: { userId, ...answers, country: form.country, pendingVideoPath: newVideo, rulesAgreedAt: new Date(), publishedAt: new Date() },
-        update: { ...answers, country: published ? undefined : form.country, videoPath, pendingCountry: newCountry, pendingVideoPath: newVideo, publishedAt: published ?? new Date() },
+        create: { userId, ...answers, country: form.country, rulesAgreedAt: new Date(), publishedAt: new Date() },
+        update: { ...answers, country: published ? undefined : form.country, pendingCountry: newCountry, publishedAt: published ?? new Date() },
       });
-      keep = [videoPath, newVideo];
     } else {
       if (last?.status === "pending") return { ok: false, error: "Your application is already being checked." };
       // After a "no", people wait two weeks, so the admin is not asked again and again.
       if (last?.status === "rejected" && last.reviewedAt && Date.now() < last.reviewedAt.getTime() + REAPPLY_DAYS * 86_400_000) {
         return { ok: false, error: `You can apply again ${REAPPLY_DAYS} days after the last answer.` };
       }
-      const saved = { ...answers, country: form.country, videoPath: form.videoPath, pendingCountry: null, pendingVideoPath: null, rulesAgreedAt: new Date(), publishedAt: null };
+      // The video sent before may be used again only when the admin asked for more information.
+      // A new application needs a new video. While the video store is not connected, no video is asked for.
+      if (videoToken()) {
+        const sameVideo = form.videoPath !== null && form.videoPath === current?.videoPath;
+        if (!form.videoPath || (sameVideo && last?.status !== "more_information")) return { ok: false, error: "Please record your video first, then tap “Use this video”." };
+        // A new video must be this person's own upload.
+        if (!sameVideo && !(await isOwnVideo(userId, form.videoPath))) return { ok: false, error: "The video could not be found. Please send it again." };
+      }
+      // Without the video store, a video that was sent before stays in the database.
+      const videoPath = videoToken() ? form.videoPath : current?.videoPath ?? null;
+      const saved = { ...answers, country: form.country, videoPath, videoDeletedAt: null, pendingCountry: null, rulesAgreedAt: new Date(), publishedAt: null };
       const sent = await prisma.$transaction(async (tx) => {
         // Checked again inside the transaction, so two quick taps cannot make two applications.
         if (await tx.teacherApplication.findFirst({ where: { userId, status: "pending" }, select: { id: true } })) return false;
@@ -77,9 +82,7 @@ export async function saveTeacherProfileAction(input: unknown): Promise<Result> 
         return true;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
       if (!sent) return { ok: false, error: "Your application is already being checked." };
-      keep = [form.videoPath];
     }
-    after(() => cleanVideos(userId, keep));
   } catch (error) {
     if (isMissingTable(error)) return { ok: false, error: NOT_READY };
     console.error("[teacher] could not save teaching profile:", error);
@@ -132,31 +135,56 @@ export async function decideTeacherAction(input: unknown): Promise<Result> {
   return { ok: true };
 }
 
-// The admin's answer to a new country or video from someone who already teaches.
+// The admin's answer to a new country from someone who already teaches.
 export async function decideTeacherChangeAction(input: unknown): Promise<Result> {
   const adminId = await requireUserId();
+  // Permission check: only the admin can accept a change on a teacher's profile.
   if (!(await isMistakeReportAdmin(adminId))) return { ok: false, error: "You are not allowed to do that." };
   const parsed = z.object({ userId: z.string().min(1).max(60), approve: z.boolean(), message: z.string().trim().max(1000) }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "This change could not be reviewed." };
   const { userId, approve, message } = parsed.data;
   try {
-    const profile = await prisma.teacherProfile.findUnique({ where: { userId }, select: { displayName: true, country: true, videoPath: true, pendingCountry: true, pendingVideoPath: true } });
-    if (!profile || (!profile.pendingCountry && !profile.pendingVideoPath)) return { ok: false, error: "This change was already reviewed." };
-    const country = approve ? profile.pendingCountry ?? profile.country : profile.country;
-    const videoPath = approve ? profile.pendingVideoPath ?? profile.videoPath : profile.videoPath;
-    // The old values are part of the search, so a change sent a moment ago is never approved unseen.
+    const profile = await prisma.teacherProfile.findUnique({ where: { userId }, select: { displayName: true, country: true, pendingCountry: true } });
+    if (!profile?.pendingCountry) return { ok: false, error: "This change was already reviewed." };
+    const country = approve ? profile.pendingCountry : profile.country;
+    // The old value is part of the search, so a change sent a moment ago is never approved unseen.
     const saved = await prisma.teacherProfile.updateMany({
-      where: { userId, pendingCountry: profile.pendingCountry, pendingVideoPath: profile.pendingVideoPath },
-      data: { country, videoPath, pendingCountry: null, pendingVideoPath: null },
+      where: { userId, pendingCountry: profile.pendingCountry },
+      data: { country, pendingCountry: null },
     });
     if (!saved.count) return { ok: false, error: "The teacher just changed this again. Please look once more." };
-    after(() => cleanVideos(userId, [videoPath]));
-    await notify({ userId, type: "admin_message", message: approve ? "Your new teacher details are approved." : `Your new teacher details were not approved. ${message}`.trim(), link: approve ? `/people/${userId}` : FORM_PAGE });
+    await notify({ userId, type: "admin_message", message: approve ? "Your new country is approved." : `Your new country was not approved. ${message}`.trim(), link: approve ? `/people/${userId}` : FORM_PAGE });
     await logAdmin(`Teacher change ${approve ? "approved" : "declined"}`, profile.displayName);
   } catch (error) {
     console.error("[teacher] could not review change:", error);
     return { ok: false, error: "This change could not be reviewed. Please try again." };
   }
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+// Deletes the application video for good. It runs only when the admin presses "Delete video" and confirms.
+export async function deleteApplicationVideoAction(input: unknown): Promise<Result> {
+  const adminId = await requireUserId();
+  // Permission check: only the admin can delete an application video.
+  if (!(await isMistakeReportAdmin(adminId))) return { ok: false, error: "You are not allowed to do that." };
+  const parsed = z.object({ applicationId: z.string().min(1).max(60) }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "This video could not be deleted." };
+  if (!videoToken()) return { ok: false, error: "The video store is not connected. Please check the setting in Vercel." };
+  try {
+    const application = await prisma.teacherApplication.findUnique({ where: { id: parsed.data.applicationId }, select: { userId: true, user: { select: { name: true } } } });
+    if (!application) return { ok: false, error: "This application could not be found." };
+    // The video belongs to the newest application. This stops an old card from deleting a video sent a moment ago.
+    const newest = await prisma.teacherApplication.findFirst({ where: { userId: application.userId }, orderBy: { createdAt: "desc" }, select: { id: true } });
+    if (newest?.id !== parsed.data.applicationId) return { ok: false, error: "This person applied again. Please reload the page and look at the new application." };
+    await deleteAllVideos(application.userId);
+    await prisma.teacherProfile.updateMany({ where: { userId: application.userId }, data: { videoPath: null, videoDeletedAt: new Date() } });
+    await logAdmin("Application video deleted", application.user.name);
+  } catch (error) {
+    if (isMissingTable(error)) return { ok: false, error: NOT_READY };
+    console.error("[teacher] could not delete video:", error);
+    return { ok: false, error: "The video could not be deleted. Please try again." };
+  }
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }

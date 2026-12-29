@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Play, Snail } from "lucide-react";
 import { submitDrillAction, type DrillResult } from "@/app/actions/learn";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pair } from "@/components/pair";
@@ -52,8 +53,8 @@ export function DrillPlayer({
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => voice.play(part)} className="min-h-12 bg-teal-600 text-white" style={{ borderRadius: "8px" }}>▶ <Bi label={T.play} className="inline-flex" /></button>
-          <button onClick={() => voice.play(part, true)} className="min-h-12 border-2 border-teal-600 text-teal-700" style={{ borderRadius: "8px" }}>🐢 <Bi label={T.slow} className="inline-flex" /></button>
+          <button onClick={() => voice.play(part)} className="flex min-h-12 items-center justify-center gap-2 bg-teal-600 text-white" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.play} className="inline-flex" /></button>
+          <button onClick={() => voice.play(part, true)} className="flex min-h-12 items-center justify-center gap-2 border-2 border-teal-600 text-teal-700" style={{ borderRadius: "8px" }}><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" /></button>
         </div>
         {voice.fallbackUsed && (
           <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}><Bi label={T.voiceFallback} /></div>

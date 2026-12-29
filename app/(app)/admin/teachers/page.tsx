@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TeacherChangeButtons, TeacherDecisionButtons } from "@/components/AdminForms";
+import { DeleteVideoButton, TeacherChangeButtons, TeacherDecisionButtons } from "@/components/AdminForms";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { TeacherCountry, TeacherDetails } from "@/components/TeacherDetails";
@@ -7,9 +7,9 @@ import { TeacherVideo } from "@/components/TeacherVideo";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { requireAdmin } from "@/lib/admin-log";
 import { fullDateLabel } from "@/lib/dates";
+import { isSafeLink } from "@/lib/links";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
-import { isSafeLink } from "@/lib/teacher-options";
 import "../admin.css";
 
 const FILTERS = {
@@ -21,8 +21,10 @@ const FILTERS = {
 } as const;
 type Filter = keyof typeof FILTERS;
 
-// Teacher applications, shown like a résumé, and changes that approved teachers want to make.
+// Teacher applications, shown like a résumé with the private video first, and new countries of approved teachers.
+// This is the only page that shows an application video.
 export default async function TeacherApplicationsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  // Permission check: other people see the normal "not found" page.
   await requireAdmin();
   const raw = (await searchParams).filter;
   const filter: Filter = typeof raw === "string" && raw in FILTERS ? (raw as Filter) : "pending";
@@ -31,12 +33,20 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
     where: { status: filter },
     orderBy: { createdAt: filter === "pending" ? "asc" : "desc" },
     take: 50,
-    select: { id: true, userId: true, note: true, reviewMessage: true, createdAt: true, reviewedAt: true, user: { select: { name: true, email: true, profileImageUrl: true } } },
+    select: { id: true, userId: true, status: true, note: true, reviewMessage: true, createdAt: true, reviewedAt: true, user: { select: { name: true, email: true, profileImageUrl: true } } },
   }), []);
   const profiles = await ifReady(() => prisma.teacherProfile.findMany({
-    where: filter === "changes" ? { OR: [{ pendingCountry: { not: null } }, { pendingVideoPath: { not: null } }] } : { userId: { in: applications.map((item) => item.userId) } },
+    where: filter === "changes" ? { pendingCountry: { not: null } } : { userId: { in: applications.map((item) => item.userId) } },
     include: { user: { select: { name: true, profileImageUrl: true } } },
   }), []);
+  // The saved video belongs to a person's newest application, so older cards never show it.
+  const newest = await ifReady(() => prisma.teacherApplication.findMany({
+    where: { userId: { in: applications.map((item) => item.userId) } },
+    orderBy: { createdAt: "desc" },
+    distinct: ["userId"],
+    select: { id: true },
+  }), []);
+  const newestIds = new Set(newest.map((item) => item.id));
   const byUser = new Map(profiles.map((profile) => [profile.userId, profile]));
 
   return (
@@ -64,24 +74,25 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
               <p>New: <TeacherCountry country={profile.pendingCountry} livingIn={null} /></p>
             </div>
           )}
-          {profile.pendingVideoPath && (
-            <div className="form-field">
-              <Bi label={{ py: "Xīn shìpín", en: "New video" }} reportable={false} />
-              <TeacherVideo userId={profile.userId} waiting />
-            </div>
-          )}
           <TeacherChangeButtons userId={profile.userId} />
         </article>
       ))}
 
       {applications.map((application) => {
         const profile = byUser.get(application.userId);
+        const isNewest = newestIds.has(application.id);
+        const hasVideo = isNewest && Boolean(profile?.videoPath);
+        const decided = application.status === "approved" || application.status === "rejected";
         return (
           <article key={application.id} className="card form-stack">
             <UserProfileLink userId={application.userId} name={profile?.displayName ?? application.user.name} imageUrl={application.user.profileImageUrl} size={64} />
             <p className="admin-report-meta">{application.user.name} · {application.user.email}</p>
             <Bi label={fullDateLabel(application.createdAt)} reportable={false} />
-            {profile ? <TeacherDetails profile={profile} showLessons={false} /> : <p className="app-quote">{application.note}</p>}
+            {hasVideo && <TeacherVideo userId={application.userId} />}
+            {isNewest && !hasVideo && profile && (
+              <Bi label={profile.videoDeletedAt ? { py: "Shìpín yǐ shānchú", en: `Video deleted on ${fullDateLabel(profile.videoDeletedAt).en}` } : { py: "Méiyǒu shìpín", en: "No video was sent" }} reportable={false} />
+            )}
+            {profile ? <TeacherDetails profile={profile} showLessons={false} links={false} /> : <p className="app-quote">{application.note}</p>}
             {profile?.lessonUrl && isSafeLink(profile.lessonUrl) && (
               <div className="form-field">
                 <Bi label={{ py: "Kèchéng liànjiē", en: "Lesson link" }} reportable={false} />
@@ -89,7 +100,9 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
               </div>
             )}
             {application.reviewMessage && <p className="app-quote">Your message: {application.reviewMessage}</p>}
-            {filter === "pending" && <TeacherDecisionButtons applicationId={application.id} name={application.user.name} />}
+            {filter === "pending" && <TeacherDecisionButtons applicationId={application.id} name={application.user.name} hasVideo={hasVideo} />}
+            {hasVideo && decided && <Bi label={{ py: "Kěyǐ shānchú shìpín le", en: "You can delete the video now to save space." }} reportable={false} />}
+            {hasVideo && <DeleteVideoButton applicationId={application.id} />}
           </article>
         );
       })}

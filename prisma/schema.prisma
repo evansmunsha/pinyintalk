@@ -630,7 +630,8 @@ model AccountState {
 // ---------- Teachers ----------
 
 // A teacher's answers. They are kept between applications and shown on the profile
-// only after the admin approves (publishedAt). Changes to country and video wait in the pending fields.
+// only after the admin approves (publishedAt). A new country waits in pendingCountry until the admin agrees.
+// The application video is private to the admin. It is never published.
 model TeacherProfile {
   userId           String    @id
   displayName      String
@@ -644,8 +645,12 @@ model TeacherProfile {
   topics           String[]  @default([])
   levelsTaught     String[]  @default([])
   lessonUrl        String?
+  // The place of the application video in the private video store. Only the admin can watch it.
   videoPath        String?
+  // When the admin deleted the application video. Empty when there is a video, or never was one.
+  videoDeletedAt   DateTime?
   pendingCountry   String?
+  // Not used any more. Kept so that no data is lost.
   pendingVideoPath String?
   rulesAgreedAt    DateTime
   publishedAt      DateTime?
@@ -703,6 +708,14 @@ model Announcement {
   createdAt DateTime @default(now())
 
   @@index([active, createdAt])
+}
+
+// Switches the admin can change in the app under Settings, for example "learnersCanReply" = "on".
+// Without a row, the default in lib/app-settings.ts is used.
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }
 
 // What the admin did and when.

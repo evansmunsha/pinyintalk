@@ -8,17 +8,20 @@ import { postQuestionAction } from "@/app/actions/community";
 import { T } from "@/lib/ui-text";
 import { ToneTextInput } from "@/components/ToneTextInput";
 
-const LEVELS = [
+// The topics a person may choose. How they are saved and shown is in lib/post-topic.ts.
+const TOPICS = [
   { value: "beginner", label: T.beginner },
   { value: "tones", label: T.tones },
   { value: "travel", label: T.travel },
 ] as const;
 
+// The form for a new community post, with an optional voice note and an optional topic.
 export function AskQuestion({ groupId }: { groupId?: string } = {}) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [meaning, setMeaning] = useState("");
-  const [level, setLevel] = useState<(typeof LEVELS)[number]["value"]>("beginner");
+  // Nothing is chosen at the start, so a post only gets a topic when the person wants one.
+  const [level, setLevel] = useState<"" | (typeof TOPICS)[number]["value"]>("");
   const [error, setError] = useState("");
   const [voiceNote, setVoiceNote] = useState<Blob | null>(null);
   const [voiceInputKey, setVoiceInputKey] = useState(0);
@@ -49,6 +52,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
         }
         setText("");
         setMeaning("");
+        setLevel("");
         setVoiceNote(null);
         setVoiceInputKey((key) => key + 1);
       } catch (e) {
@@ -63,7 +67,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
         <summary><Bi label={{ py: "Zěnme xiàng dàjiā tíwèn", en: "How to ask the community" }} reportable={false} /></summary>
         <p><Bi label={{ py: "Qǐng yòng pīnyīn huò yīngwén xiěxià nǐ xiǎng qǐngjiào de wèntí.", en: "Write in pinyin or English what you want help with." }} align="start" /></p>
         <p><Bi label={{ py: "Xiě shàng nà jù huà hé nǐ de wèntí. Lìzi: “Nǐ hǎo ma? Zhèlǐ de ma shì shénme yìsi?”", en: "Include the phrase and your question. Example: “Nǐ hǎo ma? What does ma mean here?”" }} align="start" /></p>
-        <p><Bi label={{ py: "Yě kěyǐ lù yī duàn duǎn yǔyīn. Qǐng bùyào tiánxiě hànzì huò gèrén xìnxī.", en: "You can also record a short voice note. Please do not include Chinese characters or personal information." }} align="start" /></p>
+        <p><Bi label={{ py: "Yě kěyǐ lù yí duàn duǎn yǔyīn. Qǐng bùyào tiánxiě hànzì huò gèrén xìnxī.", en: "You can also record a short voice note. Please do not include Chinese characters or personal information." }} align="start" /></p>
       </details>
       <div className="block">
         <label htmlFor={questionInputId}>
@@ -90,12 +94,14 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
           />
         </div>
       )}
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Level">
-        {LEVELS.map((l) => (
-          <button key={l.value} type="button" role="radio" aria-checked={level === l.value} onClick={() => setLevel(l.value)}
+      <Bi label={{ py: "Zhǔtí (kě xuǎn)", en: "Topic (optional)" }} align="start" reportable={false} />
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Topic, optional">
+        {TOPICS.map((l) => (
+          // A second tap takes the topic away again.
+          <button key={l.value} type="button" aria-pressed={level === l.value} onClick={() => setLevel(level === l.value ? "" : l.value)}
             className={`min-h-11 border px-4 ${level === l.value ? "border-teal-600 bg-teal-50 text-teal-800" : "border-stone-300"}`}
             style={{ borderRadius: "8px" }}>
-            <Bi label={l.label} />
+            <Bi label={l.label} reportable={false} />
           </button>
         ))}
       </div>

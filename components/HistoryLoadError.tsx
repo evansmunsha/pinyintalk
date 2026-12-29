@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Bi } from "@/components/Bi";
 
+// Shown when a saved conversation cannot be opened.
 export function HistoryLoadError({ timedOut }: { timedOut: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -19,7 +20,7 @@ export function HistoryLoadError({ timedOut }: { timedOut: boolean }) {
         />
       </h1>
       <p className="text-sm">
-        <Bi label={{ py: "Qǐng jiǎnchá wǎngluò hòu zàicì shì yī cì.", en: "Check your connection, then try again." }} align="start" />
+        <Bi label={{ py: "Qǐng jiǎnchá wǎngluò hòu zài shì yí cì.", en: "Check your connection, then try again." }} align="start" />
       </p>
       <button
         type="button"
@@ -27,7 +28,7 @@ export function HistoryLoadError({ timedOut }: { timedOut: boolean }) {
         onClick={() => start(() => router.refresh())}
         className="min-h-12 rounded-lg bg-teal-700 px-5 text-white disabled:opacity-60"
       >
-        <Bi label={{ py: pending ? "zhèngzài chóngxīn jiāzài" : "chóngxīn shì yī cì", en: pending ? "Retrying…" : "Retry" }} />
+        <Bi label={{ py: pending ? "Zhèngzài chóngxīn jiāzài" : "Zài shì yí cì", en: pending ? "Retrying…" : "Retry" }} />
       </button>
     </section>
   );

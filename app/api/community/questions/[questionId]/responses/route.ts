@@ -2,14 +2,16 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
+import { isSwitchOn } from "@/lib/app-settings";
 import { teacherResponseSchema } from "@/lib/community-schemas";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 import { canReplyToPost } from "@/lib/reply-permission";
 import { deleteAudio, saveAudio } from "@/lib/storage";
 
-// Saves a reply to a community post, with an optional voice note.
+// Saves a reply to a community post, with an optional voice note. It is shown at once; nobody has to approve it.
 export async function POST(request: Request, { params }: { params: Promise<{ questionId: string }> }) {
   const session = await auth();
   const userId = session?.user?.id;
@@ -23,9 +25,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
   const { questionId } = await params;
   const question = await prisma.communityQuestion.findUnique({ where: { id: questionId }, select: { id: true, userId: true, groupId: true } });
   if (!question) return NextResponse.json({ error: "Question not found." }, { status: 404 });
-  // Who may reply is decided in one place: lib/reply-permission.ts.
+  // Permission check: the admin's switch is read before every reply. The rule is in lib/reply-permission.ts.
   const isOwner = question.userId === userId;
-  if (!canReplyToPost({ role: author.role, isOwner })) {
+  if (!canReplyToPost({ role: author.role, isOwner, learnersCanReply: await isSwitchOn("learnersCanReply") })) {
     return NextResponse.json({ error: "Only teachers and the person who posted can reply." }, { status: 403 });
   }
   if (question.groupId) {
@@ -48,6 +50,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
     examplePinyin: form.get("examplePinyin") ?? "",
   });
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid reply." }, { status: 400 });
+  // Only teachers and the admin may share links.
+  if (await linksBlocked(userId, [parsed.data.text, parsed.data.examplePinyin])) return NextResponse.json({ error: LINK_ERROR }, { status: 403 });
   const audioValidation = await validateCommunityWav(form.get("audio"));
   if (!audioValidation.ok) return NextResponse.json({ error: audioValidation.error }, { status: 400 });
   const audio = audioValidation.file;

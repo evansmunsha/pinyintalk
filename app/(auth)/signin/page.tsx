@@ -1,21 +1,23 @@
 "use client";
 
 import { signInAction } from "@/app/actions/auth";
+import { AppLogo } from "@/components/AppLogo";
 import { PasswordInput } from "@/components/PasswordInput";
 import { V0Pair } from "@/components/V0Pair";
 import { T, errorLabel } from "@/lib/ui-text";
 import Link from "next/link";
 import { useActionState } from "react";
 
+// The sign in form.
 export default function SignInPage() {
   const [state, formAction, pending] = useActionState(signInAction, null);
   const error = state?.error ? errorLabel(state.error) : null;
 
   return (
     <main className="auth-wrap auth-page">
-      <Link className="brand" href="/">Pinyin<span>Talk</span></Link>
+      <AppLogo />
       <div className="card auth-card">
-        <h1><V0Pair py="Huān yíng huí lái" en="Welcome back" /></h1>
+        <h1><V0Pair py="Huānyíng huílái" en="Welcome back" /></h1>
         <p className="muted">Sign in with the email and password you used to create your account.</p>
         <form action={formAction} className="stack">
           {error && (
@@ -24,7 +26,7 @@ export default function SignInPage() {
             </p>
           )}
           <label>
-            <V0Pair py="Diàn zǐ yóuxiāng" en="Email" />
+            <V0Pair py="Diànzǐ yóuxiāng" en="Email" />
             <input
               name="email"
               type="email"
@@ -35,7 +37,7 @@ export default function SignInPage() {
             />
           </label>
           <label>
-            <V0Pair py="Mì mǎ" en="Password" />
+            <V0Pair py="Mìmǎ" en="Password" />
             <PasswordInput
               name="password"
               required
@@ -48,7 +50,7 @@ export default function SignInPage() {
           </p>
           <button className="button primary" disabled={pending}>
             <V0Pair
-              py={pending ? T.signingIn.py : "Dēng lù"}
+              py={pending ? T.signingIn.py : "Dēnglù"}
               en={pending ? T.signingIn.en : "Sign in"}
             />
           </button>

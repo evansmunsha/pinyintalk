@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, BookOpen, FileWarning, GraduationCap, Languages, Megaphone, ShieldAlert, UserRoundX, Users } from "lucide-react";
+import { Activity, BookOpen, FileWarning, GraduationCap, Languages, Megaphone, Settings, ShieldAlert, UserRoundX, Users } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { requireAdmin } from "@/lib/admin-log";
@@ -31,7 +31,7 @@ export default async function AdminHomePage() {
     prisma.mistakeReport.count({ where: { status: "open", targetType: "app_label" } }),
     prisma.communityContentReport.count({ where: { status: "open" } }),
     prisma.userReport.count({ where: { status: "open" } }),
-    ifReady(() => prisma.teacherProfile.count({ where: { OR: [{ pendingCountry: { not: null } }, { pendingVideoPath: { not: null } }] } }), 0),
+    ifReady(() => prisma.teacherProfile.count({ where: { pendingCountry: { not: null } } }), 0),
     prisma.user.count(),
     prisma.user.count({ where: { createdAt: { gte: weekAgo } } }),
     prisma.user.count({ where: { OR: [{ conversations: { some: { updatedAt: { gte: weekAgo } } } }, { sessions: { some: { startedAt: { gte: weekAgo } } } }, { communityQuestions: { some: { createdAt: { gte: weekAgo } } } }] } }),
@@ -68,7 +68,7 @@ export default async function AdminHomePage() {
     {
       href: "/admin/user-reports",
       icon: <UserRoundX size={22} aria-hidden="true" />,
-      label: { py: "Yònghu bàogào", en: "User reports" },
+      label: { py: "Yònghù bàogào", en: "User reports" },
       count: openUserReports,
       countLabel: { py: "Wèi chǔlǐ", en: "Open" },
       urgent: openUserReports > 0,
@@ -80,6 +80,7 @@ export default async function AdminHomePage() {
     { href: "/admin/users", icon: <Users size={18} aria-hidden="true" />, label: { py: "Yònghù", en: "People" } },
     { href: "/admin/lessons", icon: <BookOpen size={18} aria-hidden="true" />, label: { py: "Kèchéng", en: "Lessons" } },
     { href: "/admin/announcement", icon: <Megaphone size={18} aria-hidden="true" />, label: { py: "Gōnggào", en: "Announcement" } },
+    { href: "/admin/settings", icon: <Settings size={18} aria-hidden="true" />, label: { py: "Shèzhì", en: "Settings" } },
     { href: "/admin/log", icon: <Activity size={18} aria-hidden="true" />, label: { py: "Cāozuò jìlù", en: "Activity log" } },
   ];
   const stats = [

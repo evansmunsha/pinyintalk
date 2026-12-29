@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { AppLogo } from "@/components/AppLogo";
 import { Bi } from "@/components/Bi";
+import { ContactEmail } from "@/components/ContactEmail";
 import { Pinyin } from "@/components/Pinyin";
-import { getSiteUrl } from "@/lib/site";
+import { SiteFooter } from "@/components/SiteFooter";
+import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
 
@@ -15,11 +18,14 @@ export const metadata: Metadata = {
     url: `${siteUrl}/about`,
     siteName: "Pinyin Talk",
     type: "website",
+    images: [SHARE_IMAGE],
   },
 };
 
 export default function AboutPage() {
   return (
+    <>
+    <header className="mx-auto max-w-3xl px-4 pt-6"><AppLogo /></header>
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 text-stone-700">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold text-teal-700"><Bi label={{ py: "Guānyú Pinyin Talk", en: "About Pinyin Talk" }} /></h1>
@@ -57,6 +63,13 @@ export default function AboutPage() {
           It is for people who study Chinese on their own and have no partner or teacher to speak with. For those who want company, the app lets them find other learners and teachers who can help. For those who would rather not talk to anyone, the app is still there, as a patient partner for learners who study alone, just like the creator.
         </p>
       </section>
+
+      <section className="space-y-2 rounded-lg bg-white p-5 shadow-sm">
+        <h2 className="text-2xl font-semibold text-stone-800"><Bi label={{ py: "Liánxì", en: "Contact" }} /></h2>
+        <p><ContactEmail /></p>
+      </section>
     </main>
+    <SiteFooter />
+    </>
   );
 }

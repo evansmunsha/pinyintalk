@@ -3,6 +3,7 @@
 // Server actions for following, private chat invitations, messages, blocking and reporting people.
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { Prisma } from "@/generated/prisma/client";
@@ -53,6 +54,9 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
   }
   // New accounts confirm their email before writing to others. See lib/email-check.ts.
   if (await emailCheckBlocks(userId)) return { ok: false, error: EMAIL_CHECK_ERROR };
+
+  // Only teachers and the admin may share links.
+  if (await linksBlocked(userId, [parsed.data.message])) return { ok: false, error: LINK_ERROR };
 
   const recipient = await prisma.user.findUnique({
     where: { id: parsed.data.recipientId },
@@ -267,6 +271,9 @@ export async function sendMessageAction(input: unknown): Promise<Result> {
     select: { id: true },
   });
   if (!acceptedInvite) return { ok: false, error: "A private-chat invitation must be accepted before you can send messages." };
+
+  // Only teachers and the admin may share links.
+  if (await linksBlocked(userId, [parsed.data.text])) return { ok: false, error: LINK_ERROR };
 
   await prisma.directMessage.create({ data: { senderId: userId, recipientId: parsed.data.recipientId, text: parsed.data.text } });
   revalidatePath(`/community/messages/${parsed.data.recipientId}`);

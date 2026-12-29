@@ -16,6 +16,7 @@ function canOfferInstall() {
   return !isStandalone && (isIOS || "beforeinstallprompt" in window);
 }
 
+// The install button in the top bar. On an iPhone it explains the two steps instead.
 export function PwaInstallButton() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [canInstall, setCanInstall] = useState(canOfferInstall);
@@ -67,13 +68,13 @@ export function PwaInstallButton() {
         type="button"
         onClick={handleInstall}
         aria-label="Install app"
-        className="flex h-9 w-9 items-center justify-center border border-[var(--line)] bg-[var(--card)]"
+        className="flex h-11 w-11 items-center justify-center border border-[var(--line)] bg-[var(--card)]"
         style={{ borderRadius: "8px" }}
       >
         <Download size={16} aria-hidden="true" />
       </button>
       {showIosInstructions && (
-        <div className="absolute right-0 top-11 max-w-xs border border-[var(--line)] bg-[var(--card)] p-3 text-xs shadow-sm" style={{ borderRadius: "8px" }}>
+        <div className="absolute right-0 top-12 w-64 max-w-[80vw] border border-[var(--line)] bg-[var(--card)] p-3 text-xs shadow-sm" style={{ borderRadius: "8px" }}>
           <Bi label={{ py: "Shǐyòng fēnxiǎng, ránhòu xuǎnzé jiā dào zhǔyèmiàn", en: "Use Share, then Add to Home Screen" }} align="start" />
         </div>
       )}

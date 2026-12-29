@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { communityQuestionSchema } from "@/lib/community-schemas";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { LINK_ERROR, linksBlocked } from "@/lib/link-permission";
+import { topicToSave } from "@/lib/post-topic";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
@@ -12,12 +14,15 @@ const dayStartUtc = () => {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 };
 
+// Saves a new community post without a voice note.
 export async function postQuestionAction(input: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
   const userId = await requireUserId();
   const parsed = communityQuestionSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
   // New accounts confirm their email before writing to others. See lib/email-check.ts.
   if (await emailCheckBlocks(userId)) return { ok: false, error: EMAIL_CHECK_ERROR };
+  // Only teachers and the admin may share links.
+  if (await linksBlocked(userId, [parsed.data.text])) return { ok: false, error: LINK_ERROR };
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -36,7 +41,7 @@ export async function postQuestionAction(input: unknown): Promise<{ ok: true } |
         data: {
           userId,
           text: parsed.data.text,
-          level: parsed.data.level,
+          level: topicToSave(parsed.data.level),
           groupId: parsed.data.groupId ?? null,
         },
       });

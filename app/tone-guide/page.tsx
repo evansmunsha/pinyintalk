@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AppLogo } from "@/components/AppLogo";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
-import { getSiteUrl } from "@/lib/site";
+import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
 
@@ -16,13 +17,15 @@ export const metadata: Metadata = {
     url: `${siteUrl}/tone-guide`,
     siteName: "Pinyin Talk",
     type: "article",
+    images: [SHARE_IMAGE],
   },
 };
 
+// A short public guide to the four tones.
 export default function ToneGuidePage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-6 px-4 py-8 text-stone-800">
-      <Link href="/" className="text-teal-700 underline">← Home</Link>
+      <AppLogo />
       <header className="space-y-3">
         <h1 className="text-3xl font-bold text-teal-700">Mandarin tones guide</h1>
         <p className="text-lg text-stone-700">Tones change the meaning of a syllable, so listening and speaking carefully matters.</p>

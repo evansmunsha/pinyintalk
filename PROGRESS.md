@@ -4,13 +4,11 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Where I stopped
 
-All code is written. A browser test of the main steps passed for 23 of 27 steps. The other 4 look like mistakes in the test, but I have not run it again to prove that.
+The code of the "next round" (6 parts) is written and read again. Nothing was built, type checked, linted or tested in that round, because Evans tests on Vercel. The first Vercel build may show an error. Then fix only that error.
 
-After that test I fixed the problems I saw at phone size (see E7). **Those last fixes are not checked yet**: no type check, lint, build or browser test has run since.
+Next.js: the last commit by Evans ("done") has Next.js 16.4.6 in `package.json` and in `pnpm-lock.yaml`, and both files agree. So Vercel uses 16.4.6, which has the security fix. On this computer 16.4.0 is still installed. `pnpm install` brings it up to date. Do not run it without asking Evans.
 
-Evans cancelled the Next.js update. The app is still on 16.4.0, and `package.json` and `pnpm-lock.yaml` were not changed by it. 16.4.0 has a critical security problem that is fixed from 16.4.1. The last build made all pages, but ended with an error because of this.
-
-Next: decide on the Next.js update, then type check, lint, build, and the browser test again.
+Next: Evans pushes the database and the code, tests on Vercel, and answers the list under "Things I found and need Evans to decide".
 
 ## How the app works (simple summary)
 
@@ -28,6 +26,98 @@ Next: decide on the Next.js update, then type check, lint, build, and the browse
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
+## Changes in this round
+
+Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
+
+### Every page (icon, name, contact)
+
+- One icon source: `public/icons/icon-b-pin.svg`. New pictures were made from it: 192, 512, 512 with safe edges, Apple 180, and the small browser icon.
+- The logo is on sign in, sign up, password pages, email page, first page, About, tone guide, legal pages, and the side menu on a computer.
+- Sharing a link shows a picture with the icon and the name. The offline copy of the app got a new version number, so phones fetch the new icon.
+- No old icon file was deleted. The list of icons pointed to files that did not exist. Only `app/favicon.ico` was replaced.
+- The contact email is set in one place (`NEXT_PUBLIC_CONTACT_EMAIL`). It shows on About, on every legal page and at the bottom of the first page.
+- Signs like the turtle and the triangle are now normal app icons.
+
+### Community and groups
+
+- Everybody can reply, learners too. Replies show at once. I found no place where a reply waited for approval, so nothing had to be removed.
+- The owner of a post can always reply. Their reply says "Fātiě rén / Post owner".
+- "Waiting for a teacher reply" stays until a teacher answers, also when learners have replied.
+- Topic buttons start empty. Topic is optional. A second tap takes it away again.
+- A post without a topic shows no tag. If the level chip says Beginner, the Beginner topic is not shown again.
+- Old posts: the saved word "beginner" cannot tell if it was chosen. It is hidden for teachers, native speakers and the admin, and for people whose chip says Beginner. It still shows for Learner and Advanced. Tones and Travel always show. No old post was changed.
+
+### Links
+
+- Only teachers and the admin can save a web link in a post, reply, edited post or reply, profile, group text, chat invitation, private message, voice feedback, correction note, or teacher application. A name at sign up cannot be a link.
+- Others see "Zhǐyǒu lǎoshī kěyǐ fēnxiǎng liànjiē / Only teachers can share links".
+- Links from teachers open in a new tab after a notice. Old links from learners stay as plain words.
+- The rule is in `lib/link-permission.ts`. Finding links is in `lib/links.ts`. An email address does not count as a link.
+
+### Public profile and Find a teacher
+
+- The application video is gone from both.
+- Teachers already have a field for a lesson link. It shows as "Book lessons with me". Only https links are accepted.
+- The topic tag follows the same rules as on the Community page.
+
+### Teacher application form
+
+- New video part: what to say, why we ask, three tips, a big Record button, a clock up to 2:00, and "Now say the same thing in English" after one minute.
+- The person watches the video first, then taps "Use this video". Only then is it sent. Three can be sent a day.
+- When the video store is connected, a new application needs a video. Applying again needs a new one. After "Ask for more", the old one may stay.
+- People who already teach do not see the video part. Only a new country is checked by the admin.
+
+### Admin room
+
+- New page **Settings** with the switch "Learners can reply to posts". It is on at the start. The server reads it before every reply.
+- Teacher applications: the video is first on the card, with the Chinese part and the English part explained. New "Delete video" button with a warning. After deleting, the card shows the date.
+- After Approve or Decline, a message and the card remind you that the video can be deleted.
+- Delete removes all video files of that person, also an older one from an earlier application. Nothing deletes a video by itself, except when a person deletes their whole account.
+- Everybody except the admin gets "not found" for a video.
+
+### Mei and History
+
+- Fixed: "New conversation" and "New chat" now empty the page. In the old code the last chat could stay.
+- Dates in History have pinyin.
+
+### Me, sign in and small things
+
+- The two switches on the Me page now say so when saving failed.
+- After choosing a new password, the form goes away. Errors on the password pages have pinyin.
+- Pinyin words that were cut in pieces are joined (Zhànghào, Dēnglù). "Yī gè" is now "yí gè".
+- The install button is as big as the other buttons. The Inbox no longer shows a page address from inside the app.
+
+## What I checked, page by page
+
+This was reading the code, not looking at the screen.
+
+| Page | What I looked for |
+|---|---|
+| First page, About, tone guide, legal pages | Logo, contact email, words, links |
+| Sign in, sign up, forgot and new password, confirm email | Logo, errors, words |
+| Home, Learn, Lessons, Listening drills, Review, My phrases, My Story | Empty states, buttons, words |
+| Mei (talk and type), History, one conversation | New conversation, errors, dates |
+| Community, groups, one group | Replies, topics, links, empty states |
+| People, Find a teacher, public profile (Posts, Voice, Groups) | Topics, links, no video |
+| Inbox, Messages, one chat | Links, dates. Topics are not shown there |
+| Teacher application | Video part, notices |
+| Me, Edit profile, Account, Notifications | Switches, errors |
+| Admin: all pages | Admin check on every page, video, Settings |
+
+## Things I found and need Evans to decide
+
+1. **Blocked people (Community)**: a blocked person still sees your posts there and can reply. This matters more now that learners can reply. I suggest hiding both ways.
+2. **No limit on replies (Community)**: posts have a daily limit, replies do not. Someone could fill the page. I suggest 30 replies a day.
+3. **Native speaker tick (Me page)**: anybody can tick it and get the badge. I suggest that you approve it first.
+4. **Offline copies (all signed in pages)**: the phone keeps copies of pages. On a shared phone, the next person could see them without internet. I suggest keeping only public pages.
+5. **New chats (Messages)**: a chat with no message yet is only in the Inbox, not in Messages. People may think it is missing. I suggest showing it in both.
+6. **Email addresses**: learners can still write an email address in a post. The rules say not to share contact details. I suggest blocking that too.
+7. **Old topic tags (Community)**: posts by Learner and Advanced people may still show an old Beginner tag nobody chose. I suggest hiding it on all old posts.
+8. **About and first page**: the text says "he" and "his" about you, and there is an empty place for a photo. Is that right? Please send a photo or I can take the empty place out.
+9. **Only 30 posts (Community)**: older posts cannot be opened from there. I suggest a "Show more" button when there are more posts.
+10. **Videos sent but no application**: if a person sends a video and never sends the form, it stays in the store and no card shows it. I suggest a small list for the admin.
+
 ## Items
 
 Status is one of: not started, in progress, done. "Done, needs X" means the code is finished, but you must do X before it works.
@@ -42,7 +132,7 @@ Status is one of: not started, in progress, done. "Done, needs X" means the code
 | E4 Invite popup | done | Chat invitations start only on a person's profile. |
 | E5 Tone keyboard | done | Small icon. Opens as a panel, or from the bottom on a phone. |
 | E6 Text sizes | done | One pinyin size, set once in `app/globals.css` (`--pinyin-size`). |
-| E7 Look at the app as a buyer | in progress | All pages looked at in 360px, light and dark. Fixed side margins, repeated buttons on Mei's page, the wrong menu tab, the eye on password boxes, and moving review answers. Fixes not checked yet. |
+| E7 Look at the app as a buyer | written, not seen on a screen again | All pages looked at in 360px, light and dark. Fixed side margins, repeated buttons on Mei's page, the wrong menu tab, the eye on password boxes, and moving review answers. Fixes not checked yet. |
 
 ### Group A (small fixes)
 
@@ -52,7 +142,7 @@ Status is one of: not started, in progress, done. "Done, needs X" means the code
 | A2 Teacher and native labels | done | They never show a learner level. A learner can change level once in 60 days (this rule did not exist before). |
 | A3 No early chat button | done | The chat button appears only after an accepted invitation. |
 | A4 Hidden reply form | done | See E3. |
-| A5 Who can reply | done | One place: `lib/reply-permission.ts`. Learners are off. One line on the Community page says it. |
+| A5 Who can reply | done, switch needs push | Everybody can reply. The admin can switch learners off under Settings. The rule is in `lib/reply-permission.ts`. |
 | A6 No browser popups | done | All use the shared popup. |
 | A7 Corners | done | About 8px everywhere. Only pictures of people and on/off switches are round. |
 | A8 One pinyin size | done | See E6. |
@@ -87,10 +177,10 @@ Status is one of: not started, in progress, done. "Done, needs X" means the code
 | Item | Status | One line |
 |---|---|---|
 | C1 Teacher application | done, needs push | Full form with server checks. One open application each. Apply again after 14 days. |
-| C2 Intro video | done, needs push and video store | Record or upload. Up to 2 minutes and 100 MB. 3 uploads a day. A real upload was not tested. |
-| C3 Application review | done, needs push | Shown like a résumé: approve, ask for more, decline with a reason. |
+| C2 Application video | written, needs push and video store | Private proof for the admin, never public. Record or upload, 2 minutes, 100 MB, 3 a day. A real upload was not tested. |
+| C3 Application review | done, needs push | Shown like a résumé with the video first: approve, ask for more, decline with a reason, delete the video. |
 | C4 Notifications | done, needs push | Bell on the Me page. Replies, corrections, teacher answers, admin messages. |
-| C5 Teacher profile | done, needs push | Fixed order, video on tap, "Book lessons with me" with a leaving notice. |
+| C5 Teacher profile | done, needs push | Fixed order, no video, "Book lessons with me" with a leaving notice. |
 | C6 Public profile | done | Owner banner, share link, checklist, date of the level change. |
 | C7 Find a teacher | done, needs push | Cards, filters, search, 12 on a page. |
 | C8 Admin room | done, needs push | Numbers, applications, labels, reports, people, lessons, announcement, log. |
@@ -119,6 +209,10 @@ pnpm prisma db push
 If it ever warns about losing data, stop and answer no. This change should not give that warning.
 
 Do this before or right after you put the new code online. Before the push, old pages keep working and the new parts say "soon" or "not switched on yet".
+
+New in this round: the table `AppSetting`, and the field `videoDeletedAt` in `TeacherProfile`. The field `pendingVideoPath` is not used any more. It stays until Evans decides.
+
+Until the push, learners can reply (the switch counts as on) and the switch cannot be changed.
 
 **Small additions to what exists**
 
@@ -194,7 +288,8 @@ model AccountState {
 // ---------- Teachers ----------
 
 // A teacher's answers. They are kept between applications and shown on the profile
-// only after the admin approves (publishedAt). Changes to country and video wait in the pending fields.
+// only after the admin approves (publishedAt). A new country waits in pendingCountry until the admin agrees.
+// The application video is private to the admin. It is never published.
 model TeacherProfile {
   userId           String    @id
   displayName      String
@@ -208,8 +303,12 @@ model TeacherProfile {
   topics           String[]  @default([])
   levelsTaught     String[]  @default([])
   lessonUrl        String?
+  // The place of the application video in the private video store. Only the admin can watch it.
   videoPath        String?
+  // When the admin deleted the application video. Empty when there is a video, or never was one.
+  videoDeletedAt   DateTime?
   pendingCountry   String?
+  // Not used any more. Kept so that no data is lost.
   pendingVideoPath String?
   rulesAgreedAt    DateTime
   publishedAt      DateTime?
@@ -269,6 +368,14 @@ model Announcement {
   @@index([active, createdAt])
 }
 
+// Switches the admin can change in the app under Settings, for example "learnersCanReply" = "on".
+// Without a row, the default in lib/app-settings.ts is used.
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
 // What the admin did and when.
 model AdminLog {
   id        String   @id @default(cuid())
@@ -291,19 +398,20 @@ Put these in Vercel under Settings, Environment Variables. Then deploy again.
 | `RESEND_API_KEY` | The key from resend.com | All emails. It is empty now on your computer. |
 | `EMAIL_FROM` | Pinyin Talk <hello@your-domain> | All emails |
 | `ADMIN_EMAIL` | The email of your own account | The admin room |
-| `VIDEO_READ_WRITE_TOKEN` | The token of the new video store | Teacher videos |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | hello@pinyintalk.com (used by itself when empty) | The contact email on About, legal pages and the first page. **New in this round.** |
+| `VIDEO_READ_WRITE_TOKEN` | The token of the new video store | Teacher application videos |
 | `EMAIL_CHECK_REQUIRED` | true (only after emails really arrive) | People must confirm their email before posting or inviting |
 
 Things to create:
 
 1. **Resend**: add your domain there and add the DNS lines it shows. Until the domain is verified, Resend only sends to your own address.
-2. **Vercel Blob store for videos**: in Vercel open Storage, create a Blob store, choose **private**, and connect it to the project. Name its token ` VIDEO_READ_WRITE_TOKEN`. The video part of the form stays hidden until this exists.
+2. **Vercel Blob store for videos**: in Vercel open Storage, create a Blob store, choose **private**, and connect it to the project. Name its token `VIDEO_READ_WRITE_TOKEN`. The video part of the form stays hidden until this exists.
 
 ## Questions for Evans
 
-1. **Legal pages**: a lawyer should read them. Is hello@pinyintalk.app your real address? The terms say people must be 13 or older. Is that what you want? The pages still say they are a draft.
+1. **Legal pages**: a lawyer should read them. The terms say people must be 13 or older. Is that what you want? The pages still say they are a draft.
 2. **Email check**: the safest start is a banner only. Shall posting need a confirmed email later? Then set `EMAIL_CHECK_REQUIRED=true`.
-3. **Learners replying**: they cannot reply to other people's posts. To change it, set `LEARNERS_CAN_REPLY` to true in `lib/reply-permission.ts`.
+3. **Unused field**: `pendingVideoPath` in `TeacherProfile` is not used any more. May it go one day?
 4. **Pinyin**: please ask a native speaker to read the new labels and the headings on the legal pages. You can correct them in the admin room under Labels.
 5. **Long English texts** (legal pages, help lines, admin pages): they have no full pinyin. I did not guess long translations. Is English alone fine there?
 6. **Files nobody uses now**. I did not delete them. May I?

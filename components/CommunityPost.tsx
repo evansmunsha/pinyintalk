@@ -3,14 +3,16 @@ import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { CommunityVoiceFeedback } from "@/components/CommunityVoiceFeedback";
+import { LinkedText } from "@/components/LinkedText";
 import { Pinyin } from "@/components/Pinyin";
-import { PinyinText } from "@/components/PinyinText";
 import { PostMenu } from "@/components/PostMenu";
 import { ReplyButton } from "@/components/ReplyButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { timeAgoLabel } from "@/lib/dates";
 import { canReplyToPost } from "@/lib/reply-permission";
-import { COMMUNITY_LEVEL_LABELS } from "@/lib/ui-text";
+import { mayShareLinks } from "@/lib/link-permission";
+import { splitLinks } from "@/lib/links";
+import { postTopic } from "@/lib/post-topic";
 
 type Person = { name: string; profileImageUrl: string | null; role: string; nativeSpeaker: boolean };
 
@@ -41,13 +43,20 @@ const VOICE_NOTE = { py: "Yǔyīn", en: "Voice note" };
 
 // One community post: who, when, the words, the voice note, the replies and a short row of actions.
 // Anything personal (follow, invite, message) belongs on the person's profile page, never here.
-export function CommunityPost({ question, currentUserId, currentUserRole }: {
+export function CommunityPost({ question, currentUserId, currentUserRole, learnersCanReply, adminId }: {
   question: CommunityPostData;
   currentUserId: string;
   currentUserRole: string | undefined;
+  /** The admin's switch under Settings. */
+  learnersCanReply: boolean;
+  /** The admin's own account id, to know which words the admin wrote. */
+  adminId: string | null;
 }) {
   const isOwner = question.userId === currentUserId;
-  const canReply = canReplyToPost({ role: currentUserRole, isOwner });
+  const canReply = canReplyToPost({ role: currentUserRole, isOwner, learnersCanReply });
+  const topic = postTopic(question.level, { ...question.user, isAdmin: question.userId === adminId });
+  const ownerLinks = mayShareLinks({ role: question.user.role, isAdmin: question.userId === adminId });
+  const waiting = question.user.role !== "teacher" && !question.responses.some((response) => (response.teacher?.role ?? "teacher") === "teacher");
 
   return (
     <article className="post-card" id={`post-${question.id}`}>
@@ -63,27 +72,29 @@ export function CommunityPost({ question, currentUserId, currentUserRole }: {
           <PostMenu contentType="question" contentId={question.id} questionId={question.id} text={question.text} meaning={question.meaning} owner={isOwner} />
         </div>
 
-        <div className="post-chips">
-          <span className="post-topic">
-            <Hash size={14} aria-label="Topic" />
-            <Bi label={COMMUNITY_LEVEL_LABELS[question.level] ?? COMMUNITY_LEVEL_LABELS.beginner} reportable={false} />
-          </span>
-          {question.group && <span className="post-topic"><Users size={14} aria-label="Group" />{question.group.name}</span>}
-        </div>
+        {/* The topic shows only when the author chose one. The rule is in lib/post-topic.ts. */}
+        {(topic || question.group) && (
+          <div className="post-chips">
+            {topic && <span className="post-topic"><Hash size={14} aria-label="Topic" /><Bi label={topic} reportable={false} /></span>}
+            {question.group && <span className="post-topic"><Users size={14} aria-label="Group" />{question.group.name}</span>}
+          </div>
+        )}
 
         <div className="break-words">
-          <Pinyin text={question.text} reportable={false} />
-          {question.meaning && <p className="mt-1 text-sm text-stone-600"><PinyinText text={question.meaning} /></p>}
+          <MainWords text={question.text} links={ownerLinks} />
+          {question.meaning && <p className="mt-1 text-sm text-stone-600"><LinkedText text={question.meaning} links={ownerLinks} /></p>}
         </div>
 
         {question.voiceNoteUrl && <AudioClip src={`/api/community/audio/question/${question.id}`} label={VOICE_NOTE} />}
 
-        {/* A teacher's own post is not waiting for a teacher. */}
-        {question.responses.length === 0 && question.user.role !== "teacher" && (
+        {/* Shown until a teacher answers. A teacher's own post is not waiting for a teacher. */}
+        {waiting && (
           <Bi label={{ py: "Děngdài lǎoshī huífù", en: "Waiting for a teacher reply" }} reportable={false} />
         )}
 
-        {question.responses.map((response) => (
+        {question.responses.map((response) => {
+          const links = mayShareLinks({ role: response.teacher?.role, isAdmin: response.teacherId !== null && response.teacherId === adminId });
+          return (
           <div key={response.id} className="post-reply">
             <div className="post-card-head">
               <div className="post-card-author">
@@ -102,11 +113,12 @@ export function CommunityPost({ question, currentUserId, currentUserRole }: {
                 text={response.examplePinyin ?? response.text} meaning={response.examplePinyin ? response.text : null}
                 owner={response.teacherId === currentUserId} />
             </div>
-            {response.examplePinyin && <p className="break-words"><Pinyin text={response.examplePinyin} reportable={false} /></p>}
-            <p className="break-words"><PinyinText text={response.text} /></p>
+            {response.examplePinyin && <p className="break-words"><MainWords text={response.examplePinyin} links={links} /></p>}
+            <p className="break-words"><LinkedText text={response.text} links={links} /></p>
             {response.voiceNoteUrl && <AudioClip src={`/api/community/audio/response/${response.id}`} label={VOICE_NOTE} />}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {(canReply || question.voiceNoteUrl) && (
@@ -119,4 +131,10 @@ export function CommunityPost({ question, currentUserId, currentUserRole }: {
       )}
     </article>
   );
+}
+
+// The main pinyin line of a post or reply. Links inside it work only for teachers and the admin.
+function MainWords({ text, links }: { text: string; links: boolean }) {
+  if (links && splitLinks(text).some((part) => part.href)) return <LinkedText text={text} links />;
+  return <Pinyin text={text} reportable={false} />;
 }

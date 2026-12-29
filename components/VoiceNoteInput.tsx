@@ -5,6 +5,7 @@ import { AudioClip } from "@/components/AudioClip";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { MAX_RECORD_SECONDS, useRecorder } from "@/lib/useRecorder";
 
+// Records an optional voice note of up to 15 seconds and plays it back before sending.
 export function VoiceNoteInput({ onChange }: { onChange: (audio: Blob | null) => void }) {
   const recorder = useRecorder();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function VoiceNoteInput({ onChange }: { onChange: (audio: Blob | null) =>
     <div className="space-y-2 border border-stone-200 p-3" style={{ borderRadius: "8px" }}>
       <Bi
         label={{
-          py: "Kěyǐ lù yī duàn zuì duō shíwǔ miǎo de yǔyīn, ránhòu tíngzhǐ bìng yùlǎn zài fābù.",
+          py: "Kěyǐ lù yí duàn zuì duō shíwǔ miǎo de yǔyīn, ránhòu tíngzhǐ bìng yùlǎn zài fābù.",
           en: "Optional: record up to 15 seconds, stop, and preview your voice note before posting.",
         }}
         align="start"
@@ -77,7 +78,7 @@ export function VoiceNoteInput({ onChange }: { onChange: (audio: Blob | null) =>
           </button>
         )}
       </div>
-      {previewUrl && <AudioClip src={previewUrl} label={{ py: "Tīng yīxià", en: "Preview voice note" }} />}
+      {previewUrl && <AudioClip src={previewUrl} label={{ py: "Tīng yíxià", en: "Preview voice note" }} />}
       {recorder.state === "blocked" && <p className="text-sm text-amber-800">Allow microphone access to record a voice note.</p>}
       {recorder.state === "error" && <p className="text-sm text-red-700">Could not access the microphone.</p>}
       <ErrorBox message={error} />

@@ -1,3 +1,4 @@
+import { Lightbulb } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -15,7 +16,7 @@ export function HintCards({ pinyin }: { pinyin: string }) {
       {hints.map((h) => (
         <details key={h.key} className="rounded-lg bg-amber-50 p-3 text-amber-950">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2">
-            <span aria-hidden>💡</span>
+            <Lightbulb size={18} className="shrink-0" aria-hidden="true" />
             <Bi label={{ py: `${T.hint.py}: ${h.titlePinyin}`, en: `${T.hint.en}: ${h.title}` }} align="start" />
           </summary>
           <p className="mt-1 text-sm"><PinyinText text={h.body} /></p>
