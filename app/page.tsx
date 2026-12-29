@@ -8,7 +8,7 @@ import { KindWords } from "@/components/KindWords";
 import { Pair } from "@/components/pair";
 import { StoryLines } from "@/components/StoryLines";
 import { getSiteUrl, SHARE_IMAGE } from "@/lib/site";
-import { FIRST_PAGE_STORY } from "@/lib/story";
+import { FIRST_PAGE_STORY } from "@/lib/about-story";
 
 const siteUrl = getSiteUrl();
 

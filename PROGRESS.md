@@ -115,7 +115,7 @@ Test:
   - "Tā bāng xuéxí zhě bú wàngjì zhè mén yǔyán" for "keep the language alive"
   - "tīng tā shuō gěi wǒ tīng" for "hear it spoken back to me"
   - "tā hái zài zhèlǐ, yǒu nàixīn de péi nǐ" for "a patient partner"
-- The words are in `lib/story.ts`.
+- The words are in `lib/about-story.ts`.
 
 Test: sign out. Open the first page, then About. Each line of the story has pinyin above the English.
 
