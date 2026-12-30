@@ -121,10 +121,12 @@ export async function tellAboutNewVideo(videoId: string): Promise<void> {
 }
 
 // Tells the teacher about a comment on a video, and the person who gets an answer. Nobody hears it twice, or about their own words.
-export async function tellAboutVideoComment({ videoId, title, teacherId, writer, answeredId }: { videoId: string; title: string; teacherId: string; writer: { id: string; name: string }; answeredId: string | null }): Promise<void> {
+export async function tellAboutVideoComment({ videoId, title, teacherId, writer, answered }: { videoId: string; title: string; teacherId: string; writer: { id: string; name: string }; /** The person who gets the answer. */ answered: { id: string; name: string } | null }): Promise<void> {
   const link = `/community/videos/${videoId}#comments`;
-  if (answeredId && answeredId !== writer.id) await notify({ userId: answeredId, type: "video_comment", kind: "video_comment", message: `${writer.name} answered your comment on “${title}”.`, link });
-  if (teacherId !== writer.id && teacherId !== answeredId) await notify({ userId: teacherId, type: "video_comment", kind: "video_comment", message: `${writer.name} wrote a comment on your video “${title}”.`, link });
+  if (answered && answered.id !== writer.id) await notify({ userId: answered.id, type: "video_comment", kind: "video_comment", message: `${writer.name} replied to you on “${title}”.`, link });
+  if (teacherId === writer.id || teacherId === answered?.id) return;
+  const did = answered && answered.id !== writer.id ? `replied to ${answered.name}` : "wrote a comment";
+  await notify({ userId: teacherId, type: "video_comment", kind: "video_comment", message: `${writer.name} ${did} on your video “${title}”.`, link });
 }
 
 // Keeps one line for all likes on a video. isNew is false when somebody took a like away.

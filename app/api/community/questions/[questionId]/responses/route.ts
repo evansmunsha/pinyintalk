@@ -7,6 +7,7 @@ import { isSwitchOn } from "@/lib/app-settings";
 import { teacherResponseSchema } from "@/lib/community-schemas";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
 import { textProblem } from "@/lib/link-permission";
+import { ifReady } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
 import { postPage } from "@/lib/post-notices";
 import prisma from "@/lib/prisma";
@@ -50,6 +51,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
     return NextResponse.json({ error: "Invalid reply form." }, { status: 400 });
   }
 
+  // A reply can answer another reply of the same post. Then a small quote of that reply shows above it.
+  const replyToId = form.get("replyToId");
+  const answered = typeof replyToId === "string" && replyToId
+    ? await prisma.teacherResponse.findFirst({ where: { id: replyToId.slice(0, 60), questionId }, select: { id: true, teacherId: true, teacherName: true, teacher: { select: { name: true } } } })
+    : null;
+  if (replyToId && !answered) return NextResponse.json({ error: "This reply is no longer here." }, { status: 404 });
+  // Permission check: a block with the writer of that reply stops the answer too.
+  if (answered?.teacherId && answered.teacherId !== userId && (await hasBlockBetweenUsers(userId, answered.teacherId))) return NextResponse.json({ error: BLOCK_ERROR }, { status: 403 });
+
   const parsed = teacherResponseSchema.safeParse({
     text: form.get("text"),
     examplePinyin: form.get("examplePinyin") ?? "",
@@ -68,16 +78,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
   let responseId: string | null = null;
   let audioPath: string | null = null;
   try {
-    const response = await prisma.teacherResponse.create({
+    const save = (answeredId?: string) => prisma.teacherResponse.create({
       data: {
         questionId,
         teacherId: userId,
         teacherName: author.name,
         text: parsed.data.text,
         examplePinyin: parsed.data.examplePinyin || null,
+        replyToId: answeredId,
       },
       select: { id: true },
     });
+    // Before the database push the reply is saved without the id of the answered message.
+    const response = (answered ? await ifReady(() => save(answered.id), null) : null) ?? (await save());
     responseId = response.id;
 
     if (audio) {
@@ -87,6 +100,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
         prisma.teacherResponse.update({
           where: { id: response.id },
           data: { voiceNoteUrl: audioPath },
+          select: { id: true },
         }),
         prisma.communityQuestion.update({ where: { id: questionId }, data: author.role === "teacher" ? { status: "answered" } : {} }),
       ]);
@@ -94,10 +108,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
       await prisma.communityQuestion.update({ where: { id: questionId }, data: author.role === "teacher" ? { status: "answered" } : {} });
     }
 
-    if (!isOwner) {
-      // A teacher's answer has its own switch in Settings, so a person can keep only those.
-      const byTeacher = author.role === "teacher";
-      await notify({ userId: question.userId, type: "post_reply", kind: byTeacher ? "teacher_answer" : "reply", message: byTeacher ? `Teacher ${author.name} answered your post.` : `${author.name} replied to your post.`, link: postPage(questionId) });
+    // The answered person and the owner of the post hear about it. Nobody hears it twice, or about their own words.
+    // A teacher's answer has its own switch in Settings, so a person can keep only those.
+    const byTeacher = author.role === "teacher";
+    const writer = byTeacher ? `Teacher ${author.name}` : author.name;
+    const tell = (person: string, message: string) => notify({ userId: person, type: "post_reply", kind: byTeacher ? "teacher_answer" : "reply", message, link: postPage(questionId) });
+    const other = answered && answered.teacherId !== userId ? answered : null;
+    if (other?.teacherId) await tell(other.teacherId, `${writer} replied to you.`);
+    if (!isOwner && question.userId !== other?.teacherId) {
+      await tell(question.userId, other ? `${writer} replied to ${other.teacher?.name ?? other.teacherName} under your post.` : byTeacher ? `${writer} answered your post.` : `${writer} replied to your post.`);
     }
     revalidatePath("/community");
     if (question.groupId) revalidatePath(`/community/groups/${question.groupId}`);
@@ -106,7 +125,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
     if (audioPath) await deleteAudio(audioPath);
     if (responseId) {
       try {
-        await prisma.teacherResponse.delete({ where: { id: responseId } });
+        await prisma.teacherResponse.delete({ where: { id: responseId }, select: { id: true } });
       } catch (cleanupError) {
         console.error("[community] could not roll back teacher reply:", cleanupError);
       }

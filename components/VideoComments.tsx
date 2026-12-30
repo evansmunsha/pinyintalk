@@ -7,14 +7,16 @@ import { LikeButton, LikeCount } from "@/components/LikeButton";
 import { LinkedText } from "@/components/LinkedText";
 import { MoreAnswers } from "@/components/MoreAnswers";
 import { ReplyButton } from "@/components/ReplyButton";
+import { ReplyQuote } from "@/components/ReplyQuote";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { VideoCommentMenu } from "@/components/VideoCommentMenu";
 import { timeAgoLabel } from "@/lib/dates";
 import { mayShareLinks } from "@/lib/link-permission";
-import { personKind } from "@/lib/person-kind";
+import { quoteWords, replyAnchor } from "@/lib/reply-quote";
 import type { loadVideoComments, VideoComment } from "@/lib/video-comments";
 
-// The comments under a teaching video, each with its answers. They look and work like the replies in the Community:
+// The comments under a teaching video, each with its answers in one flat list. An answer to another answer has a small quote.
+// They look and work like the replies in the Community:
 // the same popup to write, the same blocks and limits, and the same three dots.
 export function VideoComments({ videoId, comments, viewerId, teacherId, adminId, canWrite, blocked, blockedIds }: {
   videoId: string;
@@ -45,10 +47,10 @@ export function VideoComments({ videoId, comments, viewerId, teacherId, adminId,
           </div>
           <VideoCommentMenu commentId={comment.id} mine={mine} canDelete={mine || teacherId === viewerId || adminId === viewerId} />
         </div>
-        {comment.replyTo && <small className="comment-reply-to"><Bi label={{ py: `Huífù ${comment.replyTo}`, en: `Replying to ${comment.replyTo}` }} align="start" reportable={false} /></small>}
+        {comment.replyTo && <ReplyQuote quote={comment.replyTo} />}
         <p className="break-words"><LinkedText text={comment.text} links={mayShareLinks({ role: comment.author.role, isAdmin: comment.author.id === adminId })} /></p>
         <div className="form-actions">
-          {canWrite && (personBlocked ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} /> : <ReplyButton video={{ videoId, parentId: comment.id, to: comment.author.name }} />)}
+          {canWrite && (personBlocked ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} /> : <ReplyButton videoId={videoId} to={{ id: comment.id, name: comment.author.name, text: quoteWords(comment.text) }} />)}
           {mine ? <LikeCount count={comment.likes.count} /> : personBlocked ? <BlockedButton label={{ py: "Xǐhuan", en: "Like" }} /> : <LikeButton kind="comment" id={comment.id} likes={comment.likes} />}
         </div>
       </>
@@ -60,17 +62,17 @@ export function VideoComments({ videoId, comments, viewerId, teacherId, adminId,
       <h2><Bi label={{ py: "Pínglùn", en: total ? `Comments (${total})` : "Comments" }} reportable={false} /></h2>
       {!comments && <Help label={{ py: "Pínglùn hái méi kāifàng", en: "Comments are not switched on yet." }} />}
       {comments && (canWrite
-        ? blocked ? <BlockedButton label={{ py: "Xiě pínglùn", en: "Write a comment" }} /> : <div><ReplyButton video={{ videoId, parentId: null }} /></div>
+        ? blocked ? <BlockedButton label={{ py: "Xiě pínglùn", en: "Write a comment" }} /> : <div><ReplyButton videoId={videoId} /></div>
         : <Help label={{ py: "Xiànzài zhǐyǒu lǎoshī kěyǐ xiě", en: "Only teachers can write here now." }} />)}
       {comments?.length === 0 && <Help label={{ py: "Hái méiyǒu pínglùn", en: "No comments yet." }} />}
       {comments?.map((comment) => (
-        <article key={comment.id} className="post-card kind-glow" data-kind={personKind(comment.author.role, comment.author.nativeSpeaker)}>
+        <article key={comment.id} className="post-card">
           <div className="post-card-body">
             {line(comment)}
             {comment.answers.length > 0 && (
               <MoreAnswers count={comment.answers.length}>
-                <div className="comment-answers">
-                  {comment.answers.map((answer) => <div key={answer.id} className="post-reply kind-glow" data-kind={personKind(answer.author.role, answer.author.nativeSpeaker)}>{line(answer)}</div>)}
+                <div className="reply-list">
+                  {comment.answers.map((answer) => <div key={answer.id} id={replyAnchor(answer.id)} tabIndex={-1} className="post-reply">{line(answer)}</div>)}
                 </div>
               </MoreAnswers>
             )}

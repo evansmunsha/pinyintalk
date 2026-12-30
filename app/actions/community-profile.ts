@@ -60,6 +60,7 @@ export async function updatePublicProfileContentAction(input: unknown): Promise<
       data: response.examplePinyin === null
         ? { text: parsed.data.text }
         : { examplePinyin: parsed.data.text, text: parsed.data.meaning ?? "" },
+      select: { id: true },
     });
     if (response.question.groupId) revalidatePath(`/community/groups/${response.question.groupId}`);
   }
@@ -102,7 +103,7 @@ export async function deletePublicProfileContentAction(input: unknown): Promise<
     if (!response) return { ok: false, error: "This reply is no longer available to delete." };
     groupId = response.question.groupId;
     audioPaths = [response.voiceNoteUrl];
-    await prisma.teacherResponse.delete({ where: { id: response.id } });
+    await prisma.teacherResponse.delete({ where: { id: response.id }, select: { id: true } });
   }
 
   const cleanupResults = await Promise.allSettled(audioPaths.filter((path): path is string => !!path).map(deleteAudio));

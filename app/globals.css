@@ -2097,10 +2097,41 @@ section.closable-card { position: relative; padding-right: 52px; }
 
 .choice-now { margin: 0; padding: 8px 12px; border-radius: var(--corner); background: var(--raised); }
 
-/* Answers to a comment: one step to the right, and a button when there are many */
-.comment-answers { display: flex; min-width: 0; flex-direction: column; gap: 8px; }
+/* Replies under a post or a comment: one flat list with one thin line on the left, and a thin line between them */
+.reply-list {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  margin-left: 4px;
+  padding-left: 4px;
+  border-left: 1px solid var(--post-border);
+}
 .answers-toggle { align-self: flex-start; }
-.comment-reply-to { color: var(--muted); }
+
+/* The quote of the message a reply answers. It is one button. */
+.reply-quote {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 0;
+  border-left: 3px solid var(--muted);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  text-align: left;
+}
+.reply-quote-name,
+.reply-quote-text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reply-quote-name { font-size: var(--size-small); font-weight: 600; line-height: 1.4; }
+.reply-quote-text { color: var(--muted); font-size: var(--size-help); line-height: 1.45; }
 .video-about { display: flex; flex-direction: column; gap: 8px; }
 
 /* The story on the first page and the About page: short lines, pinyin on top */
@@ -2273,12 +2304,19 @@ button.app-icon-button.app-icon-button--boxed {
 
 .post-reply {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 8px;
-  margin-left: 12px;
-  padding: 4px 0 4px 12px;
-  border-left: 3px solid var(--post-border);
+  padding: 10px 8px;
+  transition: background-color 0.2s;
 }
+
+.post-reply > .form-actions:empty { display: none; }
+.post-reply + .post-reply { border-top: 1px solid var(--post-border); }
+
+/* A tap on a quote opens this reply and colours it for a moment. */
+.post-reply:focus { outline: none; }
+.post-reply[data-found] { background: color-mix(in srgb, var(--pt-accent) 22%, transparent); }
 
 .post-card-actions {
   display: flex;
@@ -2588,11 +2626,6 @@ button.app-icon-button.app-icon-button--boxed {
 /* The line is thicker now, so the space inside is a little smaller. The words keep the same width. */
 .post-card.kind-glow > .post-card-body { padding: 11px; }
 .post-card.kind-glow > .post-card-actions { padding-inline: 11px; }
-
-.post-reply.kind-glow {
-  margin-left: 5px;
-  padding: 8px 9px;
-}
 
 .kind-badge {
   display: inline-flex;

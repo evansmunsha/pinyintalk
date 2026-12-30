@@ -10,11 +10,13 @@ import { LinkedText } from "@/components/LinkedText";
 import { Pinyin } from "@/components/Pinyin";
 import { PostMenu } from "@/components/PostMenu";
 import { ReplyButton } from "@/components/ReplyButton";
+import { ReplyQuote } from "@/components/ReplyQuote";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { timeAgoLabel } from "@/lib/dates";
 import { countHelpers, helpLine } from "@/lib/help-line";
 import { personKind } from "@/lib/person-kind";
 import { canReplyToPost } from "@/lib/reply-permission";
+import { quoteWords, replyAnchor, type Quote } from "@/lib/reply-quote";
 import { mayShareLinks } from "@/lib/link-permission";
 import { splitLinks } from "@/lib/links";
 import { postTopic } from "@/lib/post-topic";
@@ -40,6 +42,8 @@ type CommunityPostData = {
     voiceNoteUrl: string | null;
     createdAt: Date;
     teacher: Person | null;
+    /** Only on a reply to another reply: the message it answers. */
+    replyTo: Quote | "deleted" | null;
     /** Null while likes on replies are not in the database yet. */
     likes: { count: number; mine: boolean } | null;
   }>;
@@ -115,10 +119,12 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
 
         {help && <p className="post-help"><HeartHandshake size={18} aria-hidden="true" /><Bi label={help} reportable={false} /></p>}
 
-        {question.responses.map((response) => {
+        {/* All replies are in one flat list, oldest first. A reply to another reply shows a small quote of it. */}
+        {question.responses.length > 0 && <div className="reply-list">{question.responses.map((response) => {
+          const personBlocked = response.teacherId !== null && blockedIds.has(response.teacherId);
           const links = mayShareLinks({ role: response.teacher?.role, isAdmin: response.teacherId !== null && response.teacherId === adminId });
           return (
-          <div key={response.id} className="post-reply kind-glow" data-kind={personKind(response.teacher?.role ?? "teacher", response.teacher?.nativeSpeaker ?? false)}>
+          <div key={response.id} id={replyAnchor(response.id)} tabIndex={-1} className="post-reply">
             <div className="post-card-head">
               <div className="post-card-author">
                 {response.teacherId
@@ -134,19 +140,25 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
               </div>
               <PostMenu contentType="response" contentId={response.id} questionId={question.id}
                 text={response.examplePinyin ?? response.text} meaning={response.examplePinyin ? response.text : null}
-                owner={response.teacherId === currentUserId} blocked={response.teacherId !== null && blockedIds.has(response.teacherId)} />
+                owner={response.teacherId === currentUserId} blocked={personBlocked} />
             </div>
+            {response.replyTo && <ReplyQuote quote={response.replyTo} />}
             {response.examplePinyin && <p className="break-words"><MainWords text={response.examplePinyin} links={links} /></p>}
             <p className="break-words"><LinkedText text={response.text} links={links} /></p>
             {response.voiceNoteUrl && <AudioClip src={`/api/community/audio/response/${response.id}`} label={VOICE_NOTE} />}
-            {response.likes && (response.teacherId === currentUserId
-              ? <LikeCount count={response.likes.count} />
-              : response.teacherId !== null && blockedIds.has(response.teacherId)
-                ? <BlockedButton label={LIKE} icon={<Heart size={16} aria-hidden="true" />} />
-                : <div><LikeButton kind="reply" id={response.id} likes={response.likes} /></div>)}
+            <div className="form-actions">
+              {canReply && (blocked || personBlocked
+                ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} />
+                : <ReplyButton questionId={question.id} to={{ id: response.id, name: response.teacher?.name ?? response.teacherName, text: quoteWords(response.examplePinyin || response.text) }} />)}
+              {response.likes && (response.teacherId === currentUserId
+                ? <LikeCount count={response.likes.count} />
+                : personBlocked
+                  ? <BlockedButton label={LIKE} icon={<Heart size={16} aria-hidden="true" />} />
+                  : <LikeButton kind="reply" id={response.id} likes={response.likes} />)}
+            </div>
           </div>
           );
-        })}
+        })}</div>}
       </div>
 
       {(canReply || question.voiceNoteUrl || question.likes) && (

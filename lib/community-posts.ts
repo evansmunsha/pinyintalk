@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { ifReady } from "@/lib/new-tables";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
+import { findQuote } from "@/lib/reply-quote";
 
 const PERSON = { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } as const;
 
@@ -16,20 +17,30 @@ export async function loadPosts(viewerId: string, where: Prisma.CommunityQuestio
     include: {
       user: { select: PERSON },
       group: { select: { name: true } },
-      responses: { orderBy: { createdAt: "asc" }, include: { teacher: { select: PERSON } } },
+      // replyToId is read below, because the database may not have it yet.
+      responses: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], omit: { replyToId: true }, include: { teacher: { select: PERSON } } },
       voiceFeedback: { orderBy: { createdAt: "asc" }, include: { user: { select: PERSON } } },
     },
   });
   const privacy = await privacyFor(viewerId, posts.flatMap((post) => [post.userId, ...post.responses.map((reply) => reply.teacherId), ...post.voiceFeedback.map((vote) => vote.userId)]));
   const likes = await readLikes(viewerId, posts.map((post) => post.id));
-  const replyLikes = await readReplyLikes(viewerId, posts.flatMap((post) => post.responses.map((reply) => reply.id)));
-  return posts.map((post) => ({
-    ...post,
-    likes: likes ? { count: likes.counts.get(post.id) ?? 0, mine: likes.mine.has(post.id) } : null,
-    user: hidePicture(privacy, post.user),
-    responses: post.responses.map((reply) => ({ ...reply, likes: replyLikes ? { count: replyLikes.counts.get(reply.id) ?? 0, mine: replyLikes.mine.has(reply.id) } : null, teacher: reply.teacher ? hidePicture(privacy, reply.teacher) : null })),
-    voiceFeedback: post.voiceFeedback.map((vote) => ({ ...vote, user: hidePicture(privacy, vote.user) })),
-  }));
+  const replyIds = posts.flatMap((post) => post.responses.map((reply) => reply.id));
+  const [replyLikes, answers] = await Promise.all([
+    readReplyLikes(viewerId, replyIds),
+    // Which message each reply answers. Before the database push this is empty: then there are no quotes.
+    replyIds.length ? ifReady(() => prisma.teacherResponse.findMany({ where: { id: { in: replyIds }, replyToId: { not: null } }, select: { id: true, replyToId: true } }), []) : [],
+  ]);
+  const replyToId = new Map(answers.map((row) => [row.id, row.replyToId] as const));
+  return posts.map((post) => {
+    const quotes = post.responses.map((reply) => ({ id: reply.id, name: reply.teacher?.name ?? reply.teacherName, text: reply.examplePinyin || reply.text }));
+    return {
+      ...post,
+      likes: likes ? { count: likes.counts.get(post.id) ?? 0, mine: likes.mine.has(post.id) } : null,
+      user: hidePicture(privacy, post.user),
+      responses: post.responses.map((reply) => ({ ...reply, replyTo: findQuote(quotes, replyToId.get(reply.id)), likes: replyLikes ? { count: replyLikes.counts.get(reply.id) ?? 0, mine: replyLikes.mine.has(reply.id) } : null, teacher: reply.teacher ? hidePicture(privacy, reply.teacher) : null })),
+      voiceFeedback: post.voiceFeedback.map((vote) => ({ ...vote, user: hidePicture(privacy, vote.user) })),
+    };
+  });
 }
 
 // How many likes each post has, and which ones this viewer likes. Null before the database push: then no Like button shows.

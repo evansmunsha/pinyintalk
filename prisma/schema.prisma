@@ -339,6 +339,8 @@ model TeacherResponse {
   text          String
   voiceNoteUrl  String?
   examplePinyin String?
+  // The reply this one answers. Empty: it answers the post. The id stays when that reply is deleted, so the quote can say so.
+  replyToId     String?
   createdAt     DateTime          @default(now())
   question      CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
   teacher       User?             @relation("TeacherAuthoredResponses", fields: [teacherId], references: [id], onDelete: SetNull)
@@ -943,6 +945,8 @@ model TeachingVideoComment {
   videoId   String
   authorId  String
   parentId  String?
+  // The answer this one replies to. Empty: it answers the first comment. The id stays when that answer is deleted.
+  replyToId String?
   text      String
   createdAt DateTime                     @default(now())
   video     TeachingVideo                @relation(fields: [videoId], references: [id], onDelete: Cascade)
@@ -958,7 +962,7 @@ model TeachingVideoComment {
   @@index([authorId])
 }
 
-// The person an answer is for, when it answers another answer ("Replying to Ann"). The answer itself sits under the first comment.
+// Not used any more: replyToId in TeachingVideoComment took its place. The table stays, so nothing is deleted.
 model TeachingVideoCommentAnswer {
   commentId String               @id
   personId  String

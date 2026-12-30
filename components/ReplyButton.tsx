@@ -8,9 +8,11 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { DialogButtons } from "@/components/DialogButtons";
 import { Help } from "@/components/Help";
+import { ReplyQuote } from "@/components/ReplyQuote";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { VoiceNoteInput } from "@/components/VoiceNoteInput";
 import { HELP } from "@/lib/ui-text";
+import type { Quote } from "@/lib/reply-quote";
 import { orNetworkError } from "@/lib/safe-action";
 import { COMMENT_MAX } from "@/lib/teaching-video-rules";
 import { showToast } from "@/lib/toast";
@@ -19,11 +21,12 @@ import { useBrowserDraft } from "@/lib/useBrowserDraft";
 const REPLY = { py: "Huífù", en: "Reply" };
 const COMMENT = { py: "Xiě pínglùn", en: "Write a comment" };
 
-// The Reply button on a post. With "video" it writes a comment under a teaching video, or an answer to a comment (parentId). The reply form opens in a popup, so the feed stays short.
+// The Reply button on a post, or on a comment or reply ("to"). With "videoId" it writes under a teaching video. The reply form opens in a popup, so the feed stays short.
+// The popup shows the quote of the message that is answered.
 // It is only drawn for people who may reply (see lib/reply-permission.ts); the server checks again.
-export function ReplyButton({ questionId = "", video }: { questionId?: string; video?: { videoId: string; parentId: string | null; /** The name of the person who gets the answer. */ to?: string } }) {
+export function ReplyButton({ questionId = "", videoId, to }: { questionId?: string; videoId?: string; /** The comment or reply that is answered. */ to?: Quote }) {
   const router = useRouter();
-  const title = video && !video.parentId ? COMMENT : REPLY;
+  const title = videoId && !to ? COMMENT : REPLY;
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [examplePinyin, setExamplePinyin] = useState("");
@@ -32,15 +35,15 @@ export function ReplyButton({ questionId = "", video }: { questionId?: string; v
   const [pending, start] = useTransition();
   const fieldId = useId();
   // The words stay in this browser until the reply is sent. A voice note cannot be kept.
-  const draft = useBrowserDraft(`reply-${video ? `${video.videoId}-${video.parentId ?? "new"}` : questionId}`, { text, examplePinyin }, (old) => { setText(old.text); setExamplePinyin(old.examplePinyin); });
+  const draft = useBrowserDraft(`reply-${videoId ? `${videoId}-${to?.id ?? "new"}` : to ? `${questionId}-${to.id}` : questionId}`, { text, examplePinyin }, (old) => { setText(old.text); setExamplePinyin(old.examplePinyin); });
 
   // Sends the reply. If it fails, the typed words stay in the popup.
   function submit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
     start(async () => {
-      if (video) {
-        const result = await orNetworkError(addVideoCommentAction(video.videoId, text, video.parentId));
+      if (videoId) {
+        const result = await orNetworkError(addVideoCommentAction(videoId, text, to?.id ?? null));
         if (!result.ok) return setError(result.error);
         setText("");
         setOpen(false);
@@ -51,6 +54,7 @@ export function ReplyButton({ questionId = "", video }: { questionId?: string; v
         const form = new FormData();
         form.append("text", text);
         form.append("examplePinyin", examplePinyin);
+        if (to) form.append("replyToId", to.id);
         if (voiceNote) form.append("audio", voiceNote, "voice-note.wav");
         const response = await fetch(`/api/community/questions/${questionId}/responses`, { method: "POST", body: form });
         const result = (await response.json().catch(() => ({}))) as { error?: string };
@@ -76,17 +80,17 @@ export function ReplyButton({ questionId = "", video }: { questionId?: string; v
       {open && (
         <Dialog title={title} onClose={() => setOpen(false)} busy={pending}>
           <form onSubmit={submit}>
-            {video?.to && <Help label={{ py: `Huífù ${video.to}`, en: `Replying to ${video.to}` }} />}
+            {to && <ReplyQuote quote={to} still />}
             <div className="app-dialog-field">
               <label htmlFor={`${fieldId}-text`}><Bi label={title === COMMENT ? { py: "Nǐ de pínglùn", en: "Your comment" } : { py: "Nǐ de huífù", en: "Your reply" }} reportable={false} /></label>
-              <ToneTextInput as="textarea" value={text} onChange={setText} inputProps={{ id: `${fieldId}-text`, rows: 3, minLength: video ? 2 : 3, maxLength: video ? COMMENT_MAX : 1000, required: true }} />
+              <ToneTextInput as="textarea" value={text} onChange={setText} inputProps={{ id: `${fieldId}-text`, rows: 3, minLength: videoId ? 2 : 3, maxLength: videoId ? COMMENT_MAX : 1000, required: true }} />
             </div>
-            {!video && <div className="app-dialog-field">
+            {!videoId && <div className="app-dialog-field">
               <label htmlFor={`${fieldId}-example`}><Bi label={{ py: "Pīnyīn lìzi (kě xuǎn)", en: "Pinyin example (optional)" }} reportable={false} /></label>
               <ToneTextInput value={examplePinyin} onChange={setExamplePinyin} inputProps={{ id: `${fieldId}-example`, maxLength: 240 }} />
             </div>}
             {draft.restored && <Help label={HELP.draftBack} />}
-            {!video && <VoiceNoteInput onChange={setVoiceNote} />}
+            {!videoId && <VoiceNoteInput onChange={setVoiceNote} />}
             <ErrorBox message={error} />
             <DialogButtons pending={pending} label={title === COMMENT ? { py: "Fābiǎo pínglùn", en: "Post comment" } : { py: "Fābiǎo huífù", en: "Post reply" }} onCancel={() => setOpen(false)} />
           </form>

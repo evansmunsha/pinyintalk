@@ -9,7 +9,7 @@ import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
 import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { textProblem } from "@/lib/link-permission";
-import { isMissingTable, NOT_READY } from "@/lib/new-tables";
+import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
 import { tellAboutNewVideo, tellAboutVideoComment, tellAboutVideoLike } from "@/lib/post-notices";
 import prisma from "@/lib/prisma";
@@ -163,16 +163,17 @@ export async function addVideoCommentAction(videoId: string, text: string, paren
     if (!video) return GONE;
     if (!canReplyToPost({ role: author.role, isOwner: video.teacherId === userId, learnersCanReply: await isSwitchOn("learnersCanReply") })) return "Only teachers can write here now.";
     if (await hasBlockBetweenUsers(userId, video.teacherId)) return BLOCK_ERROR;
-    const answered = parentId ? await prisma.teachingVideoComment.findFirst({ where: { id: idSchema.parse(parentId), videoId: video.id }, select: { id: true, parentId: true, authorId: true } }) : null;
+    const answered = parentId ? await prisma.teachingVideoComment.findFirst({ where: { id: idSchema.parse(parentId), videoId: video.id }, select: { id: true, parentId: true, authorId: true, author: { select: { name: true } } } }) : null;
     if (parentId && !answered) return "This comment is no longer here.";
     if (answered && answered.authorId !== userId && (await hasBlockBetweenUsers(userId, answered.authorId))) return BLOCK_ERROR;
     const problem = (await textProblem(userId, [words.data])) ?? (await repliesProblem(userId));
     if (problem) return problem;
     // Answers are one step deep: an answer to an answer sits under the same first comment.
-    const comment = await prisma.teachingVideoComment.create({ data: { videoId: video.id, authorId: userId, text: words.data, parentId: answered ? answered.parentId ?? answered.id : null }, select: { id: true } });
-    // Then the name of the answered person shows above the words. Before the database push only the name is missing.
-    if (answered?.parentId) await prisma.teachingVideoCommentAnswer.create({ data: { commentId: comment.id, personId: answered.authorId }, select: { commentId: true } }).catch((error) => { if (!isMissingTable(error)) console.error("[teaching videos] could not save who was answered:", error); });
-    await tellAboutVideoComment({ videoId: video.id, title: video.title, teacherId: video.teacherId, writer: { id: userId, name: author.name }, answeredId: answered?.authorId ?? null });
+    const save = (replyToId?: string) => prisma.teachingVideoComment.create({ data: { videoId: video.id, authorId: userId, text: words.data, parentId: answered ? answered.parentId ?? answered.id : null, replyToId }, select: { id: true } });
+    // It keeps the id of the answered message for the quote. Before the database push it is saved without it.
+    const saved = answered?.parentId ? await ifReady(() => save(answered.id), null) : null;
+    if (!saved) await save();
+    await tellAboutVideoComment({ videoId: video.id, title: video.title, teacherId: video.teacherId, writer: { id: userId, name: author.name }, answered: answered ? { id: answered.authorId, name: answered.author.name } : null });
   });
 }
 

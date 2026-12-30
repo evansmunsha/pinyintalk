@@ -3,8 +3,8 @@ import type { Label } from "@/lib/ui-text";
 // The kinds of notifications a person can switch off under Settings, Notifications. No server code here.
 // Messages from the admin and answers to applications always arrive, so they are not in this list.
 export const NOTICE_KINDS = {
-  reply: { py: "Yǒu rén huífù wǒ de tiězi", en: "Someone replies to my post" },
-  teacher_answer: { py: "Lǎoshī huídá wǒ de tiězi", en: "A teacher answers my post" },
+  reply: { py: "Yǒu rén huífù wǒ huò wǒ de tiězi", en: "Someone replies to me or my post" },
+  teacher_answer: { py: "Lǎoshī huídá wǒ huò wǒ de tiězi", en: "A teacher answers me or my post" },
   like: { py: "Yǒu rén xǐhuan wǒ de tiězi", en: "Someone likes my post" },
   correction: { py: "Yǒu rén xiūzhèng wǒ de tiězi", en: "Someone suggests a correction" },
   follow_request: { py: "Yǒu rén xiǎng guānzhù wǒ", en: "Someone wants to follow me" },

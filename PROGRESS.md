@@ -4,13 +4,19 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (8 steps) there is no new setting.** Do these:
+**In the newest round (quote box on replies) there is no new setting.** Do these three things:
+
+1. In the project folder run `pnpm prisma db push`. It adds two empty columns.
+2. Run `pnpm prisma generate`, before you use `pnpm dev`. Vercel does this by itself.
+3. Push the code. Then use the test under "Changes in this round".
+
+**From the round before (8 steps).** Skip what you did already:
 
 1. On your computer, in the project folder, run `pnpm install` one time. Do it before `pnpm dev`. It gets the new package for counting visits.
 2. Push the database (step 3 below).
 3. Push the code (step 4 below).
 4. In Vercel open your project, tap **Analytics**, tap **Enable**. This counts visits and pages. The free plan has a monthly limit. When it is reached, the app still works, only the counting stops.
-5. Open Admin room, Setup check. Then use the tests under "Changes in this round".
+5. Open Admin room, Setup check. Then use the tests under "Changes in the round before (8 steps)".
 
 If the stores and keys of older rounds are ready, skip steps 1 and 2 of this list:
 
@@ -54,19 +60,19 @@ pnpm dlx web-push generate-vapid-keys
 pnpm prisma db push
 ```
 
-New tables in this round: ProfileVisibility, TeachingVideoCommentAnswer. From the round before: TeachingVideoExtra, TeachingVideoComment, TeachingVideoCommentLike, TeachingVideoCommentReport, ReplyLike, SoundCheck. New choices in NotificationType: chat_invitation, video_comment. One command adds everything that is still missing. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
+New columns in this round: `replyToId` in TeachingVideoComment and in TeacherResponse. New tables from the round before: ProfileVisibility, TeachingVideoCommentAnswer. From two rounds ago: TeachingVideoExtra, TeachingVideoComment, TeachingVideoCommentLike, TeachingVideoCommentReport, ReplyLike, SoundCheck. New choices in NotificationType: chat_invitation, video_comment. One command adds everything that is still missing. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
 
-**4. Push the code** to GitHub. There is one new package, `@vercel/analytics`. Vercel installs it by itself.
+**4. Push the code** to GitHub. This round has no new package. The round before had one, `@vercel/analytics`. Vercel installs it by itself.
 
 **5. Redeploy** in Vercel, if you changed a setting after the code was deployed.
 
 **6. Test.** Open Admin room, Setup check first. Then use the test lists above.
 
-**What will not work until the push:** the choices People I follow and Only me are not shown, and answers to an answer have no line "Replying to". If you did not push the round before either: no bell line for chat invitations, no videos in Community, no comments, no chosen video picture, no Like on replies, and nothing can be saved on Check the sounds. The rest works.
+**What will not work until the push:** the choices People I follow and Only me are not shown, and replies to a reply have no quote box. If you did not push the round before either: no bell line for chat invitations, no videos in Community, no comments, no chosen video picture, no Like on replies, and nothing can be saved on Check the sounds. The rest works.
 
 ## Where I stopped
 
-The 8 steps of the newest round are written and read again. I checked only that the files can be read (syntax) and that every import exists. Nothing was built, type checked, linted, tested or seen on a screen, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
+The quote box on replies is written and read again. I checked only that the files can be read (syntax) and that every import exists. Nothing was built, type checked, linted, tested or seen on a screen, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
 
 Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. `@vercel/analytics` 2.0.1 is new in both files, added without installing it. Do not run `pnpm install` without asking Evans.
 
@@ -96,6 +102,56 @@ Next: Evans does the list above, tests, and answers the list under "Things I fou
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+One small job: **it is clear which message a reply answers.** No new setting. Two new columns wait for the push. I only read the code again. Nothing was built, type checked or seen on a screen.
+
+### What changed
+
+- All replies of one comment are in one list under it, oldest first, with one thin line on the left. A thin line is between two replies. There is no second step to the right.
+- The box and the glow around each reply are gone. A top comment under a video has a soft border and no glow.
+- A reply to another reply shows a small grey box above its words: the name, and the first words of that message on one line. The old lines "Huífù" and "Replying to" are gone.
+- A tap on the grey box scrolls to that message and colours it for about one second. If that message was deleted, the box says "Message deleted" and a tap does nothing.
+- The popup where you write shows the same box, so you see what you answer.
+- New in Community posts and groups: every reply has its own Reply button. Before, you could only answer the post.
+- The bell says who answered whom: "munsha replied to you", and for the owner "munsha replied to Ann under your post".
+- Old replies have no quote. **Before the push** no reply has one, and everything else works.
+
+### Where the quote box is
+
+It is one shared component, `components/ReplyQuote.tsx`. The rule for the words is in `lib/reply-quote.ts`.
+
+| Place | Quote box |
+|---|---|
+| Comments under a teaching video | Yes |
+| Community page, replies under a post | Yes |
+| Page of one post | Yes |
+| Group page, replies under a post | Yes |
+| Popup to write a reply | Yes, only to read |
+| Private chats | No. It is not a comment list. Evans must decide. |
+| Profile, Posts and Voice | No. It shows only the words of one person. |
+| Admin room, reports | No. It is a list of reports. |
+
+### Design choices I made on my own
+
+- Community and group replies lost the glow too, so all replies look the same. The post itself keeps its coloured line. The badge still shows the kind of person.
+- The box is at least 44px high, so it is easy to tap. Its left line is grey and never a tone colour.
+- The colour on the found message is the green of the app, very light. With "less movement" on the phone, the page jumps there and does not glide.
+- A quote always shows the newest words. If the writer edits the message, the quote changes too.
+- "Show 5 replies" opens or closes the whole list. A quote and its message are in the same list, so when you can see a quote, its message is open already.
+- The two switches in Settings, Notifications now say "replies to me or my post" and "answers me or my post", because they count for both.
+
+### Test. A is the teacher with a video, B is a learner
+
+1. As B, open the video of A. Tap Write a comment. Write "Nǐ hǎo" and post it. You see it with a soft border and no glow.
+2. **Reply to the top comment.** As A, tap Reply on it. The popup shows a grey box with the name of B. Post it. In the list this reply has **no** grey box.
+3. **Reply to a reply.** As B, tap Reply on the reply of A and post it. It is in the same list, not more to the right. Above its words you see a grey box with the name of A and the first words.
+4. As A, open the bell. You see "(name of B) replied to you".
+5. **Tap the quote.** Write more replies until the list is long. Tap Show replies. Tap a grey box. The page moves to that message, and it has a colour for about one second.
+6. **Delete a reply.** As A, delete your reply from step 2 with the three dots. As B, reload. The reply of B is still there. Its box says "Message deleted". Tap it. Nothing happens.
+7. Do steps 2, 3, 5 and 6 under a post in a group, and under a post in Community. There the first message is the post, so a reply to the post has no box.
+8. Look at an old reply. It has no box. Then look at everything in dark mode and on a phone.
+
+## Changes in the round before (8 steps)
 
 Eight steps. **No new setting for Vercel.** Two new tables wait for the push (steps 1 and 4). Nothing was built, type checked or seen on a screen. For the tests you need two accounts, A and B. For steps 4 and 5 you need a teacher (A) and a learner (B).
 
@@ -257,7 +313,7 @@ Test:
 - Private chat: Follow, Block and Report are behind three dots, so the messages get the room.
 - Notifications: the time is on the right, so a line is lower.
 
-## Changes in the round before
+## Changes two rounds ago
 
 The 16 steps after your answers. **There are no new settings.** Steps 3, 6, 9, 12, 13 and 14 need the database push for some parts. Test on a phone if you can. For some tests you need two accounts: a teacher (A) and a learner (B).
 
@@ -486,7 +542,7 @@ Test: open Community on a phone. The tabs are in one row. Pull it to the side wi
 
 Test: open Review on a phone. You do not scroll to answer. Tap an answer. A panel comes up. Tap Next. The next question is there.
 
-## Changes two rounds ago
+## Changes three rounds ago
 
 This is the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check". It was written and read again in the code. **Not looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push.
 
@@ -779,7 +835,7 @@ Test: in `app/globals.css` change `--size-help` to 1.2rem on your computer and l
 
 Test: Admin room, Setup check. Before your push it says “Database push needed”. After the push it says “The database has all new tables”.
 
-## Changes three rounds ago
+## Changes four rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push. You need two accounts, A and B, in two browsers. Neither may be a teacher or the admin, because their profiles are always public.
 
@@ -885,7 +941,7 @@ How to find your own profile: tap **Me** in the menu (last icon at the bottom of
 9. **Switches** (after the push): as A, tap Settings, Notifications. Switch off "Someone likes my post". As B, like a post of A. A hears nothing.
 10. **Phone**: do 1, 2 and 8 on a phone. Nothing may be cut off at the sides.
 
-## Changes four rounds ago
+## Changes five rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**. Parts marked (push) needed the database push of that round.
 
@@ -975,12 +1031,13 @@ Answered: the privacy choices are built, and voice messages are 1 minute. Still 
 3. **Deleting a message** deletes it for both people. Is that fine?
 4. **Likes on comments and replies** send no notification. I left it so, to keep the bell quiet. Do you want one line for them?
 5. **Clear all also removes messages from the admin** in the bell, for example a warning. The person can clear them. Is that fine?
+6. **Quote box in private chats**: shall a message there also be able to answer one message, like in WhatsApp?
 
 ## Later
 
 - **Picture addresses**: a profile picture has an open address. Somebody who saved it can still open it after the picture is hidden. To change this, pictures move to a private store, the app gives each picture out itself after a check, and old pictures are copied over. Every page would then ask the server for each picture, so it is slower and costs a little more. The risk is low, because nobody can guess the address. I suggest to wait.
 
-## Changes five rounds ago
+## Changes six rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
 
@@ -1134,24 +1191,26 @@ If it ever warns about losing data, stop and answer no. This change should not g
 
 Before the push, old pages keep working. Nobody is private, there is no Like button, and the new parts say "not switched on yet".
 
-**New in this round** (the full shapes are in `prisma/schema.prisma`):
+**New in this round**: one new column, `replyToId`, may be empty, in `TeachingVideoComment` and in `TeacherResponse`. It holds the id of the message a reply answers.
+
+**From the round before (8 steps)** (the full shapes are in `prisma/schema.prisma`):
 
 - New table `ProfileVisibility`: who can see a profile. The old field `privateProfile` stays and still works.
-- New table `TeachingVideoCommentAnswer`: which person an answer is for.
+- New table `TeachingVideoCommentAnswer`: not used any more, `replyToId` took its place. It stays, so nothing is deleted.
 - The notifications need nothing new.
 
-**From the round before** (if you did not push them yet, the same command does it):
+**From two rounds ago** (if you did not push them yet, the same command does it):
 
 - New tables: `TeachingVideoExtra` (in Community or not, chosen picture), `TeachingVideoComment`, `TeachingVideoCommentLike`, `TeachingVideoCommentReport`, `ReplyLike` (likes on replies), `SoundCheck` (sounds marked as good or wrong).
 - New choices in `NotificationType`: `chat_invitation`, `video_comment`.
 - Voice messages in private chats need nothing new.
 
-**From two rounds ago** (if you did not push them yet, the same command does it):
+**From three rounds ago** (if you did not push them yet, the same command does it):
 
 - New tables: `TeacherDraft` (the saved form), `TeacherPermission` (can post videos), `TeachingVideo`, `TeachingVideoLike`, `TeachingVideoReport`, `PushPhone` (phones that get alerts), `SeenCard` (welcome cards that were closed).
 - New choices in `NotificationType`: `followed_video`, `video_like`, `private_message`.
 
-**From three rounds ago** (already pushed by Evans):
+**From four rounds ago** (already pushed by Evans):
 
 ```prisma
 enum NotificationType {
@@ -1210,7 +1269,7 @@ model FollowRequest {
 }
 ```
 
-**From four rounds ago** (nothing happens again if you already pushed them):
+**From five rounds ago** (nothing happens again if you already pushed them):
 
 ```prisma
 model User {
