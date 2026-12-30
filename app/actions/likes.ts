@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { BLOCK_ERROR, getBlockedIds, hasBlockBetweenUsers } from "@/lib/community-access";
+import { communityProblem } from "@/lib/community-gate";
 import { LIMITS } from "@/lib/config";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
@@ -27,6 +28,8 @@ export async function setLikeAction(questionId: string, like: boolean): Promise<
     if (post.userId === userId) return { ok: false, error: "You cannot like your own post." };
     const item = { kind: "post", id: post.id, ownerId: post.userId, link: postPage(post.id) } as const;
     if (parsed.data.like) {
+      const gate = await communityProblem(userId);
+      if (gate) return { ok: false, error: gate };
       // Permission check: a block in either direction stops likes, and a post in a group is only for its members.
       if (await hasBlockBetweenUsers(userId, post.userId)) return { ok: false, error: BLOCK_ERROR };
       if (post.groupId && !(await prisma.communityGroupMember.findUnique({ where: { groupId_userId: { groupId: post.groupId, userId } }, select: { id: true } }))) {
@@ -61,6 +64,8 @@ export async function setReplyLikeAction(responseId: string, like: boolean): Pro
     if (reply.teacherId === userId) return { ok: false, error: "You cannot like your own reply." };
     const item = reply.teacherId ? { kind: "reply", id: reply.id, ownerId: reply.teacherId, link: `${postPage(reply.questionId)}#reply-${reply.id}` } as const : null;
     if (parsed.data.like) {
+      const gate = await communityProblem(userId);
+      if (gate) return { ok: false, error: gate };
       // Permission check: the same rules as for a post.
       if (reply.teacherId && (await hasBlockBetweenUsers(userId, reply.teacherId))) return { ok: false, error: BLOCK_ERROR };
       const { groupId } = reply.question;

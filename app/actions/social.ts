@@ -8,7 +8,7 @@ import { textProblem } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { Prisma } from "@/generated/prisma/client";
-import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { communityProblem } from "@/lib/community-gate";
 import { BLOCK_ERROR, getBlockers, hasBlockBetweenUsers, INVITES_PER_DAY, inviteWaitUntil } from "@/lib/community-access";
 import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
 import { acceptRequests, askToFollow, cancelRequest, declineRequest, type FollowState, removeFollowsBetween } from "@/lib/follow";
@@ -38,6 +38,8 @@ export async function setFollowAction(targetId: string, follow: boolean): Promis
       await cancelRequest(userId, target.id);
       await prisma.follow.deleteMany({ where: { followerId: userId, followingId: target.id } });
     } else {
+      const gate = await communityProblem(userId);
+      if (gate) return { ok: false, error: gate };
       // Permission check: a block in either direction stops following. The blocked person gets clear words.
       if ((await getBlockers(userId)).has(target.id)) return { ok: false, error: FOLLOW_BLOCKED_NOTICE.en };
       if (await hasBlockBetweenUsers(userId, target.id)) return { ok: false, error: BLOCK_ERROR };
@@ -100,8 +102,9 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
   if (!parsed.success || parsed.data.recipientId === userId) {
     return { ok: false, error: "Choose a valid learner to invite." };
   }
-  // New accounts confirm their email before writing to others. See lib/email-check.ts.
-  if (await emailCheckBlocks(userId)) return { ok: false, error: EMAIL_CHECK_ERROR };
+  // The person must be 18 or older and have a confirmed email before writing to others. See lib/community-gate.ts.
+  const gate = await communityProblem(userId);
+  if (gate) return { ok: false, error: gate };
 
   // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
   const written = await textProblem(userId, [parsed.data.message]);
@@ -197,6 +200,9 @@ export async function respondToPrivateChatInviteAction(input: unknown): Promise<
   const userId = await requireUserId();
   const parsed = z.object({ invitationId: idSchema, accept: z.boolean() }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "This invitation could not be updated." };
+  // Accepting opens a chat and sends a first message, so it needs the same check. Declining always works.
+  const gate = parsed.data.accept ? await communityProblem(userId) : null;
+  if (gate) return { ok: false, error: gate };
 
   const invitation = await prisma.directMessageInvitation.findFirst({
     where: { id: parsed.data.invitationId, recipientId: userId, status: "pending" },
@@ -284,6 +290,9 @@ export async function reportPrivateThreadAction(input: unknown): Promise<Result>
     note: z.string().trim().min(1).max(500),
   }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "Write a short note about the problem." };
+  // The person must be 18 or older and have a confirmed email before writing to others. See lib/community-gate.ts.
+  const gate = await communityProblem(userId);
+  if (gate) return { ok: false, error: gate };
   // At most ten reports a day, so nobody can flood the admin.
   if (!(await rateLimitAllows(`user-report:${userId}`, 10))) return { ok: false, error: "You’ve reached today’s limit of 10 reports." };
   await rateLimitHit(`user-report:${userId}`, 24 * 60 * 60 * 1000);

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
 import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
+import { communityProblem } from "@/lib/community-gate";
 import { textProblem } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -21,6 +22,9 @@ export async function submitCommunityVoiceFeedbackAction(input: unknown): Promis
   const userId = await requireUserId();
   const parsed = feedbackSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Choose a feedback rating and keep any comment under 300 characters." };
+  // The person must be 18 or older and have a confirmed email before writing to others. See lib/community-gate.ts.
+  const gate = await communityProblem(userId);
+  if (gate) return { ok: false, error: gate };
   // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
   const problem = await textProblem(userId, [parsed.data.comment]);
   if (problem) return { ok: false, error: problem };
@@ -70,6 +74,9 @@ export async function reportCommunityQuestionAction(input: unknown): Promise<Act
     note: z.string().trim().max(500),
   }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "Keep the report note under 500 characters." };
+  // The person must be 18 or older and have a confirmed email before writing to others. See lib/community-gate.ts.
+  const gate = await communityProblem(userId);
+  if (gate) return { ok: false, error: gate };
 
   if (Boolean(parsed.data.questionId) === Boolean(parsed.data.responseId)) {
     return { ok: false, error: "Choose one post to report." };

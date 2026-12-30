@@ -96,8 +96,8 @@ export default function SignUpPage() {
                 <V0Pinyin py={T.acceptTerms.py} />
               </span>
               <span className="auth-terms-english">
-                I agree to the <Link href="/legal/terms">Terms of use</Link> and{" "}
-                <Link href="/legal/privacy">Privacy policy</Link>.
+                I am 18 or older and I accept the <Link href="/legal/terms">terms</Link> and the{" "}
+                <Link href="/legal/privacy">privacy policy</Link>.
               </span>
             </span>
           </label>

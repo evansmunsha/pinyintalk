@@ -1,4 +1,7 @@
 import "server-only";
+import { startOfDay } from "@/lib/app-day";
+import { EMAIL_GRACE_DAYS } from "@/lib/config";
+import { emailsReady } from "@/lib/email";
 import prisma from "@/lib/prisma";
 import type { Label } from "@/lib/ui-text";
 
@@ -23,6 +26,13 @@ function address(value: string | undefined): SetupItem["state"] {
   return value!.trim() === "https://www.pinyintalk.com" ? "ok" : "wrong";
 }
 
+// The three states of the email rule, in plain words.
+function emailNow(value: string | undefined): string {
+  if (!emailsReady()) return "Now: nobody is blocked, because emails are not set up yet (RESEND_API_KEY and EMAIL_FROM).";
+  if (value?.trim().toLowerCase() === "false") return "Now: off. A banner asks people to confirm their email, and nobody is blocked. Delete this setting to switch the rule on.";
+  return "Now: on. New people must confirm their email before they post, like, write or follow. To switch it off, write false.";
+}
+
 // Reads the settings of the running app. Settings that start with NEXT_PUBLIC_ are fixed when the app is built, so they need a redeploy.
 export function settingsCheck(): SetupItem[] {
   const env = process.env;
@@ -45,7 +55,8 @@ export function settingsCheck(): SetupItem[] {
     item("VAPID_PRIVATE_KEY", filled(env.VAPID_PRIVATE_KEY), false, "Shǒujī tíxǐng", "Phone alerts, the private key. Without it phone alerts are hidden."),
     item("VAPID_SUBJECT", filled(env.VAPID_SUBJECT), false, "Shǒujī tíxǐng", "Phone alerts, your contact: mailto: and an email. Without it phone alerts are hidden."),
     item("NEXT_PUBLIC_CONTACT_EMAIL", filled(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ? "ok" : "empty", false, "Liánxì yóuxiāng", "The email people can write to. When it is empty, hello@pinyintalk.com is shown."),
-    item("EMAIL_CHECK_REQUIRED", filled(env.EMAIL_CHECK_REQUIRED) ? "ok" : "empty", false, "Bìxū quèrèn yóuxiāng", "Write true to make people confirm their email. Empty is fine: then only a banner asks for it."),
+    item("EMAIL_CHECK_REQUIRED", filled(env.EMAIL_CHECK_REQUIRED) ? "ok" : "empty", false, "Bìxū quèrèn yóuxiāng", emailNow(env.EMAIL_CHECK_REQUIRED)),
+    item("EMAIL_CHECK_FROM", !filled(env.EMAIL_CHECK_FROM) ? "empty" : startOfDay(env.EMAIL_CHECK_FROM!.trim()) ? "ok" : "wrong", false, "Cóng nǎ tiān kāishǐ", `The day the email rule starts, like 2026-12-30. Accounts made before it get ${EMAIL_GRACE_DAYS} days to confirm their email. When it is empty, older accounts are only asked.`),
   ];
 }
 
@@ -55,7 +66,7 @@ const TABLES = [
   "TeacherDraft", "TeacherPermission", "TeachingVideo", "TeachingVideoLike", "TeachingVideoReport", "PushPhone", "SeenCard",
   "TeachingVideoExtra", "TeachingVideoComment", "TeachingVideoCommentLike", "TeachingVideoCommentReport", "ReplyLike", "SoundCheck", "ProfileVisibility", "TeachingVideoCommentAnswer", "SayItEntry",
 ];
-const COLUMNS = ["User.privateProfile", "User.hidePicture", "Notification.groupKey", "Notification.groupCount", "Feedback.showName", "TeachingVideoComment.replyToId", "TeacherResponse.replyToId"];
+const COLUMNS = ["User.privateProfile", "User.hidePicture", "Notification.groupKey", "Notification.groupCount", "Feedback.showName", "TeachingVideoComment.replyToId", "TeacherResponse.replyToId", "User.adultConfirmedAt"];
 const NOTICE_KINDS = ["post_like", "follow_request", "follow_accepted", "followed_post", "group_post", "followed_video", "video_like", "private_message", "chat_invitation", "video_comment"];
 
 // What is missing in the database. An empty list means ready. null means the database did not answer.

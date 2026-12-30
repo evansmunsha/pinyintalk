@@ -6,7 +6,7 @@ import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
 import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
-import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { communityProblem } from "@/lib/community-gate";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { textProblem } from "@/lib/link-permission";
 import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
@@ -57,7 +57,7 @@ export async function postTeachingVideoAction(input: unknown): Promise<Result> {
   return safely(async () => {
     // Permission check: only the admin and teachers the admin allowed.
     if (!(await mayPostVideos(userId))) return "Only teachers the admin allowed can post videos.";
-    const problem = (await postingProblem(userId)) ?? (await textProblem(userId, [title, description]));
+    const problem = (await communityProblem(userId)) ?? (await postingProblem(userId)) ?? (await textProblem(userId, [title, description]));
     if (problem) return problem;
     const bytes = await checkUpload(userId, path);
     if (bytes === null) return "The video could not be found. Please send it again.";
@@ -128,6 +128,8 @@ export async function setVideoLikeAction(videoId: string, like: boolean): Promis
       if (gone.count) await tellAboutLike(item, await likerOf(userId), false);
       return;
     }
+    const gate = await communityProblem(userId);
+    if (gate) return gate;
     // Permission check: a block in either direction stops likes.
     if (await hasBlockBetweenUsers(userId, video.teacherId)) return BLOCK_ERROR;
     if (!(await rateLimitTake(`like:${userId}`, 200, DAY)).allowed) return "You liked many things today. Please come back tomorrow.";
@@ -140,6 +142,8 @@ export async function setVideoLikeAction(videoId: string, like: boolean): Promis
 export async function reportVideoAction(videoId: string, note: string): Promise<Result> {
   const userId = await requireUserId();
   return safely(async () => {
+    const gate = await communityProblem(userId);
+    if (gate) return gate;
     const words = z.string().trim().min(3, "Please write what is wrong.").max(500).safeParse(note);
     if (!words.success) return words.error.issues[0]?.message ?? "Please write what is wrong.";
     const video = await openableVideo(idSchema.parse(videoId), userId);
@@ -157,7 +161,8 @@ export async function reportVideoAction(videoId: string, note: string): Promise<
 export async function addVideoCommentAction(videoId: string, text: string, parentId: string | null): Promise<Result> {
   const userId = await requireUserId();
   return safely(async () => {
-    if (await emailCheckBlocks(userId)) return EMAIL_CHECK_ERROR;
+    const gate = await communityProblem(userId);
+    if (gate) return gate;
     const words = z.string().trim().min(2, "Please write a few words.").max(COMMENT_MAX, "This text is too long.").refine((value) => !/[\u3400-\u9fff]/.test(value), "Please use pinyin or English, not Chinese characters.").safeParse(text);
     if (!words.success) return words.error.issues[0]?.message ?? "Please write a few words.";
     const [video, author] = await Promise.all([
@@ -211,6 +216,8 @@ export async function setCommentLikeAction(commentId: string, like: boolean): Pr
       if (gone.count) await tellAboutLike(item, await likerOf(userId), false);
       return;
     }
+    const gate = await communityProblem(userId);
+    if (gate) return gate;
     if (await hasBlockBetweenUsers(userId, comment.authorId)) return BLOCK_ERROR;
     if (!(await rateLimitTake(`like:${userId}`, 200, DAY)).allowed) return "You liked many things today. Please come back tomorrow.";
     const made = await prisma.teachingVideoCommentLike.createMany({ data: [{ commentId: comment.id, userId }], skipDuplicates: true });
@@ -222,6 +229,8 @@ export async function setCommentLikeAction(commentId: string, like: boolean): Pr
 export async function reportVideoCommentAction(commentId: string, note: string): Promise<Result> {
   const userId = await requireUserId();
   return safely(async () => {
+    const gate = await communityProblem(userId);
+    if (gate) return gate;
     const words = z.string().trim().min(3, "Please write what is wrong.").max(500).safeParse(note);
     if (!words.success) return words.error.issues[0]?.message ?? "Please write what is wrong.";
     const comment = await openableComment(commentId, userId);

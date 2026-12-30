@@ -4,7 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/lib/auth";
 import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { communityVoiceQuestionSchema } from "@/lib/community-schemas";
-import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { communityProblem } from "@/lib/community-gate";
 import { textProblem } from "@/lib/link-permission";
 import { tellAboutNewPost } from "@/lib/post-notices";
 import { topicToSave } from "@/lib/post-topic";
@@ -21,8 +21,9 @@ export async function POST(request: Request) {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  // New accounts confirm their email before writing to others. See lib/email-check.ts.
-  if (await emailCheckBlocks(userId)) return NextResponse.json({ error: EMAIL_CHECK_ERROR }, { status: 403 });
+  // The person must be 18 or older and have a confirmed email before writing to others. See lib/community-gate.ts.
+  const gate = await communityProblem(userId);
+  if (gate) return NextResponse.json({ error: gate }, { status: 403 });
 
   let form: FormData;
   try {

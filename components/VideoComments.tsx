@@ -12,6 +12,7 @@ import { UserProfileLink } from "@/components/UserProfileLink";
 import { VideoCommentMenu } from "@/components/VideoCommentMenu";
 import { timeAgoLabel } from "@/lib/dates";
 import { mayShareLinks } from "@/lib/link-permission";
+import { personKind } from "@/lib/person-kind";
 import { quoteWords, replyAnchor } from "@/lib/reply-quote";
 import type { loadVideoComments, VideoComment } from "@/lib/video-comments";
 
@@ -66,13 +67,13 @@ export function VideoComments({ videoId, comments, viewerId, teacherId, adminId,
         : <Help label={{ py: "Xiànzài zhǐyǒu lǎoshī kěyǐ xiě", en: "Only teachers can write here now." }} />)}
       {comments?.length === 0 && <Help label={{ py: "Hái méiyǒu pínglùn", en: "No comments yet." }} />}
       {comments?.map((comment) => (
-        <article key={comment.id} className="post-card">
+        <article key={comment.id} className="post-card kind-glow" data-kind={personKind(comment.author.role, comment.author.nativeSpeaker)}>
           <div className="post-card-body">
             {line(comment)}
             {comment.answers.length > 0 && (
               <MoreAnswers count={comment.answers.length}>
                 <div className="reply-list">
-                  {comment.answers.map((answer) => <div key={answer.id} id={replyAnchor(answer.id)} tabIndex={-1} className="post-reply">{line(answer)}</div>)}
+                  {comment.answers.map((answer) => <div key={answer.id} id={replyAnchor(answer.id)} tabIndex={-1} className="post-reply kind-glow" data-kind={personKind(answer.author.role, answer.author.nativeSpeaker)}>{line(answer)}</div>)}
                 </div>
               </MoreAnswers>
             )}

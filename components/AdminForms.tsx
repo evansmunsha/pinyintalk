@@ -39,13 +39,14 @@ function useAdminAction() {
 }
 
 // A popup that asks for a message, for example the reason for a "no".
-function MessageDialog({ title, help, required, doneText, onSend, onClose }: { title: Label; help: Label; required: boolean; /** The words shown when it worked. */ doneText?: string; onSend: (message: string) => Promise<Result>; onClose: () => void }) {
+function MessageDialog({ title, help, required, doneText, quick, onSend, onClose }: { title: Label; help: Label; required: boolean; /** A reason that is used often. A tap writes it in the box. */ quick?: Label; /** The words shown when it worked. */ doneText?: string; onSend: (message: string) => Promise<Result>; onClose: () => void }) {
   const { error, pending, run } = useAdminAction();
   const [message, setMessage] = useState("");
   return (
     <Dialog title={title} onClose={onClose} busy={pending}>
       <form onSubmit={(event) => { event.preventDefault(); run(() => onSend(message), onClose, doneText); }}>
         <Help label={help} />
+        {quick && <button type="button" className="button self-start" onClick={() => setMessage(quick.en)}><Bi label={quick} reportable={false} /></button>}
         <ToneField label={{ py: "Xiāoxi", en: "Message" }} value={message} onChange={setMessage} min={required ? 3 : undefined} max={500} rows={4} required={required} />
         <ErrorBox message={error} />
         <DialogButtons pending={pending} label={T.send} onCancel={onClose} />
@@ -211,7 +212,7 @@ export function SuspendButton({ userId, name, suspended }: { userId: string; nam
   return (
     <>
       <button type="button" className="button danger" onClick={() => setOpen(true)}><Bi label={{ py: "Tíngyòng zhànghào", en: "Suspend person" }} reportable={false} /></button>
-      {open && <MessageDialog title={{ py: "Tíngyòng zhànghào", en: "Suspend person" }} help={{ py: "Zhège rén bù néng zài dēnglù. Xiě yuányīn", en: `${name} is signed out and cannot sign in again until you let them back in. Write the reason for your own records.` }} required onClose={() => setOpen(false)} onSend={(reason) => suspendUserAction({ userId, suspend: true, reason })} />}
+      {open && <MessageDialog title={{ py: "Tíngyòng zhànghào", en: "Suspend person" }} help={{ py: "Zhège rén bù néng zài dēnglù. Xiě yuányīn", en: `${name} is signed out and cannot sign in again until you let them back in. Write the reason for your own records.` }} required quick={{ py: "Bù mǎn shíbā suì", en: "Under 18" }} onClose={() => setOpen(false)} onSend={(reason) => suspendUserAction({ userId, suspend: true, reason })} />}
     </>
   );
 }

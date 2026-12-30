@@ -7,6 +7,7 @@ import { hasBlockBetweenUsers } from "@/lib/community-access";
 import { textProblem } from "@/lib/link-permission";
 import { notify } from "@/lib/notify";
 import { postPage } from "@/lib/post-notices";
+import { communityProblem } from "@/lib/community-gate";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { BLOCKED_NOTICE, errorLabel } from "@/lib/ui-text";
@@ -40,6 +41,9 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
   // The post the words are in. For a reply, this is the post it answers.
   let postId = "";
   if (parsed.data.targetType === "post_owner") {
+    // A correction goes to another person, so it needs the same check as a reply. A report about the words of the app goes to the admin and always works.
+    const gate = await communityProblem(userId);
+    if (gate) return { ok: false, error: errorLabel(gate) };
     if (!parsed.data.targetId) {
       return { ok: false, error: { py: "Wúxiào de tiězi.", en: "This post could not be found." } };
     }

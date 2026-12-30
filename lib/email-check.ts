@@ -1,13 +1,15 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import { isMistakeReportAdmin } from "@/lib/admin";
+import { startOfDay } from "@/lib/app-day";
+import { EMAIL_GRACE_DAYS, EMAIL_RULE_DAY } from "@/lib/config";
 import prisma from "@/lib/prisma";
-import { sendEmailChangeLink, sendEmailCheckLink } from "@/lib/email";
+import { emailsReady, sendEmailChangeLink, sendEmailCheckLink } from "@/lib/email";
 import { ifReady } from "@/lib/new-tables";
 import { getSiteUrl } from "@/lib/site";
 
 // Email checking: proving that an email address really belongs to the person.
 
-export const EMAIL_CHECK_ERROR = "Please confirm your email first. Open Me, Settings, Account and security.";
 const LINK_HOURS = 24;
 
 // Only a hash is stored, so a stolen database does not give working links.
@@ -25,11 +27,30 @@ export async function getEmailStatus(userId: string): Promise<"checked" | "unche
   return user.emailVerification?.email === user.email ? "checked" : "unchecked";
 }
 
-// Permission check before posting or inviting. It stops fake accounts from writing to others.
-// It only blocks when EMAIL_CHECK_REQUIRED is "true", so nobody is locked out before emails work.
-export async function emailCheckBlocks(userId: string): Promise<boolean> {
-  if (process.env.EMAIL_CHECK_REQUIRED?.trim().toLowerCase() !== "true") return false;
-  return (await getEmailStatus(userId)) === "unchecked";
+// "ask": show the banner. "blocked": this person cannot write to other people yet. "from": the day an older account is blocked too.
+export type EmailRule = { ask: boolean; blocked: boolean; from: Date | null };
+
+// The rule for one person who has not confirmed their email. It stops fake accounts from writing to others.
+// - Emails are not set up on the server: nobody is asked and nobody is blocked, because nobody could ever confirm.
+// - EMAIL_CHECK_REQUIRED is "false": everybody is only asked. The admin and teachers are never blocked.
+// - Otherwise new accounts are blocked at once. Older ones get some days, counted from EMAIL_CHECK_FROM.
+//   While that setting is empty they are only asked. The day that divides old from new is then EMAIL_RULE_DAY in lib/config.ts.
+export async function emailRule(userId: string): Promise<EmailRule> {
+  const none = { ask: false, blocked: false, from: null };
+  if (!emailsReady()) return none;
+  const user = await ifReady(
+    () => prisma.user.findUnique({ where: { id: userId }, select: { email: true, role: true, createdAt: true, emailVerification: { select: { email: true } } } }),
+    null,
+  );
+  if (!user || user.emailVerification?.email === user.email) return none;
+  const asked = { ...none, ask: true };
+  if (process.env.EMAIL_CHECK_REQUIRED?.trim().toLowerCase() === "false" || user.role === "teacher" || (await isMistakeReportAdmin(userId))) return asked;
+
+  const start = startOfDay(process.env.EMAIL_CHECK_FROM?.trim() ?? "");
+  if (user.createdAt >= (start ?? startOfDay(EMAIL_RULE_DAY)!)) return { ...asked, blocked: true };
+  if (!start) return asked;
+  const from = new Date(start.getTime() + EMAIL_GRACE_DAYS * 86_400_000);
+  return from <= new Date() ? { ...asked, blocked: true } : { ...asked, from };
 }
 
 // Makes a one-time link and emails it. Older links of the same kind stop working.

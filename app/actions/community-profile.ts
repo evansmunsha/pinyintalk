@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
+import { communityProblem } from "@/lib/community-gate";
 import { textProblem } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -24,6 +25,9 @@ export async function updatePublicProfileContentAction(input: unknown): Promise<
   const userId = await requireUserId();
   const parsed = contentSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Check the text and try again." };
+  // The person must be 18 or older and have a confirmed email before writing to others. See lib/community-gate.ts.
+  const gate = await communityProblem(userId);
+  if (gate) return { ok: false, error: gate };
   // Links and contact details are checked here too, so they cannot be added later by editing.
   const problem = await textProblem(userId, [parsed.data.text, parsed.data.meaning]);
   if (problem) return { ok: false, error: problem };

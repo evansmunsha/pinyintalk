@@ -4,19 +4,21 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (five jobs, Part A to E) there is no new setting in Vercel.** Do these three things:
+**In the newest round (six jobs, Part A to F):**
 
-1. In the project folder run `pnpm prisma db push`. It adds one table, `SayItEntry`, and the two columns of the quote box if they are still missing.
-2. Push the code. Vercel installs the new package `pinyin-pro` by itself.
-3. Use the tests under "Changes in this round".
+1. In the project folder run `pnpm prisma db push`. It adds one empty column, `adultConfirmedAt`, to User. Without it the question about 18 is off and everything else works.
+2. In Vercel add `EMAIL_CHECK_FROM` with the day you put this online, for example 2026-12-31. Then older accounts get 14 days to confirm their email. Without it they are only asked.
+3. Look at `EMAIL_CHECK_REQUIRED` in Vercel. Empty or true means on. Write false only to switch the rule off.
+4. Push the code. If you changed a setting after that, redeploy.
+5. Open Admin room, Setup check, and use the tests under "Changes in this round".
 
-**From the round before (8 steps).** Skip what you did already:
+**From an older round (8 steps).** Skip what you did already:
 
 1. On your computer, in the project folder, run `pnpm install` one time. Do it before `pnpm dev`. It gets the new package for counting visits.
 2. Push the database (step 3 below).
 3. Push the code (step 4 below).
 4. In Vercel open your project, tap **Analytics**, tap **Enable**. This counts visits and pages. The free plan has a monthly limit. When it is reached, the app still works, only the counting stops.
-5. Open Admin room, Setup check. Then use the tests under "Changes two rounds ago (8 steps)".
+5. Open Admin room, Setup check. Then use the tests under "Changes three rounds ago (8 steps)".
 
 If the stores and keys of older rounds are ready, skip steps 1 and 2 of this list:
 
@@ -52,7 +54,8 @@ pnpm dlx web-push generate-vapid-keys
 | `RESEND_API_KEY` | Your key | resend.com, API Keys | All emails, also “Forgot password” | No |
 | `EMAIL_FROM` | Pinyin Talk <hello@pinyintalk.com> | You, after the domain is verified | All emails | No |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | The email people can write to | You | Nothing. hello@pinyintalk.com is shown. | No |
-| `EMAIL_CHECK_REQUIRED` | true, or leave it empty | You | Nothing. Use true only after emails really arrive. | No |
+| `EMAIL_CHECK_REQUIRED` | Leave it empty for on. false for off. | You | Nothing. It is on as soon as emails work. | Changed |
+| `EMAIL_CHECK_FROM` | The day it goes online, like 2026-12-31 | You | Older accounts are only asked, never blocked | **New** |
 
 **3. Push the database** (in the project folder):
 
@@ -60,7 +63,7 @@ pnpm dlx web-push generate-vapid-keys
 pnpm prisma db push
 ```
 
-New table in this round: SayItEntry. From the round before: the column `replyToId` in TeachingVideoComment and in TeacherResponse. From two rounds ago: ProfileVisibility, TeachingVideoCommentAnswer. From three rounds ago: TeachingVideoExtra, TeachingVideoComment, TeachingVideoCommentLike, TeachingVideoCommentReport, ReplyLike, SoundCheck. New choices in NotificationType: chat_invitation, video_comment. One command adds everything that is still missing. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
+New column in this round: `adultConfirmedAt` in User. Already in your database (I looked, only reading): SayItEntry and the quote box columns. Older list: the column `replyToId` in TeachingVideoComment and in TeacherResponse. From two rounds ago: ProfileVisibility, TeachingVideoCommentAnswer. From three rounds ago: TeachingVideoExtra, TeachingVideoComment, TeachingVideoCommentLike, TeachingVideoCommentReport, ReplyLike, SoundCheck. New choices in NotificationType: chat_invitation, video_comment. One command adds everything that is still missing. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
 
 **4. Push the code** to GitHub. New packages: `pinyin-pro` in this round, `@vercel/analytics` two rounds ago. Vercel installs them by itself.
 
@@ -72,9 +75,9 @@ New table in this round: SayItEntry. From the round before: the column `replyToI
 
 ## Where I stopped
 
-All five parts (A to E) are written. The type check found no errors. Nothing was built, linted or seen on a screen. Nothing is committed.
+All six parts (A to F) are written. The first type check, with all the code written, found no errors. The second one was stopped after almost 5 minutes without a result, because the computer had little free memory. After the first check only one small thing changed: the amber line got a mark for its look on a phone. I did not run a third check, because two were allowed. Nothing was built, linted or seen on a screen. Nothing is committed. No package was added, and nothing was installed.
 
-**One thing happened that was not planned.** `pnpm exec tsc` saw the new package in `package.json`. pnpm then installed `pinyin-pro` on this computer by itself, and that also ran `prisma generate`. The database was not touched. To type check without this, use `node node_modules/typescript/bin/tsc --noEmit`.
+The type check was run as `node node_modules/typescript/bin/tsc --noEmit`. It is the same check as `pnpm exec tsc --noEmit`, but it can never install anything.
 
 Next: Evans does the list above, tests, and answers the list under "Things I found and need Evans to decide".
 
@@ -102,6 +105,136 @@ Next: Evans does the list above, tests, and answers the list under "Things I fou
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+Six jobs, Part A to Part F. All six are written. Evans may be away, so I made the small choices. They are under "Choices I made".
+
+### Part A: the app is for people 18 and older
+
+Places changed:
+
+- `lib/ui-text.ts` and `app/(auth)/signup/page.tsx`: the tick box now says "Wǒ yǐjīng mǎn shíbā suì, bìng tóngyì tiáokuǎn / I am 18 or older and I accept the terms and the privacy policy". Sign up still needs the tick. Nobody is asked for a birthday.
+- `app/legal/terms/page.tsx`: the only place in the app that said 13. The sentence about parents is gone too. New: "Pinyin Talk is for people aged 18 and older. We may remove an account if we learn that the person is under 18."
+- `app/legal/privacy/page.tsx`: the same sentence. In the list of data: the day a person told us they are 18 or older, never an age or a birthday.
+- I also searched the community rules, the help texts, the emails and the Admin room. They never spoke about an age.
+
+**Suspending.** The admin can suspend a person already: Admin room, People, Suspend person. The person is signed out at once. There is no button to delete the account of another person, and I added none. In the popup there is now a quick reason, "Under 18".
+
+**Private things.** Looked at every page that reads an email. Emails show only in the Admin room, and to the person themselves in Settings and My data. Profile pages, lists and the search never read an email, a password or an age. Nothing had to change.
+
+### Part B: confirm the email before writing to others
+
+One check for everything, `communityProblem` in `lib/community-gate.ts`. It runs on the server before anything is saved. It is in:
+
+- posts with and without voice, changing a post or reply, replies, voice feedback
+- likes on posts, replies, videos and comments
+- comments on teacher videos, and posting a video
+- reports of posts, replies, people, videos and comments, and a correction sent to the writer of a post
+- chat invitations, accepting an invitation, private messages and voice messages
+- following, and making a group
+
+These always work: reading, practising, taking a like or a follow away, declining, blocking a person, deleting own words, joining a group to read it, feedback to the admin, and "Report a mistake" about the words of the app.
+
+When it says no, the shared popup opens (`components/CommunityGate.tsx`) with "Send it again" and "Close". The server sends one fixed sentence, and `ErrorBox` and `showToast` open the popup when they get it. So every place works the same way, and typed words stay in the form.
+
+The amber line on top stays until the email is confirmed. It is part of the page, so it covers nothing.
+
+**The three states of `EMAIL_CHECK_REQUIRED`:** empty or true = on, as soon as emails work. false = off, only the line asks. Emails not set up = nobody is blocked. The admin and teachers are never blocked. Setup check says in words which state it is now.
+
+### Part C: Say it showed "Network problem"
+
+**The real cause:** the words came from the browser and not from our server. The browser's own listening service (Chrome sends the sound to Google) reported the error `network`, and `lib/useLiveWords.ts` turned that into "Network problem". Talk with Mei uses our server, so it worked. I read this in the code. I could not make the error happen on a phone.
+
+Now: one quiet second try after 1 second. The words heard so far stay. After the second failure the new message comes, with "Try again" and "Talk with Mei". If the phone really has no internet, it still says "Network problem". If a phone never says that it stopped, the app stops by itself 3 seconds after the tap, so it is never stuck on "I am listening".
+
+The Activity log gets one line with the kind, the browser and the time, at most once a day for each person. It has no name, no sound and no words.
+
+Skipped, 7: a warning up front for one browser. Firefox cannot listen at all, and the page already says so. For Samsung Internet the code cannot know it before trying, so I did not guess. After some weeks the Activity log will show it.
+
+### Part D: an old talk with Mei
+
+- One row on top: Back, the day, and three dots. In the menu: Delete conversation, which asks once.
+- The page now scrolls as a whole. There is no small box with its own scroll bar any more.
+- "Continue this conversation" is a fixed bar above the icons, as wide as the phone. The page has free space at its end, so the last message is never covered.
+- Calm messages: thin grey line, no second box around the sound, no light behind the pinyin.
+- In Talk and Type, after the first saved message of a visit, one quiet line says that the talk is saved, with a link to History.
+
+**Is a talk saved when the person leaves suddenly?** Yes. The server saves each message together with Mei's answer, before the answer comes to the phone. This was already so. Not saved: a recording that was not sent yet, and words Mei was not sure about and that got no "Yes". I read this in the code and did not test it. One small thing changed: a new talk and its first message are now saved in one step, so an empty talk can never be made.
+
+### Part E: the glowing borders are back on replies
+
+Every place where a reply or comment is drawn:
+
+- `components/CommunityPost.tsx`: replies on the Community page, in groups, and on the page of one post. Border back.
+- `components/VideoComments.tsx`: comments and answers under a teacher video. Border back on both.
+- `components/PublicProfileTabsRebuilt.tsx` (profile page): one card for each post, with its border already. Nothing changed.
+- `components/CommunityVideoCard.tsx`: the border was already there.
+- `components/ReplyButton.tsx`: only the popup to write in. It has the quote box and no reply card.
+
+It is the same `kind-glow` as on posts. 8px between the cards, no thin lines. The quote box, the jump, the soft colour for a moment, the order and the notifications are as before.
+
+### Part F: old accounts, and the clock
+
+- **18 or older.** New column `User.adultConfirmedAt`. Accounts without it get one popup. The X closes it: reading and practising work, writing to others does not. It comes back in the next visit, or when the person tries to write. "Yes" is saved once. "No" shows a kind message and signs the person out. The admin gets one line in the Activity log with the name and the day after 30 days. The code deletes nothing.
+- **Email for old accounts.** New setting `EMAIL_CHECK_FROM`. The 14 days are `EMAIL_GRACE_DAYS` in `lib/config.ts`.
+- **The clock.** `APP_TIME_ZONE` in `lib/config.ts`, used by `lib/app-day.ts`. Changed: "Joined today", "Mei messages today", "New voice clips today", and the times on Feedback and the three report pages. The two "today" numbers of Mei and voice are counted under the name of a day, so new messages are now written under the day in Zambia (`lib/usage.ts`, `app/api/mei/route.ts`, `lib/speech-clips.ts`). So the 30 messages a day also start again at midnight in Zambia. Old numbers stay as they are. "This week" and "7 days" are counted back from now, so they have no midnight.
+- Not changed: visits are counted by Vercel Analytics, and its page chooses the clock itself. The limits for posts, replies and reports still use world time.
+
+### Part F, 4: the old files
+
+Nothing was deleted. "Nobody" means: no other file uses it.
+
+| File | What it was for | What replaced it | Who still uses it |
+|---|---|---|---|
+| `lib/useSpeech.ts` | The phone's own voice for pinyin | `lib/useMeiVoice.ts` and `lib/player.ts` | Nobody |
+| `lib/rate-limit.ts` | Counting tries in memory | `lib/db-rate-limit.ts` | Nobody |
+| `components/PublicProfileTabs.tsx` | Tabs on a profile | `PublicProfileTabsRebuilt.tsx` | Nobody |
+| `components/CommunityPostMenu.tsx` | Three dots on a post | `PostMenu.tsx` | Only `PublicProfileTabs.tsx`, which is old too |
+| `components/ProfileDotsMenu.tsx` | Three dots on a profile | `ProfileBlockButton.tsx` and the buttons on the profile page | Nobody |
+| `components/PublicProfilePostMenu.tsx` | Three dots on a post in a profile | `PostMenu.tsx` | Nobody |
+| `components/CommunityQuestionReport.tsx` | Report button of a post | `PostMenu.tsx` | Nobody |
+| `components/CommunityReportReviewButtons.tsx` | Admin buttons for a reported post | `PostModerationButtons` in `AdminForms.tsx` | Nobody |
+| `components/TeacherReplyForm.tsx` | Form for a reply | `ReplyButton.tsx` | Nobody |
+| `components/TeacherApplicationForm.tsx` | Form to become a teacher | `TeacherProfileForm.tsx` | Nobody |
+| `components/TeacherApplicationReviewButtons.tsx` | Admin buttons for an application | `TeacherDecisionButtons` in `AdminForms.tsx` | Nobody |
+| `components/PrivateThreadModeration.tsx` | Block and report in a chat | `ChatMenu.tsx` with `ProfileBlockButton.tsx` | Nobody |
+| `components/CommunityProfileForm.tsx` | Form for the level | `LevelForm.tsx` | Nobody |
+| `components/ProfileImageUpload.tsx` | Adding a profile picture | `ProfilePictureInput.tsx` | Nobody |
+| `app/(app)/me/me.css` | Look of the Me page | `app/globals.css` | Nobody |
+| `app/(app)/mei/mei.css` | Look of the Mei page | `app/globals.css` | Nobody |
+| `app/(app)/people/[id]/profile.module.css` | Look of the old profile page | `people-rebuilt/[id]/public-profile.css` | Only three old files of this list: PublicProfileTabs, CommunityPostMenu, ProfileDotsMenu |
+| `profile.css`, `profile.js` (main folder) | A design example of the profile page | The real page in `people-rebuilt` | Nobody |
+| `README.md.new`, `next.config.ts.new`, `lib/ai/config.ts.new`, and in `app`: `globals.css.new`, `layout.tsx.new`, `page.tsx.new`, sign in and sign up `page.tsx.new` | Copies from an old restore | The file with the same name without `.new` | Nobody |
+| `_restored` | A folder from an old restore | Nothing. It is empty. | Nobody |
+
+### Choices I made
+
+1. Old and new accounts when `EMAIL_CHECK_FROM` is empty: the app needs one day that divides them. It is `EMAIL_RULE_DAY` in `lib/config.ts`, 2026-12-30. Accounts from that day on are blocked until they confirm. Older ones are only asked.
+2. Teachers get the question about 18 too, because it protects people. Only the admin does not.
+3. The popup about 18 can be closed, because a person who has not answered may still read and practise.
+4. Between the new code and the database push the tick of a new account cannot be saved. That person gets the popup once later.
+5. Deleting single messages of an old talk was a red button on every message. It is now in the three dots, "Delete single messages". So the page is calm and nothing was lost.
+6. The line "saved in History" comes after the first saved message, not before, so it is always true.
+7. The "No" to 18 is not saved on the account. Only the line in the Activity log is there.
+
+### Design choices
+
+1. The amber line uses `--amber`, never a tone colour, with an icon, so it does not depend on colour alone.
+2. On a phone the longer line with a date has its button below, so the English should stay on two lines.
+3. Replies step 12px to the right on a computer and 5px on a phone, so the words keep their room.
+4. The main button in the popups is on the right, the quiet one on the left, like everywhere in the app.
+
+### Tests
+
+1. **Sign up:** the tick box says 18. Without the tick, no account.
+2. **New account, email not confirmed (on the real site):** the amber line is there. Try a like, a comment, a post, a voice message and a chat invitation. Each time the popup comes and nothing is saved. Reading, Review and Mei work.
+3. Tap "Send it again", open the email, tap Confirm. Open the app again: the line is gone, and a like works.
+4. **Old account:** the popup about 18 comes. Close it, try a like: it comes back. Tick it, tap Yes: it never comes again. With a test account tap No: it signs out, and the Activity log has a line.
+5. **Say it:** speak one sentence. If the listening fails, the new message has two buttons, and both work.
+6. **History:** open an old talk. Scroll to the end, tap the three dots, tap Continue.
+7. **Replies:** open a post or video with a reply of a teacher and one of a beginner. Each has its own colour. Reply to a reply, tap the quote.
+8. **Admin room:** "Joined today" starts at midnight in Zambia. Setup check shows the two email settings.
+
+## Changes in the round before (five jobs)
 
 Five jobs, Part A to Part E. Evans was away, so I made the small choices myself. They are in the list at the end of this part.
 
@@ -263,7 +396,7 @@ I also asked the model again with this same recording. It writes something else 
 - Warnings are amber and never a tone colour.
 - The list of likers scrolls inside the popup.
 
-## Changes in the round before (quote box on replies)
+## Changes two rounds ago (quote box on replies)
 
 One small job: **it is clear which message a reply answers.** No new setting. Two new columns wait for the push. I only read the code again. Nothing was built, type checked or seen on a screen.
 
@@ -313,7 +446,7 @@ It is one shared component, `components/ReplyQuote.tsx`. The rule for the words 
 7. Do steps 2, 3, 5 and 6 under a post in a group, and under a post in Community. There the first message is the post, so a reply to the post has no box.
 8. Look at an old reply. It has no box. Then look at everything in dark mode and on a phone.
 
-## Changes two rounds ago (8 steps)
+## Changes three rounds ago (8 steps)
 
 Eight steps. **No new setting for Vercel.** Two new tables wait for the push (steps 1 and 4). Nothing was built, type checked or seen on a screen. For the tests you need two accounts, A and B. For steps 4 and 5 you need a teacher (A) and a learner (B).
 
@@ -475,7 +608,7 @@ Test:
 - Private chat: Follow, Block and Report are behind three dots, so the messages get the room.
 - Notifications: the time is on the right, so a line is lower.
 
-## Changes three rounds ago
+## Changes four rounds ago
 
 The 16 steps after your answers. **There are no new settings.** Steps 3, 6, 9, 12, 13 and 14 need the database push for some parts. Test on a phone if you can. For some tests you need two accounts: a teacher (A) and a learner (B).
 
@@ -704,7 +837,7 @@ Test: open Community on a phone. The tabs are in one row. Pull it to the side wi
 
 Test: open Review on a phone. You do not scroll to answer. Tap an answer. A panel comes up. Tap Next. The next question is there.
 
-## Changes four rounds ago
+## Changes five rounds ago
 
 This is the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check". It was written and read again in the code. **Not looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push.
 
@@ -997,7 +1130,7 @@ Test: in `app/globals.css` change `--size-help` to 1.2rem on your computer and l
 
 Test: Admin room, Setup check. Before your push it says “Database push needed”. After the push it says “The database has all new tables”.
 
-## Changes five rounds ago
+## Changes six rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push. You need two accounts, A and B, in two browsers. Neither may be a teacher or the admin, because their profiles are always public.
 
@@ -1103,7 +1236,7 @@ How to find your own profile: tap **Me** in the menu (last icon at the bottom of
 9. **Switches** (after the push): as A, tap Settings, Notifications. Switch off "Someone likes my post". As B, like a post of A. A hears nothing.
 10. **Phone**: do 1, 2 and 8 on a phone. Nothing may be cut off at the sides.
 
-## Changes six rounds ago
+## Changes seven rounds ago (older)
 
 Written and read again in the code. **Not yet looked at on a screen**. Parts marked (push) needed the database push of that round.
 
@@ -1493,12 +1626,12 @@ Things to create:
 
 ## Questions for Evans
 
-1. **Legal pages**: a lawyer should read them. The terms say people must be 13 or older. Is that what you want? The pages still say they are a draft.
-2. **Email check**: the safest start is a banner only. Shall posting need a confirmed email later? Then set `EMAIL_CHECK_REQUIRED=true`.
+1. **Legal pages**: a lawyer should read them. The terms now say 18 and older, as Evans decided. The pages still say they are a draft.
+2. **Email check**: answered. It is on when emails work. See Part B and Part F of the newest round.
 3. **Unused field**: `pendingVideoPath` in `TeacherProfile` is not used any more. May it go one day?
 4. **Pinyin**: please ask a native speaker to read the new labels and the headings on the legal pages. You can correct them in the admin room under Labels.
 5. **Long English texts**: answered. Everything has pinyin now, only the legal pages stay English.
-6. **Files nobody uses now**. I did not delete them. May I?
+6. **Files nobody uses now**. I did not delete them. What each one was for is in the table under "Part F, 4". May they go?
    - `lib/useSpeech.ts`.
    - In `components`: PublicProfileTabs, CommunityPostMenu, ProfileDotsMenu, PublicProfilePostMenu, CommunityQuestionReport, CommunityReportReviewButtons, TeacherReplyForm, TeacherApplicationForm, TeacherApplicationReviewButtons, PrivateThreadModeration, CommunityProfileForm, ProfileImageUpload.
    - `app/(app)/me/me.css` and `app/(app)/mei/mei.css`.

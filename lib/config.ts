@@ -1,3 +1,14 @@
+// The clock of the app. "Today" in the Admin room starts at midnight here. Zambia is two hours ahead of world time (UTC).
+export const APP_TIME_ZONE = "Africa/Lusaka";
+
+// Confirming the email. While the setting EMAIL_CHECK_FROM is empty, accounts made on or after this day must confirm
+// their email before they write to other people, and older accounts are only asked.
+export const EMAIL_RULE_DAY = "2026-12-30";
+// With EMAIL_CHECK_FROM, older accounts get this many days before they must confirm too.
+export const EMAIL_GRACE_DAYS = 14;
+// How long an account is kept after the person said they are not 18. The code deletes nothing. The admin decides.
+export const UNDER_AGE_DAYS = 30;
+
 // One place for per-user limits. Free vs paid plans can plug in here later.
 export const LIMITS = {
   meiDailyMessages: 30,

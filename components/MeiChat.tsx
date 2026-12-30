@@ -8,6 +8,7 @@ import { ChatHead } from "@/components/ChatHead";
 import { MeiName, MeiThinking } from "@/components/MeiThinking";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
+import { firstSaveOfVisit, SavedInHistory } from "@/components/SavedInHistory";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { VoiceWave } from "@/components/VoiceWave";
@@ -63,6 +64,8 @@ export function MeiChat({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [remaining, setRemaining] = useState(remainingStart);
+  // "Saved in History", once in a visit.
+  const [tellSaved, setTellSaved] = useState(false);
   const voice = useMeiVoice();
   // The message whose voice plays now. It shows the wave.
   const [heard, setHeard] = useState<number | null>(null);
@@ -104,6 +107,7 @@ export function MeiChat({
         if (typeof data.remaining === "number") setRemaining(data.remaining);
       } else {
         setConversationId(data.conversationId);
+        if (firstSaveOfVisit()) setTellSaved(true);
         window.history.replaceState(null, "", `/mei?mode=type&c=${encodeURIComponent(data.conversationId)}`);
         setMsgs([...next, { role: "model", text: data.reply.pinyin, reply: data.reply, turnId: data.turnId }]);
         setRemaining(data.remaining);
@@ -186,6 +190,7 @@ export function MeiChat({
           )
         )}
         {loading && <MeiThinking />}
+        {tellSaved && <SavedInHistory />}
         <ErrorBox message={error} />
         <VoiceProblem voice={voice} />
       </div>

@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { GEMINI_TTS_MODEL } from "@/lib/ai/config";
 import { aiErrorResponse } from "@/lib/gemini";
 import { ifReady } from "@/lib/new-tables";
+import { dayKey } from "@/lib/app-day";
 import prisma from "@/lib/prisma";
 import { spokenText } from "@/lib/speech-text";
 import { readAudio, saveAudio } from "@/lib/storage";
@@ -114,7 +115,7 @@ export async function findOrMakeClip(text: string, lang: SpeakLang, again = fals
 
   // An older clip stays usable when making the new one fails.
   const giveUp = () => prisma.speechClip.update({ where: { id: clipId }, data: { status: oldPath ? "ready" : "failed" } });
-  const day = new Date().toISOString().slice(0, 10);
+  const day = dayKey();
   let wav: Buffer;
   try {
     const usage = await prisma.geminiVoiceUsage.upsert({

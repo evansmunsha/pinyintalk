@@ -20,12 +20,13 @@ export default function PrivacyPage() {
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Gàishù", en: "Overview" }} /></h2>
         <p>Pinyin Talk stores the data needed to run the app: account details, profile information, phrases, voice recordings, AI chat history, community posts, private chat messages, reports, and admin review data.</p>
         <p>We use a database for app records, cloud storage for files such as profile images and saved voice clips, and the Google Gemini API for chat and speech features. This page describes the current draft behavior and is not legal advice.</p>
+        <p>Pinyin Talk is for people aged 18 and older. We may remove an account if we learn that the person is under 18.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Wǒmen shōují de shùjù", en: "Data we collect" }} /></h2>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Account data: name, email, password hash, and sign-in metadata.</li>
+          <li>Account data: name, email, password hash, sign-in metadata, and the day you told us that you are 18 or older. We never save your age or your birthday.</li>
           <li>Profile data: profile picture, role, native speaker flag, and settings such as English-after-Chinese preferences.</li>
           <li>Learning data: phrases, review records, lesson progress, and saved conversation history.</li>
           <li>Voice data: voice recordings, generated audio clips, and transcripts used for speech recognition or playback.</li>

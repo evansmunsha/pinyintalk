@@ -22,7 +22,7 @@ export default function TermsPage() {
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Shǐyòng guīzé", en: "Use rules" }} /></h2>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Users must be at least 13 years old to create an account; private chats with teachers should only be used by people 18 or older or with parent permission.</li>
+          <li>Pinyin Talk is for people aged 18 and older. We may remove an account if we learn that the person is under 18.</li>
           <li>Do not share money, passwords, personal details, or private contact information in public or private chat.</li>
           <li>Do not harass, threaten, spam, impersonate another user, or post abusive content.</li>
           <li>Follow the app rules and report inappropriate content or safety concerns.</li>

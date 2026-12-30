@@ -6,11 +6,11 @@ import { ToneLegend } from "@/components/ToneLegend";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { requireUserId } from "@/lib/session";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
-import { Bi } from "@/components/Bi";
-import { ClosableCard } from "@/components/ClosableCard";
-import { SendEmailCheckButton } from "@/components/AccountForms";
-import { emailsReady } from "@/lib/email";
-import { getEmailStatus } from "@/lib/email-check";
+import { CommunityGate, EmailBanner } from "@/components/CommunityGate";
+import { isMistakeReportAdmin } from "@/lib/admin";
+import { adultState } from "@/lib/adult";
+import { dayInZambia } from "@/lib/dates";
+import { emailRule } from "@/lib/email-check";
 import { ifReady } from "@/lib/new-tables";
 import { openCards } from "@/lib/seen-cards";
 import type { CardName } from "@/lib/seen-card-names";
@@ -27,16 +27,17 @@ export const metadata: Metadata = {
 // The frame around every signed in page: menu, small top bar and banners.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const userId = await requireUserId();
-  const [pendingInvitationCount, unread, emailStatus, announcement] = await Promise.all([
+  const [pendingInvitationCount, unread, email, adult, announcement] = await Promise.all([
     prisma.directMessageInvitation.count({ where: { recipientId: userId, status: "pending" } }),
     unreadCount(userId),
-    getEmailStatus(userId),
+    emailRule(userId),
+    adultState(userId),
     ifReady(() => prisma.announcement.findFirst({ where: { active: true }, orderBy: { createdAt: "desc" }, select: { id: true, py: true, en: true } }), null),
   ]);
-  // The banner only helps when emails can really be sent.
-  const askEmailCheck = emailStatus === "unchecked" && emailsReady();
-  // What the person closed before stays away, on every device.
-  const banners: CardName[] = [...(askEmailCheck ? ["email-check" as const] : []), ...(announcement ? [`announcement:${announcement.id}` as const] : [])];
+  // Accounts from before the tick box "I am 18 or older" get one question. The admin does not.
+  const askAdult = adult === "ask" && !(await isMistakeReportAdmin(userId));
+  // What the person closed before stays away, on every device. The line about the email stays until it is confirmed.
+  const banners: CardName[] = announcement ? [`announcement:${announcement.id}` as const] : [];
   const open = banners.length ? await openCards(userId, banners) : new Set<CardName>();
   return (
     <div className="pt-app-shell min-h-dvh bg-stone-50">
@@ -50,15 +51,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <ToneLegend />
           </div>
           {announcement && open.has(`announcement:${announcement.id}`) && <AnnouncementBanner key={announcement.id} announcement={announcement} />}
-          {askEmailCheck && open.has("email-check") && (
-            <ClosableCard card="email-check" className="app-banner" label="Confirm your email">
-              <Bi label={{ py: "Qǐng quèrèn nǐ de yóuxiāng", en: "Please confirm your email" }} reportable={false} />
-              <SendEmailCheckButton />
-            </ClosableCard>
-          )}
+          {email.ask && <EmailBanner blocked={email.blocked} from={email.from && dayInZambia(email.from)} />}
           <div className="pt-page-content">{children}</div>
         </div>
       </main>
+      <CommunityGate askAdult={askAdult} />
     </div>
   );
 }

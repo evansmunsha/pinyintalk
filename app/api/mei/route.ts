@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { dayKey } from "@/lib/app-day";
 import { LIMITS } from "@/lib/config";
 import { GEMINI_MODEL } from "@/lib/ai/config";
 import { aiErrorResponse } from "@/lib/gemini";
@@ -17,7 +18,8 @@ const bodySchema = z.object({
   conversationId: z.string().min(1).max(60).optional(),
 });
 
-const today = () => new Date().toISOString().slice(0, 10);
+// The day in Zambia, like in lib/usage.ts.
+const today = () => dayKey();
 
 export async function POST(request: Request) {
   const session = await auth();

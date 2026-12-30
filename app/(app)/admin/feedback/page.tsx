@@ -9,7 +9,7 @@ import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PinyinText } from "@/components/PinyinText";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { requireAdmin } from "@/lib/admin-log";
-import { fullDateLabel } from "@/lib/dates";
+import { zambiaTime } from "@/lib/app-day";
 import { FEEDBACK_KINDS, type FeedbackKind } from "@/lib/feedback";
 import { chosenNames, shownName } from "@/lib/kind-words";
 import { ifReady, NOT_READY } from "@/lib/new-tables";
@@ -70,7 +70,6 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
         {rows?.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Zhèlǐ méiyǒu xiāoxi", en: "No messages here." }} reportable={false} /></div>}
         {rows?.slice(0, show).map((row) => {
           const Icon = ICONS[row.kind as FeedbackKind] ?? CircleAlert;
-          const time = row.createdAt.toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
           return (
             <article key={row.id} className="card feedback-card" data-new={row.status === "new" ? "" : undefined}>
               {/* Who wrote it: only the admin sees this part. */}
@@ -78,7 +77,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
                 <UserProfileLink userId={row.user.id} name={row.user.name} imageUrl={row.user.profileImageUrl} size={44} />
                 <CommunityRoleBadge role={row.user.role} nativeSpeaker={row.user.nativeSpeaker} single reportable={false} />
               </div>
-              <p className="feedback-small">{row.user.email} · {fullDateLabel(row.createdAt).en}, {time} UTC</p>
+              <p className="feedback-small">{row.user.email} · {zambiaTime(row.createdAt)}</p>
               <div className="feedback-kind">
                 <span><Icon size={18} aria-hidden="true" /><Bi label={FEEDBACK_KINDS[row.kind as FeedbackKind] ?? ALL} reportable={false} /></span>
                 {row.status === "shown"

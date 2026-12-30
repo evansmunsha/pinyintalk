@@ -75,7 +75,7 @@ export default async function HistoryDetailPage({
   if (!conversation) notFound();
 
   return (
-    <section className="chat-page" aria-labelledby="history-detail-title">
+    <section className="talk-page" aria-labelledby="history-detail-title">
       <HistoryConversation id={conversation.id} turns={conversation.turns.map(toTurnDTO)}>
         <BackLink href="/history" />
         {/* The title is short: Mei, and the day of the talk. */}

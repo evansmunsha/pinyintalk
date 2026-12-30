@@ -37,6 +37,8 @@ model User {
   englishAfterChinese Boolean @default(true)
   explanationLanguage String  @default("en")
   isTeacher           Boolean @default(false)
+  // The day the person said "I am 18 or older". Null: not asked yet. Read and written only in lib/adult.ts. An age is never saved.
+  adultConfirmedAt    DateTime?
 
   phrases                     Phrase[]
   meiUsage                    MeiUsage[]

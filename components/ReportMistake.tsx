@@ -9,6 +9,7 @@ import { DialogButtons } from "@/components/DialogButtons";
 import { CheckField } from "@/components/FormParts";
 import { Pair } from "@/components/pair";
 import { ToneTextInput } from "@/components/ToneTextInput";
+import { openGate } from "@/lib/gate";
 import { SOUND_NOTE } from "@/lib/report-words";
 import { showToast } from "@/lib/toast";
 
@@ -78,7 +79,7 @@ export function MistakeReportDialog({ exactText, target, labelKey, onClose }: {
           targetType: target?.type ?? "app_label",
           targetId: target?.targetId ?? labelKey ?? flaggedText,
         });
-        if (!result.ok) return setError(result.error);
+        if (!result.ok) return openGate(result.error.en) ? undefined : setError(result.error);
         onClose();
         showToast({ type: "success", py: "Xièxie nǐ de fǎnkuì", en: "Thank you for helping us improve" });
       } catch (submitError) {

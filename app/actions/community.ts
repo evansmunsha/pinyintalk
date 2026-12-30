@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { communityQuestionSchema } from "@/lib/community-schemas";
-import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { communityProblem } from "@/lib/community-gate";
 import { textProblem } from "@/lib/link-permission";
 import { tellAboutNewPost } from "@/lib/post-notices";
 import { topicToSave } from "@/lib/post-topic";
@@ -21,8 +21,9 @@ export async function postQuestionAction(input: unknown): Promise<{ ok: true } |
   const userId = await requireUserId();
   const parsed = communityQuestionSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  // New accounts confirm their email before writing to others. See lib/email-check.ts.
-  if (await emailCheckBlocks(userId)) return { ok: false, error: EMAIL_CHECK_ERROR };
+  // The person must be 18 or older and have a confirmed email before writing to others. See lib/community-gate.ts.
+  const gate = await communityProblem(userId);
+  if (gate) return { ok: false, error: gate };
   // Links are only for teachers and the admin. Email addresses and phone numbers only for the admin.
   const problem = await textProblem(userId, [parsed.data.text]);
   if (problem) return { ok: false, error: problem };

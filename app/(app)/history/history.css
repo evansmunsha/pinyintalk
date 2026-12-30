@@ -90,6 +90,39 @@
 .say-entry[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .say-entry-english { display: block; color: var(--muted); font-size: var(--size-help); }
 
+/* ── One old talk with Mei (components/HistoryConversation.tsx) ─────── */
+
+/* The free space at the end is higher than the fixed bar, so the last message is never covered. */
+.talk-page { min-width: 0; padding-bottom: 6rem; }
+.talk-list {
+  display: flex;
+  max-width: 760px;
+  flex-direction: column;
+  gap: 12px;
+  margin-inline: auto;
+  padding-top: 12px;
+}
+/* Calm for reading: one thin grey line around a message, no second box around the sound, and no light behind the pinyin. */
+.talk-list .chat-bubble { border-color: var(--line); }
+.talk-list .clip { padding: 0; border: 0; background: transparent; }
+.talk-list .pinyin-tone { text-shadow: none; }
+.talk-continue {
+  position: fixed;
+  z-index: 15;
+  right: 0;
+  bottom: calc(4rem + env(safe-area-inset-bottom));
+  left: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.talk-continue > .button { width: 100%; min-height: 44px; justify-content: center; text-align: center; }
+/* On a computer the bar starts beside the menu on the left, and the button is as wide as the messages. */
+@media (min-width: 768px) {
+  .talk-continue { bottom: 0; left: 15rem; padding: 12px 2rem; }
+  .talk-continue > .button { display: flex; max-width: 760px; margin-inline: auto; }
+}
+
 /* ── History detail ───────────────────────────────────────────────── */
 
 .pt-history-detail-heading {

@@ -8,6 +8,7 @@ import { Help } from "@/components/Help";
 import { LiveWave } from "@/components/LiveWave";
 import { MeiThinking } from "@/components/MeiThinking";
 import { MisheardQuestion } from "@/components/MisheardQuestion";
+import { firstSaveOfVisit, SavedInHistory } from "@/components/SavedInHistory";
 import { MicProblem } from "@/components/MicProblem";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { VoiceWave } from "@/components/VoiceWave";
@@ -60,6 +61,8 @@ export function TalkConversation({
   const [preview, setPreview] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [unsaved, setUnsaved] = useState(false);
+  // "Saved in History", once in a visit.
+  const [tellSaved, setTellSaved] = useState(false);
   // Words Mei is not sure about. Their recording is still in "preview".
   const [doubt, setDoubt] = useState<{ pinyin: string; english: string } | null>(null);
   // The popup "That is not what I said": for the words Mei is not sure about, or for a saved message.
@@ -159,6 +162,7 @@ export function TalkConversation({
         window.history.replaceState(null, "", `/mei?c=${data.conversationId}`);
       }
       setUnsaved(!data.turnId);
+      if (data.turnId && firstSaveOfVisit()) setTellSaved(true);
       lastReply.current = { ...reply, turnId: data.turnId };
       const turn: TurnDTO = {
         id,
@@ -236,6 +240,7 @@ export function TalkConversation({
         {turns.length > 0 && !busy && !doubt && (
           <button type="button" onClick={slowReplay} className="button self-start"><Snail size={16} aria-hidden="true" /><Bi label={{ py: "Màn màn de zài tīng", en: "Hear Mei again, slowly" }} /></button>
         )}
+        {tellSaved && <SavedInHistory />}
         {unsaved && <div className="app-quote" role="status"><Bi label={T.saveFailed} align="start" /></div>}
         <ErrorBox message={error} />
         <MicProblem state={rec.state} />

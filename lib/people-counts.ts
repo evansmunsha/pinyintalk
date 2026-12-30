@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { adminUserId } from "@/lib/admin";
+import { startOfToday } from "@/lib/app-day";
 import prisma from "@/lib/prisma";
 import type { Label } from "@/lib/ui-text";
 import type { Prisma } from "@/generated/prisma/client";
@@ -26,8 +27,7 @@ export type PeopleGroup = keyof typeof PEOPLE_GROUPS;
 export const isPeopleGroup = (value: unknown): value is PeopleGroup => typeof value === "string" && Object.hasOwn(PEOPLE_GROUPS, value);
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
-// The day starts at midnight in world time (UTC), like all other numbers of a day in the app.
-const startOfToday = () => new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+// "Today" starts at midnight in Zambia. See lib/app-day.ts.
 
 // The people in one group, for the People list.
 export function peopleInGroup(group: PeopleGroup, adminId: string | null): Prisma.UserWhereInput {

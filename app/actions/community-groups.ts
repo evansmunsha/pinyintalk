@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { communityProblem } from "@/lib/community-gate";
 import { textProblem } from "@/lib/link-permission";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -18,6 +19,9 @@ export async function createCommunityGroupAction(input: unknown): Promise<Action
   if (!parsed.success) return { ok: false, error: "Add a group name and a description of at least 10 characters." };
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
   if (user?.role !== "teacher") return { ok: false, error: "Only approved teachers can create groups." };
+  // The person must be 18 or older and have a confirmed email before writing to others. See lib/community-gate.ts.
+  const gate = await communityProblem(userId);
+  if (gate) return { ok: false, error: gate };
   // Teachers may share links, but only the admin may write an email address or a phone number.
   const problem = await textProblem(userId, [parsed.data.name, parsed.data.description]);
   if (problem) return { ok: false, error: problem };

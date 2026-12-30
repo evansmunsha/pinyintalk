@@ -3,29 +3,26 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
-import { Trash2 } from "lucide-react";
+import { Check, EllipsisVertical, MessageSquareX, Trash2 } from "lucide-react";
 import { deleteConversationAction, deleteTurnAction } from "@/app/actions/conversations";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Dialog } from "@/components/Dialog";
 import { Thread, type TurnDTO } from "@/components/Thread";
 import { T } from "@/lib/ui-text";
 import { orNetworkError } from "@/lib/safe-action";
 
-// One old talk with Mei. The same layout as the chat: a slim row on top, the messages, and the bar with the main button.
+// One old talk with Mei, for reading. The page scrolls as a whole. On top is one row: Back, the day, and the three dots with
+// everything about deleting. The one main button, Continue, stays at the bottom above the menu with the icons.
 export function HistoryConversation({ id, turns, children }: { id: string; turns: TurnDTO[]; /** Back and the title. */ children: ReactNode }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const [confirmTurnId, setConfirmTurnId] = useState<string | null>(null);
   const [confirmConversation, setConfirmConversation] = useState(false);
-
-  function removeTurn(turnId: string) {
-    setConfirmTurnId(turnId);
-  }
-
-  function removeConversation() {
-    setConfirmConversation(true);
-  }
+  const [menu, setMenu] = useState(false);
+  // Only after "Delete single messages" in the menu each answer shows its Delete button.
+  const [choosing, setChoosing] = useState(false);
 
   function doDeleteTurn(turnId: string) {
     setConfirmTurnId(null);
@@ -47,7 +44,7 @@ export function HistoryConversation({ id, turns, children }: { id: string; turns
   }
 
   return (
-    <div className="chat-body">
+    <>
       {confirmTurnId && (
         <ConfirmDialog
           title={{ py: "Shānchú xiāoxi", en: "Delete message" }}
@@ -68,18 +65,26 @@ export function HistoryConversation({ id, turns, children }: { id: string; turns
           onCancel={() => setConfirmConversation(false)}
         />
       )}
+      {menu && (
+        <Dialog title={{ py: "Zhège duìhuà", en: "This conversation" }} onClose={() => setMenu(false)}>
+          <div className="app-dialog-stack">
+            <button type="button" className="button" onClick={() => { setMenu(false); setChoosing(!choosing); }}>
+              {choosing ? <Check size={18} aria-hidden="true" /> : <MessageSquareX size={18} aria-hidden="true" />}
+              <Bi label={choosing ? { py: "Bù shān le", en: "Stop deleting messages" } : { py: "Shānchú dān tiáo xiāoxi", en: "Delete single messages" }} reportable={false} />
+            </button>
+            <button type="button" className="button danger" onClick={() => { setMenu(false); setConfirmConversation(true); }}><Trash2 size={18} aria-hidden="true" /><Bi label={T.deleteConversation} reportable={false} /></button>
+          </div>
+        </Dialog>
+      )}
       <div className="chat-head">
         {children}
-        <button type="button" onClick={removeConversation} disabled={pending} className="button danger chat-new" aria-label={T.deleteConversation.en} title={T.deleteConversation.en}>
-          <Trash2 size={18} aria-hidden="true" />
-          <span className="chat-new-words"><Bi label={T.deleteConversation} reportable={false} /></span>
-        </button>
+        <button type="button" className="app-icon-button" aria-label="More" title="More" aria-haspopup="dialog" disabled={pending} onClick={() => setMenu(true)}><EllipsisVertical size={20} aria-hidden="true" /></button>
       </div>
       <ErrorBox message={error} />
-      <div className="chat-list thin-scroll"><Thread turns={turns} onDeleteTurn={removeTurn} /></div>
-      <div className="chat-bar form-actions">
-        <Link href={`/mei?c=${id}`} className="button primary"><Bi label={T.continueConversation} reportable={false} /></Link>
+      <div className="talk-list"><Thread turns={turns} onDeleteTurn={choosing ? setConfirmTurnId : undefined} /></div>
+      <div className="talk-continue">
+        <Link href={`/mei?c=${id}`} className="button primary"><Bi label={T.continueConversation} align="center" reportable={false} /></Link>
       </div>
-    </div>
+    </>
   );
 }

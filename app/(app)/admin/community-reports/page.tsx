@@ -4,6 +4,7 @@ import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
 import { PostModerationButtons } from "@/components/AdminForms";
 import { requireAdmin } from "@/lib/admin-log";
+import { APP_TIME_ZONE } from "@/lib/config";
 import prisma from "@/lib/prisma";
 import "../admin.css";
 
@@ -79,6 +80,7 @@ export default async function CommunityReportsPage() {
                   {report.reporter.name} ·{" "}
                   <time dateTime={report.createdAt.toISOString()}>
                     {report.createdAt.toLocaleString("en-GB", {
+                      timeZone: APP_TIME_ZONE,
                       day: "numeric",
                       month: "short",
                       year: "numeric",

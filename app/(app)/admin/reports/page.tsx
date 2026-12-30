@@ -6,6 +6,7 @@ import { ReportStatusButtons } from "@/components/ReportStatusButtons";
 import { requireAdmin } from "@/lib/admin-log";
 import { labelKey } from "@/lib/label-key";
 import labelList from "@/lib/data/label-list.json";
+import { APP_TIME_ZONE } from "@/lib/config";
 import prisma from "@/lib/prisma";
 import { SOUND_NOTE } from "@/lib/report-words";
 import "../admin.css";
@@ -52,6 +53,7 @@ export default async function MistakeReportsPage() {
               <p className="admin-report-meta">
                 <time dateTime={report.createdAt.toISOString()}>
                   {report.createdAt.toLocaleString("en-GB", {
+                      timeZone: APP_TIME_ZONE,
                     day: "numeric",
                     month: "short",
                     year: "numeric",

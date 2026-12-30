@@ -41,6 +41,7 @@ export default async function MyDataPage() {
           <Row name="Name">{account.name}{account.pinyinName ? ` (${account.pinyinName})` : ""}</Row>
           <Row name="Email">{account.email}</Row>
           <Row name="Badge">{account.nativeSpeaker && account.role !== "teacher" ? "Native speaker" : COMMUNITY_ROLE_LABELS[account.role]?.en}</Row>
+          {account.saidEighteenOrOlder && <Row name="18 or older">You told us so</Row>}
           <Row name="Member since">{day(account.createdAt)}</Row>
           <Row name="Who can see my profile">{{ everyone: "Everyone", followers: "Followers I accept", following: "People I follow", nobody: "Only me" }[data.privacy.whoCanSeeMyProfile]}</Row>
           {account.spokenLanguages.length > 0 && <Row name="Languages">{account.spokenLanguages.join(", ")}</Row>}

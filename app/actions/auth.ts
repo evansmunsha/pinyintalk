@@ -11,6 +11,7 @@ import { z } from "zod";
 import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { endOldSessions } from "@/lib/account-state";
+import { saveAdult } from "@/lib/adult";
 import { sendEmailLink } from "@/lib/email-check";
 import { isMissingTable } from "@/lib/new-tables";
 import { containsContact } from "@/lib/contact-details";
@@ -116,6 +117,8 @@ export async function signUpAction(
       },
       select: { id: true },
     });
+    // The tick box also says "I am 18 or older". A problem here never stops the sign up: the person is then asked again in the app.
+    await saveAdult(created.id).catch((error) => logAuthError("[auth] The tick for 18 could not be saved", error));
     // The "confirm your email" link is sent after the page answers, so sign up stays fast.
     after(async () => {
       try {

@@ -1,3 +1,5 @@
+import { dayKey } from "@/lib/app-day";
+import { APP_TIME_ZONE } from "@/lib/config";
 import type { Label } from "@/lib/ui-text";
 
 const DIGITS = ["líng", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
@@ -8,6 +10,12 @@ export function numberInPinyin(value: number): string {
   const tens = Math.floor(value / 10);
   const rest = value % 10;
   return `${tens === 1 ? "" : `${DIGITS[tens]} `}shí${rest ? ` ${DIGITS[rest]}` : ""}`;
+}
+
+// The day in Zambia without the year: "yī yuè shí sān rì" and "January 13".
+export function dayInZambia(date: Date): Label {
+  const [, month, day] = dayKey(date).split("-").map(Number);
+  return { py: `${numberInPinyin(month)} yuè ${numberInPinyin(day)} rì`, en: date.toLocaleDateString("en", { month: "long", day: "numeric", timeZone: APP_TIME_ZONE }) };
 }
 
 // A full date, for example "èr líng èr liù nián sān yuè yī rì" and "Mar 1, 2026".

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Eraser, LoaderCircle, Mic, Square, Volume2 } from "lucide-react";
+import { Eraser, LoaderCircle, Mic, RotateCcw, Square, Volume2 } from "lucide-react";
+import { logListenProblemAction } from "@/app/actions/listen-problem";
 import { finishSayItAction } from "@/app/actions/say-it";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { MicProblem } from "@/components/MicProblem";
@@ -14,7 +15,7 @@ import { SAY_LANGUAGES, sayVoice, type SayLanguage, type SayWord } from "@/lib/s
 import { MISHEARD } from "@/lib/tone-analysis";
 import { T } from "@/lib/ui-text";
 import { useChatScroll } from "@/lib/useChatScroll";
-import { useLiveWords } from "@/lib/useLiveWords";
+import { browserName, useLiveWords } from "@/lib/useLiveWords";
 import { useMeiVoice } from "@/lib/useMeiVoice";
 
 const REMEMBER = "say-it-language";
@@ -58,6 +59,13 @@ export function SayIt({ head }: { head: ReactNode }) {
   const empty = !live.text;
 
   useChatScroll(listRef, 0, `${shown.length}|${english}|${live.listening}|${busy}|${error}|${live.problem}`);
+
+  // The admin sees how often the listening fails: only the kind and the browser, at most once a day for each person.
+  const { problem } = live;
+  useEffect(() => {
+    if (!problem || problem === "offline") return;
+    void logListenProblemAction({ kind: problem === "network" || problem === "blocked" ? problem : "other", browser: browserName() }).catch(() => undefined);
+  }, [problem]);
 
   // The person stopped: the English comes, and the sentence goes to History.
   async function finish(text: string, isSure: boolean) {
@@ -139,7 +147,17 @@ export function SayIt({ head }: { head: ReactNode }) {
           <div className="app-quote" role="alert"><Bi label={{ py: "Zhège liúlǎnqì bù néng tīng nǐ shuōhuà. Qǐng yòng Chrome huò Safari", en: "This browser cannot listen to you. Please open the app in Chrome or Safari." }} reportable={false} /></div>
         )}
         {(live.problem === "blocked" || live.problem === "noMicrophone") && <MicProblem state={live.problem === "blocked" ? "blocked" : "error"} />}
-        {live.problem === "network" && <ErrorBox message="Network problem. Please try again." />}
+        {live.problem === "offline" && <ErrorBox message="Network problem. Please try again." />}
+        {/* This error comes from the browser, not from our server. Talk with Mei uses another way, so it still works. */}
+        {live.problem === "network" && (
+          <div className="app-quote form-stack" role="alert">
+            <Bi label={{ py: "Shǒujī de tīnglì fúwù lián bú shàng. Zhè bú shì nǐ de wǎngluò wèntí. Zài shì yí cì, huòzhě gēn Mei shuōhuà", en: "The phone’s listening service could not be reached. This is not your internet. Try again, or use Talk with Mei." }} reportable={false} />
+            <div className="form-actions">
+              <button type="button" className="button primary" onClick={microphone}><RotateCcw size={18} aria-hidden="true" /><Bi label={{ py: "Zài shì yí cì", en: "Try again" }} reportable={false} /></button>
+              <Link href="/mei" className="button"><Mic size={18} aria-hidden="true" /><Bi label={{ py: "Gēn Mei shuōhuà", en: "Talk with Mei" }} reportable={false} /></Link>
+            </div>
+          </div>
+        )}
         {live.problem === "failed" && <ErrorBox message="The phone could not listen. Please try again." />}
         <ErrorBox message={error} />
         <VoiceProblem voice={voice} />

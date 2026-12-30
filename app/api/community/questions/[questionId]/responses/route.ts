@@ -5,7 +5,7 @@ import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
 import { communityAudioPath, validateCommunityWav } from "@/lib/community-audio";
 import { isSwitchOn } from "@/lib/app-settings";
 import { teacherResponseSchema } from "@/lib/community-schemas";
-import { EMAIL_CHECK_ERROR, emailCheckBlocks } from "@/lib/email-check";
+import { communityProblem } from "@/lib/community-gate";
 import { textProblem } from "@/lib/link-permission";
 import { ifReady } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
@@ -20,8 +20,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ que
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  // New accounts confirm their email before writing to others. See lib/email-check.ts.
-  if (await emailCheckBlocks(userId)) return NextResponse.json({ error: EMAIL_CHECK_ERROR }, { status: 403 });
+  // The person must be 18 or older and have a confirmed email before writing to others. See lib/community-gate.ts.
+  const gate = await communityProblem(userId);
+  if (gate) return NextResponse.json({ error: gate }, { status: 403 });
 
   const author = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, role: true } });
   if (!author) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });

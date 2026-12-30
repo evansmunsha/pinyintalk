@@ -1,12 +1,15 @@
 import "server-only";
 import { after } from "next/server";
 import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
+import { communityProblem } from "@/lib/community-gate";
 import { messageKey } from "@/lib/notification-kinds";
 import { notify } from "@/lib/notify";
 import prisma from "@/lib/prisma";
 
 // Why this person cannot write to the other one now, or null. Written messages and voice messages use the same rules.
 export async function chatProblem(userId: string, recipientId: string): Promise<string | null> {
+  const gate = await communityProblem(userId);
+  if (gate) return gate;
   if (await hasBlockBetweenUsers(userId, recipientId)) return BLOCK_ERROR;
   const accepted = await prisma.directMessageInvitation.findFirst({
     where: {

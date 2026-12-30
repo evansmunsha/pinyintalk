@@ -5,6 +5,7 @@ import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
 import { RowCard, RowCards } from "@/components/RowCard";
 import { requireAdmin } from "@/lib/admin-log";
+import { dayKey } from "@/lib/app-day";
 import { ifReady } from "@/lib/new-tables";
 import { PEOPLE_GROUPS, peopleCounts, type PeopleGroup } from "@/lib/people-counts";
 import prisma from "@/lib/prisma";
@@ -16,7 +17,8 @@ export default async function AdminHomePage() {
 
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
-  const today = now.toISOString().slice(0, 10);
+  // "Today" is the day in Zambia. See lib/app-day.ts.
+  const today = dayKey(now);
   const [
     pendingTeachers,
     openMistakeReports,

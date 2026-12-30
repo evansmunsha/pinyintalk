@@ -47,7 +47,7 @@ export const T = {
   haveAccount: L("Yǐjīng yǒu zhànghào?", "Already have an account?"),
   iHaveAccount: L("Wǒ yǒu zhànghào le", "I already have an account"),
   getStarted: L("Kāishǐ ba", "Get started"),
-  acceptTerms: L("Wǒ tóngyì Pinyin Talk de fúwù tiáokuǎn", "I agree to the terms and rules"),
+  acceptTerms: L("Wǒ yǐjīng mǎn shíbā suì, bìng tóngyì tiáokuǎn", "I am 18 or older and I accept the terms"),
   privacyPolicy: L("Yǐnsī zhèngcè", "Privacy policy"),
   terms: L("Fúwù tiáokuǎn", "Terms of use"),
   communityRules: L("Shèqū guīzé", "Community rules"),
@@ -144,7 +144,7 @@ export const T = {
   // History and saved conversations
   history: L("Lìshǐ", "History"),
   newConversation: L("Xīn duìhuà", "New conversation"),
-  continueConversation: L("Jìxù zhège duìhuà", "Continue this conversation"),
+  continueConversation: L("Jìxù liáotiān", "Continue this conversation"),
   deleteConversation: L("Shānchú duìhuà", "Delete conversation"),
   deleteMessage: L("Shānchú zhè tiáo", "Delete this message"),
   noConversations: L("Hái méiyǒu duìhuà", "No conversations yet"),

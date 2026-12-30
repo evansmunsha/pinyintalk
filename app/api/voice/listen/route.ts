@@ -110,21 +110,20 @@ export async function POST(request: Request) {
         const remaining = await bumpMeiUsage(userId);
         return NextResponse.json({ ...result, turnId: oldTurn.id, conversationId: oldTurn.conversationId, createdAt: oldTurn.createdAt, remaining });
       }
-      let conversationId = conversationIdInput;
-      if (conversationId) {
-        const owned = await prisma.conversation.findFirst({ where: { id: conversationId, userId }, select: { id: true } });
+      if (conversationIdInput) {
+        const owned = await prisma.conversation.findFirst({ where: { id: conversationIdInput, userId }, select: { id: true } });
         if (!owned) return NextResponse.json({ error: "Invalid conversation." }, { status: 400 });
-      } else {
-        conversationId = (await prisma.conversation.create({ data: { userId }, select: { id: true } })).id;
       }
+      // A new conversation is made in the same step as its first message, so History never gets an empty one.
       const turn = await prisma.conversationTurn.create({
         data: {
-          conversationId,
-          userId,
+          conversation: conversationIdInput ? { connect: { id: conversationIdInput } } : { create: { userId } },
+          user: { connect: { id: userId } },
           ...words,
         },
-        select: { id: true, createdAt: true },
+        select: { id: true, createdAt: true, conversationId: true },
       });
+      const { conversationId } = turn;
       if (audio) {
         const learnerAudioPath = await saveAudio(`${userId}/${conversationId}/${turn.id}-learner.wav`, audio);
         await prisma.conversationTurn.update({ where: { id: turn.id }, data: { learnerAudioPath } });

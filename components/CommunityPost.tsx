@@ -124,7 +124,7 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
           const personBlocked = response.teacherId !== null && blockedIds.has(response.teacherId);
           const links = mayShareLinks({ role: response.teacher?.role, isAdmin: response.teacherId !== null && response.teacherId === adminId });
           return (
-          <div key={response.id} id={replyAnchor(response.id)} tabIndex={-1} className="post-reply">
+          <div key={response.id} id={replyAnchor(response.id)} tabIndex={-1} className="post-reply kind-glow" data-kind={personKind(response.teacher?.role ?? "teacher", response.teacher?.nativeSpeaker ?? false)}>
             <div className="post-card-head">
               <div className="post-card-author">
                 {response.teacherId

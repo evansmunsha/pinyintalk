@@ -2,6 +2,7 @@ import "server-only";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { ownVisibility } from "@/lib/profile-visibility";
+import { adultState } from "@/lib/adult";
 import { readWords } from "@/lib/say-it";
 import { voiceMessageSeconds } from "@/lib/voice-message";
 
@@ -49,6 +50,7 @@ export async function readMyData(userId: string) {
     ifReady(() => prisma.sayItEntry.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { words: true, english: true, createdAt: true } }), []),
   ]);
   if (!account) return null;
+  const saidEighteenOrOlder = (await adultState(userId)) === "yes";
 
   // "speech" is hidden text used only to make audio, so it is left out.
   const stories = savedStories.map((story) => ({
@@ -68,5 +70,5 @@ export async function readMyData(userId: string) {
     inCommunity: extraOf.get(id)?.inCommunity ?? true,
     thumbnail: extraOf.get(id)?.thumbPath ? `/api/teaching-video/${id}/thumb` : null,
   }));
-  return { account: { ...account, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, saidSentences, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
+  return { account: { ...account, saidEighteenOrOlder, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, saidSentences, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
 }

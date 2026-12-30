@@ -2097,15 +2097,16 @@ section.closable-card { position: relative; padding-right: 52px; }
 
 .choice-now { margin: 0; padding: 8px 12px; border-radius: var(--corner); background: var(--raised); }
 
-/* Replies under a post or a comment: one flat list with one thin line on the left, and a thin line between them */
+/* Replies under a post or a comment: one flat list. Each reply is its own card in the colour of its writer (kind-glow). */
 .reply-list {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  margin-left: 4px;
-  padding-left: 4px;
-  border-left: 1px solid var(--post-border);
+  gap: 8px;
+  margin-left: 12px;
 }
+/* On a phone the step to the right is small, so the words keep their room. */
+@media (max-width: 480px) { .reply-list { margin-left: 5px; } }
 .answers-toggle { align-self: flex-start; }
 
 /* The quote of the message a reply answers. It is one button. */
@@ -2307,14 +2308,15 @@ button.app-icon-button.app-icon-button--boxed {
   min-width: 0;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 8px;
+  padding: 11px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
   transition: background-color 0.2s;
 }
 
 .post-reply > .form-actions:empty { display: none; }
-.post-reply + .post-reply { border-top: 1px solid var(--post-border); }
 
-/* A tap on a quote opens this reply and colours it for a moment. */
+/* A tap on a quote opens this reply and colours it for a moment. Its border stays. */
 .post-reply:focus { outline: none; }
 .post-reply[data-found] { background: color-mix(in srgb, var(--pt-accent) 22%, transparent); }
 
@@ -2482,6 +2484,25 @@ button.app-icon-button.app-icon-button--boxed {
   border-left: 4px solid var(--pt-accent);
   border-radius: 8px;
   background: var(--card);
+}
+
+/* "Confirm your email": amber and calm, one line with a mail icon. It is part of the page, so it covers nothing. */
+.email-banner {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--amber) 12%, var(--card));
+}
+.email-banner-row { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.email-banner-row > svg { flex: none; color: var(--amber); }
+.email-banner-row > span { --pinyin-size: var(--size-small); min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.email-banner-row > .button { --pinyin-size: var(--size-small); min-height: 44px; flex: none; padding-inline: 10px; }
+/* The line with the date is longer. On a phone its button goes below, so the English stays on two lines. */
+@media (max-width: 480px) {
+  .email-banner-row[data-long] { flex-wrap: wrap; }
+  .email-banner-row[data-long] > span { flex-basis: calc(100% - 30px); }
+  .email-banner-row[data-long] > .button { margin-left: 30px; }
 }
 
 /* ---------- Teachers ---------- */
@@ -3339,6 +3360,7 @@ button.app-icon-button.app-icon-button--boxed {
   .pt-sidebar,
   .pt-topbar,
   .app-banner,
+  .email-banner,
   .app-toast,
   .no-print { display: none !important; }
 

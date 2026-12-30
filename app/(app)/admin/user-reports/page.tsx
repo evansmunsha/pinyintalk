@@ -6,6 +6,7 @@ import { UserRoundX } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { UserReportAdminActions } from "@/components/UserReportAdminActions";
 import { requireAdmin } from "@/lib/admin-log";
+import { APP_TIME_ZONE } from "@/lib/config";
 import prisma from "@/lib/prisma";
 import "../admin.css";
 
@@ -101,6 +102,7 @@ export default async function UserReportsPage() {
                   <dd>
                     <time dateTime={report.createdAt.toISOString()}>
                       {report.createdAt.toLocaleString("en-GB", {
+                      timeZone: APP_TIME_ZONE,
                         day: "numeric",
                         month: "short",
                         year: "numeric",

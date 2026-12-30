@@ -1,8 +1,10 @@
 import "server-only";
 import prisma from "@/lib/prisma";
+import { dayKey } from "@/lib/app-day";
 import { LIMITS } from "@/lib/config";
 
-const today = () => new Date().toISOString().slice(0, 10);
+// The day in Zambia, so this number and the Admin room count the same day.
+const today = () => dayKey();
 
 // Daily Mei message limit (shared by text chat and voice conversations).
 export async function meiRemaining(userId: string): Promise<number> {
