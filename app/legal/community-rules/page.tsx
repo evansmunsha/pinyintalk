@@ -3,7 +3,8 @@ import { Bi } from "@/components/Bi";
 
 export const metadata: Metadata = {
   title: "Community rules",
-  description: "Draft community rules for Pinyin Talk",
+  description: "How learners and teachers treat each other in the Pinyin Talk community, and what is not allowed.",
+  alternates: { canonical: "/legal/community-rules" },
 };
 
 // The community rules. A draft until a lawyer has read it.

@@ -8,10 +8,12 @@ import prisma from "@/lib/prisma";
 import { AccountSuspended, signIn, signOut, TooManyTries } from "@/lib/auth";
 import { AuthError } from "next-auth";
 import { z } from "zod";
-import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
+import { rateLimitAllows, rateLimitHit, rateLimitTake } from "@/lib/db-rate-limit";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { endOldSessions } from "@/lib/account-state";
 import { saveAdult } from "@/lib/adult";
+import { lockAccount } from "@/lib/age-lock";
+import { saysUnder18 } from "@/lib/age-text";
 import { sendEmailLink } from "@/lib/email-check";
 import { isMissingTable } from "@/lib/new-tables";
 import { containsContact } from "@/lib/contact-details";
@@ -19,6 +21,8 @@ import { containsLink } from "@/lib/links";
 import { getSiteUrl } from "@/lib/site";
 
 const RESET_WINDOW_MS = 60 * 60 * 1000; // one hour
+// Many phones can share one network address, so this number is not small. It only stops machines.
+const SIGNUPS_PER_HOUR = 20;
 
 async function clientIp(): Promise<string> {
   const store = await headers();
@@ -31,7 +35,8 @@ const signUpSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters").max(200),
   acceptTerms: z.preprocess(
     (value) => (value === "on" || value === true ? "on" : undefined),
-    z.literal("on")
+    // Without the tick nobody gets an account. The check is here on the server too, so nobody can go around the form.
+    z.literal("on", { error: "Please tick the box: I am 18 or older and I accept the terms." })
   ),
 });
 
@@ -98,6 +103,11 @@ export async function signUpAction(
   if (containsContact(name)) return { error: "Please write your name here, not an email address or a phone number." };
 
   try {
+    // Security step: without a limit, a machine could make thousands of accounts or test which emails have one.
+    if (!(await rateLimitTake(`signup:ip:${await clientIp()}`, SIGNUPS_PER_HOUR, 60 * 60 * 1000)).allowed) {
+      return { error: "Too many tries. Please wait a few minutes and try again." };
+    }
+
     const existingUser = await prisma.user.findUnique({
       where: { email },
       select: { id: true },
@@ -119,6 +129,8 @@ export async function signUpAction(
     });
     // The tick box also says "I am 18 or older". A problem here never stops the sign up: the person is then asked again in the app.
     await saveAdult(created.id).catch((error) => logAuthError("[auth] The tick for 18 could not be saved", error));
+    // A name like "Anna, 15 years old" is a clear sign. Then the account is locked at once. See lib/age-lock.ts.
+    if (saysUnder18(name)) await lockAccount(created.id, "text:name").catch((error) => logAuthError("[auth] The account could not be locked", error));
     // The "confirm your email" link is sent after the page answers, so sign up stays fast.
     after(async () => {
       try {

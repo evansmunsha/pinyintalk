@@ -3,8 +3,9 @@ import type { NextRequest } from "next/server";
 import { applySecurityHeaders } from "@/lib/security-headers";
 
 // Pages anyone may open without signing in. People must be able to read the rules before they join,
-// and other sites must be able to fetch the share image.
-const PUBLIC_PAGES = new Set(["/", "/about", "/tone-guide", "/opengraph-image", "/verify-email"]);
+// and other sites must be able to fetch the share image. The two .html files are the page for times without internet and the word game:
+// the service worker (public/sw.js) must be able to save them before anybody signs in. They hold nothing private.
+const PUBLIC_PAGES = new Set(["/", "/about", "/tone-guide", "/opengraph-image", "/verify-email", "/offline.html", "/word-game.html"]);
 
 // Runs before every page: sends visitors to sign in when needed and adds security headers.
 export function proxy(request: NextRequest) {

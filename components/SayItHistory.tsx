@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ChevronDown, LoaderCircle, Trash2, Volume2 } from "lucide-react";
+import { BadgeCheck, ChevronDown, LoaderCircle, Trash2, Volume2 } from "lucide-react";
 import { deleteSayItAction } from "@/app/actions/say-it";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -61,6 +61,7 @@ export function SayItHistory({ entries }: { entries: SayEntry[] }) {
                 </span>
                 <ChevronDown size={18} aria-hidden="true" />
               </button>
+              {entry.checked && <span className="say-checked say-small"><BadgeCheck size={16} aria-hidden="true" /><Bi label={{ py: "Mei jiǎnchá guo le", en: "Checked by Mei" }} reportable={false} /></span>}
               {isOpen && (
                 <>
                   {entry.language === "zh" && <SayWords words={entry.words} />}

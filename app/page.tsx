@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AudioLines, Bookmark, ChartNoAxesColumnIncreasing } from "lucide-react";
 import { ContactEmail } from "@/components/ContactEmail";
 import { FounderPhoto } from "@/components/FounderPhoto";
+import { LandingVideo } from "@/components/LandingVideo";
 import { KindWords } from "@/components/KindWords";
 import { Pair } from "@/components/pair";
 import { StoryLines } from "@/components/StoryLines";
@@ -34,8 +35,10 @@ export const metadata: Metadata = {
 
 // The first page visitors see before they sign in.
 export default function WelcomePage() {
-  const structuredData = {
-    "@context": "https://schema.org",
+  // Tells search engines in their own language: the site, who makes it, and the app. Only fixed words, never words of a person.
+  const site = { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: "Pinyin Talk", url: siteUrl, inLanguage: "en", publisher: { "@id": `${siteUrl}/#organization` } };
+  const maker = { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "Pinyin Talk", url: siteUrl, logo: `${siteUrl}/icons/icon-512.png` };
+  const app = {
     "@type": "WebApplication",
     name: "Pinyin Talk",
     applicationCategory: "EducationApplication",
@@ -52,6 +55,7 @@ export default function WelcomePage() {
     },
     url: siteUrl,
   };
+  const structuredData = { "@context": "https://schema.org", "@graph": [site, maker, app] };
 
   return (
     <div className="landing">
@@ -74,6 +78,7 @@ export default function WelcomePage() {
                 <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" /></Link>
                 <Link className="button" href="/signin"><Pair py="Wǒ yǒu zhànghào le" en="I already have an account" /></Link>
               </div>
+              <LandingVideo />
               <Link className="tone-link" href="/tone-guide"><Pair py="Shēngdiào zhǐnán" en="Tone guide" /></Link>
             </div>
             <div>

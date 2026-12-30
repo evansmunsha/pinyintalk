@@ -1,4 +1,4 @@
-import { DataCard, EmailCard, PasswordCard } from "@/components/AccountForms";
+import { EmailCard, PasswordCard } from "@/components/AccountForms";
 import { Bi } from "@/components/Bi";
 import { SettingsHeader } from "@/components/PageHeader";
 import { emailsReady } from "@/lib/email";
@@ -9,7 +9,7 @@ import { HELP } from "@/lib/ui-text";
 import { fullDateLabel } from "@/lib/dates";
 import { listWarnings } from "@/lib/warnings";
 
-// Settings, Account and security: the email (read only), password, my data and Delete account.
+// Settings, Account and security: the email (read only), password, and warnings from the admin. My data and Delete account are under Settings, My data.
 export default async function AccountSettingsPage() {
   const userId = await requireUserId();
   const [user, status, warnings] = await Promise.all([
@@ -19,7 +19,7 @@ export default async function AccountSettingsPage() {
   ]);
   return (
     <section className="stack-page">
-      <SettingsHeader title={{ py: "Zhànghào hé ānquán", en: "Account and security" }} help={HELP.settingsAccount} />
+      <SettingsHeader title={{ py: "Yóuxiāng hé mìmǎ", en: "Email and password" }} help={HELP.settingsAccount} />
       {/* Warnings stay here, also after the person cleared the bell. Most people have none, and then nothing shows. */}
       {warnings.length > 0 && (
         <div className="card form-stack">
@@ -36,7 +36,6 @@ export default async function AccountSettingsPage() {
       )}
       <EmailCard email={user.email} confirmed={status === "checked"} canSend={status !== "off" && emailsReady()} />
       <PasswordCard />
-      <DataCard />
     </section>
   );
 }

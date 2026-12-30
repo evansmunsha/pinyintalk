@@ -1,9 +1,11 @@
 // Keeps a small copy of the app for times without internet.
 // Only public pages are kept, never a page of a signed in person, because other people may use the same phone.
 // Change the version name when an icon, the offline page or the list changes. Phones then throw away the old copies.
-const CACHE_NAME = "pinyin-talk-shell-v23";
+const CACHE_NAME = "pinyin-talk-shell-v24";
 const ICON = "/icons/icon-b-pin.svg";
-const APP_SHELL = ["/offline.html", "/manifest.webmanifest", ICON];
+// The game "Match the word" works without internet, so its page and its two files are kept too.
+const GAME = "/word-game.html";
+const APP_SHELL = ["/offline.html", "/manifest.webmanifest", ICON, GAME, "/word-game.js", "/word-game-words.js"];
 const PUBLIC_PAGES = ["/", "/about", "/tone-guide"];
 
 // True only for pages everybody may read without signing in.
@@ -37,6 +39,12 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // The game: the copy on the phone, so the page and its files always fit together. A new CACHE_NAME brings a new game.
+  if (request.mode === "navigate" && url.pathname === GAME) {
+    event.respondWith(caches.match(GAME).then((cached) => cached || fetch(request)).catch(() => caches.match("/offline.html")));
+    return;
+  }
 
   // Pages: always from the internet. A saved copy is used only for public pages without internet.
   if (request.mode === "navigate") {

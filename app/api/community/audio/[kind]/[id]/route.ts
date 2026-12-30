@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { lockedIds } from "@/lib/age-lock";
 import { auth } from "@/lib/auth";
 import { communityAudioPath } from "@/lib/community-audio";
 import prisma from "@/lib/prisma";
@@ -17,16 +18,20 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
 
   let storedPath: string | null | undefined;
   let groupId: string | null | undefined;
+  let writerId: string | null | undefined;
   if (kind === "question") {
-    const question = await prisma.communityQuestion.findUnique({ where: { id }, select: { voiceNoteUrl: true, groupId: true } });
+    const question = await prisma.communityQuestion.findUnique({ where: { id }, select: { voiceNoteUrl: true, groupId: true, userId: true } });
+    writerId = question?.userId;
     storedPath = question?.voiceNoteUrl;
     groupId = question?.groupId;
   } else {
-    const response = await prisma.teacherResponse.findUnique({ where: { id }, select: { voiceNoteUrl: true, question: { select: { groupId: true } } } });
+    const response = await prisma.teacherResponse.findUnique({ where: { id }, select: { voiceNoteUrl: true, teacherId: true, question: { select: { groupId: true } } } });
     storedPath = response?.voiceNoteUrl;
+    writerId = response?.teacherId;
     groupId = response?.question.groupId;
   }
-  if (!storedPath || storedPath !== communityAudioPath(kind, id)) {
+  // Nothing of a locked account (under 18) can be heard.
+  if (!storedPath || (writerId && (await lockedIds()).includes(writerId)) || storedPath !== communityAudioPath(kind, id)) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
   if (groupId) {

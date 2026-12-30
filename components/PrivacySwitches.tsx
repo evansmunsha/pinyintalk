@@ -55,7 +55,7 @@ export function PrivacySwitches({ initial, ready }: { initial: Privacy; /** Fals
       <ChoiceCard
         id="private"
         title={{ py: "Shéi kěyǐ kàn wǒ de zīliào", en: "Who can see my profile" }}
-        help={{ py: "Nǐ zài shèqū de tiězi, dàjiā hái kàndào", en: "Choose one. Your posts in Community stay public." }}
+        help={{ py: "Zhè shì nǐ de zīliào hé jièshào. Nǐ de míngzi hé shèqū de tiězi, dàjiā hái kàndào", en: "This is about your profile page and your About text. It does not hide your name, or your posts in Community." }}
         choices={ready ? CHOICES : CHOICES.slice(0, 2)}
         initial={initial.visibility}
         onSave={(key) => save({ ...now, visibility: key as Visibility })}
@@ -64,7 +64,7 @@ export function PrivacySwitches({ initial, ready }: { initial: Privacy; /** Fals
           <>
             <Help label={{ py: "Xuǎn “Suǒyǒu rén” yǐhòu, suǒyǒu qǐngqiú dōu huì tōngguò", en: "If you choose Everyone again, all waiting requests are accepted." }} />
             <SwitchRow label={{ py: "Duì méi guānzhù wǒ de rén yǐncáng zhàopiàn", en: "Hide my picture from people who do not follow me" }} on={now.hidePicture} disabled={pending} onChange={changePicture} />
-            <Help label={{ py: "Tāmen zhǐ kàndào nǐ míngzi de dì yī gè zìmǔ", en: "They see the first letter of your name." }} />
+            <Help label={{ py: "Tāmen kàndào yí gè zìmǔ, bú shì zhàopiàn. Nǐ de míngzi hái kàndào", en: "People who do not follow you see a letter instead of your picture. They still see your name and your badge." }} />
             <ErrorBox message={error} />
           </>
         )}

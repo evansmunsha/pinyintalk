@@ -92,7 +92,7 @@ export async function unreadCount(userId: string): Promise<number> {
 }
 
 // Takes one line, or all lines, out of the list of this person. Only the notifications go away, nothing they talk about.
-// A warning from the admin leaves the bell too, but it stays under Settings, Account and security.
+// A warning from the admin leaves the bell too, but it stays under Settings, Email and password.
 export async function clearNotices(userId: string, id?: string): Promise<void> {
   await clearLines({ userId, ...(id ? { id } : {}) });
 }

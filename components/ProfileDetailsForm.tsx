@@ -29,6 +29,7 @@ export function ProfileDetailsForm({ imageUrl, initial }: { imageUrl: string | n
       const result = await orNetworkError(saveProfileAction({ ...form, languages }));
       if (!result.ok) return setError(result.error);
       draft.saved();
+      if ("locked" in result && result.locked) return window.location.assign("/locked");
       showToast({ type: "success", py: "Bǎocún le", en: "Saved. Other people see it now." });
     });
   }

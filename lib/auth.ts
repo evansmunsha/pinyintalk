@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { rateLimitAllows, rateLimitClear, rateLimitHit } from "./db-rate-limit";
 import { isSessionValid, isSuspended } from "./account-state";
+import { lockOf } from "./age-lock";
 import prisma from "./prisma";
 
 const SIGNIN_WINDOW_MS = 15 * 60 * 1000;
@@ -96,7 +97,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string;
+        const id = String(token.id);
+        // Permission check: an account that is locked because the person is under 18 counts as nobody. So every page, action and
+        // route refuses it by itself. Only the page /locked reads "lockedId".
+        const locked = await lockOf(id);
+        session.user.id = locked ? "" : id;
+        if (locked) session.lockedId = id;
       }
       return session;
     },

@@ -22,7 +22,7 @@ export default async function MyDataPage() {
   if (!data) {
     return (
       <section className="stack-page">
-        <BackLink href="/me/settings/account" />
+        <BackLink href="/me/settings/data" />
         <div className="card"><Bi label={{ py: "Nǐ jīntiān kàn le hěn duō cì, míngtiān zài lái", en: "You opened this page many times today. Please come back tomorrow." }} reportable={false} /></div>
       </section>
     );
@@ -31,7 +31,7 @@ export default async function MyDataPage() {
 
   return (
     <section className="stack-page my-data">
-      <div className="no-print"><BackLink href="/me/settings/account" /></div>
+      <div className="no-print"><BackLink href="/me/settings/data" /></div>
       <h1><Bi label={{ py: "Wǒ de shùjù", en: "My data" }} reportable={false} /></h1>
       <p>Pinyin Talk, {day(new Date())}</p>
       <div className="no-print"><PrintButton /></div>

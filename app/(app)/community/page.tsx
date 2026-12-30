@@ -1,12 +1,15 @@
+import { Fragment } from "react";
 import { Help } from "@/components/Help";
 import { AskQuestion } from "@/components/AskQuestion";
 import { Bi } from "@/components/Bi";
 import { ClosableCard } from "@/components/ClosableCard";
 import { CommunityPost } from "@/components/CommunityPost";
+import { WelcomeVideoCard } from "@/components/WelcomeVideo";
 import { CommunityVideoCard } from "@/components/CommunityVideoCard";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { TabRow } from "@/components/TabRow";
 import { ShowMoreButton } from "@/components/ShowMoreButton";
+import { lockedIds } from "@/lib/age-lock";
 import { adminUserId } from "@/lib/admin";
 import { isSwitchOn } from "@/lib/app-settings";
 import { getBlockedIds } from "@/lib/community-access";
@@ -16,6 +19,7 @@ import prisma from "@/lib/prisma";
 import { openCards } from "@/lib/seen-cards";
 import { requireUserId } from "@/lib/session";
 import { communityVideos, videoCards } from "@/lib/teaching-videos";
+import { communityWelcomeVideos } from "@/lib/welcome-videos";
 import { T, TEACHING_PROFILE, postCount } from "@/lib/ui-text";
 import "./community.css";
 
@@ -29,7 +33,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const userId = await requireUserId();
   const asked = Number.parseInt(String((await searchParams).show ?? ""), 10) || STEP;
   const show = Math.min(MOST, Math.max(STEP, Math.ceil(asked / STEP) * STEP));
-  const [user, found, pendingInvites, learnersCanReply, adminId, blocked, newVideos, tips] = await Promise.all([
+  const [user, found, pendingInvites, learnersCanReply, adminId, blocked, newVideos, tips, welcome] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { role: true, nativeSpeaker: true },
@@ -37,13 +41,14 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     // One extra post is read, only to know if there are more.
     loadPosts(userId, { groupId: null }, show + 1),
     prisma.directMessageInvitation.count({
-      where: { recipientId: userId, status: "pending" },
+      where: { recipientId: userId, status: "pending", senderId: { notIn: await lockedIds() } },
     }),
     isSwitchOn("learnersCanReply"),
     adminUserId(),
     getBlockedIds(userId),
     communityVideos(userId, show),
     openCards(userId, ["community-new", "community-tones"]),
+    communityWelcomeVideos(userId),
   ]);
   const questions = found.slice(0, show);
   const hasMore = found.length > show && show < MOST;
@@ -58,6 +63,9 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     ...questions.map((question) => ({ kind: "post" as const, at: question.createdAt.getTime(), question })),
     ...videos.map((video, index) => ({ kind: "video" as const, at: video.createdAt.getTime(), video, card: cards[index] })),
   ].sort((a, b) => b.at - a.at);
+  // Videos of the owner sit between the posts: the first after three posts, the next ones six posts apart.
+  // On a short page the first one comes after the last post.
+  const welcomeAfter = (index: number) => (index === Math.min(2, feed.length - 1) ? welcome[0] : index > 2 && (index - 2) % 6 === 0 ? welcome[(index - 2) / 6] : undefined);
 
   return (
     <section className="pt-community" aria-labelledby="community-title">
@@ -158,9 +166,12 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
             </div>
           ) : (
             <div className="pt-community-posts">
-              {feed.map((item) => item.kind === "post" ? (
+              {feed.map((item, index) => {
+                const owner = welcomeAfter(index);
+                return (
+              <Fragment key={item.kind === "post" ? item.question.id : item.video.id}>
+              {item.kind === "post" ? (
                 <CommunityPost
-                  key={item.question.id}
                   question={item.question}
                   currentUserId={userId}
                   currentUserRole={user?.role}
@@ -169,8 +180,12 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                   blockedIds={blockedIds}
                 />
               ) : (
-                <CommunityVideoCard key={item.video.id} card={item.card} teacher={item.video.teacher} mine={item.video.teacher.id === userId} liked={liked.has(item.video.id)} />
-              ))}
+                <CommunityVideoCard card={item.card} teacher={item.video.teacher} mine={item.video.teacher.id === userId} liked={liked.has(item.video.id)} />
+              )}
+              {owner && <WelcomeVideoCard video={owner} />}
+              </Fragment>
+                );
+              })}
               {hasMore && <ShowMoreButton href={`/community?show=${show + STEP}`} />}
             </div>
           )}

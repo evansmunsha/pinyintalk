@@ -9,6 +9,7 @@ import { AnswerSheet } from "@/components/AnswerSheet";
 import { PinyinText } from "@/components/PinyinText";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { FILLER_MEANINGS } from "@/lib/data/starterPhrases";
+import { keepGameWords } from "@/lib/word-game-copy";
 import { prepareVoice, useMeiVoice, type Part } from "@/lib/useMeiVoice";
 import type { PhraseDTO } from "@/lib/types";
 import { T, progress, sessionScore } from "@/lib/ui-text";
@@ -56,6 +57,9 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
   const [retried, setRetried] = useState<string[]>([]);
   const voice = useMeiVoice();
   const [slow, setSlow] = useState(false);
+
+  // Keeps the words for the word game, so it works later without internet.
+  useEffect(() => { void keepGameWords(); }, []);
 
   const current = queue[index];
   const options = useMemo(

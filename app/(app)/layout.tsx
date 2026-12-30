@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { requireUserId } from "@/lib/session";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import { CommunityGate, EmailBanner } from "@/components/CommunityGate";
+import { lockedIds } from "@/lib/age-lock";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { adultState } from "@/lib/adult";
 import { dayInZambia } from "@/lib/dates";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const userId = await requireUserId();
   const [pendingInvitationCount, unread, email, adult, announcement] = await Promise.all([
-    prisma.directMessageInvitation.count({ where: { recipientId: userId, status: "pending" } }),
+    prisma.directMessageInvitation.count({ where: { recipientId: userId, status: "pending", senderId: { notIn: await lockedIds() } } }),
     unreadCount(userId),
     emailRule(userId),
     adultState(userId),

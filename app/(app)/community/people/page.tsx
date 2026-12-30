@@ -6,6 +6,7 @@ import { BlockedButton } from "@/components/BlockedButton";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowButton } from "@/components/FollowButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
+import { lockedIds } from "@/lib/age-lock";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -19,7 +20,7 @@ export default async function PeoplePage() {
   const me = await requireUserId();
   // Only names are shown. Emails are never exposed.
   const found = await prisma.user.findMany({
-    where: { id: { not: me } },
+    where: { id: { notIn: [me, ...(await lockedIds())] } },
     orderBy: { createdAt: "desc" },
     take: 50,
     select: {

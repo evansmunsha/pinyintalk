@@ -24,7 +24,7 @@ export default async function NotificationSettingsPage() {
     <section className="stack-page">
       <SettingsHeader title={{ py: "Tōngzhī", en: "Notifications" }} help={HELP.settingsNotifications} />
       {alertKey && <PhoneAlerts publicKey={alertKey} />}
-      <Help label={{ py: "Guǎnlǐyuán de xiāoxi yízhí huì dào", en: "Messages from the admin always arrive." }} />
+      <Help label={{ py: "Guāndiào yǐhòu, zhè zhǒng tōngzhī bú huì lái, shénme dōu bú huì shānchú. Guǎnlǐyuán de xiāoxi yízhí huì dào", en: "Off: you do not hear about it, in the app or on your phone. Nothing is deleted. Messages from the admin always arrive." }} />
       <section className="card form-stack" aria-label="Kinds of notifications">
         <NoticeSwitches rows={Object.entries(NOTICE_KINDS).map(([kind, label]) => ({ kind, label, on: !off.has(kind) }))} />
       </section>

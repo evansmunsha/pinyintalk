@@ -50,6 +50,8 @@ export async function readMyData(userId: string) {
     ifReady(() => prisma.sayItEntry.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { words: true, english: true, createdAt: true } }), []),
   ]);
   if (!account) return null;
+  // What the person once wrote to the admin about an age lock. The table is new, so it is read in plain SQL.
+  const ageAppeals = await ifReady(() => prisma.$queryRaw<Array<{ about: string | null; text: string; createdAt: Date }>>`SELECT "about", "text", "createdAt" FROM "AgeAppeal" WHERE "userId" = ${userId} ORDER BY "createdAt" ASC`, []);
   const saidEighteenOrOlder = (await adultState(userId)) === "yes";
 
   // "speech" is hidden text used only to make audio, so it is left out.
@@ -70,5 +72,5 @@ export async function readMyData(userId: string) {
     inCommunity: extraOf.get(id)?.inCommunity ?? true,
     thumbnail: extraOf.get(id)?.thumbPath ? `/api/teaching-video/${id}/thumb` : null,
   }));
-  return { account: { ...account, saidEighteenOrOlder, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, saidSentences, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
+  return { account: { ...account, saidEighteenOrOlder, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, saidSentences, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, ageAppeals, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
 }

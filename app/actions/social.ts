@@ -9,6 +9,7 @@ import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { Prisma } from "@/generated/prisma/client";
 import { communityProblem } from "@/lib/community-gate";
+import { lockedIds } from "@/lib/age-lock";
 import { BLOCK_ERROR, getBlockers, hasBlockBetweenUsers, INVITES_PER_DAY, inviteWaitUntil } from "@/lib/community-access";
 import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
 import { acceptRequests, askToFollow, cancelRequest, declineRequest, type FollowState, removeFollowsBetween } from "@/lib/follow";
@@ -30,7 +31,7 @@ export async function setFollowAction(targetId: string, follow: boolean): Promis
   const parsed = z.object({ targetId: idSchema, follow: z.boolean() }).safeParse({ targetId, follow });
   if (!parsed.success || parsed.data.targetId === userId) return { ok: false, error: "Invalid input" };
   const target = await prisma.user.findUnique({ where: { id: parsed.data.targetId }, select: { id: true } });
-  if (!target) return { ok: false, error: "This person could not be found." };
+  if (!target || (follow && (await lockedIds()).includes(target.id))) return { ok: false, error: "This person could not be found." };
 
   let state: FollowState = "none";
   try {
@@ -114,7 +115,7 @@ export async function inviteToPrivateChatAction(input: unknown): Promise<Result>
     where: { id: parsed.data.recipientId },
     select: { id: true, chatInvitesEnabled: true },
   });
-  if (!recipient) return { ok: false, error: "This learner could not be found." };
+  if (!recipient || (await lockedIds()).includes(recipient.id)) return { ok: false, error: "This learner could not be found." };
   if (await hasBlockBetweenUsers(userId, recipient.id)) {
     return { ok: false, error: BLOCK_ERROR };
   }

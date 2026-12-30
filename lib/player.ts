@@ -114,6 +114,13 @@ export function stopSound(who?: object) {
   done("stopped");
 }
 
+/** Makes the app silent, so a microphone hears only the person: the sound player, the videos and the phone's own voice. */
+export function silence() {
+  stopSound();
+  pauseVideos();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
 /** Forgets the sound of a button that is leaving the page. */
 export function leavePlayer(who: object) {
   if (state.who !== who) return;

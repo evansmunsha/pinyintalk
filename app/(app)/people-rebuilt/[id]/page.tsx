@@ -20,6 +20,7 @@ import { PublicProfileTabsRebuilt } from "@/components/PublicProfileTabsRebuilt"
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { countHelpers, helpLine } from "@/lib/help-line";
 import { personKind } from "@/lib/person-kind";
+import { lockedIds } from "@/lib/age-lock";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import { visibilityOf, type Visibility } from "@/lib/profile-visibility";
 import prisma from "@/lib/prisma";
@@ -60,6 +61,9 @@ export default async function PublicProfileRebuiltPage({
 }) {
   const { id } = await params;
   const viewerId = await requireUserId();
+  // A locked account (under 18) has no profile for other people.
+  const locked = await lockedIds();
+  if (locked.includes(id)) notFound();
   // Checked first, so nothing else of a private profile is ever read or sent to a stranger.
   if ((await privacyFor(viewerId, [id])).limited.has(id)) return <PrivateProfile viewerId={viewerId} id={id} />;
   const profile = await prisma.user.findUnique({
@@ -85,11 +89,13 @@ export default async function PublicProfileRebuiltPage({
         select: { group: { select: { id: true, name: true, description: true } } },
       },
       followers: {
+        where: { followerId: { notIn: locked } },
         orderBy: { createdAt: "desc" },
         take: 50,
         select: { follower: { select: { id: true, name: true, profileImageUrl: true } } },
       },
       following: {
+        where: { followingId: { notIn: locked } },
         orderBy: { createdAt: "desc" },
         take: 50,
         select: { following: { select: { id: true, name: true, profileImageUrl: true } } },

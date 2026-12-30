@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <!-- "Match the word", a small game that also works without internet. The service worker (sw.js) keeps this page,
+       word-game.js and word-game-words.js on the phone. The colours and sizes are the same as in app/globals.css.
+       After a change in one of the three files, also change CACHE_NAME in sw.js. -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17212B" />
+    <meta name="robots" content="noindex" />
+    <title>Word game | Pinyin Talk</title>
+    <link rel="icon" href="/icons/icon-b-pin.svg" type="image/svg+xml" />
+    <style>
+      :root { color-scheme: light; --bg: #f1f2f5; --card: #f8f9fb; --raised: #e5e7eb; --line: #d7dbe3; --text: #111827; --muted: #4b5563; --accent: #0f766e; --good: #166534; --bad: #b91c1c;
+        --t1: #1d4ed8; --t2: #166534; --t3: #7e22ce; --t4: #b91c1c; --t0: #4b5563; --pinyin: 15px; --english: 12px; --body: 1rem; --section: 1.125rem; --page: 1.5rem; --number: 1.75rem; }
+      :root[data-theme="dark"] { color-scheme: dark; --bg: #11161c; --card: #1d2731; --raised: #25323b; --line: #3b4b56; --text: #f2f5f5; --muted: #b7c3c7; --accent: #5eead4; --good: #81dfa9; --bad: #ffaba3;
+        --t1: #60a5fa; --t2: #4ade80; --t3: #c084fc; --t4: #f87171; --t0: #9ca3af; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; padding: 16px 16px max(24px, env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); font: var(--body)/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { display: flex; width: 100%; max-width: 480px; margin: 0 auto; flex-direction: column; gap: 14px; }
+      h1 { margin: 0; font-size: var(--page); font-weight: 600; }
+      .py { display: block; font-size: var(--pinyin); line-height: 1.4; }
+      .en { display: block; color: var(--muted); font-size: var(--english); line-height: 1.45; }
+      .card { display: flex; padding: 16px; flex-direction: column; gap: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+      .word { margin: 0; padding: 20px 0; font-size: var(--number); font-weight: 600; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+      button, .link { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); color: var(--text); font: inherit; text-align: center; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+      button.main { border-color: var(--accent); }
+      button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      button:disabled { cursor: default; opacity: 1; }
+      .choice { justify-content: flex-start; text-align: left; }
+      .choice span:first-child { flex: 1; min-width: 0; }
+      .choice[data-mark="good"] { border: 2px solid var(--good); }
+      .choice[data-mark="bad"] { border: 2px solid var(--bad); }
+      .choice svg { flex: none; }
+      .choice[data-mark="good"] svg { color: var(--good); }
+      .choice[data-mark="bad"] svg { color: var(--bad); }
+      .choices { display: flex; flex-direction: column; gap: 10px; }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+      .numbers strong { display: block; font-size: var(--number); line-height: 1.2; }
+      .back { display: inline-flex; width: auto; min-height: 44px; align-self: flex-start; }
+      .offline { border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 4px; background: var(--raised); }
+      [hidden] { display: none !important; }
+      .t1 { color: var(--t1); } .t2 { color: var(--t2); } .t3 { color: var(--t3); } .t4 { color: var(--t4); } .t0 { color: var(--t0); }
+    </style>
+    <script src="/word-game-words.js" defer></script>
+    <script src="/word-game.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <a class="link back" id="back" href="/learn"><span><span class="py">Fǎnhuí</span><span class="en">Back</span></span></a>
+      <h1><span class="py">Zhǎo yìsi</span><span class="en">Match the word</span></h1>
+      <div class="offline" id="offline" role="status" hidden><span class="py">Méiyǒu wǎngluò, kěshì nǐ kěyǐ liànxí</span><span class="en">You are offline, but you can practise.</span></div>
+      <section class="card" id="game" aria-live="polite"></section>
+      <noscript>This game needs JavaScript.</noscript>
+    </main>
+  </body>
+</html>

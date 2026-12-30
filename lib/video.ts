@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { del, head, issueSignedToken, list, presignUrl } from "@vercel/blob";
 
 // Application videos of people who want to teach. They are private proof for the admin and never public.
-// Do not use this store for anything else. They live in a private Blob store. The browser uploads and plays them
+// The same store also has the welcome videos of the owner, in their own folder (lib/welcome-videos.ts). They live in a private Blob store. The browser uploads and plays them
 // directly from the store with short-lived links, so big files never pass through our server.
 // Setting: VIDEO_READ_WRITE_TOKEN.
 

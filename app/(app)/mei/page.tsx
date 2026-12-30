@@ -59,7 +59,7 @@ export default async function MeiPage({
     <section className="chat-page" aria-labelledby="mei-title">
 
       {/* Conversation area — real actions wired inside each component */}
-      {saying ? <SayIt head={head} /> : typing ? (
+      {saying ? <SayIt head={head} checksLeft={remaining} /> : typing ? (
         <MeiChat
           head={head}
           key={conversation?.id ?? "new"}

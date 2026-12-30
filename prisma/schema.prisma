@@ -39,6 +39,10 @@ model User {
   isTeacher           Boolean @default(false)
   // The day the person said "I am 18 or older". Null: not asked yet. Read and written only in lib/adult.ts. An age is never saved.
   adultConfirmedAt    DateTime?
+  // The day this account was locked because the person is under 18. Null: not locked. Read and written only in lib/age-lock.ts.
+  underageAt          DateTime?
+  // Why: "said" (they told us), "text:name" or "text:bio" (a clear sign in what they wrote). The words themselves are never here.
+  underageReason      String?
 
   phrases                     Phrase[]
   meiUsage                    MeiUsage[]
@@ -74,6 +78,8 @@ model User {
   teacherProfile              TeacherProfile?
   stories                     Story[]
   sayItEntries                SayItEntry[]
+  ageAppeals                  AgeAppeal[]
+  hiddenWelcomeVideos         WelcomeVideoHide[]
   nativeSpeakerRequest        NativeSpeakerRequest?
   feedback                    Feedback[]
   followRequestsMade          FollowRequest[]          @relation("FollowRequester")
@@ -1060,7 +1066,64 @@ model SayItEntry {
   // The whole sentence in English.
   english   String
   createdAt DateTime @default(now())
+  // The day the person tapped "Check with Mei" and these words became what Mei heard. Null: the guess of the phone.
+  checkedAt DateTime?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+// The short meaning of one Mandarin word, for "Say it". Each word is looked up only once, and then it is saved for everybody.
+// "word" is hidden Chinese text. Never render it. Read and written only in lib/word-meanings.ts.
+model WordMeaning {
+  word      String   @id
+  meaning   String
+  createdAt DateTime @default(now())
+}
+
+// "This is a mistake": what a locked person writes to the admin. See lib/age-lock.ts.
+model AgeAppeal {
+  id         String    @id @default(cuid())
+  userId     String
+  // Only when the lock came from a text: where they wrote it and what they meant.
+  about      String?
+  text       String
+  createdAt  DateTime  @default(now())
+  answeredAt DateTime?
+  // "kept" or "cleared"
+  answer     String?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// A short video of the owner that explains something. Only the admin adds them. No likes, no comments. See lib/welcome-videos.ts.
+model WelcomeVideo {
+  id        String             @id @default(cuid())
+  titlePy   String
+  titleEn   String
+  // "landing" or "community"
+  place     String
+  path      String
+  thumbPath String?
+  // The caption file (WebVTT) as text.
+  captions  String?
+  bytes     Int
+  seconds   Int
+  shown     Boolean            @default(false)
+  createdAt DateTime           @default(now())
+  hides     WelcomeVideoHide[]
+
+  @@index([place, shown])
+}
+
+// This person tapped Hide on this video. It never comes back for them.
+model WelcomeVideoHide {
+  userId    String
+  videoId   String
+  createdAt DateTime     @default(now())
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video     WelcomeVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@id([userId, videoId])
 }

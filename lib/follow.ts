@@ -1,4 +1,5 @@
 import "server-only";
+import { lockedIds } from "@/lib/age-lock";
 import { getBlockedIds } from "@/lib/community-access";
 import { ifReady } from "@/lib/new-tables";
 import { notify, removeNotice } from "@/lib/notify";
@@ -33,7 +34,8 @@ export async function followStates(viewerId: string, personIds: string[]): Promi
 
 // How many people wait for this owner's answer.
 export async function waitingRequestCount(ownerId: string): Promise<number> {
-  return ifReady(() => prisma.followRequest.count({ where: { ownerId, status: "waiting" } }), 0);
+  const locked = await lockedIds();
+  return ifReady(() => prisma.followRequest.count({ where: { ownerId, status: "waiting", requesterId: { notIn: locked } } }), 0);
 }
 
 // Saves a request to follow a private profile and tells the owner. It gives the message to show, or null when all is fine.

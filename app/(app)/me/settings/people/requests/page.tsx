@@ -3,6 +3,7 @@ import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { FollowRequestButtons } from "@/components/FollowRequestButtons";
 import { PageHeader } from "@/components/PageHeader";
 import { UserProfileLink } from "@/components/UserProfileLink";
+import { lockedIds } from "@/lib/age-lock";
 import { ifReady } from "@/lib/new-tables";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
@@ -11,8 +12,9 @@ import { requireUserId } from "@/lib/session";
 // People who want to follow this person's private profile, newest first. Opened from Settings and from the notification.
 export default async function FollowRequestsPage() {
   const userId = await requireUserId();
+  const locked = await lockedIds();
   const requests = await ifReady(() => prisma.followRequest.findMany({
-    where: { ownerId: userId, status: "waiting" },
+    where: { ownerId: userId, status: "waiting", requesterId: { notIn: locked } },
     orderBy: { createdAt: "desc" },
     take: 100,
     select: { id: true, requester: { select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } } },

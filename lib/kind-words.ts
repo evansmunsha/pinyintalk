@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { containsContact } from "@/lib/contact-details";
 import { containsLink } from "@/lib/links";
+import { lockedIds } from "@/lib/age-lock";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 
@@ -27,11 +28,11 @@ export async function chosenNames(feedbackIds: string[]): Promise<Map<string, st
   return names;
 }
 
-// Remembered until the admin changes something or a person deletes their account.
+// Remembered until the admin changes something, a person deletes their account, or an account is locked (under 18).
 const readKindWords = unstable_cache(
   async (): Promise<KindWord[]> => {
     const rows = await prisma.feedback.findMany({
-      where: { kind: "kind", mayShow: true, status: "shown", user: { OR: [{ accountState: null }, { accountState: { suspendedAt: null } }] } },
+      where: { kind: "kind", mayShow: true, status: "shown", userId: { notIn: await lockedIds() }, user: { OR: [{ accountState: null }, { accountState: { suspendedAt: null } }] } },
       orderBy: { createdAt: "desc" },
       take: KIND_WORDS_MAX,
       select: { id: true, text: true, user: { select: { name: true } } },

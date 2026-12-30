@@ -1,4 +1,5 @@
 import "server-only";
+import { lockedIds } from "@/lib/age-lock";
 import { ifReady } from "@/lib/new-tables";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
@@ -24,9 +25,10 @@ export type VideoComment = {
 // The comments under one video, newest first, each with its answers, oldest first. Null before the database push.
 // Pictures this viewer may not see are taken out here. Only the number of likes leaves the server, never the names.
 export async function loadVideoComments(viewerId: string, videoId: string): Promise<Array<VideoComment & { answers: VideoComment[] }> | null> {
+  const shown = { authorId: { notIn: await lockedIds() } };
   const rows = await ifReady(() => prisma.teachingVideoComment.findMany({
-    where: { videoId, parentId: null }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: MOST,
-    select: { ...FIELDS, replies: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: MOST, select: FIELDS } },
+    where: { videoId, parentId: null, ...shown }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: MOST,
+    select: { ...FIELDS, replies: { where: shown, orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: MOST, select: FIELDS } },
   }), null);
   if (!rows) return null;
   const all = rows.flatMap((row) => [row, ...row.replies]);

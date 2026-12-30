@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Bi } from "@/components/Bi";
+import { UNDER_AGE_DAYS } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Terms of use",
-  description: "Draft terms of use for Pinyin Talk",
+  description: "The rules for using Pinyin Talk, a Mandarin learning app for people aged 18 and older.",
+  alternates: { canonical: "/legal/terms" },
 };
 
 export default function TermsPage() {
@@ -22,7 +24,7 @@ export default function TermsPage() {
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Shǐyòng guīzé", en: "Use rules" }} /></h2>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Pinyin Talk is for people aged 18 and older. We may remove an account if we learn that the person is under 18.</li>
+          <li>Pinyin Talk is for people aged 18 and older. If we learn that a person is under 18, the account is locked. After {UNDER_AGE_DAYS} days the account is removed.</li>
           <li>Do not share money, passwords, personal details, or private contact information in public or private chat.</li>
           <li>Do not harass, threaten, spam, impersonate another user, or post abusive content.</li>
           <li>Follow the app rules and report inappropriate content or safety concerns.</li>

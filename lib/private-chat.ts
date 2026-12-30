@@ -1,5 +1,6 @@
 import "server-only";
 import { after } from "next/server";
+import { lockedIds } from "@/lib/age-lock";
 import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
 import { communityProblem } from "@/lib/community-gate";
 import { messageKey } from "@/lib/notification-kinds";
@@ -11,6 +12,7 @@ export async function chatProblem(userId: string, recipientId: string): Promise<
   const gate = await communityProblem(userId);
   if (gate) return gate;
   if (await hasBlockBetweenUsers(userId, recipientId)) return BLOCK_ERROR;
+  if ((await lockedIds()).includes(recipientId)) return "This person is not here right now.";
   const accepted = await prisma.directMessageInvitation.findFirst({
     where: {
       status: "accepted",

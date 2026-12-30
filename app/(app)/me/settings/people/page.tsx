@@ -49,6 +49,7 @@ export default async function PeoplePrivacyPage() {
 
       <section className="card form-stack" id="blocked">
         <h2><Bi label={{ py: "Lāhēi de rén", en: "Blocked people" }} /></h2>
+        <Help label={{ py: "Lāhēi yǐhòu, nǐmen bù néng xiě xiāoxi, guānzhù huò huífù. Tiězi hái kàndào", en: "A block stops messages, invitations, follows, likes and replies between you two. It does not hide posts. You can undo it here." }} />
         {blocks.length === 0 && <Help label={{ py: "Nǐ méiyǒu lāhēi rènhé rén", en: "You have not blocked anybody." }} />}
         <ul className="form-stack">
           {blocks.map(({ blockedUser }) => (

@@ -1,12 +1,15 @@
 import { pinyin } from "pinyin-pro";
 import type { SayWord } from "@/lib/say-it";
+import { COMMON_WORDS } from "@/lib/data/common-words";
 import { APP_PHRASES } from "@/lib/speech-text";
 
 // Turns what the phone heard into words with pinyin, on the phone itself. It asks no server and costs nothing.
 // It is a big file, so only the Say it page loads it.
+// A word that is in none of the lists gets its meaning from the server when the sentence is finished (lib/word-meanings.ts).
 
 const bare = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, "");
-const MEANINGS = new Map(APP_PHRASES.map((phrase) => [bare(phrase.speech), phrase.meaning]));
+// First the phrases of the app, then the common words. A long note in brackets is left out: under a word there is little space.
+const MEANINGS = new Map([...COMMON_WORDS, ...APP_PHRASES.map((phrase) => [bare(phrase.speech), phrase.meaning.replace(/\s*\([^)]*\)/g, "")] as const)]);
 
 // Where one word ends and the next begins. An old phone cannot say it: then every syllable is one word.
 function cut(text: string): string[] {

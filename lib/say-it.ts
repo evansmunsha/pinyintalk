@@ -1,3 +1,5 @@
+import type { ToneFeedback } from "@/lib/tone-analysis";
+
 // "Say it": the person speaks, and the words come up at once. These parts are used on the phone and on the server.
 
 export type SayLanguage = "zh" | "en";
@@ -5,7 +7,10 @@ export type SayLanguage = "zh" | "en";
 /** One word: pinyin and its English meaning. "zh" is hidden text, only for the sound. Never show it. */
 export type SayWord = { py: string; en: string; zh?: string };
 
-export type SayEntry = { id: string; language: SayLanguage; words: SayWord[]; english: string; time: { py: string; en: string } };
+export type SayEntry = { id: string; language: SayLanguage; words: SayWord[]; english: string; time: { py: string; en: string }; /** Mei listened to it: "Check with Mei". */ checked?: boolean };
+
+/** What Mei heard after "Check with Mei". When she is not sure, the person is asked first. */
+export type CheckedSentence = { words: SayWord[]; english: string; sure: boolean; toneFeedback: ToneFeedback };
 
 export const SAY_LANGUAGES: Record<SayLanguage, { py: string; en: string }> = {
   zh: { py: "Zhōngwén", en: "Chinese" },

@@ -8,6 +8,7 @@ import { FollowButton } from "@/components/FollowButton";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { adminUserId } from "@/lib/admin";
+import { lockedIds } from "@/lib/age-lock";
 import { followStates } from "@/lib/follow";
 import { mayShareLinks } from "@/lib/link-permission";
 import { messageKey } from "@/lib/notification-kinds";
@@ -20,7 +21,7 @@ import { voiceMessageSeconds } from "@/lib/voice-message";
 export default async function ThreadPage({ params }: { params: Promise<{ userId: string }> }) {
   const me = await requireUserId();
   const { userId: otherId } = await params;
-  if (otherId === me) notFound();
+  if (otherId === me || (await lockedIds()).includes(otherId)) notFound();
 
   const found = await prisma.user.findUnique({ where: { id: otherId }, select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } });
   if (!found) notFound();

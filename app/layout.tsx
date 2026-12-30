@@ -23,9 +23,7 @@ export const metadata: Metadata = {
     icon: [{ url: "/icons/icon-b-pin.svg", type: "image/svg+xml" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  alternates: {
-    canonical: "/",
-  },
+  // No "canonical" here: every page without its own would then tell Google that it is the first page.
   openGraph: {
     title: "Pinyin Talk",
     description: "Learn Mandarin by voice with pinyin, tones, and a patient AI partner for spoken practice and memory review.",

@@ -29,10 +29,13 @@ function HistoryFrame({ tab, children }: { tab: "talks" | "sayit"; children: Rea
 
 // The sentences from Say it, newest first. Before the database push the list is empty.
 async function SaidList({ userId, show }: { userId: string; show: number }) {
-  const [rows, count] = await Promise.all([
+  const [rows, count, checked] = await Promise.all([
     ifReady(() => prisma.sayItEntry.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: show, select: { id: true, language: true, words: true, english: true, createdAt: true } }), []),
     ifReady(() => prisma.sayItEntry.count({ where: { userId } }), 0),
+    // The newest field is read alone, so the list still shows before the database push.
+    ifReady(() => prisma.$queryRaw<Array<{ id: string }>>`SELECT "id" FROM "SayItEntry" WHERE "userId" = ${userId} AND "checkedAt" IS NOT NULL`, []),
   ]);
+  const byMei = new Set(checked.map((row) => row.id));
   if (rows.length === 0) {
     return (
       <div className="card pt-history-list">
@@ -44,7 +47,7 @@ async function SaidList({ userId, show }: { userId: string; show: number }) {
   return (
     <>
       {count >= LIMITS.sayItEntries && <div className="app-quote"><Bi label={{ py: "Lìshǐ mǎn le. Shānchú yìxiē, jiù kěyǐ zài bǎocún", en: `History is full: ${LIMITS.sayItEntries} sentences. Delete some to save new ones.` }} reportable={false} /></div>}
-      <SayItHistory entries={rows.map((row) => ({ id: row.id, language: row.language === "en" ? "en" : "zh", words: readWords(row.words), english: row.english, time: timeAgoLabel(row.createdAt) }))} />
+      <SayItHistory entries={rows.map((row) => ({ id: row.id, language: row.language === "en" ? "en" : "zh", words: readWords(row.words), english: row.english, time: timeAgoLabel(row.createdAt), checked: byMei.has(row.id) }))} />
       {count > rows.length && <ShowMoreButton href={`/history?tab=sayit&show=${show + LIMITS.sayItPerPage}`} />}
     </>
   );

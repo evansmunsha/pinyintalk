@@ -3153,12 +3153,30 @@ button.app-icon-button.app-icon-button--boxed {
 .say-small { --pinyin-size: var(--size-small); color: var(--muted); }
 .say-card { display: flex; flex-direction: column; gap: 14px; }
 /* Words stand next to each other. The meaning is always directly under its own word. */
-.say-words { --pinyin-size: var(--size-section-heading); display: flex; min-width: 0; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; }
-.say-words > .pair { max-width: 140px; }
+.say-words { --pinyin-size: var(--size-section-heading); min-width: 0; overflow-wrap: anywhere; }
+.say-word { display: inline-flex; max-width: min(100%, 160px); margin: 0 14px 10px 0; vertical-align: baseline; }
+/* A word without a meaning. It looks like the others, and it is easy to tap. */
+.say-word--unknown { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.say-word--unknown .pair { align-items: flex-start; text-align: left; }
+.say-word--unknown .english { color: var(--muted); }
+/* English between the Chinese words: normal running text. */
+.say-run { font-size: var(--size-body); line-height: 1.6; }
+.say-state { display: flex; min-height: 24px; align-items: center; gap: 8px; color: var(--muted); }
+.say-state > svg { flex: none; }
+.say-state[data-ready] > svg { color: var(--red); }
+.say-checked { display: inline-flex; align-items: center; gap: 8px; }
+.say-checked > svg { flex: none; color: var(--green); }
+.say-check { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.say-check > .button { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; }
+.say-hint { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 8px; color: var(--muted); }
+.say-hint > svg { flex: none; }
+.say-main { display: flex; min-width: 72px; flex-direction: column; align-items: center; gap: 2px; }
+.say-main > .chat-mic[data-recording] { animation: say-pulse 1.6s ease-in-out infinite; }
+@keyframes say-pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--red) 28%, transparent); } }
 .say-english { margin: 0; font-size: var(--size-section-heading); overflow-wrap: anywhere; }
 .say-cursor { display: inline-block; width: 2px; height: 1.4em; margin-left: 2px; background: var(--pt-accent); vertical-align: text-bottom; animation: say-blink 1s steps(1) infinite; }
 @keyframes say-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .say-cursor { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .say-cursor, .say-main > .chat-mic[data-recording] { animation: none; } }
 .say-meaning { display: flex; min-height: 24px; align-items: center; gap: 8px; }
 .say-meaning p { margin: 0; overflow-wrap: anywhere; }
 .say-saved { display: inline-flex; min-height: 44px; align-items: center; align-self: flex-start; text-decoration: underline; }
@@ -3368,3 +3386,28 @@ button.app-icon-button.app-icon-button--boxed {
   .my-data .card { border-width: 0 0 1px; box-shadow: none; }
   .my-data-item { break-inside: avoid; }
 }
+
+/* The page of an account that is locked because the person is under 18 (app/locked), and its list in the Admin room. */
+.locked-page { width: 100%; max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; }
+.locked-icon { display: inline-flex; color: var(--muted); }
+.age-lock-words { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Videos of the owner: components/WelcomeVideo.tsx. The player always fits the screen, and the buttons stay under it. */
+.welcome-player { display: flex; min-height: 0; flex-direction: column; gap: 8px; overflow-y: auto; }
+.welcome-player video { width: 100%; max-height: min(60dvh, 560px); border-radius: var(--corner); background: #000; object-fit: contain; }
+.welcome-player video::cue { font-size: 1rem; line-height: 1.4; }
+.welcome-button { margin-top: 14px; margin-right: 14px; }
+.welcome-card-play { width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.welcome-size { color: var(--muted); font-size: var(--size-help); }
+.welcome-size--big { color: var(--amber); }
+
+/* Admin room, Email preview: one email in its own frame. */
+.email-frame { width: 100%; height: 620px; border: 1px solid var(--line); border-radius: var(--corner); background: #eef1f3; }
+
+/* Settings: "Privacy at a glance", and a little more air before each group. */
+.settings-page > section + section { margin-top: 8px; }
+.glance { display: flex; margin: 0; padding: 0; flex-direction: column; list-style: none; }
+.glance > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.glance > li:last-child { padding-bottom: 0; border-bottom: 0; }
+.glance-words { display: flex; min-width: 0; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.glance-link { display: inline-flex; min-width: 60px; min-height: 44px; flex: none; align-items: center; justify-content: center; color: var(--pt-accent); text-decoration: underline; text-underline-offset: 3px; }

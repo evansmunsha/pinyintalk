@@ -1,5 +1,6 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
+import { lockedIds } from "@/lib/age-lock";
 import { ifReady } from "@/lib/new-tables";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
@@ -10,16 +11,18 @@ const PERSON = { id: true, name: true, profileImageUrl: true, role: true, native
 // Reads posts with their replies and voice feedback, newest first. The Community page and the groups both use it.
 // Pictures the viewer may not see (private profiles) are taken out here, so they never reach the browser.
 export async function loadPosts(viewerId: string, where: Prisma.CommunityQuestionWhereInput, take: number) {
+  // What people with a locked account (under 18) wrote is not shown to anybody.
+  const locked = await lockedIds();
   const posts = await prisma.communityQuestion.findMany({
-    where,
+    where: locked.length ? { AND: [where, { userId: { notIn: locked } }] } : where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
     include: {
       user: { select: PERSON },
       group: { select: { name: true } },
       // replyToId is read below, because the database may not have it yet.
-      responses: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], omit: { replyToId: true }, include: { teacher: { select: PERSON } } },
-      voiceFeedback: { orderBy: { createdAt: "asc" }, include: { user: { select: PERSON } } },
+      responses: { where: locked.length ? { OR: [{ teacherId: null }, { teacherId: { notIn: locked } }] } : undefined, orderBy: [{ createdAt: "asc" }, { id: "asc" }], omit: { replyToId: true }, include: { teacher: { select: PERSON } } },
+      voiceFeedback: { where: locked.length ? { userId: { notIn: locked } } : undefined, orderBy: { createdAt: "asc" }, include: { user: { select: PERSON } } },
     },
   });
   const privacy = await privacyFor(viewerId, posts.flatMap((post) => [post.userId, ...post.responses.map((reply) => reply.teacherId), ...post.voiceFeedback.map((vote) => vote.userId)]));

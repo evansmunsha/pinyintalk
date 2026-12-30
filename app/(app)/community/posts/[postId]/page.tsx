@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { BackLink } from "@/components/BackLink";
 import { Bi } from "@/components/Bi";
 import { CommunityPost } from "@/components/CommunityPost";
+import { lockedIds } from "@/lib/age-lock";
 import { adminUserId } from "@/lib/admin";
 import { isSwitchOn } from "@/lib/app-settings";
 import { getBlockedIds } from "@/lib/community-access";
@@ -17,9 +18,10 @@ export default async function PostPage({ params }: { params: Promise<{ postId: s
   const { postId } = await params;
   const place = await prisma.communityQuestion.findUnique({
     where: { id: postId },
-    select: { groupId: true, group: { select: { name: true, members: { where: { userId }, select: { id: true } } } } },
+    select: { userId: true, groupId: true, group: { select: { name: true, members: { where: { userId }, select: { id: true } } } } },
   });
-  if (!place) {
+  // A post of a locked account (under 18) is not shown to anybody.
+  if (!place || (await lockedIds()).includes(place.userId)) {
     return <Notice py="Zhège tiězi yǐjīng méi yǒu le" en="This post is gone. The writer or the admin removed it." href="/community" linkPy="Fǎnhuí shèqū" linkEn="Back to Community" />;
   }
   // Permission check: posts in a group are only for its members, as on the group page.

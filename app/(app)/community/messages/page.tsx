@@ -5,6 +5,7 @@ import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { Pinyin } from "@/components/Pinyin";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { getBlockedIds } from "@/lib/community-access";
+import { lockedIds } from "@/lib/age-lock";
 import { hidePicture, privacyFor } from "@/lib/privacy";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -15,15 +16,16 @@ const NO_MESSAGE_YET = { py: "Hái méiyǒu xiāoxi", en: "No message yet" };
 // All private chats, newest first. A chat with no message yet is in the list too, at the end.
 export default async function MessagesPage() {
   const me = await requireUserId();
-  const [acceptedInvites, blocked] = await Promise.all([
+  const [acceptedInvites, blocked, locked] = await Promise.all([
     prisma.directMessageInvitation.findMany({
       where: { OR: [{ senderId: me, status: "accepted" }, { recipientId: me, status: "accepted" }] },
       orderBy: { updatedAt: "desc" },
       select: { senderId: true, recipientId: true },
     }),
     getBlockedIds(me),
+    lockedIds(),
   ]);
-  const blockedIds = new Set(blocked);
+  const blockedIds = new Set([...blocked, ...locked]);
   const partnerIds = [...new Set(acceptedInvites
     .map((invite) => invite.senderId === me ? invite.recipientId : invite.senderId)
     .filter((id) => !blockedIds.has(id)))];

@@ -6,6 +6,7 @@ import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PrivateChatInviteActions } from "@/components/PrivateChatInviteActions";
 import { Pinyin } from "@/components/Pinyin";
 import { UserProfileLink } from "@/components/UserProfileLink";
+import { lockedIds } from "@/lib/age-lock";
 import { getBlockedIds } from "@/lib/community-access";
 import { timeAgoLabel } from "@/lib/dates";
 import { hidePicture, privacyFor } from "@/lib/privacy";
@@ -17,22 +18,24 @@ import { PROFILE } from "@/lib/ui-text";
 export default async function CommunityInboxPage() {
   const userId = await requireUserId();
 
+  // Nothing of a locked account (under 18) is shown.
+  const locked = await lockedIds();
   const [pendingInvites, postCorrections, acceptedInvites] = await Promise.all([
     prisma.directMessageInvitation.findMany({
-      where: { recipientId: userId, status: "pending" },
+      where: { recipientId: userId, status: "pending", senderId: { notIn: locked } },
       orderBy: { createdAt: "desc" },
       include: {
         sender: { select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } },
       },
     }),
     prisma.mistakeReport.findMany({
-      where: { targetType: "post_owner", targetOwnerId: userId },
+      where: { targetType: "post_owner", targetOwnerId: userId, userId: { notIn: locked } },
       orderBy: { createdAt: "desc" },
       include: { user: { select: { id: true, name: true, profileImageUrl: true } } },
       take: 50,
     }),
     prisma.directMessageInvitation.findMany({
-      where: { OR: [{ senderId: userId, status: "accepted" }, { recipientId: userId, status: "accepted" }] },
+      where: { OR: [{ senderId: userId, status: "accepted" }, { recipientId: userId, status: "accepted" }], senderId: { notIn: locked }, recipientId: { notIn: locked } },
       orderBy: { updatedAt: "desc" },
       include: {
         sender: { select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } },

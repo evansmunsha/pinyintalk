@@ -6,7 +6,8 @@ export const APP_TIME_ZONE = "Africa/Lusaka";
 export const EMAIL_RULE_DAY = "2026-12-30";
 // With EMAIL_CHECK_FROM, older accounts get this many days before they must confirm too.
 export const EMAIL_GRACE_DAYS = 14;
-// How long an account is kept after the person said they are not 18. The code deletes nothing. The admin decides.
+// An account that is locked because the person is under 18 is removed after this many days (app/api/cron/age-locks).
+// Never sooner, and never while an appeal waits for the admin.
 export const UNDER_AGE_DAYS = 30;
 
 // One place for per-user limits. Free vs paid plans can plug in here later.
@@ -43,6 +44,10 @@ export const LIMITS = {
   sayItPerDay: 60,
   sayItLetters: 300,
   sayItPerPage: 20,
+  // New words whose meaning one person may look up in a day. A word somebody looked up before costs nothing.
+  sayItLookups: 40,
+  // The longest sentence for "Check with Mei", in seconds. The recording stays on the phone until the tap.
+  sayItCheckSeconds: 50,
   // Posts on the Community page, and how many more each tap on "Show more" adds.
   postsPerPage: 30,
 } as const;

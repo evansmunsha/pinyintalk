@@ -9,6 +9,7 @@ import { signOutAction } from "@/app/actions/auth";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { CheckField } from "@/components/FormParts";
+import { Help } from "@/components/Help";
 import { UNDER_AGE_DAYS } from "@/lib/config";
 import { GATE, GATE_EVENT, type GateKind } from "@/lib/gate";
 import { clearOfflineCopies } from "@/lib/offline-copies";
@@ -83,6 +84,8 @@ function AdultPopup({ onClose, onYes }: { onClose: () => void; onYes: () => void
       const result = await orNetworkError(answerAdultAction(yes));
       if (!result.ok) setError(result.error);
       else if (yes) onYes();
+      // The account is locked now. The next page says so, and the question never comes back.
+      else if ("locked" in result && result.locked) window.location.assign("/locked");
       else setSaidNo(true);
     });
   }
@@ -98,7 +101,7 @@ function AdultPopup({ onClose, onYes }: { onClose: () => void; onYes: () => void
   if (saidNo) {
     return (
       <Dialog title={{ py: "Xièxie nǐ de chéngshí", en: "Thank you for being honest" }} onClose={leave} busy={pending} mustAnswer>
-        <Bi label={{ py: "Pinyin Talk zhǐ gěi shíbā suì yǐshàng de rén yòng. Huānyíng nǐ yǐhòu zài lái", en: `Pinyin Talk is only for people 18 and older. When you tap OK you are signed out. We keep your account for ${UNDER_AGE_DAYS} days, and after that we may remove it. You are welcome when you are 18.` }} reportable={false} />
+        <Bi label={{ py: "Pinyin Talk zhǐ gěi shíbā suì yǐshàng de rén yòng. Huānyíng nǐ yǐhòu zài lái", en: `Pinyin Talk is only for people 18 and older. When you tap OK you are signed out. You are welcome when you are 18.` }} reportable={false} />
         <div className="app-dialog-actions">
           <button type="button" className="button primary" data-focus="" disabled={pending} onClick={leave}>{pending && <LoaderCircle size={18} className="spin" aria-hidden="true" />}<Bi label={{ py: "Hǎo de, zàijiàn", en: "OK, goodbye" }} align="center" reportable={false} /></button>
         </div>
@@ -108,6 +111,7 @@ function AdultPopup({ onClose, onYes }: { onClose: () => void; onYes: () => void
   return (
     <Dialog title={{ py: "Nǐ mǎn shíbā suì le ma?", en: "Are you 18 or older?" }} onClose={onClose} busy={pending}>
       <Bi label={{ py: "Pinyin Talk shì gěi shíbā suì yǐshàng de rén yòng de", en: "Pinyin Talk is for people 18 and older." }} reportable={false} />
+      <Help label={{ py: "Rúguǒ méiyǒu, zhànghào huì suǒ shàng, sānshí tiān hòu shānchú", en: `If you say No, your account is locked. After ${UNDER_AGE_DAYS} days the account is removed.` }} />
       <CheckField checked={ticked} onChange={setTicked}><Bi label={{ py: "Wǒ yǐjīng mǎn shíbā suì", en: "I am 18 or older" }} reportable={false} /></CheckField>
       <ErrorBox message={error} />
       <div className="app-dialog-actions">

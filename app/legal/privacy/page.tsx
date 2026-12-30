@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Bi } from "@/components/Bi";
+import { UNDER_AGE_DAYS } from "@/lib/config";
 import { ContactEmail } from "@/components/ContactEmail";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: "Draft privacy policy for Pinyin Talk",
+  description: "What Pinyin Talk saves about you, who can see it, and how to download or delete it.",
+  alternates: { canonical: "/legal/privacy" },
 };
 
 // The privacy policy. A draft until a lawyer has read it.
@@ -20,7 +22,7 @@ export default function PrivacyPage() {
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Gàishù", en: "Overview" }} /></h2>
         <p>Pinyin Talk stores the data needed to run the app: account details, profile information, phrases, voice recordings, AI chat history, community posts, private chat messages, reports, and admin review data.</p>
         <p>We use a database for app records, cloud storage for files such as profile images and saved voice clips, and the Google Gemini API for chat and speech features. This page describes the current draft behavior and is not legal advice.</p>
-        <p>Pinyin Talk is for people aged 18 and older. We may remove an account if we learn that the person is under 18.</p>
+        <p>Pinyin Talk is for people aged 18 and older. If a person tells us that they are under 18, or writes it clearly in their profile, the account is locked. After {UNDER_AGE_DAYS} days the account is removed. We save only the day of the lock and the reason, never an age.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
@@ -58,7 +60,7 @@ export default function PrivacyPage() {
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Nǐ de xuǎnzé", en: "Your choices" }} /></h2>
         <p>You can choose who sees your profile: open Me, Settings, People and privacy. There you choose who sees your full profile: everyone, followers you accept, people you follow, or only you. The admin can always see it. Other people see your name, your badge and, if you allow it, your picture. Your posts in the Community stay visible.</p>
-        <p>You can download your data and delete your account at any time in the app: open Me, Settings, then Account and security. Deleting your account removes your profile, phrases, chats, recordings, pictures, videos, posts, replies, messages and feedback. Kind words leave the first page too. You can also contact us by email.</p>
+        <p>You can download your data and delete your account at any time in the app: open Me, Settings, then My data. Deleting your account removes your profile, phrases, chats, recordings, pictures, videos, posts, replies, messages and feedback. Kind words leave the first page too. You can also contact us by email.</p>
       </section>
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">

@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Activity, AudioLines, BookOpen, Clapperboard, FileWarning, Globe, GraduationCap, Languages, ListChecks, Megaphone, MessageSquareHeart, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
+import { Activity, AudioLines, BookOpen, Clapperboard, FileWarning, Globe, GraduationCap, Languages, ListChecks, LockKeyhole, Mail, Megaphone, MessageSquareHeart, MonitorPlay, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
 import { RowCard, RowCards } from "@/components/RowCard";
+import { waitingAppeals } from "@/lib/age-lock";
 import { requireAdmin } from "@/lib/admin-log";
 import { dayKey } from "@/lib/app-day";
 import { ifReady } from "@/lib/new-tables";
@@ -34,6 +35,7 @@ export default async function AdminHomePage() {
     nativeWaiting,
     reportedVideos,
     reportedComments,
+    ageAppeals,
   ] = await Promise.all([
     prisma.teacherApplication.count({ where: { status: "pending" } }),
     prisma.mistakeReport.count({ where: { status: "open", targetType: "app_label" } }),
@@ -49,6 +51,7 @@ export default async function AdminHomePage() {
     ifReady(() => prisma.nativeSpeakerRequest.count({ where: { status: "waiting" } }), 0),
     ifReady(() => prisma.teachingVideo.count({ where: { reports: { some: { status: "open" } } } }), 0),
     ifReady(() => prisma.teachingVideoComment.count({ where: { reports: { some: { status: "open" } } } }), 0),
+    waitingAppeals(),
   ]);
 
   const cards = [
@@ -108,12 +111,22 @@ export default async function AdminHomePage() {
       countLabel: { py: "Wèi chǔlǐ", en: "Open" },
       urgent: reportedVideos + reportedComments > 0,
     },
+    {
+      href: "/admin/age-locks",
+      icon: <LockKeyhole size={22} aria-hidden="true" />,
+      label: { py: "Suǒ shàng de zhànghào", en: "Age locks, under 18" },
+      count: ageAppeals,
+      countLabel: { py: "Děng nǐ huídá", en: "Waiting for you" },
+      urgent: ageAppeals > 0,
+    },
   ];
 
   const tools = [
     { href: "/admin/setup", icon: ListChecks, label: { py: "Jiǎnchá shèzhì", en: "Setup check" }, help: { py: "Kàn shénme hái méi zhǔnbèi hǎo", en: "See which setting or store is missing." } },
     { href: "/admin/users", icon: Users, label: { py: "Yònghù", en: "People" }, help: { py: "Zhǎo rén, gǎi juésè, tíngyòng", en: "Find people, change a role, suspend." } },
     { href: "/admin/teacher-videos", icon: Clapperboard, label: { py: "Lǎoshī de shìpín", en: "Teacher videos" }, help: { py: "Yǐncáng huò shānchú shìpín", en: "Hide or delete teaching videos." } },
+    { href: "/admin/welcome-videos", icon: MonitorPlay, label: { py: "Huānyíng shìpín", en: "Welcome videos" }, help: { py: "Nǐ zìjǐ de shìpín, gěi xīn lái de rén", en: "Your own videos for the first page and Community." } },
+    { href: "/admin/emails", icon: Mail, label: { py: "Kàn yóujiàn", en: "Email preview" }, help: { py: "Kànkan yóujiàn shì shénme yàngzi", en: "See how the emails of the app look." } },
     { href: "/admin/sounds", icon: AudioLines, label: { py: "Jiǎnchá shēngyīn", en: "Check the sounds" }, help: { py: "Tīng měi gè duǎnyǔ, chóng zuò bú duì de", en: "Hear every phrase, and make a wrong one again." } },
     { href: "/admin/videos", icon: Video, label: { py: "Duōyú de shìpín", en: "Loose videos" }, help: { py: "Méiyǒu shēnqǐng yòng de shìpín", en: "Application videos nobody uses." } },
     { href: "/admin/labels", icon: Languages, label: { py: "Biāoqiān", en: "Labels" }, help: { py: "Gǎi pīnyīn huò Yīngwén", en: "Correct the pinyin or English in the app." } },

@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { PhraseForm } from "@/components/PhraseForm";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T } from "@/lib/ui-text";
+
+export const metadata: Metadata = { title: "Welcome", robots: { index: false, follow: false } };
 
 // The first page after sign up. It says what the app is for and asks for a few known phrases.
 export default async function OnboardingPage() {

@@ -1,6 +1,6 @@
 import "server-only";
 import { startOfDay } from "@/lib/app-day";
-import { EMAIL_GRACE_DAYS } from "@/lib/config";
+import { EMAIL_GRACE_DAYS, UNDER_AGE_DAYS } from "@/lib/config";
 import { emailsReady } from "@/lib/email";
 import prisma from "@/lib/prisma";
 import type { Label } from "@/lib/ui-text";
@@ -49,11 +49,12 @@ export function settingsCheck(): SetupItem[] {
     item("AUDIO_READ_WRITE_TOKEN", filled(env.AUDIO_READ_WRITE_TOKEN, env.AUDIO_BLOB_READ_WRITE_TOKEN), true, "Lùyīn", "The store for voices. Without it voice notes and saved clips do not work."),
     item("RESEND_API_KEY", filled(env.RESEND_API_KEY), false, "Fā yóujiàn", "Sends emails. Without it nobody can reset a forgotten password."),
     item("EMAIL_FROM", filled(env.EMAIL_FROM), false, "Yóujiàn de fāsòng rén", "The sender of the emails. Without it no email is sent."),
-    item("VIDEO_READ_WRITE_TOKEN", filled(env.VIDEO_READ_WRITE_TOKEN), false, "Shēnqǐng shìpín", "The store for application videos. Without it the video part of the teacher form is hidden."),
+    item("VIDEO_READ_WRITE_TOKEN", filled(env.VIDEO_READ_WRITE_TOKEN), false, "Shēnqǐng shìpín", "The store for application videos. Your welcome videos are there too. Without it the video part of the teacher form and the welcome videos are hidden."),
     item("TEACHING_VIDEO_READ_WRITE_TOKEN", filled(env.TEACHING_VIDEO_READ_WRITE_TOKEN), false, "Jiāoxué shìpín", "The store for teaching videos. Without it teachers cannot post videos."),
     item("NEXT_PUBLIC_VAPID_PUBLIC_KEY", filled(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY), false, "Shǒujī tíxǐng", "Phone alerts, the public key. Without it phone alerts are hidden."),
     item("VAPID_PRIVATE_KEY", filled(env.VAPID_PRIVATE_KEY), false, "Shǒujī tíxǐng", "Phone alerts, the private key. Without it phone alerts are hidden."),
     item("VAPID_SUBJECT", filled(env.VAPID_SUBJECT), false, "Shǒujī tíxǐng", "Phone alerts, your contact: mailto: and an email. Without it phone alerts are hidden."),
+    item("CRON_SECRET", filled(env.CRON_SECRET), false, "Měi tiān de zìdòng gōngzuò", `The secret of the daily job that removes accounts locked for ${UNDER_AGE_DAYS} days (under 18). Any long random text without spaces. Without it no account is removed.`),
     item("NEXT_PUBLIC_CONTACT_EMAIL", filled(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ? "ok" : "empty", false, "Liánxì yóuxiāng", "The email people can write to. When it is empty, hello@pinyintalk.com is shown."),
     item("EMAIL_CHECK_REQUIRED", filled(env.EMAIL_CHECK_REQUIRED) ? "ok" : "empty", false, "Bìxū quèrèn yóuxiāng", emailNow(env.EMAIL_CHECK_REQUIRED)),
     item("EMAIL_CHECK_FROM", !filled(env.EMAIL_CHECK_FROM) ? "empty" : startOfDay(env.EMAIL_CHECK_FROM!.trim()) ? "ok" : "wrong", false, "Cóng nǎ tiān kāishǐ", `The day the email rule starts, like 2026-12-30. Accounts made before it get ${EMAIL_GRACE_DAYS} days to confirm their email. When it is empty, older accounts are only asked.`),
@@ -64,9 +65,9 @@ export function settingsCheck(): SetupItem[] {
 const TABLES = [
   "NativeSpeakerRequest", "Feedback", "NotificationMute", "PostLike", "FollowRequest",
   "TeacherDraft", "TeacherPermission", "TeachingVideo", "TeachingVideoLike", "TeachingVideoReport", "PushPhone", "SeenCard",
-  "TeachingVideoExtra", "TeachingVideoComment", "TeachingVideoCommentLike", "TeachingVideoCommentReport", "ReplyLike", "SoundCheck", "ProfileVisibility", "TeachingVideoCommentAnswer", "SayItEntry",
+  "TeachingVideoExtra", "TeachingVideoComment", "TeachingVideoCommentLike", "TeachingVideoCommentReport", "ReplyLike", "SoundCheck", "ProfileVisibility", "TeachingVideoCommentAnswer", "SayItEntry", "WordMeaning", "AgeAppeal", "WelcomeVideo", "WelcomeVideoHide",
 ];
-const COLUMNS = ["User.privateProfile", "User.hidePicture", "Notification.groupKey", "Notification.groupCount", "Feedback.showName", "TeachingVideoComment.replyToId", "TeacherResponse.replyToId", "User.adultConfirmedAt"];
+const COLUMNS = ["User.privateProfile", "User.hidePicture", "Notification.groupKey", "Notification.groupCount", "Feedback.showName", "TeachingVideoComment.replyToId", "TeacherResponse.replyToId", "User.adultConfirmedAt", "User.underageAt", "User.underageReason", "SayItEntry.checkedAt"];
 const NOTICE_KINDS = ["post_like", "follow_request", "follow_accepted", "followed_post", "group_post", "followed_video", "video_like", "private_message", "chat_invitation", "video_comment"];
 
 // What is missing in the database. An empty list means ready. null means the database did not answer.

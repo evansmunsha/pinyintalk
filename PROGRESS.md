@@ -4,13 +4,25 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (six jobs, Part A to F):**
+**In the newest round (eleven jobs, Part A to K):**
+
+1. In the project folder run `pnpm prisma db push`. It adds four empty tables (WordMeaning, AgeAppeal, WelcomeVideo, WelcomeVideoHide) and three empty columns (`underageAt` and `underageReason` in User, `checkedAt` in SayItEntry). Nothing old is changed. If it warns about losing data, stop and answer no.
+2. In Vercel, Settings, Environment Variables, look at these:
+   - `CRON_SECRET` (**new**): any long random text without spaces. Without it no locked account is ever removed.
+   - `EMAIL_FROM`: must look like `Pinyin Talk <hello@pinyintalk.com>`. In your `.env.example` a date stood there by mistake. I made it empty again.
+   - `EMAIL_CHECK_FROM`: the date belongs here, for example 2026-12-31.
+   - `VAPID_SUBJECT`: `mailto:` and your contact email. It is missing on your computer, so look if it is in Vercel. Without it there are no phone alerts.
+3. Push the code. If you change a setting after that, redeploy.
+4. Open Admin room, Setup check. Then use the tests under "Changes in this round".
+5. Go through "Before going live" at the end of this file.
+
+**From the round before (six jobs):**
 
 1. In the project folder run `pnpm prisma db push`. It adds one empty column, `adultConfirmedAt`, to User. Without it the question about 18 is off and everything else works.
 2. In Vercel add `EMAIL_CHECK_FROM` with the day you put this online, for example 2026-12-31. Then older accounts get 14 days to confirm their email. Without it they are only asked.
 3. Look at `EMAIL_CHECK_REQUIRED` in Vercel. Empty or true means on. Write false only to switch the rule off.
 4. Push the code. If you changed a setting after that, redeploy.
-5. Open Admin room, Setup check, and use the tests under "Changes in this round".
+5. Open Admin room, Setup check, and use the tests under "Changes in the round before".
 
 **From an older round (8 steps).** Skip what you did already:
 
@@ -18,7 +30,7 @@ Read this first in every new session. The code is the truth. This file says what
 2. Push the database (step 3 below).
 3. Push the code (step 4 below).
 4. In Vercel open your project, tap **Analytics**, tap **Enable**. This counts visits and pages. The free plan has a monthly limit. When it is reached, the app still works, only the counting stops.
-5. Open Admin room, Setup check. Then use the tests under "Changes three rounds ago (8 steps)".
+5. Open Admin room, Setup check. Then use the tests under "Changes four rounds ago (8 steps)".
 
 If the stores and keys of older rounds are ready, skip steps 1 and 2 of this list:
 
@@ -75,11 +87,11 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-All six parts (A to F) are written. The first type check, with all the code written, found no errors. The second one was stopped after almost 5 minutes without a result, because the computer had little free memory. After the first check only one small thing changed: the amber line got a mark for its look on a phone. I did not run a third check, because two were allowed. Nothing was built, linted or seen on a screen. Nothing is committed. No package was added, and nothing was installed.
+All eleven parts (A to K) are written. The one allowed type check ran at the very end, after the last code change, and found no errors (about 3 minutes). Nothing was built, linted, tested in a browser or seen on a screen. Nothing is committed. No package was added and nothing was installed.
 
 The type check was run as `node node_modules/typescript/bin/tsc --noEmit`. It is the same check as `pnpm exec tsc --noEmit`, but it can never install anything.
 
-Next: Evans does the list above, tests, and answers the list under "Things I found and need Evans to decide".
+Next: Evans does the list above, tests, and answers "Questions of this round" below.
 
 ## How the app works (simple summary)
 
@@ -105,6 +117,253 @@ Next: Evans does the list above, tests, and answers the list under "Things I fou
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+Eleven jobs, Part A to Part K. All are written. Nothing was skipped as a whole. Small things that were left out are named in their part.
+
+### Part A: every word has a meaning
+
+**The real reason some words had none:** only whole phrases from the lessons had a meaning at once. All other words were sent to Gemini in one question after the sentence ended. When the answer had the wrong number of words, the app threw all of them away. The pinyin package has no meanings at all.
+
+Now: first a list of common words in the app (`lib/data/common-words.ts`), then words somebody looked up before (table WordMeaning), then Gemini, only for new words. Each word is matched by itself, so one bad answer never removes the others. At most 40 lookups a day for each person. A word without a meaning shows a small grey "?" that can be tapped.
+
+### Part B: Check with Mei
+
+- The recording stays in the memory of the phone. It is sent only after the tap and is never saved. At most 50 seconds.
+- It uses the same listener and the same daily number as talking with Mei. When Mei is not sure, she asks, and that is free in the same way as in the talk.
+- History keeps the checked words, with a small mark.
+- "That is not what I said": type the right sentence and compare the tones.
+
+**Why the button is hidden on phones:** a phone gives the microphone to one listener at a time. A recording would stop the words from appearing. So phones show no Check with Mei. Typing the right sentence and comparing still works there.
+
+### Part C: only your voice, and real sentences
+
+- The line about headphones goes away after three good uses on that device.
+- **Sound of the app:** when the microphone starts, any sound of the app is stopped first. When a sound of the app starts while Say it listens, the listening pauses, and the words stay. The app cannot stop a sound that comes from another tab or program.
+- English runs as normal text. Chinese words stay as cards.
+
+### Parts D and E: long listening, pause, and the last word
+
+- When the browser stops by itself, there is no error. The sentence is saved and Continue adds to the same line in History.
+- "Getting ready", then "Speak now". After 20 seconds of silence one calm line, after 60 seconds it stops.
+- **The last word:** the old code closed the listener at the first error, so the last result was lost. Now it waits up to about 1 second for it.
+- The network message comes only when no word was heard.
+
+### Part F: under 18
+
+- Answer No, or a clear sign in the name, the pinyin name or About me: the account is locked at once. Only the page `/locked` opens. Other people do not see the person any more.
+- A lock is taken away only by the admin, in Admin room, Age locks.
+- A job runs once a day (02:00 world time, 04:00 in Zambia) and removes accounts locked for 30 days (`UNDER_AGE_DAYS` in `lib/config.ts`). It uses the same code as "Delete my account". An open appeal always keeps the account. It never ran yet.
+- Teachers and the admin are never locked.
+- **Sign up without the tick:** it already failed on the server. The message is clearer now: "Please tick the box: I am 18 or older and I accept the terms."
+
+**What counts as a clear sign** (`lib/age-text.ts`, tested with 29 texts that must lock and 45 that must not, all right):
+
+- "I am 15", "I'm 16 years old", "Im 14 yo", also with only, just, now, and with the words five to seventeen
+- "my age is 14", "age 14", "aged 14"
+- "15 yo", "16 years old", "15 year old student" at the start of the text
+- "born in 2011", "I was born on 3 May 2011": a year that makes the person under 18 today
+- pinyin: "wǒ shíwǔ suì", "wǒ jīnnián 15 suì"
+
+Never counted: "I studied for 3 years", "HSK 4", "when I was 15", "my son is 12", "I teach 10 year olds", "I started at age 14".
+
+### Part G: welcome videos
+
+- Admin room, Welcome videos: upload, title, place, captions, preview picture, on and off. A new video is off. At most 2 minutes and 60 MB, with a warning above 15 MB.
+- First page: one button, "Watch why I built this". It shows only when a video is on. Community: a card after three posts, with Hide.
+- The file downloads only after a tap.
+- `WELCOME-VIDEOS.md` has eight scripts. Every Chinese line needs a native speaker to check.
+
+### Part H: emails
+
+All three emails (confirm, new email, new password) have one design with the logo (`lib/email-layout.ts`). Who gets which email, the links and the limits did not change. Admin room, Email preview, shows them with false data and sends nothing.
+
+### Part I: Settings
+
+**What Settings has:** Email and password, Edit profile, Teaching profile (only teachers), People and privacy, Notifications, Voice, History, My data, Feedback and help, Admin room (only the admin).
+
+**Where each privacy choice is:**
+
+| Choice | Place |
+|---|---|
+| Who sees the full profile | People and privacy |
+| Hide my picture | People and privacy |
+| Who may invite me to a chat | People and privacy |
+| Blocked people | People and privacy |
+| Phone alerts | Notifications |
+
+- **Hard to find before:** nothing said in one place what others can see. Download and delete were hidden under Account. Some switches did not say what they do not do.
+- **Already right, left alone:** the pages for Profile, Voice, Teaching and Help, and the place of every privacy choice.
+- **Changed:** the card "Privacy at a glance", the headings, a page "My data" for download and delete, and clearer lines at each choice.
+- There is no birthday or age field.
+
+### Part J: word game
+
+- Link: Learn page, "Word game". Without internet: the offline page has a button.
+- 65 starter words in `public/word-game-words.js` (needs a native speaker to check), and up to 300 of the person's own words.
+- **Nothing is sent to the server.** The score and the days in a row are only on the phone.
+- No sounds in the game.
+- One bug was fixed on the way: phones that were not signed in got the sign in page saved in place of the offline page.
+- **How to test, because I could not:** open the app with internet, open the word game one time, switch on airplane mode, close the app and open it again.
+
+### Part K, 1: safety report
+
+**Small holes I closed**
+
+1. Sign up had no limit. Now 20 tries an hour for each network address. Many phones can share one address, so the number is not small.
+2. `/api/voice/reply` is not used by any page, but a signed in person could call it and go around the 30 messages a day. Now only the admin can.
+3. New security headers: browsers must use https (HSTS), no plug-ins, no changed base address, forms only go to this site.
+4. The offline page was closed for people who are not signed in (Part J).
+
+**What is still open, most serious first**
+
+| How serious | What | Suggestion |
+|---|---|---|
+| High | One person can make 40 new voice clips a minute, all day. Each new clip costs Gemini money. | Add a limit for each day, for example 300. And set a monthly spend cap in Google AI Studio, page Spend. Do this one before you go live. |
+| High | `pnpm audit` found 19 known problems in packages: 2 critical, 9 high, 6 moderate, 2 low. I kept only the end of the report (semver and fast-uri, deep inside Next.js and Prisma). I do not know which two are critical, and I was allowed to run it once. | Run `pnpm audit --prod` and give me the text. Then we choose the updates together. |
+| High | Backups. The free plan of Neon can go back only 6 hours. A mistake you see the next day cannot be undone. | See "Backup" below. |
+| Medium | The free Vercel plan is only for personal use that makes no money. When a limit is reached, the site can be paused, often for up to 30 days. | Before you take any money, change to Pro. |
+| Medium | A person under 18 can make a new account with another email and tick the box. | No code can stop this without asking for an identity card. Keep it. The admin can suspend. |
+| Medium | There is no rule that says which scripts may run (a full content policy). The app shows text of people safely, so this is a second wall, not a hole. | Add it later, with tests, because it can break pages. |
+| Medium | Sign up says "An account with this email already exists". So somebody can test one email. | It is slower now because of the limit. Changing it would confuse honest people. |
+| Low | Five wrong passwords close the sign in of that email for 15 minutes, also for the owner. | Keep it. It is the price for stopping guesses. |
+| Low | Profile pictures have a public address, long and random. "Hide my picture" hides it in the app, but somebody who saved the address can still open it. | Keep it, or move pictures to a private store later. |
+| Low | A password only needs 8 letters. Easy ones like "password" are accepted. | Refuse the 100 most common ones later. |
+| Low | A password link opened twice in the same second could work twice. | One small change later. |
+
+**What I looked at and found good**
+
+- Every server action needs a sign in, except the ones that cannot have it (sign in, sign up, password, confirm link). I read the routes for sounds, videos, pictures and downloads: a file opens only for its owner, for people who may see it, or for the admin. For the actions I searched for the check, and did not read every line again.
+- Admin pages and routes are only for the admin. The daily job needs `CRON_SECRET`.
+- Uploads: type and size are checked, pictures are made new, sounds and videos are in private stores.
+- Text of people is shown as text, never as code. Only https links can be tapped.
+- Limits: sign in (5 wrong for each email, 20 for each address in 15 minutes), new password (3 and 10 an hour), voice (15 recordings a minute), Mei (30 messages a day), invitations, replies, reports.
+- Passwords are saved with bcrypt. A sign in lasts 30 days and ends after a new password. Password links work 1 hour, email links 24 hours, both once.
+- `.env` is ignored and was never in Git. I searched all 374 commits for keys: only example lines in the README.
+- Error pages show no details. The age, email and block rules are on the server, so calling a route directly does not help.
+- Phone alerts: the private key is only on the server.
+
+**What happens when a limit of a service is reached**
+
+| Service | Limit | What people see |
+|---|---|---|
+| Gemini | Your spend cap | Mei and new sounds say "try again later". Saved sounds still play. |
+| Resend, free | 100 emails a day, about 3,000 a month | The email does not come. The page still says it was sent when somebody forgot a password. |
+| Vercel, free | Several limits, see the Usage page | The site can be paused. |
+| Vercel Blob | Storage and downloads | Videos and sounds can stop. |
+
+Plans change, so look at the pages of the services before you decide. I read: [Neon prices](https://neon.com/pricing), [Resend limits](https://resend.com/docs/knowledge-base/what-is-resend-pricing), [Vercel fair use](https://vercel.com/docs/limits/fair-use-guidelines), [Gemini billing](https://ai.google.dev/gemini-api/docs/billing).
+
+**Backup.** Neon keeps a history, and you can go back to an earlier moment. Free: 6 hours, and 1 snapshot that you make by hand. The paid Launch plan: up to 7 days.
+
+1. Now: in Neon open your project, find Backup and Restore, and make one snapshot before each `db push`.
+2. When real people use the app: take the Launch plan and set the history to 7 days.
+
+### Part K, 2: Google
+
+**Public pages (9):** the first page, About, Tone guide, Sign up, Sign in, Terms, Privacy, Community rules, Cookies. There are no public teacher pages or help pages: every profile is behind sign in.
+
+**Must never be found:** everything behind sign in, all profiles, Admin room, `/api`, `/locked`, `/verify-email`, `/forgot-password`, `/reset-password`, `/onboarding` and the test pages. They are blocked in robots or say noindex. No person is in the site map.
+
+| | Before | Now |
+|---|---|---|
+| Pages in the site map | 9 | 9 |
+| Pages Google could list as their own page | 3 | 9 |
+
+**Why only 3:** six pages told Google "my real address is the first page". That was a mistake in `app/layout.tsx`. Now each has its own address, title and description.
+
+- **Already there and right:** robots, site map, share picture with logo, pinyin and English, icons, web manifest, language tag (English).
+- **Added:** WebSite and Organization data on the first page, noindex on the welcome page, the test pages and the offline page.
+- **What could safely add more pages** (not built): one public page for each lesson, or for common phrases with pinyin and sound. Those are the pages people search for.
+
+How many pages Google really shows today I cannot see. Search `site:pinyintalk.com` in Google.
+
+**What Evans must do.** Good places on Google need weeks or months. Nobody can promise them.
+
+1. Open search.google.com/search-console and add the domain `pinyintalk.com`.
+2. Google shows one TXT line. Add it where you bought the domain. Wait and tap Verify.
+3. Open Sitemaps, write `https://www.pinyintalk.com/sitemap.xml`, tap Submit.
+4. Open URL inspection, write the address of the first page, tap Request indexing. Do the same for About and Tone guide.
+5. Look again after one week.
+
+### Part K, 3: what can be deleted
+
+Nothing was deleted. Say yes or no for each group. For all of them: no other part of the app uses them, and deleting only makes the code cleaner, unless a line says something else.
+
+| What it is | What replaced it | Can deleting cause a problem? |
+|---|---|---|
+| `lib/useSpeech.ts`: the phone's own voice | `lib/useMeiVoice.ts` | No, nobody uses it |
+| `lib/rate-limit.ts`: counting in memory | `lib/db-rate-limit.ts` | No |
+| `components/PublicProfileTabs.tsx` | `PublicProfileTabsRebuilt.tsx` | No, but delete it together with the next three |
+| `components/CommunityPostMenu.tsx` | `PostMenu.tsx` | No, used only by the line above |
+| `components/ProfileDotsMenu.tsx` | `ProfileBlockButton.tsx` | No |
+| `app/(app)/people/[id]/profile.module.css` | `people-rebuilt/[id]/public-profile.css` | No, used only by the three lines above |
+| `components/PublicProfilePostMenu.tsx` | `PostMenu.tsx` | No |
+| `components/CommunityQuestionReport.tsx` | `PostMenu.tsx` | No |
+| `components/CommunityReportReviewButtons.tsx` | `AdminForms.tsx` | No |
+| `components/TeacherReplyForm.tsx` | `ReplyButton.tsx` | No |
+| `components/TeacherApplicationForm.tsx` | `TeacherProfileForm.tsx` | No |
+| `components/TeacherApplicationReviewButtons.tsx` | `AdminForms.tsx` | No |
+| `components/PrivateThreadModeration.tsx` | `ChatMenu.tsx` | No |
+| `components/CommunityProfileForm.tsx` | `LevelForm.tsx` | No |
+| `components/ProfileImageUpload.tsx` | `ProfilePictureInput.tsx` | No |
+| `app/(app)/me/me.css`, `app/(app)/mei/mei.css` | `app/globals.css` | No |
+| `app/landing.module.css` (new find) | `app/globals.css` | No |
+| `app/profile-preview` (new find) and `_restored`: empty folders | Nothing | No |
+| `app/api/voice/reply` (new find) | `/api/voice/listen` | No, no page calls it. It also takes away one door. |
+| `app/test-ai`, `app/test-voice`, `components/VoiceLoop.tsx`, `app/api/ai/test`: admin test pages | The Mei page, Setup check | Small: you lose two test pages. Keep them if you use them. |
+| `README.md.new`, `next.config.ts.new`, `lib/ai/config.ts.new`, `app/*.new`, sign in and sign up `page.tsx.new` | The file without `.new` | No |
+| `profile.css`, `profile.js` in the main folder: a design example | The profile page | No |
+| `README-for-v0.md`, `VS-CODE-PROMPT.md`, `public-profile-handoff.md` (new finds): old notes for AI helpers | `PROGRESS.md` | No for the app. You lose the old notes. |
+| `profile-labels.md` (new find): list of words for a language check | Admin room, Labels | Keep it until a native speaker has read the words |
+| `scripts/list-labels.mjs` (new find): prints a list of labels | Nothing | Keep it, it helps the native speaker |
+| Table `TeachingVideoCommentAnswer` and column `pendingVideoPath` | `replyToId`, `videoPath` | **Yes, maybe.** Deleting in the database cannot be undone. Look first if they are empty. No hurry. |
+
+### Choices I made
+
+1. The question for a whole sentence and the question for word meanings are two separate ones, so one bad answer does not break the other.
+2. Phones have no Check with Mei (see Part B).
+3. The typed compare does not change History. Only a check by Mei does.
+4. Pause waits for Done. Leaving the page or changing to another app finishes the sentence.
+5. After a check, the microphone starts a new sentence.
+6. A teacher who answers No is only signed out, not locked.
+7. The text is saved first, then the account is locked. The words of a teacher application are not checked.
+8. The daily job removes at most 10 accounts at a time. The rest wait for the next day. The log has only the id.
+9. The name stays under Edit profile, not under Account, so it is in one place.
+10. Welcome videos use the store of the application videos, so there is no new setting. If several are on for the first page, the newest shows.
+11. The word game is a simple page without a sign in, so it works offline. The person's own words are cleared at sign out.
+12. The subject lines of the emails did not change. They stay English.
+13. Only the safe parts of a content policy were added.
+
+### Design choices
+
+1. Say it shows at most four buttons at a time, so they stay large on a small phone.
+2. A missing meaning is a quiet grey "?", not a red mark. It is not the person's mistake.
+3. The locked page is calm: no red, the reason first, then one button.
+4. "Privacy at a glance" is on top of Settings, because it answers the first question of a new person.
+5. The card of a welcome video has no like and no menu, so it does not look like a post.
+6. In the word game right and wrong have an icon, not only a colour.
+7. Emails use a white card and dark text, so they stay readable when a mail app turns colours around.
+
+### Questions of this round
+
+1. May I add a limit for new voice clips, for example 300 a day for each person?
+2. Should phones record a second time for Mei? The person would say the sentence again, and then Check with Mei works on phones too.
+3. Which lines of the table above may be deleted?
+4. Which extra places for videos do you want (see `WELCOME-VIDEOS.md`)?
+
+### Tests
+
+1. **Say it:** say "nǐ hǎo", then "duìbùqǐ", then "méiguānxi". Every word has English below it.
+2. On a computer tap Check with Mei. Then tap "That is not what I said" and type the right sentence.
+3. While it listens, play a sound of the app. The listening pauses, the words stay.
+4. Say nothing for a minute. It stops by itself, without an error.
+5. **Under 18, with a test account:** answer No. The locked page comes, also after a new sign in. Send the form. In Admin room, Age locks, tap Clear the lock.
+6. **Settings:** read "Privacy at a glance", change one choice, look again.
+7. **Emails:** Admin room, Email preview. Then ask for a new password for yourself.
+8. **Word game:** see Part J.
+9. **Welcome video:** upload one, switch it on, sign out, open the first page.
+
+## Changes in the round before (six jobs)
 
 Six jobs, Part A to Part F. All six are written. Evans may be away, so I made the small choices. They are under "Choices I made".
 
@@ -234,7 +493,7 @@ Nothing was deleted. "Nobody" means: no other file uses it.
 7. **Replies:** open a post or video with a reply of a teacher and one of a beginner. Each has its own colour. Reply to a reply, tap the quote.
 8. **Admin room:** "Joined today" starts at midnight in Zambia. Setup check shows the two email settings.
 
-## Changes in the round before (five jobs)
+## Changes two rounds ago (five jobs)
 
 Five jobs, Part A to Part E. Evans was away, so I made the small choices myself. They are in the list at the end of this part.
 
@@ -396,7 +655,7 @@ I also asked the model again with this same recording. It writes something else 
 - Warnings are amber and never a tone colour.
 - The list of likers scrolls inside the popup.
 
-## Changes two rounds ago (quote box on replies)
+## Changes three rounds ago (quote box on replies)
 
 One small job: **it is clear which message a reply answers.** No new setting. Two new columns wait for the push. I only read the code again. Nothing was built, type checked or seen on a screen.
 
@@ -446,7 +705,7 @@ It is one shared component, `components/ReplyQuote.tsx`. The rule for the words 
 7. Do steps 2, 3, 5 and 6 under a post in a group, and under a post in Community. There the first message is the post, so a reply to the post has no box.
 8. Look at an old reply. It has no box. Then look at everything in dark mode and on a phone.
 
-## Changes three rounds ago (8 steps)
+## Changes four rounds ago (8 steps)
 
 Eight steps. **No new setting for Vercel.** Two new tables wait for the push (steps 1 and 4). Nothing was built, type checked or seen on a screen. For the tests you need two accounts, A and B. For steps 4 and 5 you need a teacher (A) and a learner (B).
 
@@ -608,7 +867,7 @@ Test:
 - Private chat: Follow, Block and Report are behind three dots, so the messages get the room.
 - Notifications: the time is on the right, so a line is lower.
 
-## Changes four rounds ago
+## Changes five rounds ago
 
 The 16 steps after your answers. **There are no new settings.** Steps 3, 6, 9, 12, 13 and 14 need the database push for some parts. Test on a phone if you can. For some tests you need two accounts: a teacher (A) and a learner (B).
 
@@ -837,7 +1096,7 @@ Test: open Community on a phone. The tabs are in one row. Pull it to the side wi
 
 Test: open Review on a phone. You do not scroll to answer. Tap an answer. A panel comes up. Tap Next. The next question is there.
 
-## Changes five rounds ago
+## Changes six rounds ago
 
 This is the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check". It was written and read again in the code. **Not looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push.
 
@@ -1130,7 +1389,7 @@ Test: in `app/globals.css` change `--size-help` to 1.2rem on your computer and l
 
 Test: Admin room, Setup check. Before your push it says “Database push needed”. After the push it says “The database has all new tables”.
 
-## Changes six rounds ago
+## Changes seven rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push. You need two accounts, A and B, in two browsers. Neither may be a teacher or the admin, because their profiles are always public.
 
@@ -1236,7 +1495,7 @@ How to find your own profile: tap **Me** in the menu (last icon at the bottom of
 9. **Switches** (after the push): as A, tap Settings, Notifications. Switch off "Someone likes my post". As B, like a post of A. A hears nothing.
 10. **Phone**: do 1, 2 and 8 on a phone. Nothing may be cut off at the sides.
 
-## Changes seven rounds ago (older)
+## Changes eight rounds ago (older)
 
 Written and read again in the code. **Not yet looked at on a screen**. Parts marked (push) needed the database push of that round.
 
@@ -1332,7 +1591,7 @@ Answered: the privacy choices are built, and voice messages are 1 minute. Still 
 
 - **Picture addresses**: a profile picture has an open address. Somebody who saved it can still open it after the picture is hidden. To change this, pictures move to a private store, the app gives each picture out itself after a check, and old pictures are copied over. Every page would then ask the server for each picture, so it is slower and costs a little more. The risk is low, because nobody can guess the address. I suggest to wait.
 
-## Changes seven rounds ago
+## Changes eight rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
 
@@ -1486,7 +1745,9 @@ If it ever warns about losing data, stop and answer no. This change should not g
 
 Before the push, old pages keep working. Nobody is private, there is no Like button, and the new parts say "not switched on yet".
 
-**New in this round**: one new column, `replyToId`, may be empty, in `TeachingVideoComment` and in `TeacherResponse`. It holds the id of the message a reply answers.
+**New in this round**: tables `WordMeaning`, `AgeAppeal`, `WelcomeVideo`, `WelcomeVideoHide`; columns `underageAt` and `underageReason` in User, `checkedAt` in SayItEntry. All start empty.
+
+**From an older round**: one new column, `replyToId`, may be empty, in `TeachingVideoComment` and in `TeacherResponse`. It holds the id of the message a reply answers.
 
 **From the round before (8 steps)** (the full shapes are in `prisma/schema.prisma`):
 
@@ -1631,7 +1892,7 @@ Things to create:
 3. **Unused field**: `pendingVideoPath` in `TeacherProfile` is not used any more. May it go one day?
 4. **Pinyin**: please ask a native speaker to read the new labels and the headings on the legal pages. You can correct them in the admin room under Labels.
 5. **Long English texts**: answered. Everything has pinyin now, only the legal pages stay English.
-6. **Files nobody uses now**. I did not delete them. What each one was for is in the table under "Part F, 4". May they go?
+6. **Files nobody uses now**. I did not delete them. The newest full list is the table under "Part K, 3". May they go?
    - `lib/useSpeech.ts`.
    - In `components`: PublicProfileTabs, CommunityPostMenu, ProfileDotsMenu, PublicProfilePostMenu, CommunityQuestionReport, CommunityReportReviewButtons, TeacherReplyForm, TeacherApplicationForm, TeacherApplicationReviewButtons, PrivateThreadModeration, CommunityProfileForm, ProfileImageUpload.
    - `app/(app)/me/me.css` and `app/(app)/mei/mei.css`.
@@ -1650,3 +1911,55 @@ Things to create:
 - Open chats refresh every 20 seconds, and only while the page is visible.
 - Videos go straight between the phone and the store. They do not pass through your server.
 - Stories: 2 a day for each learner. Change `storiesPerDay` in `lib/config.ts`.
+
+## Before going live
+
+"Done" means: I saw it in the code, or in the settings on your computer. I cannot see Vercel, Resend, Neon or Google. "Look" means: only you can see it.
+
+**Settings in Vercel**
+
+| Setting | State |
+|---|---|
+| `DATABASE_URL`, `NEXTAUTH_SECRET`, `GEMINI_API_KEY`, `ADMIN_EMAIL` | Look. They are set on your computer. |
+| `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL`: both https://www.pinyintalk.com | Look |
+| The four store tokens: `PROFILE_`, `AUDIO_`, `VIDEO_`, `TEACHING_VIDEO_READ_WRITE_TOKEN` | Look. They are set on your computer. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Look. `EMAIL_FROM` is a name and an email, not a date. |
+| `EMAIL_CHECK_FROM` | Look |
+| `CRON_SECRET` | Not done, as far as I know. It is new. |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | `VAPID_SUBJECT` is missing on your computer. Look in Vercel. |
+| `NEXT_PUBLIC_CONTACT_EMAIL`: an inbox you really read | Look |
+
+**Before the first people come**
+
+- [ ] `pnpm prisma db push`. Not done.
+- [ ] Push the code, then Setup check shows no red line. Not done.
+- [ ] Monthly spend cap in Google AI Studio. Look.
+- [ ] A daily limit for new voice clips. Not done, waits for your yes.
+- [ ] Run `pnpm audit --prod` again and decide about updates. Not done.
+- [ ] Domain: `www.pinyintalk.com` opens with https, and the address without www goes there. Look.
+- [ ] Email domain is verified in Resend. Look. Without it emails reach only you.
+- [ ] Analytics is enabled in Vercel. The code is done. Look in Vercel.
+- [ ] Search Console and site map. Not done. The site map itself is done.
+- [ ] A Neon snapshot, and a decision about the paid plan. Not done.
+- [ ] A native speaker reads the labels, the 65 game words, the common word list and the video scripts. Not done.
+- [ ] A lawyer reads the legal pages. Not done. The pages still say they are a draft.
+- [ ] The free Vercel plan is right for you (only for use that makes no money). Look.
+
+**Test with two real accounts, on two phones.** Not done.
+
+- [ ] Sign up, confirm the email, ask for a new password.
+- [ ] A follows B, invites B to a chat, sends a message and a voice message.
+- [ ] B blocks A. A cannot write any more.
+- [ ] A post, a reply, a like, and the phone alert.
+- [ ] Talk with Mei, Say it, Review, the word game in airplane mode.
+- [ ] A test account answers No to 18, and the admin clears the lock.
+- [ ] Delete one test account. Its posts and pictures are gone.
+
+**Look at these every day in the first week**
+
+1. Vercel, Usage: functions, Blob storage and downloads.
+2. Google AI Studio, Spend: the cost of Gemini.
+3. Admin room, Activity log: errors of listening, and locked accounts.
+4. Admin room, Age locks: open appeals. Answer them soon.
+5. Admin room, reports and feedback.
+6. Resend: emails that did not arrive.

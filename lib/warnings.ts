@@ -4,7 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 
 // Warnings from the admin: a warning about a post, and a post the admin removed. They are normal lines in the bell, with a mark
-// in groupKey. "Clear all" takes them out of the bell but never deletes them. They stay under Settings, Account and security.
+// in groupKey. "Clear all" takes them out of the bell but never deletes them. They stay under Settings, Email and password.
 
 const MARK = "warning";
 const CLEARED = "warning-cleared";
@@ -28,6 +28,6 @@ export async function clearLines(where: Prisma.NotificationWhereInput): Promise<
   ]);
 }
 
-// The newest warnings of one person, for the page Account and security.
+// The newest warnings of one person, for the page Email and password.
 export const listWarnings = (userId: string) =>
   prisma.notification.findMany({ where: { AND: [{ userId }, isWarning] }, orderBy: { createdAt: "desc" }, take: 20, select: { id: true, message: true, createdAt: true } });

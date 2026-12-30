@@ -15,7 +15,7 @@ type Props = {
 
 // The one card for a row of choices: icon, title, help line and an arrow. The whole card is one big button.
 // The styles are under "Row cards" in app/globals.css. With href it opens a page. Without it, it is a submit button of a form.
-export function RowCard({ href, icon: Icon, title, help, count, danger = false }: Props & { href?: string; danger?: boolean }) {
+export function RowCard({ href, icon: Icon, title, help, count, danger = false, file = false }: Props & { href?: string; danger?: boolean; /** The address is a plain file in public/, not a page of the app. */ file?: boolean }) {
   const inside = (
     <>
       <span className="row-card-icon"><Icon size={22} aria-hidden="true" /></span>
@@ -28,6 +28,7 @@ export function RowCard({ href, icon: Icon, title, help, count, danger = false }
     </>
   );
   const className = `row-card${danger ? " row-card--danger" : ""}`;
+  if (href && file) return <a href={href} className={className}>{inside}</a>;
   return href ? <Link href={href} className={className}>{inside}</Link> : <button type="submit" className={className}>{inside}</button>;
 }
 

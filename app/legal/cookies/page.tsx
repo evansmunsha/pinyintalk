@@ -3,7 +3,8 @@ import { Bi } from "@/components/Bi";
 
 export const metadata: Metadata = {
   title: "Cookie notice",
-  description: "Draft cookie notice for Pinyin Talk",
+  description: "The few cookies and phone storage Pinyin Talk uses, and what each one is for.",
+  alternates: { canonical: "/legal/cookies" },
 };
 
 // The cookie notice. A draft until a lawyer has read it.
