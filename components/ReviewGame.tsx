@@ -6,12 +6,12 @@ import { LoaderCircle, Play, Snail } from "lucide-react";
 import { recordAnswerAction } from "@/app/actions/phrases";
 import { Bi } from "@/components/Bi";
 import { AnswerSheet } from "@/components/AnswerSheet";
-import { Help } from "@/components/Help";
 import { PinyinText } from "@/components/PinyinText";
+import { VoiceProblem } from "@/components/VoiceProblem";
 import { FILLER_MEANINGS } from "@/lib/data/starterPhrases";
 import { prepareVoice, useMeiVoice, type Part } from "@/lib/useMeiVoice";
 import type { PhraseDTO } from "@/lib/types";
-import { T, errorLabel, progress, sessionScore } from "@/lib/ui-text";
+import { T, progress, sessionScore } from "@/lib/ui-text";
 
 // Mixes a list. The same seed always gives the same order, on the server and on the phone.
 function shuffle<T>(arr: T[], seed: string): T[] {
@@ -113,7 +113,6 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
   }
 
   const isCorrect = picked === current.meaning;
-  const comesBack = !isCorrect && queue.length > index + 1 && queue.slice(index + 1).some((phrase) => phrase.id === current.id);
   const part = partOf(current);
 
   // The next question always starts at the top.
@@ -125,7 +124,7 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
   }
 
   return (
-    <section className={`pt-review${picked ? " pt-review--answered" : ""}`} aria-labelledby="review-title">
+    <section className="pt-review" aria-labelledby="review-title">
       {/* The name of the page is only read aloud. The screen of a small phone is needed for the question. */}
       <h1 id="review-title" className="sr-only">Review</h1>
 
@@ -155,7 +154,7 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
           <Bi label={slow ? T.slow : T.normal} reportable={false} />
         </button>
       </div>
-      {voice.error && <div role="status"><Help label={errorLabel(voice.error)} /></div>}
+      <VoiceProblem voice={voice} />
 
       <div className="pt-review-options" aria-label="Choose the meaning">
         {options.map((o) => {
@@ -172,13 +171,7 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
         <AnswerSheet
           key={index}
           correct={isCorrect}
-          title={isCorrect ? T.correct : comesBack ? { py: `${T.notQuite.py}, děng yíxià zài lái`, en: `${T.notQuite.en}. It comes back once.` } : T.notQuite}
           answer={{ py: current.pinyin, en: current.meaning }}
-          play={
-            <button type="button" className="app-icon-button app-icon-button--boxed" aria-label="Play the right answer" aria-busy={voice.loading} onClick={() => voice.play([part], slow)}>
-              {voice.loading ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-            </button>
-          }
           onNext={next}
         />
       )}

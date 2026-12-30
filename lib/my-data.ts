@@ -2,13 +2,14 @@ import "server-only";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { ownVisibility } from "@/lib/profile-visibility";
+import { readWords } from "@/lib/say-it";
 import { voiceMessageSeconds } from "@/lib/voice-message";
 
 // Everything one person wrote or saved in the app. Words that other people wrote are never here: no messages they sent,
 // no replies they wrote and no notes of the admin. Used by the readable page and by the raw file for developers.
 // Always call it with the id of the signed in person. The password is never read.
 export async function readMyData(userId: string) {
-  const [account, teacherProfile, savedStories, privacy, nativeSpeakerRequest, feedback, feedbackNames, likes, followRequests, mutes, teacherDraft, teachingVideos, videoLikes, alertPhones, videoExtras, videoComments, commentLikes, replyLikes] = await Promise.all([
+  const [account, teacherProfile, savedStories, privacy, nativeSpeakerRequest, feedback, feedbackNames, likes, followRequests, mutes, teacherDraft, teachingVideos, videoLikes, alertPhones, videoExtras, videoComments, commentLikes, replyLikes, sayIt] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -45,6 +46,7 @@ export async function readMyData(userId: string) {
     ifReady(() => prisma.teachingVideoComment.findMany({ where: { authorId: userId }, orderBy: { createdAt: "asc" }, select: { text: true, createdAt: true, video: { select: { title: true } } } }), []),
     ifReady(() => prisma.teachingVideoCommentLike.findMany({ where: { userId }, select: { commentId: true, createdAt: true } }), []),
     ifReady(() => prisma.replyLike.findMany({ where: { userId }, select: { responseId: true, createdAt: true } }), []),
+    ifReady(() => prisma.sayItEntry.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { words: true, english: true, createdAt: true } }), []),
   ]);
   if (!account) return null;
 
@@ -53,8 +55,10 @@ export async function readMyData(userId: string) {
     createdAt: story.createdAt,
     lines: Array.isArray(story.lines) ? story.lines.map((line) => { const { pinyin, english } = line as { pinyin?: string; english?: string }; return { pinyin, english }; }) : [],
   }));
+  const saidSentences = sayIt.map((entry) => ({ createdAt: entry.createdAt, pinyin: readWords(entry.words).map((word) => word.py).join(" "), english: entry.english }));
   // Only the person's own recordings are here. The addresses work only while this person is signed in.
-  const sentMessages = account.sentMessages.map(({ id, voiceNoteUrl, ...message }) => ({
+  // A message the person deleted has no words and no recording, so it is left out.
+  const sentMessages = account.sentMessages.filter((message) => message.text || message.voiceNoteUrl).map(({ id, voiceNoteUrl, ...message }) => ({
     ...message,
     voiceMessage: voiceNoteUrl ? { seconds: voiceMessageSeconds(voiceNoteUrl) ?? null, address: `/api/community/messages/${id}/audio` } : null,
   }));
@@ -64,5 +68,5 @@ export async function readMyData(userId: string) {
     inCommunity: extraOf.get(id)?.inCommunity ?? true,
     thumbnail: extraOf.get(id)?.thumbPath ? `/api/teaching-video/${id}/thumb` : null,
   }));
-  return { account: { ...account, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
+  return { account: { ...account, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, saidSentences, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
 }

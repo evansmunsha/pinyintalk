@@ -5,6 +5,7 @@ import { Mic, Play, Snail } from "lucide-react";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
+import { VoiceProblem } from "@/components/VoiceProblem";
 import { useMeiVoice, warmUpCommonClips } from "@/lib/useMeiVoice";
 import { useRecorder } from "@/lib/useRecorder";
 import { T, recording, type Label } from "@/lib/ui-text";
@@ -47,6 +48,12 @@ export function VoiceLoop() {
       const data = await res.json();
       if (!res.ok) throw new Error([data.error ?? "Could not understand the recording", data.detail].filter(Boolean).join(" — "));
       const tGemini = performance.now() - t0;
+      // Not sure what was said: no answer.
+      if (!data.reply) {
+        setHeard(data.heard);
+        setSaid(null);
+        throw new Error("I may have misheard. Please say it again.");
+      }
 
       history.current.push({ role: "user", text: data.heard.pinyin });
       history.current.push({ role: "model", text: `${data.reply.pinyin} (${data.reply.english})` });
@@ -123,11 +130,7 @@ export function VoiceLoop() {
         </div>
       )}
 
-      {voice.fallbackUsed && (
-        <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}>
-          <Bi label={{ py: T.voiceFallback.py, en: `${T.voiceFallback.en}${voice.error ? ` (${voice.error})` : ""}` }} align="start" />
-        </div>
-      )}
+      <VoiceProblem voice={voice} />
     </div>
   );
 }

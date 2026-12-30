@@ -2513,9 +2513,7 @@ button.app-icon-button.app-icon-button--boxed {
 .video-card { display: flex; min-width: 0; flex-direction: column; gap: 6px; color: var(--text); }
 .video-card-words { display: flex; min-width: 0; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 .video-card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); }
-.video-card-likes,
-.like-count { display: inline-flex; align-items: center; gap: 4px; }
-.like-count { min-height: var(--button-height); }
+.video-card-likes { display: inline-flex; align-items: center; gap: 4px; }
 
 /* The picture of a video. The whole picture is always visible: nothing is stretched or cut off. */
 .video-preview {
@@ -2918,38 +2916,17 @@ button.app-icon-button.app-icon-button--boxed {
   text-align: center;
 }
 
-/* ---------- Answer panel: components/AnswerSheet.tsx ---------- */
+/* ---------- Result of a Review answer: components/AnswerSheet.tsx ---------- */
 
-/* Fixed at the bottom, over the menu, so it does not cover the answers above it. */
-.answer-sheet {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
-  border-top: 4px solid var(--green);
-  background: var(--card);
-  color: var(--text);
-  box-shadow: 0 -6px 20px rgb(0 0 0 / 18%);
-}
-.answer-sheet--wrong { border-top-color: var(--red); }
-.answer-sheet-words { display: flex; min-width: 0; max-height: 34dvh; flex: 1; flex-direction: column; gap: 6px; overflow-y: auto; overflow-wrap: anywhere; }
-.answer-sheet-result { display: flex; align-items: flex-start; gap: 8px; }
-.answer-sheet-result > svg { flex: none; color: var(--green); }
-.answer-sheet--wrong .answer-sheet-result > svg { color: var(--red); }
-.answer-sheet-buttons { display: flex; flex: none; flex-direction: column; align-items: stretch; gap: 6px; }
-.answer-sheet-buttons > .app-icon-button { width: 100%; }
+.app-dialog:has(> .answer-result) .app-dialog-head { justify-content: center; }
+.answer-result { display: flex; min-height: 0; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.answer-mark { flex: none; color: var(--green); }
+.answer-mark--wrong { color: var(--red); }
+.answer-word { width: 100%; min-height: 0; padding: 12px; overflow-y: auto; border-radius: var(--corner); background: var(--raised); overflow-wrap: anywhere; }
+.answer-result > .button { width: 100%; min-height: 48px; }
 
-@media (min-width: 768px) {
-  /* Beside the menu, in the middle of the page. */
-  .answer-sheet { right: 2rem; bottom: 16px; left: 17rem; max-width: 47.5rem; margin-inline: auto; border: 1px solid var(--line); border-top: 4px solid var(--green); border-radius: var(--corner); }
-  .answer-sheet--wrong { border-top-color: var(--red); }
-}
+/* A sound that could not load, with Try again: components/VoiceProblem.tsx */
+.voice-problem { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--amber); border-radius: 4px; background: var(--raised); color: var(--text); text-align: left; }
 
 /* ---------- Voice waves: components/PlayWave.tsx and components/LiveWave.tsx ---------- */
 
@@ -3108,6 +3085,14 @@ button.app-icon-button.app-icon-button--boxed {
 .tone-line[data-practice] { color: var(--amber); }
 .tone-line[data-practice] .english { color: inherit; }
 .tone-line[data-practice] .tone-line-dot { background: var(--amber); }
+.tone-line--plain { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+/* The two small lines under a message of the learner. On a narrow phone they go under each other. */
+.turn-actions { display: flex; max-width: 100%; flex-wrap: wrap; align-items: center; align-self: flex-end; justify-content: flex-end; gap: 0 16px; margin: -12px 0 -8px; }
+.turn-actions > .tone-line { margin: 0; }
+/* "I may have misheard": a calm line and two large buttons. */
+.misheard { display: flex; width: min(100%, 420px); flex-direction: column; align-self: flex-end; gap: 10px; padding: 10px 12px; border: 1px solid var(--amber); border-radius: 8px; background: var(--card); }
+.misheard-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.misheard-buttons > .button { width: 100%; min-height: 52px; }
 .tone-line-score { font-weight: 700; }
 .tone-sum p { margin: 6px 0 0; color: var(--muted); font-size: var(--size-help); }
 .tone-rows { display: flex; min-height: 0; margin: 0; padding: 0; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
@@ -3115,7 +3100,7 @@ button.app-icon-button.app-icon-button--boxed {
 .tone-rows > li:last-child { border-bottom: 0; }
 .tone-rows > li > svg { color: var(--muted); }
 .tone-rows > li[data-status="clear"] > svg { color: var(--green); }
-.tone-rows > li[data-status="practice"] > svg { color: var(--amber); }
+.tone-row-dot { width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: var(--amber); }
 .tone-warning { --pinyin-size: var(--size-small); }
 .chat-mic-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
 .chat-mic-row > .chat-mic { grid-column: 2; }
@@ -3135,9 +3120,29 @@ button.app-icon-button.app-icon-button--boxed {
 .chat-mic--small { flex: none; width: var(--button-height, 44px); height: var(--button-height, 44px); min-width: 44px; min-height: 44px; }
 .voice-message-row { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .voice-message-row > .live-wave { min-width: 0; flex: 1; }
+.message-gone { display: flex; width: fit-content; align-items: center; gap: 8px; padding: 6px 12px; border: 1px dashed var(--post-border); border-radius: 8px; color: var(--muted); }
 .message-foot { display: flex; min-height: 24px; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .message-delete { display: inline-flex; min-width: 36px; min-height: 36px; align-items: center; justify-content: center; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .chat-mic[data-recording] { border-color: var(--red); background: var(--red); }
+
+/* ---------- Say it: the third tab beside Talk and Type ---------- */
+.say-top { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding-top: 8px; }
+.say-languages { display: flex; gap: 8px; }
+.say-languages > .button { min-width: 88px; min-height: 44px; }
+.say-small { --pinyin-size: var(--size-small); color: var(--muted); }
+.say-card { display: flex; flex-direction: column; gap: 14px; }
+/* Words stand next to each other. The meaning is always directly under its own word. */
+.say-words { --pinyin-size: var(--size-section-heading); display: flex; min-width: 0; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; }
+.say-words > .pair { max-width: 140px; }
+.say-english { margin: 0; font-size: var(--size-section-heading); overflow-wrap: anywhere; }
+.say-cursor { display: inline-block; width: 2px; height: 1.4em; margin-left: 2px; background: var(--pt-accent); vertical-align: text-bottom; animation: say-blink 1s steps(1) infinite; }
+@keyframes say-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .say-cursor { animation: none; } }
+.say-meaning { display: flex; min-height: 24px; align-items: center; gap: 8px; }
+.say-meaning p { margin: 0; overflow-wrap: anywhere; }
+.say-saved { display: inline-flex; min-height: 44px; align-items: center; align-self: flex-start; text-decoration: underline; }
+.say-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.say-side { display: flex; width: 100%; min-height: 56px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; }
 
 /* On a short screen the microphone is a little smaller, so the messages keep most of the height. */
 @media (max-height: 740px) {
@@ -3290,6 +3295,16 @@ button.app-icon-button.app-icon-button--boxed {
 .notice-row:not([data-new]) .notice-words { opacity: 0.75; }
 .notice-words { min-width: 0; }
 .notice-time { --pinyin-size: var(--size-small); max-width: 96px; opacity: 0.8; }
+
+/* Who liked it: components/LikersDialog.tsx. Only the names scroll. */
+.liker-list { display: flex; min-height: 0; margin: 0; padding: 0; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.liker-list > li { flex: none; border-bottom: 1px solid var(--line); }
+.liker-list > li:last-child { border-bottom: 0; }
+.liker-line { min-height: 48px; }
+
+.warning-list { display: flex; max-height: 320px; margin: 0; padding: 0; flex-direction: column; gap: 10px; overflow-y: auto; list-style: none; }
+.warning-line { padding: 6px 12px; border-left: 3px solid var(--amber); }
+.warning-line time { color: var(--muted); }
 
 /* ---------- Admin: Feedback ---------- */
 /* The way back and the filters stay on top. Only the messages scroll. */

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LoaderCircle, Pause, Play, RotateCcw, Snail } from "lucide-react";
 import { Bi } from "@/components/Bi";
-import { Help } from "@/components/Help";
+import { VoiceProblem } from "@/components/VoiceProblem";
 import { VoiceWave } from "@/components/VoiceWave";
 import type { StoryLine } from "@/lib/types";
 import { prepareVoice, useMeiVoice } from "@/lib/useMeiVoice";
@@ -12,7 +12,7 @@ import { T } from "@/lib/ui-text";
 // Reads a story aloud line by line and marks the line being read. Tap a line to hear only that line.
 export function StoryPlayer({ lines }: { lines: StoryLine[] }) {
   const voice = useMeiVoice();
-  const { play, stop, error } = voice;
+  const { play, stop } = voice;
   const [current, setCurrent] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
@@ -30,8 +30,10 @@ export function StoryPlayer({ lines }: { lines: StoryLine[] }) {
       setCurrent(index);
       const next = lines[index + 1];
       if (next && index + 1 < to) prepareVoice([{ text: next.pinyin, lang: "zh", speechText: next.speech }], true);
-      await play([{ text: lines[index].pinyin, lang: "zh", speechText: lines[index].speech }], slow);
+      const worked = await play([{ text: lines[index].pinyin, lang: "zh", speechText: lines[index].speech }], slow);
       if (id !== run.current) return;
+      // A line without sound stops the reading here, so no line is skipped.
+      if (!worked) return setPlaying(false);
     }
     setPlaying(false);
     // After the last line, the next play starts from the top.
@@ -56,7 +58,7 @@ export function StoryPlayer({ lines }: { lines: StoryLine[] }) {
         ))}
       </ol>
       <VoiceWave voice={voice} />
-      {error && <div role="status"><Help label={{ py: "Xiànzài yòng shǒujī zìdài de yǔyīn", en: "Mei's voice is busy, so your phone reads the story." }} /></div>}
+      <VoiceProblem voice={voice} />
       <div className="form-actions">
         {playing
           ? <button type="button" className="button primary" onClick={pause} aria-busy={voice.loading}>{voice.loading ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}<Bi label={{ py: "Zàntíng", en: "Pause" }} reportable={false} /></button>

@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { sendNotification } from "web-push";
 import { isSwitchOn } from "@/lib/app-settings";
 import { LIMITS } from "@/lib/config";
-import { rateLimitTake } from "@/lib/db-rate-limit";
+import { rateLimitAllows, rateLimitTake } from "@/lib/db-rate-limit";
 import { ifReady } from "@/lib/new-tables";
 import { alertWords } from "@/lib/notification-kinds";
 import prisma from "@/lib/prisma";
@@ -19,7 +19,7 @@ const PHONES_FOR_ONE_PERSON = 10;
 const AT_ONCE = 20;
 
 type Phone = { endpoint: string; p256dh: string; auth: string };
-type Alert = { body: string; url: string; /** A newer alert with the same tag takes the place of the old one on the phone. */ tag: string };
+type Alert = { body: string; url: string; /** A newer alert with the same tag takes the place of the old one on the phone. */ tag: string; /** True: the words on the phone change without a new sound. */ quiet?: boolean };
 
 function keys() {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
@@ -96,7 +96,9 @@ async function sendAlerts(userIds: string[], alert: Alert): Promise<void> {
     // Nobody gets more than 15 alerts a day. The bell still shows everything.
     const allowed = new Set<string>();
     for (const userId of new Set(phones.map((phone) => phone.userId))) {
-      if ((await rateLimitTake(`phone-alert:${userId}`, ALERTS_A_DAY, DAY)).allowed) allowed.add(userId);
+      const day = `phone-alert:${userId}`;
+      // New words for an alert that is on the phone already are not counted.
+      if (alert.quiet ? await rateLimitAllows(day, ALERTS_A_DAY) : (await rateLimitTake(day, ALERTS_A_DAY, DAY)).allowed) allowed.add(userId);
     }
     const list = phones.filter((phone) => allowed.has(phone.userId));
     for (let i = 0; i < list.length; i += AT_ONCE) await Promise.all(list.slice(i, i + AT_ONCE).map((phone) => sendTo(phone, alert)));
@@ -107,14 +109,24 @@ async function sendAlerts(userIds: string[], alert: Alert): Promise<void> {
 
 // Sends the alert after the page has answered, so nothing gets slower and nothing can break.
 // lib/notify.ts calls it, and only for people who did not switch this kind of notification off.
-export function alertPhones(userIds: string[], notice: { type: NotificationType; message: string; link: string; key?: string; count?: number }): void {
+export function alertPhones(userIds: string[], notice: { type: NotificationType; message: string; link: string; key?: string; count?: number; liker?: string }): void {
   if (userIds.length === 0 || !keys()) return;
-  const likes = notice.type === "post_like" || notice.type === "video_like";
-  const words = likes && (notice.count ?? 1) > 1 ? `${notice.count} people liked your ${notice.type === "video_like" ? "video" : "post"}.` : notice.message;
-  const alert = { body: alertWords(notice.type, words), url: notice.link, tag: notice.key ?? `${notice.type}:${notice.link}` };
+  const alert: Alert = { body: alertWords(notice.type, notice.message), url: notice.link, tag: notice.key ?? `${notice.type}:${notice.link}` };
   const send = async () => {
-    // Likes come in a rush. One alert in ten minutes is enough, for all posts and videos together. The bell shows every line.
-    if (likes && !(await rateLimitTake(`like-alert:${userIds[0]}`, 1, LIMITS.likeAlertMinutes * 60_000).catch(() => ({ allowed: false }))).allowed) return;
+    if (notice.liker && notice.key) {
+      // Every like is an alert. The third like for the same thing within ten minutes makes one alert of them: "Ann and 4 others liked your post".
+      // After that only the number in this alert changes, without a new sound, so a popular post does not flood the phone.
+      const window = `like-alert:${userIds[0]}:${notice.key}`;
+      const minutes = LIMITS.likeMergeMinutes * 60_000;
+      try {
+        const few = (await rateLimitTake(window, LIMITS.likesToMerge - 1, minutes)).allowed;
+        const count = notice.count ?? 1;
+        if (!few && count > 2) alert.body = alertWords(notice.type, `${notice.liker} and ${count - 1} others liked your ${notice.message.split(" ").at(-1)}`);
+        if (!few) alert.quiet = !(await rateLimitTake(`${window}:merged`, 1, minutes)).allowed;
+      } catch {
+        return;
+      }
+    }
     await sendAlerts(userIds, alert);
   };
   try {

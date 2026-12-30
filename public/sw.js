@@ -89,7 +89,8 @@ self.addEventListener("push", (event) => {
         body: alert.body || "Nǐ yǒu xīn tōngzhī · You have something new.",
         icon: "/icons/icon-192.png",
         tag: alert.tag || "pinyin-talk",
-        renotify: true,
+        // "quiet": only the words of an alert that is already there change.
+        renotify: !alert.quiet,
         data: { page },
       });
     })

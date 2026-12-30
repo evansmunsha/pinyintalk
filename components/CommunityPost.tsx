@@ -151,7 +151,7 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
                 ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} />
                 : <ReplyButton questionId={question.id} to={{ id: response.id, name: response.teacher?.name ?? response.teacherName, text: quoteWords(response.examplePinyin || response.text) }} />)}
               {response.likes && (response.teacherId === currentUserId
-                ? <LikeCount count={response.likes.count} />
+                ? <LikeCount kind="reply" id={response.id} count={response.likes.count} />
                 : personBlocked
                   ? <BlockedButton label={LIKE} icon={<Heart size={16} aria-hidden="true" />} />
                   : <LikeButton kind="reply" id={response.id} likes={response.likes} />)}
@@ -164,9 +164,9 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
       {(canReply || question.voiceNoteUrl || question.likes) && (
         <div className="post-card-actions">
           {canReply && (blocked ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} /> : <ReplyButton questionId={question.id} />)}
-          {/* The owner cannot like their own post. Everybody sees only the number, never who. */}
+          {/* The owner cannot like their own post. Other people see only the number. The owner can open the list of names. */}
           {question.likes && (isOwner
-            ? <LikeCount count={question.likes.count} />
+            ? <LikeCount kind="post" id={question.id} count={question.likes.count} />
             : blocked
               ? <BlockedButton label={LIKE} icon={<Heart size={16} aria-hidden="true" />} />
               : <LikeButton id={question.id} likes={question.likes} />)}

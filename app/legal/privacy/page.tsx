@@ -29,7 +29,8 @@ export default function PrivacyPage() {
           <li>Profile data: profile picture, role, native speaker flag, and settings such as English-after-Chinese preferences.</li>
           <li>Learning data: phrases, review records, lesson progress, and saved conversation history.</li>
           <li>Voice data: voice recordings, generated audio clips, and transcripts used for speech recognition or playback.</li>
-          <li>Community data: posts, replies, reports, likes, follows and follow requests, teacher applications with country, notifications, group data, and moderation actions. Other signed in people can see who liked a post.</li>
+          <li>Say it: we save only the words and their meaning in your History, never the recording, and you can delete them there. Your browser listens for us, so its maker (for example Google or Apple) may receive the sound.</li>
+          <li>Community data: posts, replies, reports, likes, follows and follow requests, teacher applications with country, notifications, group data, and moderation actions. Only the person who wrote or posted something can see who liked it. Other people see only the number.</li>
           <li>Teacher application videos: a private video from people who apply to teach. Only the admin can watch it, to check the application. It is never shown to other users, and the admin can delete it after the decision.</li>
           <li>Native speaker proof: one short voice note from people who ask for the Native speaker badge. Only the admin can hear it.</li>
           <li>Feedback: the messages you send with the Send feedback button. A kind word is shown on our first page and About page with the name you choose (or your first name) only when you tick the box and the admin chooses it.</li>

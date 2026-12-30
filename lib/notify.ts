@@ -3,9 +3,10 @@ import { after } from "next/server";
 import { LIMITS } from "@/lib/config";
 import { ifReady, isMissingTable } from "@/lib/new-tables";
 import { timeAgoLabel } from "@/lib/dates";
-import { noticeLabel, noticeLink, type NoticeItem, type NoticeKind } from "@/lib/notification-kinds";
+import { likedThing, noticeLabel, noticeLink, type NoticeItem, type NoticeKind } from "@/lib/notification-kinds";
 import { alertPhones } from "@/lib/phone-alerts";
 import prisma from "@/lib/prisma";
+import { clearLines, inBell } from "@/lib/warnings";
 import type { NotificationType } from "@/generated/prisma/client";
 
 type Notice = {
@@ -20,6 +21,8 @@ type Notice = {
   /** How many things are in that one line. */
   count?: number;
   teacherApplicationId?: string;
+  /** Likes: who did it just now. Then every like is a phone alert, also while the line is still unread. */
+  liker?: string;
 };
 
 // Which of these people switched off one of these kinds. Nobody, before the database push.
@@ -31,7 +34,7 @@ export async function mutedPeople(userIds: string[], kinds: string[]): Promise<S
 // Puts one message in a person's notification list (the bell at the top of every page), and sends it to their phone
 // when they switched phone alerts on.
 // A failed notification never stops the thing that caused it, so errors are only logged.
-export async function notify({ userId, type, message, link, kind, key, count, teacherApplicationId }: Notice): Promise<void> {
+export async function notify({ userId, type, message, link, kind, key, count, teacherApplicationId, liker }: Notice): Promise<void> {
   try {
     if (kind && (await mutedPeople([userId], [kind])).has(userId)) return;
     if (!key) {
@@ -45,7 +48,7 @@ export async function notify({ userId, type, message, link, kind, key, count, te
     if (old) await prisma.notification.update({ where: { id: old.id }, data: fresh, select: { id: true } });
     else await prisma.notification.create({ data: { userId, type, groupKey: key, ...fresh }, select: { id: true } });
     // One alert for each line until the person has read it. So ten likes on one post are one alert.
-    if (!old || old.readAt) alertPhones([userId], { type, message, link, key, count });
+    if (liker || !old || old.readAt) alertPhones([userId], { type, message, link, key, count, liker });
   } catch (error) {
     // Before the database push the new kinds of notifications do not exist. Then nothing is sent.
     if (isMissingTable(error)) return;
@@ -76,19 +79,20 @@ const oldest = () => new Date(Date.now() - LIMITS.noticeDays * 86_400_000);
 // After the answer is sent, the old ones of this person are removed.
 export async function listNotices(userId: string, take: number): Promise<NoticeItem[]> {
   const rows = await ifReady(
-    () => prisma.notification.findMany({ where: { userId, createdAt: { gte: oldest() } }, orderBy: { createdAt: "desc" }, take, select: { id: true, type: true, message: true, link: true, readAt: true, createdAt: true } }),
+    () => prisma.notification.findMany({ where: { userId, createdAt: { gte: oldest() }, ...inBell }, orderBy: { createdAt: "desc" }, take, select: { id: true, type: true, message: true, link: true, readAt: true, createdAt: true, groupKey: true, groupCount: true } }),
     [],
   );
-  after(() => prisma.notification.deleteMany({ where: { userId, createdAt: { lt: oldest() } } }).catch((error) => console.error("[notify] could not remove old notifications:", error instanceof Error ? error.name : "unknown")));
-  return rows.map((row) => ({ id: row.id, label: noticeLabel(row.type, row.message), time: timeAgoLabel(row.createdAt), href: noticeLink(row.link), unread: !row.readAt }));
+  after(() => clearLines({ userId, createdAt: { lt: oldest() } }).catch((error) => console.error("[notify] could not remove old notifications:", error instanceof Error ? error.name : "unknown")));
+  return rows.map((row) => ({ id: row.id, label: noticeLabel(row.type, row.message), time: timeAgoLabel(row.createdAt), href: noticeLink(row.link), unread: !row.readAt, likes: ((row.groupCount ?? 1) > 3 && likedThing(row.groupKey)) || undefined }));
 }
 
 // How many lines are still unread. All likes on one post are one line, so they count as one.
 export async function unreadCount(userId: string): Promise<number> {
-  return ifReady(() => prisma.notification.count({ where: { userId, readAt: null, createdAt: { gte: oldest() } } }), 0);
+  return ifReady(() => prisma.notification.count({ where: { userId, readAt: null, createdAt: { gte: oldest() }, ...inBell } }), 0);
 }
 
 // Takes one line, or all lines, out of the list of this person. Only the notifications go away, nothing they talk about.
+// A warning from the admin leaves the bell too, but it stays under Settings, Account and security.
 export async function clearNotices(userId: string, id?: string): Promise<void> {
-  await prisma.notification.deleteMany({ where: { userId, ...(id ? { id } : {}) } });
+  await clearLines({ userId, ...(id ? { id } : {}) });
 }

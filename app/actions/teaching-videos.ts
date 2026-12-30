@@ -11,7 +11,7 @@ import { rateLimitTake } from "@/lib/db-rate-limit";
 import { textProblem } from "@/lib/link-permission";
 import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
-import { tellAboutNewVideo, tellAboutVideoComment, tellAboutVideoLike } from "@/lib/post-notices";
+import { tellAboutLike, tellAboutNewVideo, tellAboutVideoComment } from "@/lib/post-notices";
 import prisma from "@/lib/prisma";
 import { canReplyToPost } from "@/lib/reply-permission";
 import { repliesProblem } from "@/lib/reply-limit";
@@ -113,6 +113,8 @@ export async function setThumbnailAction(videoId: string, picture: string): Prom
   });
 }
 
+const likerOf = async (id: string) => ({ id, name: (await prisma.user.findUniqueOrThrow({ where: { id }, select: { name: true } })).name });
+
 // Likes a video, or takes the like away.
 export async function setVideoLikeAction(videoId: string, like: boolean): Promise<Result> {
   const userId = await requireUserId();
@@ -120,15 +122,17 @@ export async function setVideoLikeAction(videoId: string, like: boolean): Promis
     const video = await openableVideo(idSchema.parse(videoId), userId);
     if (!video) return GONE;
     if (video.teacherId === userId) return "You cannot like your own video.";
+    const item = { kind: "video", id: video.id, ownerId: video.teacherId, link: `/community/videos/${video.id}` } as const;
     if (like !== true) {
-      await prisma.teachingVideoLike.deleteMany({ where: { videoId: video.id, userId } });
-      return tellAboutVideoLike(video, false);
+      const gone = await prisma.teachingVideoLike.deleteMany({ where: { videoId: video.id, userId } });
+      if (gone.count) await tellAboutLike(item, await likerOf(userId), false);
+      return;
     }
     // Permission check: a block in either direction stops likes.
     if (await hasBlockBetweenUsers(userId, video.teacherId)) return BLOCK_ERROR;
     if (!(await rateLimitTake(`like:${userId}`, 200, DAY)).allowed) return "You liked many things today. Please come back tomorrow.";
     const made = await prisma.teachingVideoLike.createMany({ data: [{ videoId: video.id, userId }], skipDuplicates: true });
-    if (made.count) await tellAboutVideoLike(video, true);
+    if (made.count) await tellAboutLike(item, await likerOf(userId), true);
   });
 }
 
@@ -194,17 +198,23 @@ async function openableComment(commentId: string, userId: string) {
   return comment && (await openableVideo(comment.videoId, userId)) ? comment : null;
 }
 
-// Likes a comment, or takes the like away. Nobody sees who liked it, only the number.
+// Likes a comment, or takes the like away. Other people see only the number. The writer gets a line in the bell.
 export async function setCommentLikeAction(commentId: string, like: boolean): Promise<Result> {
   const userId = await requireUserId();
   return safely(async () => {
     const comment = await openableComment(commentId, userId);
     if (!comment) return "This comment is no longer here.";
     if (comment.authorId === userId) return "You cannot like your own comment.";
-    if (like !== true) return void (await prisma.teachingVideoCommentLike.deleteMany({ where: { commentId: comment.id, userId } }));
+    const item = { kind: "comment", id: comment.id, ownerId: comment.authorId, link: `/community/videos/${comment.videoId}#comments` } as const;
+    if (like !== true) {
+      const gone = await prisma.teachingVideoCommentLike.deleteMany({ where: { commentId: comment.id, userId } });
+      if (gone.count) await tellAboutLike(item, await likerOf(userId), false);
+      return;
+    }
     if (await hasBlockBetweenUsers(userId, comment.authorId)) return BLOCK_ERROR;
     if (!(await rateLimitTake(`like:${userId}`, 200, DAY)).allowed) return "You liked many things today. Please come back tomorrow.";
-    await prisma.teachingVideoCommentLike.createMany({ data: [{ commentId: comment.id, userId }], skipDuplicates: true });
+    const made = await prisma.teachingVideoCommentLike.createMany({ data: [{ commentId: comment.id, userId }], skipDuplicates: true });
+    if (made.count) await tellAboutLike(item, await likerOf(userId), true);
   });
 }
 

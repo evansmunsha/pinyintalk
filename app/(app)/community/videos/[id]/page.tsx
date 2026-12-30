@@ -68,7 +68,7 @@ export default async function TeachingVideoPage({ params, searchParams }: { para
           {asVisitor && <span className="button" aria-hidden="true"><Bi label={T.follow} reportable={false} /></span>}
           {!mine && (blocked ? <BlockedButton label={T.follow} /> : <FollowButton userId={teacher.id} initial={follow} />)}
           <span className="video-page-like">
-            {mine ? <LikeCount count={video._count.likes} /> : blocked ? <BlockedButton label={{ py: "Xǐhuan", en: "Like" }} /> : <LikeButton kind="video" id={video.id} likes={{ count: video._count.likes, mine: Boolean(liked) }} />}
+            {mine ? <LikeCount kind="video" id={video.id} count={video._count.likes} /> : blocked ? <BlockedButton label={{ py: "Xǐhuan", en: "Like" }} /> : <LikeButton kind="video" id={video.id} likes={{ count: video._count.likes, mine: Boolean(liked) }} />}
           </span>
         </div>
 

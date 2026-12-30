@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Trash2, X } from "lucide-react";
+import { Heart, Trash2, X } from "lucide-react";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { LikersDialog } from "@/components/LikersDialog";
 import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
 import { clearNotices, markRead } from "@/lib/mark-read";
-import type { NoticeItem } from "@/lib/notification-kinds";
+import type { LikeKind, NoticeItem } from "@/lib/notification-kinds";
 import { showToast } from "@/lib/toast";
 import { errorLabel } from "@/lib/ui-text";
 
@@ -23,6 +24,7 @@ export function NoticeList({ items, unread, onOpen }: { items: NoticeItem[]; /**
   const [allRead, setAllRead] = useState(false);
   const [gone, setGone] = useState<string[]>([]);
   const [asking, setAsking] = useState(false);
+  const [likers, setLikers] = useState<{ kind: LikeKind; id: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const lines = items.filter((item) => !gone.includes(item.id));
@@ -80,12 +82,15 @@ export function NoticeList({ items, unread, onOpen }: { items: NoticeItem[]; /**
               {item.href
                 ? <Link href={item.href} prefetch={false} className="notice-line" onClick={() => open(item)}>{words}</Link>
                 : <button type="button" className="notice-line" onClick={() => open(item)}>{words}</button>}
+              {/* "… and 5 others liked": this opens all names. */}
+              {item.likes && <button type="button" className="app-icon-button" aria-label="See who liked it" title="See who liked it" onClick={() => setLikers(item.likes ?? null)}><Heart size={18} aria-hidden="true" /></button>}
               <button type="button" className="app-icon-button" aria-label={`Clear: ${item.label.en}`} title="Clear" onClick={() => void remove(item)}><X size={18} aria-hidden="true" /></button>
             </li>
           );
         })}
       </ul>
-      {asking && <ConfirmDialog title={CLEAR} message={{ py: "Yào qīngkōng suǒyǒu tōngzhī ma? Tiězi hé xiāoxi hái zài", en: "Empty this list? Your posts, comments and messages stay." }} confirmLabel={CLEAR} danger onCancel={() => setAsking(false)} onConfirm={() => void removeAll()} />}
+      {likers && <LikersDialog kind={likers.kind} id={likers.id} onClose={() => setLikers(null)} />}
+      {asking && <ConfirmDialog title={CLEAR} message={{ py: "Yào qīngkōng suǒyǒu tōngzhī ma? Tiězi hé xiāoxi hái zài", en: "Empty this list? Your posts, comments and messages stay. Warnings from the admin stay under Settings, Account." }} confirmLabel={CLEAR} danger onCancel={() => setAsking(false)} onConfirm={() => void removeAll()} />}
     </div>
   );
 }

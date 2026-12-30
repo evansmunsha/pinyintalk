@@ -106,9 +106,6 @@
   background: var(--raised);
 }
 
-/* The panel at the bottom covers a little of a long page. This keeps the last answer above it. */
-.pt-review--answered { padding-bottom: 5rem; }
-
 /* On a phone the bar with the bell takes a little less room here, so everything fits on one screen. */
 @media (max-width: 767px) {
   .pt-main:has(.pt-review-player) .pt-topbar { margin-bottom: 0.75rem; }

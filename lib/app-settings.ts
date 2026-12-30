@@ -21,6 +21,11 @@ export const SWITCHES = {
     help: { py: "Guāndiào: zhǐ xiǎnshì túpiàn", en: "On: the first seconds of a video move without sound. Off: only the picture. It saves data." },
     defaultOn: true,
   },
+  phoneVoice: {
+    label: { py: "Kěyǐ yòng shǒujī de shēngyīn", en: "Use the phone's own voice when Mei's sound cannot load" },
+    help: { py: "Shǒujī de shēngdiào kěnéng bú duì", en: "The phone can say a tone wrongly. Off: a short message and Try again." },
+    defaultOn: false,
+  },
   phoneAlerts: {
     label: { py: "Shǒujī tíxǐng", en: "Phone alerts for everybody" },
     help: { py: "Guāndiào: méiyǒu rén shōudào shǒujī tíxǐng", en: "Off: nobody gets phone alerts. The bell still works." },

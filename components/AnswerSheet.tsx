@@ -1,39 +1,27 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
 import { Check, X } from "lucide-react";
 import { Bi } from "@/components/Bi";
+import { Dialog } from "@/components/Dialog";
 import { Pair } from "@/components/pair";
 import { T, type Label } from "@/lib/ui-text";
 
-// The small panel after an answer. It is fixed at the bottom of the screen, about three lines high,
-// so nobody has to scroll to see the right answer and the Next button. The styles are under "Answer panel" in app/globals.css.
-export function AnswerSheet({ correct, title, answer, play, onNext }: {
+// The result after an answer in Review: a popup in the middle of the screen with the right word and one Next button.
+// A tap beside it does nothing, so everybody sees the result. Enter and Escape do the same as Next.
+export function AnswerSheet({ correct, answer, onNext }: {
   correct: boolean;
-  title: Label;
   /** The right answer: pinyin on top, English below. */
   answer: Label;
-  /** The play button. */
-  play?: ReactNode;
   onNext: () => void;
 }) {
-  const next = useRef<HTMLButtonElement>(null);
-  // So Enter on a computer goes on, and a screen reader reads the panel.
-  useEffect(() => { next.current?.focus({ preventScroll: true }); }, []);
-
+  const Mark = correct ? Check : X;
   return (
-    <section className={`answer-sheet${correct ? "" : " answer-sheet--wrong"}`} aria-label="Your answer">
-      <div className="answer-sheet-words" role="status">
-        <span className="answer-sheet-result">
-          {correct ? <Check size={20} aria-hidden="true" /> : <X size={20} aria-hidden="true" />}
-          <Bi label={title} reportable={false} />
-        </span>
-        <Pair py={answer.py} en={answer.en} reportable={false} />
+    <Dialog centered mustAnswer title={correct ? T.correct : T.notQuite} onClose={onNext}>
+      <div className="answer-result">
+        <Mark size={56} strokeWidth={3} className={correct ? "answer-mark" : "answer-mark answer-mark--wrong"} aria-hidden="true" />
+        <div className="answer-word thin-scroll"><Pair py={answer.py} en={answer.en} align="center" reportable={false} /></div>
+        <button type="button" data-focus="" className="button primary" onClick={onNext}><Bi label={T.next} reportable={false} /></button>
       </div>
-      <div className="answer-sheet-buttons">
-        {play}
-        <button ref={next} type="button" className="button primary" onClick={onNext}><Bi label={T.next} reportable={false} /></button>
-      </div>
-    </section>
+    </Dialog>
   );
 }

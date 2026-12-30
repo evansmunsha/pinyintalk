@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pinyin } from "@/components/Pinyin";
+import { VoiceProblem } from "@/components/VoiceProblem";
 import { useMeiVoice } from "@/lib/useMeiVoice";
 import { T } from "@/lib/ui-text";
 
@@ -57,11 +58,7 @@ export default function TestAiPage() {
           <button onClick={() => voice.play([{ text: "nǐ hǎo ma", lang: "zh", speechText: "你好吗" }], true)}
             className="min-h-12 flex-1 rounded-lg border-2 border-teal-600 text-teal-700">🐢 <Bi label={T.slow} className="inline-flex" /></button>
         </div>
-        {voice.fallbackUsed && (
-          <div className="rounded-lg bg-amber-50 p-3 text-amber-900">
-            <Bi label={{ py: T.voiceFallback.py, en: `${T.voiceFallback.en} ${voice.error}` }} align="start" />
-          </div>
-        )}
+        <VoiceProblem voice={voice} />
       </section>
     </main>
   );

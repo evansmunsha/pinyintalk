@@ -1,11 +1,13 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { setLikeAction, setReplyLikeAction } from "@/app/actions/likes";
 import { setCommentLikeAction, setVideoLikeAction } from "@/app/actions/teaching-videos";
 import { Bi } from "@/components/Bi";
+import { LikersDialog } from "@/components/LikersDialog";
+import type { LikeKind } from "@/lib/notification-kinds";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
 import { errorLabel } from "@/lib/ui-text";
@@ -13,7 +15,7 @@ import { errorLabel } from "@/lib/ui-text";
 const SAVE = { post: setLikeAction, reply: setReplyLikeAction, video: setVideoLikeAction, comment: setCommentLikeAction };
 
 // Like a post, a reply, a teaching video or a comment, or take the like away with a second tap. The heart changes at once.
-// If saving fails, it goes back and a message says why. Only the number is shown. Nobody can see who likes something.
+// If saving fails, it goes back and a message says why. Only the number is shown. Only the owner can see who likes it.
 export function LikeButton({ kind = "post", id, likes }: { kind?: keyof typeof SAVE; id: string; likes: { count: number; mine: boolean } }) {
   const router = useRouter();
   const [shown, setShown] = useOptimistic(likes);
@@ -38,8 +40,14 @@ export function LikeButton({ kind = "post", id, likes }: { kind?: keyof typeof S
   );
 }
 
-// The number of likes for the owner, who cannot like their own words.
-export function LikeCount({ count }: { count: number }) {
+// The number of likes for the owner, who cannot like their own words. A tap opens the list of people who liked it.
+export function LikeCount({ kind, id, count }: { kind: LikeKind; id: string; count: number }) {
+  const [open, setOpen] = useState(false);
   if (count === 0) return null;
-  return <span className="like-count"><Heart size={16} aria-label={count === 1 ? "Like" : "Likes"} /><strong>{count}</strong></span>;
+  return (
+    <>
+      <button type="button" className="button" aria-haspopup="dialog" aria-label={`${count} ${count === 1 ? "like" : "likes"}. See who liked it`} onClick={() => setOpen(true)}><Heart size={16} aria-hidden="true" /><strong>{count}</strong></button>
+      {open && <LikersDialog kind={kind} id={id} onClose={() => setOpen(false)} />}
+    </>
+  );
 }

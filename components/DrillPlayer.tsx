@@ -6,6 +6,7 @@ import { submitDrillAction, type DrillResult } from "@/app/actions/learn";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Pair } from "@/components/pair";
 import { PinyinText } from "@/components/PinyinText";
+import { VoiceProblem } from "@/components/VoiceProblem";
 import { VoiceWave } from "@/components/VoiceWave";
 import { prepareVoice, useMeiVoice } from "@/lib/useMeiVoice";
 import { useOnScreen } from "@/lib/useOnScreen";
@@ -54,10 +55,7 @@ export function DrillPlayer({
           <button onClick={() => voice.play(part)} aria-busy={voice.loading} className="button primary">{voice.loading ? waiting : <Play size={16} aria-hidden="true" />} <Bi label={T.play} className="inline-flex" /></button>
           <button onClick={() => voice.play(part, true)} className="button"><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" /></button>
         </div>
-        <ErrorBox message={voice.fallbackUsed ? "" : voice.error} />
-        {voice.fallbackUsed && (
-          <div className="bg-amber-50 p-3 text-amber-900" style={{ borderRadius: "8px" }}><Bi label={T.voiceFallback} /></div>
-        )}
+        <VoiceProblem voice={voice} />
       </div>
 
       {questions.map((q, qi) => (

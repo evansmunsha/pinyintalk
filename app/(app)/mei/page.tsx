@@ -1,8 +1,10 @@
 import { Bi } from "@/components/Bi";
 import { MeiChat } from "@/components/MeiChat";
+import { SayIt } from "@/components/SayIt";
 import { TabRow } from "@/components/TabRow";
 import { TalkConversation } from "@/components/TalkConversation";
 import prisma from "@/lib/prisma";
+import { SAY_IT } from "@/lib/say-it";
 import { requireUserId } from "@/lib/session";
 import { toTurnDTO } from "@/lib/turns";
 import { T } from "@/lib/ui-text";
@@ -13,10 +15,10 @@ import { meiRemaining } from "@/lib/usage";
 export default async function MeiPage({
   searchParams,
 }: {
-  searchParams: Promise<{ c?: string; mode?: string }>;
+  searchParams: Promise<{ c?: string; mode?: string; tab?: string }>;
 }) {
   const userId = await requireUserId();
-  const { c, mode } = await searchParams;
+  const { c, mode, tab } = await searchParams;
 
   const [user, remaining] = await Promise.all([
     prisma.user.findUnique({
@@ -27,7 +29,8 @@ export default async function MeiPage({
   ]);
 
   const englishAfter = user?.englishAfterChinese ?? true;
-  const typing = mode === "type";
+  const saying = tab === "sayit";
+  const typing = !saying && mode === "type";
 
   // Load an existing conversation if one is requested.
   const conversation = c
@@ -42,12 +45,13 @@ export default async function MeiPage({
   const typeHref = conversation
     ? `/mei?mode=type&c=${conversation.id}`
     : "/mei?mode=type";
+  const sayHref = conversation ? `/mei?tab=sayit&c=${conversation.id}` : "/mei?tab=sayit";
 
-  // The title and the tabs, Talk and Type. The chat puts them in one slim row with New conversation.
+  // The title and the tabs, Talk, Type and Say it. The chat puts them in one slim row with New conversation.
   const head = (
     <>
       <h1 id="mei-title" aria-label="Talk with Mei"><Bi label={{ py: "Mei", en: "" }} align="start" reportable={false} /></h1>
-      <TabRow label="Conversation mode" active={typing ? "type" : "talk"} tabs={[{ key: "talk", label: T.talkMode, href: talkHref }, { key: "type", label: T.typeMode, href: typeHref }]} />
+      <TabRow label="Conversation mode" active={saying ? "sayit" : typing ? "type" : "talk"} tabs={[{ key: "talk", label: T.talkMode, href: talkHref }, { key: "type", label: T.typeMode, href: typeHref }, { key: "sayit", label: SAY_IT, href: sayHref }]} />
     </>
   );
 
@@ -55,7 +59,7 @@ export default async function MeiPage({
     <section className="chat-page" aria-labelledby="mei-title">
 
       {/* Conversation area — real actions wired inside each component */}
-      {typing ? (
+      {saying ? <SayIt head={head} /> : typing ? (
         <MeiChat
           head={head}
           key={conversation?.id ?? "new"}

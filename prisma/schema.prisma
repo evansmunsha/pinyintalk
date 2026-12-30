@@ -71,6 +71,7 @@ model User {
   accountState                AccountState?
   teacherProfile              TeacherProfile?
   stories                     Story[]
+  sayItEntries                SayItEntry[]
   nativeSpeakerRequest        NativeSpeakerRequest?
   feedback                    Feedback[]
   followRequestsMade          FollowRequest[]          @relation("FollowRequester")
@@ -1044,4 +1045,20 @@ model SeenCard {
   user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, card])
+}
+
+// One sentence from "Say it". Only text, never a recording. At most 500 for each person (lib/config.ts).
+model SayItEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  // "zh" or "en"
+  language  String
+  // The words in order: pinyin, English meaning, and hidden text used only to make audio. Never render that hidden text.
+  words     Json
+  // The whole sentence in English.
+  english   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

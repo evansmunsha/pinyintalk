@@ -81,6 +81,12 @@ export default async function MyDataPage() {
         ))}
       </Part>
 
+      {data.saidSentences.length > 0 && (
+        <Part title={{ py: "Wǒ shuō de huà", en: "What I said in Say it" }} count={data.saidSentences.length}>
+          {data.saidSentences.map((said, index) => <Item key={index} date={said.createdAt}><Bi label={{ py: said.pinyin, en: said.english }} reportable={false} /></Item>)}
+        </Part>
+      )}
+
       {data.teachingVideos.length > 0 && (
         <Part title={{ py: "Wǒ de shìpín", en: "My videos" }} count={data.teachingVideos.length}>
           {data.teachingVideos.map((video, index) => <Item key={index} date={video.createdAt}><p><PinyinText text={video.title} /></p>{video.description && <p><PinyinText text={video.description} /></p>}{/* eslint-disable-next-line @next/next/no-img-element -- a private picture, already small */}

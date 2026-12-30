@@ -4,16 +4,42 @@
 import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
-import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
+import { isSwitchOn } from "@/lib/app-settings";
+import { rateLimitAllows, rateLimitHit, rateLimitTake } from "@/lib/db-rate-limit";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { clipKey, findOrMakeClip } from "@/lib/speech-clips";
-import { APP_PHRASES } from "@/lib/speech-text";
+import { APP_PHRASES, spokenText } from "@/lib/speech-text";
 
 // A new sound costs money, so only this many can be made again in a day.
 const REMAKES_PER_DAY = 40;
 const phraseSchema = z.string().max(300).refine((speech) => APP_PHRASES.some((phrase) => phrase.speech === speech));
+
+const problemSchema = z.object({ text: z.string().trim().min(1).max(300), lang: z.enum(["zh", "en"]), inChat: z.boolean(), status: z.number().int().min(0).max(599), name: z.string().max(60), file: z.string().max(80) });
+
+// A sound did not play on somebody's phone. The real error goes into the Activity log, one time for each phrase and day.
+// The words show only when the phrase comes with the app. Words people typed or said to Mei are private, so only the file name shows.
+// The answer says if the phone's own voice may speak instead (Admin room, Settings).
+export async function soundProblemAction(input: unknown): Promise<boolean> {
+  const userId = await requireUserId();
+  const parsed = problemSchema.safeParse(input);
+  if (!parsed.success) return false;
+  const { text, lang, inChat, status, name, file } = parsed.data;
+  try {
+    const key = clipKey(text, lang);
+    // 401 and 429 are not broken sounds: the person signed out, or the daily limit was reached.
+    if (status !== 401 && status !== 429 && (await rateLimitTake(`sound-problem:${userId}`, 20, 86_400_000)).allowed && (await rateLimitTake(`sound-problem:${key}`, 1, 86_400_000)).allowed) {
+      const known = lang === "zh" ? APP_PHRASES.find((phrase) => phrase.speech === spokenText(text))?.pinyin : undefined;
+      const words = [known ?? "Private words", inChat ? "/api/voice/speak" : "/api/voice/clip", `file tts/${key.slice(0, 12)}`, status ? `answer ${status}` : name, file].filter(Boolean);
+      await logAdmin("A sound did not play", words.join(" · "));
+    }
+    return await isSwitchOn("phoneVoice");
+  } catch (error) {
+    console.error("[sounds] could not write the problem down:", error instanceof Error ? error.name : "unknown");
+    return false;
+  }
+}
 
 // Saves what the admin heard. Learners do not hear a wrong sound any more, until it is made again.
 export async function checkSoundAction(input: unknown): Promise<{ ok: true } | { ok: false; error: string }> {

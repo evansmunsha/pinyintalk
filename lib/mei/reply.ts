@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { GEMINI_MODEL } from "@/lib/ai/config";
-import { MEI_REPLY_SCHEMA } from "@/lib/ai/schemas";
+import { MEI_ANSWER_TO_SPEECH_SCHEMA, MEI_REPLY_SCHEMA } from "@/lib/ai/schemas";
 import { generateJson } from "@/lib/gemini";
 import { nameResponse } from "@/lib/mei/name-response";
 import { buildMeiSystemPrompt } from "@/lib/mei/prompt";
@@ -11,6 +11,7 @@ const replySchema = z.object({
   pinyin: z.string(),
   speech: z.string().optional(),
   english: z.string(),
+  saidEnglish: z.string().optional(),
   note: z.string().trim().min(1).max(120),
   newPhrase: z
     .object({ pinyin: z.string(), meaning: z.string(), speech: z.string().optional() })
@@ -22,7 +23,9 @@ const replySchema = z.object({
 export async function askMei(
   messages: { role: "user" | "model"; text: string }[],
   phrases: { pinyin: string; meaning: string }[],
-  learnerName = "friend"
+  learnerName = "friend",
+  /** Also ask for the English meaning of the learner's last message. */
+  withMeaning = false,
 ) {
   const lastMessage = messages.at(-1)?.text ?? "";
   const personalNameResponse = nameResponse(lastMessage, learnerName);
@@ -33,6 +36,7 @@ export async function askMei(
       english: personalNameResponse.english,
       note: `"Nǐ jiào" means "your name is".`,
       newPhrase: null,
+      saidEnglish: "",
     };
   }
 
@@ -43,7 +47,7 @@ export async function askMei(
     text: message.role === "user" ? toneNumbersToMarks(message.text) : message.text,
   }));
   for (let attempt = 1; attempt <= 2 && !r; attempt++) {
-    lastRaw = await generateJson(normalizedMessages, buildMeiSystemPrompt(phrases, learnerName), MEI_REPLY_SCHEMA);
+    lastRaw = await generateJson(normalizedMessages, buildMeiSystemPrompt(phrases, learnerName), withMeaning ? MEI_ANSWER_TO_SPEECH_SCHEMA : MEI_REPLY_SCHEMA);
     try {
       r = replySchema.parse(JSON.parse(lastRaw.replace(/^```(?:json)?\s*|\s*```$/g, "")));
     } catch {
@@ -59,6 +63,7 @@ export async function askMei(
     speech: r.speech,
     english: /^i said/i.test(english) ? english : `I said, ${english}`,
     note: stripHanzi(r.note),
+    saidEnglish: stripHanzi(r.saidEnglish ?? ""),
     newPhrase: r.newPhrase
       ? {
           pinyin: correctBuToneSandhi(stripHanzi(r.newPhrase.pinyin)),

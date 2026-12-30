@@ -17,6 +17,7 @@ import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
 import { postPage } from "@/lib/post-notices";
 import prisma from "@/lib/prisma";
+import { warningKey } from "@/lib/warnings";
 import { requireUserId } from "@/lib/session";
 import { deleteAudio } from "@/lib/storage";
 import { removeAllTeachingVideos } from "@/lib/teaching-videos";
@@ -111,7 +112,7 @@ export async function moderatePostAction(input: unknown): Promise<Result> {
       const start = action === "remove" ? `Your post was removed: "${shortText}".` : `A warning about your post "${shortText}".`;
       // A warning opens the post itself. A removed post is gone, so that message opens Community.
       const warnedPost = report.questionId ?? report.response?.questionId;
-      await notify({ userId: ownerId, type: "admin_message", message: `${start} ${message}`.trim(), link: action === "warn" && warnedPost ? postPage(warnedPost) : "/community" });
+      await notify({ userId: ownerId, type: "admin_message", key: warningKey(), message: `${start} ${message}`.trim(), link: action === "warn" && warnedPost ? postPage(warnedPost) : "/community" });
     }
     await logAdmin({ remove: "Post removed", warn: "Owner warned", dismiss: "Post report dismissed" }[action], shortText);
   });

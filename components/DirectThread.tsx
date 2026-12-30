@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
-import { Trash2 } from "lucide-react";
+import { Ban, Trash2 } from "lucide-react";
 import { deleteMessageAction, sendMessageAction } from "@/app/actions/social";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { LinkedText } from "@/components/LinkedText";
@@ -86,7 +86,10 @@ export function DirectThread({ recipientId, messages, canSend, children }: { rec
       <div ref={listRef} className="chat-list thin-scroll">
         {children}
         {messages.length === 0 && <p className="py-6 text-center text-stone-500"><Bi label={T.noMessages} /></p>}
-        {messages.map((m) => (
+        {/* A deleted message has no words and no recording. */}
+        {messages.map((m) => !m.text && !m.hasVoiceNote ? (
+          <div key={m.id} className={`message-gone${m.mine ? " ml-auto" : ""}`}><Ban size={14} aria-hidden="true" /><Bi label={{ py: "Xiāoxi yǐ shānchú", en: "Message deleted" }} reportable={false} /></div>
+        ) : (
           <div
             key={m.id}
             className={`max-w-[85%] break-words px-4 py-2 ${m.mine ? "ml-auto" : ""}`}

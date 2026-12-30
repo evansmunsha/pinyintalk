@@ -4,11 +4,11 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (quote box on replies) there is no new setting.** Do these three things:
+**In the newest round (five jobs, Part A to E) there is no new setting in Vercel.** Do these three things:
 
-1. In the project folder run `pnpm prisma db push`. It adds two empty columns.
-2. Run `pnpm prisma generate`, before you use `pnpm dev`. Vercel does this by itself.
-3. Push the code. Then use the test under "Changes in this round".
+1. In the project folder run `pnpm prisma db push`. It adds one table, `SayItEntry`, and the two columns of the quote box if they are still missing.
+2. Push the code. Vercel installs the new package `pinyin-pro` by itself.
+3. Use the tests under "Changes in this round".
 
 **From the round before (8 steps).** Skip what you did already:
 
@@ -16,7 +16,7 @@ Read this first in every new session. The code is the truth. This file says what
 2. Push the database (step 3 below).
 3. Push the code (step 4 below).
 4. In Vercel open your project, tap **Analytics**, tap **Enable**. This counts visits and pages. The free plan has a monthly limit. When it is reached, the app still works, only the counting stops.
-5. Open Admin room, Setup check. Then use the tests under "Changes in the round before (8 steps)".
+5. Open Admin room, Setup check. Then use the tests under "Changes two rounds ago (8 steps)".
 
 If the stores and keys of older rounds are ready, skip steps 1 and 2 of this list:
 
@@ -60,9 +60,9 @@ pnpm dlx web-push generate-vapid-keys
 pnpm prisma db push
 ```
 
-New columns in this round: `replyToId` in TeachingVideoComment and in TeacherResponse. New tables from the round before: ProfileVisibility, TeachingVideoCommentAnswer. From two rounds ago: TeachingVideoExtra, TeachingVideoComment, TeachingVideoCommentLike, TeachingVideoCommentReport, ReplyLike, SoundCheck. New choices in NotificationType: chat_invitation, video_comment. One command adds everything that is still missing. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
+New table in this round: SayItEntry. From the round before: the column `replyToId` in TeachingVideoComment and in TeacherResponse. From two rounds ago: ProfileVisibility, TeachingVideoCommentAnswer. From three rounds ago: TeachingVideoExtra, TeachingVideoComment, TeachingVideoCommentLike, TeachingVideoCommentReport, ReplyLike, SoundCheck. New choices in NotificationType: chat_invitation, video_comment. One command adds everything that is still missing. Nothing old is changed or deleted. If it warns about losing data, stop and answer no.
 
-**4. Push the code** to GitHub. This round has no new package. The round before had one, `@vercel/analytics`. Vercel installs it by itself.
+**4. Push the code** to GitHub. New packages: `pinyin-pro` in this round, `@vercel/analytics` two rounds ago. Vercel installs them by itself.
 
 **5. Redeploy** in Vercel, if you changed a setting after the code was deployed.
 
@@ -72,9 +72,9 @@ New columns in this round: `replyToId` in TeachingVideoComment and in TeacherRes
 
 ## Where I stopped
 
-The quote box on replies is written and read again. I checked only that the files can be read (syntax) and that every import exists. Nothing was built, type checked, linted, tested or seen on a screen, because Evans tests on Vercel. If the Vercel build shows an error, fix only that error. Nothing is committed yet.
+All five parts (A to E) are written. The type check found no errors. Nothing was built, linted or seen on a screen. Nothing is committed.
 
-Next.js: `package.json` and `pnpm-lock.yaml` say 16.4.6. `@vercel/analytics` 2.0.1 is new in both files, added without installing it. Do not run `pnpm install` without asking Evans.
+**One thing happened that was not planned.** `pnpm exec tsc` saw the new package in `package.json`. pnpm then installed `pinyin-pro` on this computer by itself, and that also ran `prisma generate`. The database was not touched. To type check without this, use `node node_modules/typescript/bin/tsc --noEmit`.
 
 Next: Evans does the list above, tests, and answers the list under "Things I found and need Evans to decide".
 
@@ -102,6 +102,168 @@ Next: Evans does the list above, tests, and answers the list under "Things I fou
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+Five jobs, Part A to Part E. Evans was away, so I made the small choices myself. They are in the list at the end of this part.
+
+### Part A: the sound in Review
+
+**The real cause.** The server packed every sound smaller (gzip) before it sent it, and wrote on it "this is packed". Next.js 16.4.5 and newer takes that note away but still sends the packed bytes. So the phone got something that is not a sound, and it could not play it. The saved files themselves are good: I looked at four of them.
+
+It was the packing in `app/api/voice/clip/route.ts`. These were not the cause: the saved files, the kind of file, the copy kept on the phone, and a wrong page sent back in place of a sound. Mei in Talk and voice messages never used the packing, so they worked.
+
+**What changed**
+
+- Sounds are not packed any more. The address has `v=2`, so a phone does not use an old broken copy.
+- A sound that is missing is made one time and saved, as before.
+- When a sound does not come, the app tries one more time by itself. If it still does not come, a short message says "The sound could not load. Tap to try again." with a Try again button.
+- The phone's own voice never plays by itself. New switch in Admin room, Switches: "Phone voice when a sound fails". It is **off**.
+- The real error is in Admin, Activity log, as "A sound did not play". One line for each phrase and day. Words that are not phrases of the app are written as "Private words".
+- "Check the sounds" plays the same saved file, with the same player.
+
+**Every place that plays a phrase**
+
+| Place | File | Now |
+|---|---|---|
+| Review | `components/ReviewGame.tsx` | Same voice, message with Try again |
+| My phrases, lessons, posts, small play buttons | `components/PlayButton.tsx` | Same voice. The icon becomes Try again, and a short message shows |
+| Listening drills | `components/DrillPlayer.tsx` | Same voice, message with Try again |
+| Stories | `components/StoryPlayer.tsx` | Same. The reading stops when a sound fails |
+| Mei, Talk and Type | `components/TalkConversation.tsx`, `components/MeiChat.tsx` | Same voice, message with Try again |
+| First page, voice test | `components/VoiceLoop.tsx`, `app/test-ai/page.tsx` | Same |
+| Admin, Check the sounds | `components/SoundList.tsx` | Same file, same player |
+
+**Other files:** `lib/wave.ts`, `lib/useMeiVoice.ts`, `app/actions/sounds.ts`, `lib/app-settings.ts`, `components/VoiceProblem.tsx` (new).
+
+**Test**
+
+1. Open Review. Tap the play button. You hear Mei.
+2. Answer, go to the second phrase, tap play. You hear Mei.
+3. Open My phrases. Tap play on any phrase. You hear Mei.
+4. Switch the internet of the phone off and tap a phrase you never played. You see the message and Try again. No robot voice speaks.
+
+### Part B: the result in Review is a popup
+
+- After an answer a popup opens in the middle: a big green check and "Correct", or a big red cross and "Not quite". Under it the right word, and one button, Next. Nothing else.
+- A tap outside does nothing. Escape and Enter both mean Next.
+- The popup has no play button. The one at the top of the page is the only one.
+- Points, the streak and the marking did not change. The sound code did not change.
+- Files: `components/AnswerSheet.tsx`, `components/Dialog.tsx` (new choice `mustAnswer`), `components/ReviewGame.tsx`, `app/(app)/review/review.css`, `app/globals.css`.
+- **Other practice pages with the result below the answers, not changed:** the listening drills (`components/DrillPlayer.tsx`). A lesson shows words to hear and has no questions with a result.
+
+**Test**
+
+1. Open Review and give a right answer. The popup with the green check opens. Tap Next.
+2. Give a wrong answer. You see the red cross and the right word. Tap beside the popup: it stays. Tap Next.
+3. On the computer press Enter in place of Next.
+4. Look at both in dark mode.
+
+### Part C: likes tell the owner
+
+**Where a like now tells the owner**
+
+| Place | Before | Now |
+|---|---|---|
+| Post, on the Community page, its own page and in a group | Yes, only a number | Yes, with names |
+| Reply to a post | No | Yes, with names |
+| Teaching video | Yes, only a number | Yes, with names |
+| Comment or reply under a teaching video | No | Yes, with names |
+
+- The bell says "Ana liked your post.", "Ana and Ben liked your post.", "Ana, Ben and Cem liked your post.", and with more people "Ana, Ben and 5 others liked your post." All likes for one thing are one line, newest name first.
+- A tap on the line opens the post or the video. On a line with "others", the small heart beside it opens **Who liked it**.
+- The number of likes on your own post, reply, video or comment is now a button. It opens the same list: picture and name, 20 at a time. Only the owner can open it, and the server checks that. All other people see only the number.
+- Phone: every like is one alert. The third like for the same thing within 10 minutes makes one alert of them: "Ana and 2 others liked your post". After that only the number in this alert changes, with no new sound. The 3 and the 10 are in `lib/config.ts`.
+- Every switch in Settings, Notifications still counts, and also the limit of 15 alerts a day that was there before.
+- Taking a like away and liking again within a minute says nothing new. Blocked people are not in the names, the number in the bell or the list.
+- **Deleted private message:** the words and the recording are gone for both people. In their place both see "Message deleted". No new column: a message with no words and no recording is a deleted one. Messages deleted before today leave no line.
+- **Warnings:** a warning from the admin stays under Settings, Account and security, also after Clear all, the small X, or 30 days. The page shows this part only when there is a warning.
+- Files: `lib/likes.ts`, `lib/warnings.ts`, `components/LikersDialog.tsx` (new), `lib/post-notices.ts`, `lib/notify.ts`, `lib/phone-alerts.ts`, `lib/notification-kinds.ts`, `lib/config.ts`, `public/sw.js`, `app/actions/likes.ts`, `app/actions/teaching-videos.ts`, `app/actions/social.ts`, `app/actions/admin.ts`, `components/LikeButton.tsx`, `components/NoticeList.tsx`, `components/DirectThread.tsx`, the page Account and security, and the list of messages.
+
+**Test with two accounts, A and B**
+
+1. B likes a post, a reply and a comment of A. A opens the bell and sees three lines with the name of B. The phone of A shows three alerts.
+2. Three people like the same post within 10 minutes. The phone of A shows one alert: "... and 2 others liked your post".
+3. A taps the number of likes on the own post. The list with pictures and names opens. B sees only a number.
+4. B sends A a private message and deletes it. Both see "Message deleted".
+5. The admin sends A a warning. A taps Clear all in the bell. The warning is still under Settings, Account and security.
+
+### Part D: Say it (push)
+
+A third tab in Mei, beside Talk and Type: **Shuō yi shuō / Say it**. Address: `/mei?tab=sayit`.
+
+- Tap the big microphone and speak. The words come at once, with a blinking line at the end. Tap again to stop.
+- Chinese or English is chosen at the top. The phone remembers the last choice.
+- Chinese becomes pinyin on the phone itself, word by word, in tone colours, with the English under each word. Chinese characters are never shown.
+- Word meanings come from the phrases of the app first. When the person stops, one small question to Gemini gets the missing meanings and the English of the whole sentence. The same sentence is asked only once. English sentences ask nothing.
+- The bar at the bottom always shows Clear, the microphone and Hear Mei. It is the same kind of bar as in Talk, above the phone icons. No typing here, so no keyboard can cover it. By the sizes in the code, the three buttons fit on 360px. I could not look at a real phone.
+- It takes no message with Mei. It is free for the learner. For Evans each new Chinese sentence costs one very small Gemini question, and Hear Mei makes a sound once.
+- **History** has two tabs now: Talks and Say it. An entry shows the pinyin, the English, the time and the language. A tap opens each word and Hear Mei. Each entry has a delete icon, and Delete all is on top. Both ask once.
+- Limits in `lib/config.ts`: 500 sentences for a person, 60 new ones a day, 300 letters. At 500 nothing new is saved and History says it calmly.
+- Only words are saved, never the voice. The privacy page says so. It also says that the browser listens, so Google or Apple may get the sound. That is how this free listening works.
+- When the phone is not sure, the line "May be misheard" shows. It is the same line and popup as in Talk.
+- **No tone check here.** The free listening gives the app only words and no sound, so a tone check would need a paid question.
+- If a browser cannot listen (for example Firefox), or the microphone is refused, a short message says what to do.
+- New package: `pinyin-pro` (it knows the pinyin of all characters, works without internet, has no other packages). It loads only on this tab.
+- New table: `SayItEntry`. **Before the push** Say it works, but nothing is saved.
+- Files: `components/SayIt.tsx`, `components/SayWords.tsx`, `components/SayItHistory.tsx`, `lib/useLiveWords.ts`, `lib/say-it.ts`, `lib/say-it-words.ts`, `lib/say-it-lookup.ts`, `app/actions/say-it.ts` (all new), the pages Mei, History, Privacy and My data, `lib/my-data.ts`, `lib/setup-check.ts`, `lib/config.ts`, `prisma/schema.prisma`.
+
+**Test**
+
+1. Open Mei, tap Say it. Allow the microphone. Say a Chinese sentence. The words come while you speak.
+2. Tap stop. The English line comes. Tap Hear Mei.
+3. Choose English at the top and say an English sentence.
+4. Tap Saved in History. Open one entry. Delete one. Then tap Delete all.
+5. Block the microphone in the browser and tap the microphone. You see how to allow it.
+
+### Part E: Mei hears better
+
+**The real cause.** I listened with numbers to the saved recording of that day. It was fine: 10 seconds, loud enough, not cut. It has three separate bits of speech, and only the last one is "nǐ shuō le shénme". The old instruction to the model did not say that the speaker is a beginner, did not forbid guessing, and always wanted an answer. So the model made one long sentence out of everything, gave it a tone score, and Mei answered it. There was no "I am not sure".
+
+I also asked the model again with this same recording. It writes something else almost every time, also with the better instruction. In 2 of 3 tries it now said "not sure". In 1 of 3 it was sure and wrong. So the app checks one thing more by itself: more than 10 syllables are always asked back. **A short sentence can still be heard wrongly.** For that there is "That is not what I said".
+
+**What changed**
+
+- The model is told: a beginner, Mandarin, usually one short sentence, write only what is really there, never invent, "unclear" for the rest. It is still one question, so it costs about the same. The model is the same.
+- It says how sure it is (0 to 100), if the words make sense, and if they belong together. Below 80, or with a "no", Mei does not answer.
+- Then the learner sees "I may have misheard. Is this what you said?" with two large buttons, **Yes** and **Say it again**. Say it again opens the microphone at once.
+- Under every spoken message: **That is not what I said**. The learner types the right pinyin with the tone keyboard, and Mei answers that. The wrong words and the old answer are replaced, also in History.
+- A sentence that was not sure has no score. It says "May be misheard" in amber.
+- The tone popup says for each syllable: "Clear", or "You said tone 2, it should be tone 3" with a short hint, or "Not sure". The app compares the tones itself, so a row cannot say two different things.
+- Mei asks again in simple words when a message has no meaning, also in Type.
+- Mei is silent before the microphone opens, so the recording does not have her voice in it. The microphone asks the phone for less echo and noise. This counts for every recording in the app.
+- Limits: a question back does not use a message with Mei. After 30 of them in a day each one does. Yes and a corrected sentence use one message, because Mei answers.
+- A recording still stops by itself after 15 seconds.
+- Files: `lib/voice.ts`, `lib/ai/schemas.ts`, `lib/tone-analysis.ts`, `lib/mei/prompt.ts`, `lib/mei/reply.ts`, `app/api/voice/listen/route.ts`, `app/api/voice/speak/route.ts`, `components/TalkConversation.tsx`, `components/Thread.tsx`, `components/ToneFeedback.tsx`, `components/MisheardQuestion.tsx` and `components/WrongWordsDialog.tsx` (new), `components/VoiceLoop.tsx`, `lib/useRecorder.ts`, `lib/config.ts`, `app/globals.css`.
+
+**Test**
+
+1. In Talk say "nǐ shuō le shénme" clearly. Mei answers it.
+2. Say something badly on purpose. Mei asks "Is this what you said?". Tap Say it again. The microphone opens.
+3. Record silence. You see "I did not hear you".
+4. Say a very long sentence. Mei asks first. Tap Yes. She answers.
+5. Tap "That is not what I said" under a message, type the right pinyin, send. The message and the answer change.
+6. Tap Tone check and read the lines.
+
+### Choices I made while Evans was away
+
+- Part A: the phone voice switch is off. With it off, the voice of a story stops at a sound that fails.
+- Part C: the button for all names is a small heart beside the line, because a link inside a link does not work on phones.
+- Part C: likes on replies use the switch for post likes, and likes on comments the switch for video likes. No new switches.
+- Part C: the limit of 15 phone alerts a day stays.
+- Part C: one sentence about likes on the privacy page was not true any more, so I corrected it.
+- Part D: Say it has the history of all its sentences. Talks stays the first tab in History.
+- Part D: when the phone stops listening by itself after a silence, the sentence counts as finished.
+- Part E: "That is not what I said" is in Talk only. In History the messages are only to read, and in Type the learner wrote the words.
+- Part E: the numbers 80 and 10 are in `lib/config.ts` (`hearSure`, `hearSyllables`), so they are easy to change.
+
+### Design choices I made on my own
+
+- The result popup in Review has the focus on Next, so Enter works.
+- Say it again and Yes are 52px high and next to each other. Yes has the strong colour.
+- In Say it the words are larger than normal, and each meaning stands under its own word.
+- Warnings are amber and never a tone colour.
+- The list of likers scrolls inside the popup.
+
+## Changes in the round before (quote box on replies)
 
 One small job: **it is clear which message a reply answers.** No new setting. Two new columns wait for the push. I only read the code again. Nothing was built, type checked or seen on a screen.
 
@@ -151,7 +313,7 @@ It is one shared component, `components/ReplyQuote.tsx`. The rule for the words 
 7. Do steps 2, 3, 5 and 6 under a post in a group, and under a post in Community. There the first message is the post, so a reply to the post has no box.
 8. Look at an old reply. It has no box. Then look at everything in dark mode and on a phone.
 
-## Changes in the round before (8 steps)
+## Changes two rounds ago (8 steps)
 
 Eight steps. **No new setting for Vercel.** Two new tables wait for the push (steps 1 and 4). Nothing was built, type checked or seen on a screen. For the tests you need two accounts, A and B. For steps 4 and 5 you need a teacher (A) and a learner (B).
 
@@ -313,7 +475,7 @@ Test:
 - Private chat: Follow, Block and Report are behind three dots, so the messages get the room.
 - Notifications: the time is on the right, so a line is lower.
 
-## Changes two rounds ago
+## Changes three rounds ago
 
 The 16 steps after your answers. **There are no new settings.** Steps 3, 6, 9, 12, 13 and 14 need the database push for some parts. Test on a phone if you can. For some tests you need two accounts: a teacher (A) and a learner (B).
 
@@ -542,7 +704,7 @@ Test: open Community on a phone. The tabs are in one row. Pull it to the side wi
 
 Test: open Review on a phone. You do not scroll to answer. Tap an answer. A panel comes up. Tap Next. The next question is there.
 
-## Changes three rounds ago
+## Changes four rounds ago
 
 This is the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check". It was written and read again in the code. **Not looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push.
 
@@ -835,7 +997,7 @@ Test: in `app/globals.css` change `--size-help` to 1.2rem on your computer and l
 
 Test: Admin room, Setup check. Before your push it says “Database push needed”. After the push it says “The database has all new tables”.
 
-## Changes four rounds ago
+## Changes five rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push. You need two accounts, A and B, in two browsers. Neither may be a teacher or the admin, because their profiles are always public.
 
@@ -941,7 +1103,7 @@ How to find your own profile: tap **Me** in the menu (last icon at the bottom of
 9. **Switches** (after the push): as A, tap Settings, Notifications. Switch off "Someone likes my post". As B, like a post of A. A hears nothing.
 10. **Phone**: do 1, 2 and 8 on a phone. Nothing may be cut off at the sides.
 
-## Changes five rounds ago
+## Changes six rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**. Parts marked (push) needed the database push of that round.
 
@@ -1037,7 +1199,7 @@ Answered: the privacy choices are built, and voice messages are 1 minute. Still 
 
 - **Picture addresses**: a profile picture has an open address. Somebody who saved it can still open it after the picture is hidden. To change this, pictures move to a private store, the app gives each picture out itself after a check, and old pictures are copied over. Every page would then ask the server for each picture, so it is slower and costs a little more. The risk is low, because nobody can guess the address. I suggest to wait.
 
-## Changes six rounds ago
+## Changes seven rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
 

@@ -1,4 +1,3 @@
-import { gzipSync } from "node:zlib";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { rateLimitTake } from "@/lib/db-rate-limit";
@@ -45,10 +44,7 @@ export async function GET(request: Request) {
 
   const sound = withoutSilence(wav);
   headers["Content-Type"] = "audio/wav";
-  // A smaller download when the browser can unpack it.
-  if (/\bgzip\b/.test(request.headers.get("accept-encoding") ?? "")) {
-    const small = gzipSync(sound);
-    return new Response(new Uint8Array(small), { headers: { ...headers, "Content-Encoding": "gzip", "Content-Length": String(small.length), Vary: "Accept-Encoding" } });
-  }
+  // Never pack the sound here (gzip). Next.js 16.4.5 and newer take the "Content-Encoding" line away and still send the
+  // packed bytes. The browser then gets something that is not a sound.
   return new Response(new Uint8Array(sound), { headers: { ...headers, "Content-Length": String(sound.length) } });
 }

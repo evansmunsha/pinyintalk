@@ -53,7 +53,7 @@ export function settingsCheck(): SetupItem[] {
 const TABLES = [
   "NativeSpeakerRequest", "Feedback", "NotificationMute", "PostLike", "FollowRequest",
   "TeacherDraft", "TeacherPermission", "TeachingVideo", "TeachingVideoLike", "TeachingVideoReport", "PushPhone", "SeenCard",
-  "TeachingVideoExtra", "TeachingVideoComment", "TeachingVideoCommentLike", "TeachingVideoCommentReport", "ReplyLike", "SoundCheck", "ProfileVisibility", "TeachingVideoCommentAnswer",
+  "TeachingVideoExtra", "TeachingVideoComment", "TeachingVideoCommentLike", "TeachingVideoCommentReport", "ReplyLike", "SoundCheck", "ProfileVisibility", "TeachingVideoCommentAnswer", "SayItEntry",
 ];
 const COLUMNS = ["User.privateProfile", "User.hidePicture", "Notification.groupKey", "Notification.groupCount", "Feedback.showName", "TeachingVideoComment.replyToId", "TeacherResponse.replyToId"];
 const NOTICE_KINDS = ["post_like", "follow_request", "follow_accepted", "followed_post", "group_post", "followed_video", "video_like", "private_message", "chat_invitation", "video_comment"];

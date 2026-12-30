@@ -14,7 +14,7 @@ import { showToast } from "@/lib/toast";
 import { errorLabel } from "@/lib/ui-text";
 import { clipAddress } from "@/lib/useMeiVoice";
 import { useOnScreen } from "@/lib/useOnScreen";
-import { clipHere, loadQuietly, localClip } from "@/lib/wave";
+import { clipHere, ClipProblem, forgetClip, loadQuietly, localClip } from "@/lib/wave";
 
 const GOOD = { py: "Zhège shēngyīn duì", en: "This sound is good" };
 const WRONG = { py: "Zhège shēngyīn bú duì", en: "This sound is wrong" };
@@ -47,10 +47,16 @@ function Listen({ row }: { row: SoundRow }) {
       const make: RequestInit = { headers: { "X-Make": "1" } };
       const url = clipHere(src) ?? await localClip(src, make).catch(() => localClip(src, make));
       setBusy(false);
-      await playSound(me, url);
+      // The same second try as for learners, when the phone cannot play the file.
+      await playSound(me, url).catch(async (problem: unknown) => {
+        if (!(problem instanceof DOMException) || problem.name === "NotAllowedError") throw problem;
+        forgetClip(src);
+        return playSound(me, await localClip(src, { ...make, cache: "reload" }));
+      });
     } catch (error) {
       setBusy(false);
-      showToast({ type: "error", ...errorLabel(error instanceof Error ? error.message : "The recording could not be played.") });
+      // The browser's own words for a broken file help nobody. The server's words do.
+      showToast({ type: "error", ...errorLabel(error instanceof ClipProblem && error.status >= 400 ? error.message : "The sound could not load. Tap to try again.") });
     }
   }
   return (

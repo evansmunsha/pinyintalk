@@ -16,8 +16,22 @@ export const LIMITS = {
   voiceMessageSeconds: 60,
   // Notifications older than this many days are hidden and then removed.
   noticeDays: 30,
-  // A phone gets at most one alert about likes in this many minutes.
-  likeAlertMinutes: 10,
+  // Every like is one phone alert. When this many likes for the same thing come within these minutes, they become one alert.
+  likesToMerge: 3,
+  likeMergeMinutes: 10,
+  // Somebody who takes a like away and likes again within this many seconds does not tell the owner a second time.
+  likeAgainSeconds: 60,
+  // How many people show at a time in the list "Who liked it".
+  likersPerPage: 20,
+  // How sure Mei must be (0 to 100) about what she heard before she answers. Below this she asks "Is this what you said?".
+  hearSure: 80,
+  // More syllables than this at one time are often two sentences or noise, so she always asks first.
+  hearSyllables: 10,
+  // "Say it": how many sentences History keeps for one person, how many may be added in a day, and the longest one in letters.
+  sayItEntries: 500,
+  sayItPerDay: 60,
+  sayItLetters: 300,
+  sayItPerPage: 20,
   // Posts on the Community page, and how many more each tap on "Show more" adds.
   postsPerPage: 30,
 } as const;

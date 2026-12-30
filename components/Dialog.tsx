@@ -15,6 +15,7 @@ export function Dialog({
   busy = false,
   under,
   centered = false,
+  mustAnswer = false,
 }: {
   title: { py: string; en: string };
   onClose: () => void;
@@ -25,6 +26,8 @@ export function Dialog({
   under?: { top: number; right: number };
   /** In the middle of the screen, also on a phone. The part with the class "thin-scroll" scrolls, and the rest stays. */
   centered?: boolean;
+  /** No X, and a tap beside the popup does nothing: only the button inside goes on. Escape does the same as that button (onClose). */
+  mustAnswer?: boolean;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
@@ -38,7 +41,8 @@ export function Dialog({
     const before = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    panelRef.current?.focus();
+    // A button with "data-focus" gets the focus, so the Enter key works at once.
+    (panelRef.current?.querySelector<HTMLElement>("[data-focus]") ?? panelRef.current)?.focus();
     return () => {
       document.body.style.overflow = overflow;
       before?.focus?.();
@@ -72,7 +76,7 @@ export function Dialog({
       role="presentation"
       onClick={(event) => {
         event.stopPropagation();
-        if (event.target === event.currentTarget) close();
+        if (event.target === event.currentTarget && !mustAnswer) close();
       }}
       onSubmit={stop}
       onChange={stop}
@@ -82,9 +86,11 @@ export function Dialog({
       <section ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="app-dialog">
         <div className="app-dialog-head">
           <h2 id={titleId}><Pair py={title.py} en={title.en} reportable={false} /></h2>
-          <button type="button" className="app-icon-button" aria-label="Close" onClick={close}>
-            <X size={20} aria-hidden="true" />
-          </button>
+          {!mustAnswer && (
+            <button type="button" className="app-icon-button" aria-label="Close" onClick={close}>
+              <X size={20} aria-hidden="true" />
+            </button>
+          )}
         </div>
         {children}
       </section>

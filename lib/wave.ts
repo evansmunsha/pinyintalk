@@ -16,7 +16,16 @@ const here = new Map<string, string>();
 const peaks = new Map<string, Promise<readonly number[]>>();
 
 export class ClipProblem extends Error {
-  constructor(message: string, readonly status: number) { super(message); }
+  /** status is the answer of the server, or 0 when the file came but is not a sound. "file" is its size and first letters. */
+  constructor(message: string, readonly status: number, readonly file = "") { super(message); }
+}
+
+// Makes a local address of a sound file. It looks at the first letters, so a page, an error or a broken file is never played.
+export async function soundAddress(response: Response): Promise<string> {
+  const blob = await response.blob();
+  const start = String.fromCharCode(...new Uint8Array(await blob.slice(0, 4).arrayBuffer()));
+  if (blob.size <= 44 || start !== "RIFF") throw new ClipProblem("The sound could not load", 0, `${blob.size} bytes, starts with ${start.replace(/[^ -~]/g, "?")}`);
+  return URL.createObjectURL(blob);
 }
 
 /** The local address when this clip is on the phone already. */
@@ -41,7 +50,7 @@ export function localClip(src: string, init?: RequestInit, limit = Infinity): Pr
       void response.body?.cancel();
       throw new ClipProblem("too big", 0);
     }
-    return URL.createObjectURL(await response.blob());
+    return src.startsWith("/api/voice/clip") ? soundAddress(response) : URL.createObjectURL(await response.blob());
   })();
   clips.set(src, clip);
   // Runs before anybody who waits for the clip goes on. Not when the clip was forgotten in the meantime.

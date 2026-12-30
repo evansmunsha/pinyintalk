@@ -28,7 +28,7 @@ export default async function MessagesPage() {
     .map((invite) => invite.senderId === me ? invite.recipientId : invite.senderId)
     .filter((id) => !blockedIds.has(id)))];
   const between = (partners: string[]) => ({ OR: [{ senderId: me, recipientId: { in: partners } }, { recipientId: me, senderId: { in: partners } }] });
-  const message = { senderId: true, recipientId: true, text: true, createdAt: true } as const;
+  const message = { senderId: true, recipientId: true, text: true, voiceNoteUrl: true, createdAt: true } as const;
   const [people, recent, unread, privacy] = await Promise.all([
     prisma.user.findMany({ where: { id: { in: partnerIds } }, select: { id: true, name: true, profileImageUrl: true, role: true, nativeSpeaker: true } }),
     prisma.directMessage.findMany({ where: between(partnerIds), orderBy: { createdAt: "desc" }, take: 200, select: message }),
@@ -37,7 +37,7 @@ export default async function MessagesPage() {
   ]);
 
   // The newest message of each chat. The first one found is the newest.
-  const last = new Map<string, { text: string; createdAt: Date }>();
+  const last = new Map<string, { text: string; voiceNoteUrl: string | null; createdAt: Date }>();
   const remember = (item: (typeof recent)[number]) => {
     const other = item.senderId === me ? item.recipientId : item.senderId;
     if (!last.has(other)) last.set(other, item);
@@ -75,8 +75,8 @@ export default async function MessagesPage() {
               <CommunityRoleBadge role={t.role} nativeSpeaker={t.nativeSpeaker} />
               {t.unread && <span className="shrink-0 rounded-lg bg-teal-600 px-3 py-1 text-help text-white"><Bi label={T.newBadge} /></span>}
             </div>
-            {/* A message with only a voice note has no words. */}
-            {t.last?.text ? <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last.text} reportable={false} /></p> : <div className="mt-1"><Bi label={t.last ? { py: "Yǔyīn xiāoxi", en: "Voice message" } : NO_MESSAGE_YET} reportable={false} /></div>}
+            {/* A message with only a voice note has no words. A deleted one has nothing. */}
+            {t.last?.text ? <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last.text} reportable={false} /></p> : <div className="mt-1"><Bi label={!t.last ? NO_MESSAGE_YET : t.last.voiceNoteUrl ? { py: "Yǔyīn xiāoxi", en: "Voice message" } : { py: "Xiāoxi yǐ shānchú", en: "Message deleted" }} reportable={false} /></div>}
           </div>
           <Link href={`/community/messages/${t.id}`} className="button">
             <Bi label={T.message} />

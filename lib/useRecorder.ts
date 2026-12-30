@@ -44,7 +44,7 @@ export function useRecorder(maxSeconds = MAX_RECORD_SECONDS) {
 
   const start = useCallback(async (onAutoStop: (blob: Blob | null) => void) => {
     try {
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       // The person left the page while the phone was still asking for permission.
       if (left.current) return mic.getTracks().forEach((track) => track.stop());
       microphone.current = mic;

@@ -67,6 +67,29 @@
   font-size: var(--size-small);
 }
 
+/* ── Say it: one sentence in the list ─────────────────────────────── */
+
+.say-list { padding: 0; list-style: none; }
+.say-entry-side { display: inline-flex; align-items: center; gap: 0.25rem; }
+.say-entry {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.say-entry > span { min-width: 0; overflow-wrap: anywhere; }
+.say-entry > svg { flex: none; color: var(--muted); }
+.say-entry[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.say-entry-english { display: block; color: var(--muted); font-size: var(--size-help); }
+
 /* ── History detail ───────────────────────────────────────────────── */
 
 .pt-history-detail-heading {

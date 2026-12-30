@@ -35,7 +35,7 @@ export function CommunityVideoCard({ card, teacher, mine, liked }: {
         </Link>
       </div>
       <div className="post-card-actions">
-        {mine ? <LikeCount count={card.likes} /> : <LikeButton kind="video" id={card.id} likes={{ count: card.likes, mine: liked }} />}
+        {mine ? <LikeCount kind="video" id={card.id} count={card.likes} /> : <LikeButton kind="video" id={card.id} likes={{ count: card.likes, mine: liked }} />}
       </div>
     </article>
   );

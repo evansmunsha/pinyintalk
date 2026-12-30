@@ -9,6 +9,7 @@ import { MeiName, MeiThinking } from "@/components/MeiThinking";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
 import { ToneTextInput } from "@/components/ToneTextInput";
+import { VoiceProblem } from "@/components/VoiceProblem";
 import { VoiceWave } from "@/components/VoiceWave";
 import type { TurnDTO } from "@/components/Thread";
 import { prepareVoice, useMeiVoice, type Part } from "@/lib/useMeiVoice";
@@ -186,6 +187,7 @@ export function MeiChat({
         )}
         {loading && <MeiThinking />}
         <ErrorBox message={error} />
+        <VoiceProblem voice={voice} />
       </div>
 
       {/* The bar at the bottom. It is always visible. */}

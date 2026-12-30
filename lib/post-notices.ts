@@ -1,7 +1,10 @@
 import "server-only";
 import { getBlockedIds } from "@/lib/community-access";
 import { isMissingTable } from "@/lib/new-tables";
-import { groupMuteKind } from "@/lib/notification-kinds";
+import { LIMITS } from "@/lib/config";
+import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
+import { countLikers, readLikers, type LikedItem } from "@/lib/likes";
+import { groupMuteKind, likeKey, likeWords } from "@/lib/notification-kinds";
 import { mutedPeople, notify, notifyMany, removeNotice } from "@/lib/notify";
 import { alertPhones } from "@/lib/phone-alerts";
 import prisma from "@/lib/prisma";
@@ -11,22 +14,30 @@ import prisma from "@/lib/prisma";
 export const postPage = (questionId: string) => `/community/posts/${questionId}`;
 const today = () => new Date().toISOString().slice(0, 10);
 
-// Keeps one line for all likes on a post: "Ann and 2 others liked your post".
-// likerId is null when somebody took a like away. Then the words change, but the line does not become new again.
-export async function tellAboutLike(post: { id: string; userId: string }, likerId: string | null): Promise<void> {
-  const key = `like:${post.id}`;
+// Keeps one line for all likes on one thing: "Ann, Ben and 5 others liked your post". It works for posts, replies, videos and comments.
+// "liked" is false when somebody took a like away. Then the words change, but the line does not become new again.
+export async function tellAboutLike(item: LikedItem, liker: { id: string; name: string }, liked: boolean): Promise<void> {
+  const { kind, id, ownerId, link } = item;
+  if (ownerId === liker.id) return;
+  const key = likeKey(kind, id);
+  const again = `unliked:${liker.id}:${key}`;
   try {
-    const [count, newest] = await Promise.all([
-      prisma.postLike.count({ where: { questionId: post.id } }),
-      prisma.postLike.findFirst({ where: { questionId: post.id }, orderBy: { createdAt: "desc" }, select: { user: { select: { name: true } } } }),
-    ]);
-    if (!newest) return await removeNotice(post.userId, key);
-    const others = count - 1;
-    const message = `${newest.user.name}${others > 0 ? ` and ${others} ${others === 1 ? "other" : "others"}` : ""} liked your post.`;
-    if (likerId) await notify({ userId: post.userId, type: "post_like", kind: "like", key, count, message, link: postPage(post.id) });
-    else await prisma.notification.updateMany({ where: { userId: post.userId, groupKey: key }, data: { message, groupCount: count } });
+    const blocked = await getBlockedIds(ownerId);
+    const [count, newest] = await Promise.all([countLikers(kind, id, blocked), readLikers(kind, id, { without: blocked, take: 3 })]);
+    if (!liked) await rateLimitHit(again, LIMITS.likeAgainSeconds * 1000);
+    if (count === 0) return await removeNotice(ownerId, key);
+    const message = likeWords(newest.map((person) => person.name), count, kind);
+    const type = kind === "post" || kind === "reply" ? "post_like" : "video_like";
+    const mute = type === "post_like" ? "like" : "video_like";
+    // Taken away, or liked again within a minute: only the words of the line change. No alert, and the line is not new again.
+    if (!liked || !(await rateLimitAllows(again, 1))) {
+      const { count: lines } = await prisma.notification.updateMany({ where: { userId: ownerId, groupKey: key }, data: { message, groupCount: count } });
+      if (liked && !lines && !(await mutedPeople([ownerId], [mute])).has(ownerId)) await prisma.notification.create({ data: { userId: ownerId, type, message, link, groupKey: key, groupCount: count, readAt: new Date() }, select: { id: true } });
+      return;
+    }
+    await notify({ userId: ownerId, type, kind: mute, key, count, message, link, liker: liker.name });
   } catch (error) {
-    console.error("[post-notices] could not tell about a like:", error);
+    if (!isMissingTable(error)) console.error("[post-notices] could not tell about a like:", error);
   }
 }
 
@@ -127,21 +138,4 @@ export async function tellAboutVideoComment({ videoId, title, teacherId, writer,
   if (teacherId === writer.id || teacherId === answered?.id) return;
   const did = answered && answered.id !== writer.id ? `replied to ${answered.name}` : "wrote a comment";
   await notify({ userId: teacherId, type: "video_comment", kind: "video_comment", message: `${writer.name} ${did} on your video “${title}”.`, link });
-}
-
-// Keeps one line for all likes on a video. isNew is false when somebody took a like away.
-export async function tellAboutVideoLike(video: { id: string; teacherId: string; title: string }, isNew: boolean): Promise<void> {
-  const key = `video-like:${video.id}`;
-  try {
-    const [count, newest] = await Promise.all([
-      prisma.teachingVideoLike.count({ where: { videoId: video.id } }),
-      prisma.teachingVideoLike.findFirst({ where: { videoId: video.id }, orderBy: { createdAt: "desc" }, select: { user: { select: { name: true } } } }),
-    ]);
-    if (!newest) return await removeNotice(video.teacherId, key);
-    const message = `${newest.user.name}${count > 1 ? ` and ${count - 1} ${count === 2 ? "other" : "others"}` : ""} liked your video.`;
-    if (isNew) await notify({ userId: video.teacherId, type: "video_like", kind: "video_like", key, count, message, link: `/community/videos/${video.id}` });
-    else await prisma.notification.updateMany({ where: { userId: video.teacherId, groupKey: key }, data: { message, groupCount: count } });
-  } catch (error) {
-    if (!isMissingTable(error)) console.error("[post-notices] could not tell about a video like:", error);
-  }
 }

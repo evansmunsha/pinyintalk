@@ -335,6 +335,7 @@ export async function sendMessageAction(input: unknown): Promise<Result> {
 }
 
 // Deletes one message for both people. Only the person who sent it can do this. A recording is deleted with it.
+// The words are gone for good. An empty line stays, and both people see "Message deleted" in its place.
 export async function deleteMessageAction(messageId: string): Promise<Result> {
   const userId = await requireUserId();
   const parsed = idSchema.safeParse(messageId);
@@ -344,7 +345,9 @@ export async function deleteMessageAction(messageId: string): Promise<Result> {
   try {
     // The recording goes first. When that fails, the message stays and the person can try again.
     await deleteOwnAudio(message.voiceNoteUrl);
-    await prisma.directMessage.deleteMany({ where: { id: message.id } });
+    await prisma.directMessage.updateMany({ where: { id: message.id }, data: { text: "", voiceNoteUrl: null } });
+    // A message that was never read is not "New" any more.
+    await prisma.directMessage.updateMany({ where: { id: message.id, readAt: null }, data: { readAt: new Date() } });
   } catch (error) {
     console.error("[social] could not delete message:", error);
     return { ok: false, error: "This message could not be deleted. Please try again." };

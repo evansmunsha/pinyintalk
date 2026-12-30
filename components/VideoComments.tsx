@@ -51,7 +51,7 @@ export function VideoComments({ videoId, comments, viewerId, teacherId, adminId,
         <p className="break-words"><LinkedText text={comment.text} links={mayShareLinks({ role: comment.author.role, isAdmin: comment.author.id === adminId })} /></p>
         <div className="form-actions">
           {canWrite && (personBlocked ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} /> : <ReplyButton videoId={videoId} to={{ id: comment.id, name: comment.author.name, text: quoteWords(comment.text) }} />)}
-          {mine ? <LikeCount count={comment.likes.count} /> : personBlocked ? <BlockedButton label={{ py: "Xǐhuan", en: "Like" }} /> : <LikeButton kind="comment" id={comment.id} likes={comment.likes} />}
+          {mine ? <LikeCount kind="comment" id={comment.id} count={comment.likes.count} /> : personBlocked ? <BlockedButton label={{ py: "Xǐhuan", en: "Like" }} /> : <LikeButton kind="comment" id={comment.id} likes={comment.likes} />}
         </div>
       </>
     );
