@@ -219,7 +219,7 @@ All three emails (confirm, new email, new password) have one design with the log
 | How serious | What | Suggestion |
 |---|---|---|
 | High | One person can make 40 new voice clips a minute, all day. Each new clip costs Gemini money. | Add a limit for each day, for example 300. And set a monthly spend cap in Google AI Studio, page Spend. Do this one before you go live. |
-| High | `pnpm audit` found 19 known problems in packages: 2 critical, 9 high, 6 moderate, 2 low. I kept only the end of the report (semver and fast-uri, deep inside Next.js and Prisma). I do not know which two are critical, and I was allowed to run it once. | Run `pnpm audit --prod` and give me the text. Then we choose the updates together. |
+| Medium | `pnpm audit` found 19 known problems (2 critical, 9 high, 6 moderate, 2 low). Evans sent the full list on 31 December 2026. None is an open door in the live app that I can see. The two critical ones: `pnpm` itself (12.4.1, fixed in 12.10.0) counts for the computer that installs packages, and `cross-spawn` counts only on Windows. The one that visitors can reach is `zod` (4.6.5, fixed in 4.6.6): very big lists can use much memory. | First pnpm 12.10.0 or newer, then zod, ws, cross-spawn and semver. The rest sits inside the Prisma tools (mysql2, lodash, effect, deepmerge-ts, fast-uri) and waits for a new Prisma. |
 | High | Backups. The free plan of Neon can go back only 6 hours. A mistake you see the next day cannot be undone. | See "Backup" below. |
 | Medium | The free Vercel plan is only for personal use that makes no money. When a limit is reached, the site can be paused, often for up to 30 days. | Before you take any money, change to Pro. |
 | Medium | A person under 18 can make a new account with another email and tick the box. | No code can stop this without asking for an identity card. Keep it. The admin can suspend. |
@@ -1935,7 +1935,7 @@ Things to create:
 - [ ] Push the code, then Setup check shows no red line. Not done.
 - [ ] Monthly spend cap in Google AI Studio. Look.
 - [ ] A daily limit for new voice clips. Not done, waits for your yes.
-- [ ] Run `pnpm audit --prod` again and decide about updates. Not done.
+- [ ] Update pnpm, zod, ws, cross-spawn and semver. Not done, waits for your yes.
 - [ ] Domain: `www.pinyintalk.com` opens with https, and the address without www goes there. Look.
 - [ ] Email domain is verified in Resend. Look. Without it emails reach only you.
 - [ ] Analytics is enabled in Vercel. The code is done. Look in Vercel.
