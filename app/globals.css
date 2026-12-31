@@ -3501,3 +3501,20 @@ button.app-icon-button.app-icon-button--boxed {
 .plan-big-icon { color: var(--green); }
 .plan-big-icon--quiet { color: var(--muted); }
 .plan-preview-part { padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* ---------- New post box: components/AskQuestion.tsx ---------- */
+
+.post-box { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 8px; background: var(--card); }
+/* In Community the box around it already has a border and space. */
+.pt-community-form > .post-box { margin-top: 8px; padding: 0; background: none; }
+.post-box-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* About two lines at the start. It grows with the words. */
+.post-box .tone-grow > textarea { min-height: 78px !important; font-size: var(--size-input); }
+.post-box-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.post-box-row > :not(.button) { min-width: 0; flex: 1 0 100%; }
+.post-box-send { margin-left: auto; }
+
+/* The topic of a post, switched off for now (lib/post-topic.ts). Grey, never in a tone colour. */
+.topic-line { --pinyin-size: var(--size-small); color: var(--muted); }
+.topic-line .pinyin { font-weight: 500; }
+.topic-line .pinyin-tone { color: inherit !important; text-shadow: none !important; }

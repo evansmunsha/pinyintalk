@@ -304,7 +304,7 @@ export const PROFILE_LEVELS: Record<string, Label> = {
 };
 
 export const COMMUNITY_LEVEL_LABELS: Record<string, Label> = {
-  beginner: L("Chūjí", "Beginner"),
+  beginner: L("Gěi chūxuézhě", "For beginners"),
   tones: L("Shēngdiào", "Tones"),
   travel: L("Lǚxíng", "Travel"),
 };

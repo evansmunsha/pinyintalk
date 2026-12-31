@@ -4,7 +4,12 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (videos, Say it, plans):**
+**In the newest round (small post box, no topics, Admin room on Me):**
+
+1. No database push and no new setting are needed for this round.
+2. Push the code. Then use the tests under "Changes in this round".
+
+**In the round before (videos, Say it, plans):**
 
 1. In the project folder run `pnpm prisma db push`. It adds two empty tables, Subscription and PaymentEvent. Nothing old is changed. If it warns about losing data, stop and answer no. Without the push everything works, and nobody has a plan.
 2. Push the code. No new setting is needed now. The `STRIPE_` settings can stay empty while plans are off.
@@ -12,7 +17,7 @@ Read this first in every new session. The code is the truth. This file says what
 4. Make three videos (see `WELCOME-VIDEOS.md`) and put them in with Admin room, Welcome videos.
 5. Use the tests under "Changes in this round".
 
-**In the round before (eleven jobs, Part A to K):**
+**Two rounds ago (eleven jobs, Part A to K):**
 
 1. In the project folder run `pnpm prisma db push`. It adds four empty tables (WordMeaning, AgeAppeal, WelcomeVideo, WelcomeVideoHide) and three empty columns (`underageAt` and `underageReason` in User, `checkedAt` in SayItEntry). Nothing old is changed. If it warns about losing data, stop and answer no.
 2. In Vercel, Settings, Environment Variables, look at these:
@@ -24,7 +29,7 @@ Read this first in every new session. The code is the truth. This file says what
 4. Open Admin room, Setup check. Then use the tests under "Changes in the eleven-job round".
 5. Go through "Before going live" at the end of this file.
 
-**From the round before (six jobs):**
+**Three rounds ago (six jobs):**
 
 1. In the project folder run `pnpm prisma db push`. It adds one empty column, `adultConfirmedAt`, to User. Without it the question about 18 is off and everything else works.
 2. In Vercel add `EMAIL_CHECK_FROM` with the day you put this online, for example 2026-12-31. Then older accounts get 14 days to confirm their email. Without it they are only asked.
@@ -38,7 +43,7 @@ Read this first in every new session. The code is the truth. This file says what
 2. Push the database (step 3 below).
 3. Push the code (step 4 below).
 4. In Vercel open your project, tap **Analytics**, tap **Enable**. This counts visits and pages. The free plan has a monthly limit. When it is reached, the app still works, only the counting stops.
-5. Open Admin room, Setup check. Then use the tests under "Changes four rounds ago (8 steps)".
+5. Open Admin room, Setup check. Then use the tests under "Changes six rounds ago (8 steps)".
 
 If the stores and keys of older rounds are ready, skip steps 1 and 2 of this list:
 
@@ -95,9 +100,9 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-The newest document (First, Part A to I) is written. Nothing is committed. No package was added. The one allowed type check found one mistake, and it is fixed (see "What I checked" below).
+The newest document (Part A, B and C: small post box, no topics, Admin room on Me) is written and not committed. No package was added. The round before it is committed.
 
-Next: Evans runs the database push, pushes the code, and tests.
+Next: Evans pushes the code and tests. If the database push of the round before is not done yet, it is still needed for plans.
 
 ## How the app works (simple summary)
 
@@ -123,6 +128,63 @@ Next: Evans runs the database push, pushes the code, and tests.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+Three parts, all written. No database change, no new setting, no new package.
+
+### Part A: the small box for a new post
+
+Files: `components/AskQuestion.tsx`, `components/VoiceNoteInput.tsx`, "New post box" in `app/globals.css`.
+
+- **Voice note:** one small button, "Record a voice note". A tap opens the recorder in the same place, with one quiet line (15 seconds, no Chinese characters, no personal information). It becomes the small button again after Remove recording, after the X, and after the post is sent.
+- **Topic buttons:** not shown. The code is still there (see Part B).
+- **Words:** the text box starts at two lines and grows. Post is in the same row, on the right.
+- **Help:** "How to ask the community" was a grey bar. It is now a small question mark that opens the shared popup.
+- **Height at 360px (my estimate, not measured):** about 740px before, about 260px now. That is about 480px less.
+- The limits, the checks for personal information and the groups are the same. The box in a learning group is the same box.
+
+### Part B: no topics on posts
+
+- **Where the second "Beginner" came from:** in the first version the box chose Beginner for everybody by itself, and every post showed its topic. A beginner also has the badge Beginner beside the name. So the word was there twice. An earlier round had already hidden this tag when the author is a beginner. I could not find a way to get it twice in the code of today, so the post Evans saw was probably from an older version of the app.
+- **Switched off:** `TOPIC_TAGS_ON = false` in `lib/post-topic.ts`. No topic buttons, no topic on any post (Community, groups, the page of one post, profiles), and the server saves an empty topic for every new post, also if an old open page still sends one.
+- **Not touched:** old posts keep their saved topic. The name of the group still shows. Badges of people and the subjects of teachers are something else and stay. The Admin room shows no topics.
+- **Nothing is chosen by itself:** posts are made in two places on the server only (with and without voice). Both use `topicToSave`. Replies have no topic.
+- **To switch it on:** write `true` instead of `false` in that one line. Then a topic is one small grey line "Topic: …", the word is "For beginners", and it is hidden when it repeats the badge or the group name. Posts made while it was off have no topic.
+
+### Part C: the Admin room on the Me page
+
+- The Me page shows the row "Admin room" directly under View profile and Settings, only for the account of `ADMIN_EMAIL`. It has the same number as the row in Settings. For everybody else the server does not send the row at all.
+- The row in Settings stays. There is no third place.
+- **Safety:** I looked at every page under `app/(app)/admin`. Each one calls `requireAdmin()` on the server, and others get "not found". The admin actions and the admin video address check too. Nothing had to be fixed.
+
+### Choices I made
+
+1. A tap on "Record a voice note" opens the recorder and does not record yet. So the person reads the line about personal information first.
+2. I added an X to the open recorder, for a person who opened it by accident.
+3. The line "Write your question or add a short voice note" under the heading is gone, because the buttons say it.
+4. The English words "Pinyin or English" inside the empty text box are gone, because the label above says the same.
+5. A topic in an old unsent draft is not put back, because nobody could see it.
+6. The group name hides a topic only when the English topic word is in the name, for example "Travel Chinese".
+
+### Design choices
+
+1. In Community the post box had a box inside a box. Now it has one border, so more room for the words.
+2. Only Post has the green line. The voice note button is quiet.
+3. The question mark, the microphone button and Post are all 44px high.
+
+### What I checked
+
+- One type check of the whole app at the end: no mistakes. It took 34 minutes, because the computer was slow.
+- Not checked: nothing was built, opened in a browser or seen on a phone. No real voice note was recorded.
+
+### Tests
+
+1. Open Community. The box is short: a small "Record a voice note" button on the left, Post on the right, no topic buttons.
+2. Tap the button, record, listen, tap Remove recording. The small button is back.
+3. Write a question and tap Post. The post shows no topic, and Beginner at most one time beside the name.
+4. Open an old post. It shows no topic.
+5. Tap Me. The Admin room row is under Settings. Sign in with another account: no row, and `/admin` says not found.
+
+## Changes in the round of videos, Say it and plans (one round ago)
 
 Nine parts: the Welcome videos page and its places (First, A, B, C), the legal lines (D), Check with Mei removed and a clip limit (E), Say it words (F, G), the words that follow the voice (H), and plans and payments behind a switch (I). All are written. Small things that were left out are named in their part.
 
@@ -285,7 +347,7 @@ One small card for all of them: `WatchCard` in `components/WelcomeVideo.tsx`. It
 3. **The box:** tap "That is not what I said" and write a long sentence.
 4. **Plans:** open Admin room, Plans preview. Then sign in with another account: `/plans` says not found, and Settings has no line about plans.
 
-## Changes in the eleven-job round (one round ago)
+## Changes in the eleven-job round (two rounds ago)
 
 Eleven jobs, Part A to Part K. All are written. Nothing was skipped as a whole. Small things that were left out are named in their part.
 
@@ -532,7 +594,7 @@ Nothing was deleted. Say yes or no for each group. For all of them: no other par
 8. **Word game:** see Part J.
 9. **Welcome video:** upload one, switch it on, sign out, open the first page.
 
-## Changes in the six-job round (two rounds ago)
+## Changes in the six-job round (three rounds ago)
 
 Six jobs, Part A to Part F. All six are written. Evans may be away, so I made the small choices. They are under "Choices I made".
 
@@ -662,7 +724,7 @@ Nothing was deleted. "Nobody" means: no other file uses it.
 7. **Replies:** open a post or video with a reply of a teacher and one of a beginner. Each has its own colour. Reply to a reply, tap the quote.
 8. **Admin room:** "Joined today" starts at midnight in Zambia. Setup check shows the two email settings.
 
-## Changes two rounds ago (five jobs)
+## Changes four rounds ago (five jobs)
 
 Five jobs, Part A to Part E. Evans was away, so I made the small choices myself. They are in the list at the end of this part.
 
@@ -824,7 +886,7 @@ I also asked the model again with this same recording. It writes something else 
 - Warnings are amber and never a tone colour.
 - The list of likers scrolls inside the popup.
 
-## Changes three rounds ago (quote box on replies)
+## Changes five rounds ago (quote box on replies)
 
 One small job: **it is clear which message a reply answers.** No new setting. Two new columns wait for the push. I only read the code again. Nothing was built, type checked or seen on a screen.
 
@@ -874,7 +936,7 @@ It is one shared component, `components/ReplyQuote.tsx`. The rule for the words 
 7. Do steps 2, 3, 5 and 6 under a post in a group, and under a post in Community. There the first message is the post, so a reply to the post has no box.
 8. Look at an old reply. It has no box. Then look at everything in dark mode and on a phone.
 
-## Changes four rounds ago (8 steps)
+## Changes six rounds ago (8 steps)
 
 Eight steps. **No new setting for Vercel.** Two new tables wait for the push (steps 1 and 4). Nothing was built, type checked or seen on a screen. For the tests you need two accounts, A and B. For steps 4 and 5 you need a teacher (A) and a learner (B).
 
@@ -1036,7 +1098,7 @@ Test:
 - Private chat: Follow, Block and Report are behind three dots, so the messages get the room.
 - Notifications: the time is on the right, so a line is lower.
 
-## Changes five rounds ago
+## Changes seven rounds ago
 
 The 16 steps after your answers. **There are no new settings.** Steps 3, 6, 9, 12, 13 and 14 need the database push for some parts. Test on a phone if you can. For some tests you need two accounts: a teacher (A) and a learner (B).
 
@@ -1265,7 +1327,7 @@ Test: open Community on a phone. The tabs are in one row. Pull it to the side wi
 
 Test: open Review on a phone. You do not scroll to answer. Tap an answer. A panel comes up. Tap Next. The next question is there.
 
-## Changes six rounds ago
+## Changes eight rounds ago
 
 This is the round "teachers, drafts, Me page, voice waves, videos, phone alerts, setup check". It was written and read again in the code. **Not looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push.
 
@@ -1558,7 +1620,7 @@ Test: in `app/globals.css` change `--size-help` to 1.2rem on your computer and l
 
 Test: Admin room, Setup check. Before your push it says “Database push needed”. After the push it says “The database has all new tables”.
 
-## Changes seven rounds ago
+## Changes nine rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run, as Evans asked. Parts marked (push) work only after the database push. You need two accounts, A and B, in two browsers. Neither may be a teacher or the admin, because their profiles are always public.
 
@@ -1664,7 +1726,7 @@ How to find your own profile: tap **Me** in the menu (last icon at the bottom of
 9. **Switches** (after the push): as A, tap Settings, Notifications. Switch off "Someone likes my post". As B, like a post of A. A hears nothing.
 10. **Phone**: do 1, 2 and 8 on a phone. Nothing may be cut off at the sides.
 
-## Changes eight rounds ago (older)
+## Changes ten rounds ago (older)
 
 Written and read again in the code. **Not yet looked at on a screen**. Parts marked (push) needed the database push of that round.
 
@@ -1760,7 +1822,7 @@ Answered: the privacy choices are built, and voice messages are 1 minute. Still 
 
 - **Picture addresses**: a profile picture has an open address. Somebody who saved it can still open it after the picture is hidden. To change this, pictures move to a private store, the app gives each picture out itself after a check, and old pictures are copied over. Every page would then ask the server for each picture, so it is slower and costs a little more. The risk is low, because nobody can guess the address. I suggest to wait.
 
-## Changes eight rounds ago
+## Changes ten rounds ago
 
 Written and read again in the code. **Not yet looked at on a screen**: no build, type check, lint or test was run in this round, as Evans asked.
 

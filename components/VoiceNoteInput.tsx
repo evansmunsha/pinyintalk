@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Mic, Square } from "lucide-react";
+import { Mic, Square, X } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { LiveWave } from "@/components/LiveWave";
@@ -10,7 +10,7 @@ import type { Label } from "@/lib/ui-text";
 import { MAX_RECORD_SECONDS, useRecorder } from "@/lib/useRecorder";
 
 // Records an optional voice note of up to 15 seconds and plays it back before sending.
-export function VoiceNoteInput({ onChange, help }: { onChange: (audio: Blob | null) => void; /** Other words above the button, for a recording that is not optional. */ help?: Label }) {
+export function VoiceNoteInput({ onChange, onClose, help }: { onChange: (audio: Blob | null) => void; /** For a recorder that opens from a small button: called when the person closes it or removes the recording. */ onClose?: () => void; /** Other words above the button, for a recording that is not optional. */ help?: Label }) {
   const recorder = useRecorder();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -56,11 +56,18 @@ export function VoiceNoteInput({ onChange, help }: { onChange: (audio: Blob | nu
 
   return (
     <div className="space-y-2 border border-stone-200 p-3" style={{ borderRadius: "8px" }}>
-      <Bi
-        label={help ?? { py: "Kěyǐ lù yì duàn yǔyīn, zuì duō shíwǔ miǎo", en: "You can add a voice note of up to 15 seconds." }}
-        align="start"
-        className="text-help text-stone-600"
-      />
+      <div className="flex items-start justify-between gap-2">
+        <Bi
+          label={help ?? { py: "Kěyǐ lù yì duàn yǔyīn, zuì duō shíwǔ miǎo", en: "You can add a voice note of up to 15 seconds." }}
+          align="start"
+          className="text-help text-stone-600"
+        />
+        {onClose && !previewUrl && recorder.state !== "recording" && (
+          <button type="button" className="app-icon-button" aria-label="Close the recorder" title="Close" onClick={() => { clear(); onClose(); }}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -74,7 +81,7 @@ export function VoiceNoteInput({ onChange, help }: { onChange: (audio: Blob | nu
           <span role="status" className="form-timer">{recorder.seconds}/{MAX_RECORD_SECONDS}</span>
         )}
         {previewUrl && (
-          <button type="button" onClick={clear} className="button danger">
+          <button type="button" onClick={() => { clear(); onClose?.(); }} className="button danger">
             <Bi label={{ py: "Qīngchú", en: "Remove recording" }} />
           </button>
         )}

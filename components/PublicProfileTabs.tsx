@@ -8,6 +8,7 @@ import { Bi } from "@/components/Bi";
 import { PinyinText } from "@/components/PinyinText";
 import { CommunityPostMenu } from "@/components/CommunityPostMenu";
 import styles from "@/app/(app)/people/[id]/profile.module.css";
+import { TOPIC_TAGS_ON } from "@/lib/post-topic";
 import { COMMUNITY_LEVEL_LABELS, PROFILE } from "@/lib/ui-text";
 
 type PublicPost = {
@@ -135,7 +136,7 @@ function PostCard({ post, voice = false, owner }: { post: PublicPost; voice?: bo
         <div className={styles.postByline}>
           <div className={styles.postAuthor}>
             <span className={styles.postAuthorName}>{post.authorName}</span>
-            {post.level && <span className={styles.levelLabel}><Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} /></span>}
+            {TOPIC_TAGS_ON && post.level && <span className={styles.levelLabel}><Bi label={COMMUNITY_LEVEL_LABELS[post.level] ?? PROFILE.otherLevel} /></span>}
           </div>
           <time className={styles.postTime} dateTime={post.createdAt}>
             <Bi label={post.dateLabel} align="end" />

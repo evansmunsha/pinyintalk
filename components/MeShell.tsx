@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Camera, MessageSquareHeart, Settings, UserPlus, UserRound } from "lucide-react";
+import { Camera, MessageSquareHeart, Settings, Shield, UserPlus, UserRound } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { PageHeader } from "@/components/PageHeader";
@@ -10,8 +10,9 @@ import { HELP, T } from "@/lib/ui-text";
 
 // The Me page: who you are, two big buttons, and two shortcuts: people who wait for an answer, and writing to us.
 // Notifications have the bell at the top, and blocked people are under People and privacy.
+// The admin also has the way to the Admin room here. The same row is in Settings, and in no third place.
 // Nothing can be changed here. Every setting is in one place only, under Settings (app/(app)/me/settings).
-export function MeShell({ userId, name, imageUrl, role, nativeSpeaker, waitingRequests }: { userId: string; name: string; imageUrl: string | null; role: string; nativeSpeaker: boolean; /** People who wait for a yes to follow. */ waitingRequests: number }) {
+export function MeShell({ userId, name, imageUrl, role, nativeSpeaker, waitingRequests, adminWaiting = null }: { userId: string; name: string; imageUrl: string | null; role: string; nativeSpeaker: boolean; /** People who wait for a yes to follow. */ waitingRequests: number; /** Only for the admin: people who wait for an answer about an age lock. Null for everybody else, and then nothing shows. */ adminWaiting?: number | null }) {
   return (
     <section className="stack-page" aria-labelledby="me-title">
       <PageHeader id="me-title" title={T.me} help={HELP.me} />
@@ -38,6 +39,12 @@ export function MeShell({ userId, name, imageUrl, role, nativeSpeaker, waitingRe
           <Bi label={T.settings} reportable={false} />
         </Link>
       </div>
+
+      {adminWaiting !== null && (
+        <RowCards label="Admin">
+          <RowCard href="/admin" icon={Shield} title={{ py: "Guǎnlǐ", en: "Admin room" }} help={HELP.settingsAdmin} count={adminWaiting} />
+        </RowCards>
+      )}
 
       <RowCards label="Shortcuts">
         <RowCard href="/me/settings/people/requests" icon={UserPlus} title={{ py: "Guānzhù qǐngqiú", en: "Follow requests" }} help={HELP.shortcutRequests} count={waitingRequests} />

@@ -125,16 +125,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                 />
               </h2>
             </div>
-            <div className="pt-community-description">
-              <Bi
-                label={{
-                  py: "Xiě xià nǐ de wèntí, huòzhě lù yí duàn yǔyīn.",
-                  en: "Write your question or add a short voice note.",
-                }}
-                className="pair--small"
-              />
-            </div>
-            {/* AskQuestion handles pinyin input, voice note, the optional topic, and postQuestionAction */}
+            {/* AskQuestion handles pinyin input, the voice note and postQuestionAction */}
             <AskQuestion />
           </div>
 

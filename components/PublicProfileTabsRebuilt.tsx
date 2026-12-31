@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FileText, Hash, HeartHandshake } from "lucide-react";
+import { FileText, HeartHandshake } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { LinkedText } from "@/components/LinkedText";
@@ -127,8 +127,7 @@ function PostCard({ post, owner, kind, blocked }: { post: PublicProfilePost; own
         <div className="profile-rebuild__post-byline">
           <span className="profile-rebuild__post-author">{post.authorName}</span>
           {post.topic && (
-            <span className="post-topic">
-              <Hash size={14} aria-label="Topic" />
+            <span className="topic-line">
               <Bi label={post.topic} reportable={false} />
             </span>
           )}

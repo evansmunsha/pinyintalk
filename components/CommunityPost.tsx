@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Hash, Heart, HeartHandshake, Reply, Users } from "lucide-react";
+import { Heart, HeartHandshake, Reply, Users } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { BlockedButton } from "@/components/BlockedButton";
@@ -77,7 +77,7 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
 }) {
   const isOwner = question.userId === currentUserId;
   const canReply = canReplyToPost({ role: currentUserRole, isOwner, learnersCanReply });
-  const topic = postTopic(question.level, question.createdAt, question.user);
+  const topic = postTopic(question.level, question.createdAt, question.user, question.group?.name);
   // A block does not hide the post. It only switches off what the two people could do with each other.
   const blocked = blockedIds.has(question.userId);
   // Only the owner sees how many people helped.
@@ -103,10 +103,10 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
           <PostMenu contentType="question" contentId={question.id} questionId={question.id} text={question.text} meaning={question.meaning} owner={isOwner} blocked={blocked} />
         </div>
 
-        {/* The topic shows only when the author chose one. The rule is in lib/post-topic.ts. */}
+        {/* Topics are switched off for now. The switch and the rule are in lib/post-topic.ts. */}
         {(topic || question.group) && (
           <div className="post-chips">
-            {topic && <span className="post-topic"><Hash size={14} aria-label="Topic" /><Bi label={topic} reportable={false} /></span>}
+            {topic && <span className="topic-line"><Bi label={topic} reportable={false} /></span>}
             {question.group && <span className="post-topic"><Users size={14} aria-label="Group" />{question.group.name}</span>}
           </div>
         )}

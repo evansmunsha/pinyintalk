@@ -417,3 +417,8 @@
     width: 100%;
   }
 }
+
+/* On a phone the new post box has less space around it. */
+@media (max-width: 639px) {
+  .pt-community-form { padding: 12px; }
+}
