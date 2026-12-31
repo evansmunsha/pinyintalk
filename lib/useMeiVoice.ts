@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useHoldRefresh } from "@/lib/live";
 import { getPlayer, leavePlayer, playSound, stopFollowing, stopSound, usePlayer } from "@/lib/player";
 import { soundProblemAction } from "@/app/actions/sounds";
 import { clipHere, ClipProblem, forgetClip, loadQuietly, localClip, soundAddress } from "@/lib/wave";
@@ -113,6 +114,7 @@ export function useMeiVoice() {
   const [me] = useState<object>(() => ({}));
   const player = usePlayer();
   const [speaking, setSpeaking] = useState(false);
+  useHoldRefresh(speaking);
   // True from the tap until the first sound. The button shows a small spinner in that time.
   const [loading, setLoading] = useState(false);
   const [fallbackUsed, setFallbackUsed] = useState(false);

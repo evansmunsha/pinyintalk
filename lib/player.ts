@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { holdRefresh } from "@/lib/live";
 
 // The one sound player of the app. Phrases, review, drills, Mei, voice notes and private voice messages all use it,
 // so two sounds never play at the same time. A video that starts stops the sound, and the other way round.
@@ -18,11 +19,14 @@ let state = NOBODY;
 let unlocked = false;
 let finish: ((how: "ended" | "stopped") => void) | null = null;
 const listeners = new Set<() => void>();
+const PLAYER = {};
 
 function set(next: Partial<PlayerState>) {
   const changed = { ...state, ...next };
   if (changed.who === state.who && changed.url === state.url && changed.playing === state.playing && changed.follow === state.follow) return;
   state = changed;
+  // The page does not refresh by itself while a sound plays (components/LiveUpdates.tsx).
+  holdRefresh(PLAYER, state.playing);
   listeners.forEach((listener) => listener());
 }
 

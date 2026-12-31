@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Navigation from "@/components/Navigation";
+import { LiveUpdates } from "@/components/LiveUpdates";
 import { NotificationBell } from "@/components/NotificationBell";
 import { PwaInstallButton } from "@/components/PwaInstallButton";
 import { ToneLegend } from "@/components/ToneLegend";
@@ -57,6 +58,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </main>
       <CommunityGate askAdult={askAdult} />
+      <LiveUpdates />
     </div>
   );
 }

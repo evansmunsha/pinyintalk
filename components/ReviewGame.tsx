@@ -9,6 +9,7 @@ import { ANSWER_WORDS, AnswerSheet } from "@/components/AnswerSheet";
 import { PinyinText } from "@/components/PinyinText";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { FILLER_MEANINGS } from "@/lib/data/starterPhrases";
+import { useHoldRefresh } from "@/lib/live";
 import { keepGameWords } from "@/lib/word-game-copy";
 import { prepareVoice, useMeiVoice, type Part } from "@/lib/useMeiVoice";
 import type { PhraseDTO } from "@/lib/types";
@@ -57,6 +58,8 @@ export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDT
   const [retried, setRetried] = useState<string[]>([]);
   const voice = useMeiVoice();
   const [slow, setSlow] = useState(false);
+  // A game that has begun is not drawn again by itself: a new list from the server could end it. See components/LiveUpdates.tsx.
+  useHoldRefresh(index > 0 || picked !== null);
 
   // Keeps the words for the word game, so it works later without internet.
   useEffect(() => { void keepGameWords(); }, []);

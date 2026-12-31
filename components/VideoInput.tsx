@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Circle, Play, Square, Trash2, Undo2, Upload } from "lucide-react";
 import { upload } from "@vercel/blob/client";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { useHoldRefresh } from "@/lib/live";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Help } from "@/components/Help";
 import { HELP, T, type Label } from "@/lib/ui-text";
@@ -55,6 +56,7 @@ export function VideoInput({ title, folder, uploadUrl, maxSeconds, maxMegabytes,
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [percent, setPercent] = useState<number | null>(null);
+  useHoldRefresh(recording || percent !== null);
   // "used" means: this one is uploaded already.
   const [preview, setPreview] = useState<{ video: Blob; url: string; seconds: number; used: boolean } | null>(null);
   const [watching, setWatching] = useState(false);

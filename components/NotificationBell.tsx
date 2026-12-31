@@ -1,31 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
 import { NoticeList } from "@/components/NoticeList";
+import { LIVE_UNREAD_EVENT } from "@/lib/live";
 import { NOTICES_READ_EVENT } from "@/lib/mark-read";
 import type { NoticeItem } from "@/lib/notification-kinds";
 import { useClosed } from "@/lib/useClosed";
 
-// The bell asks the server for a new number at most once a minute. This saves internet and money.
-const COUNT_AGAIN_MS = 60_000;
-
-// The bell in the top bar. A tap opens the newest notifications: under the bell on a computer, from the bottom on a phone.
+// The bell in the top bar. The number comes from the live check (components/LiveUpdates.tsx). A tap opens the newest notifications: under the bell on a computer, from the bottom on a phone.
 export function NotificationBell({ initialUnread }: { initialUnread: number }) {
-  const pathname = usePathname();
   const [unread, setUnread] = useState(initialUnread);
   const [place, setPlace] = useState<{ top: number; right: number } | null>(null);
   const [items, setItems] = useState<NoticeItem[] | null>(null);
   const [offerAlerts, setOfferAlerts] = useState(false);
   const [error, setError] = useState("");
-  const lastCount = useRef(0);
 
   const countAgain = useCallback(async () => {
-    lastCount.current = Date.now();
     try {
       const response = await fetch("/api/notifications?count=1");
       if (response.ok) setUnread(((await response.json()) as { unread: number }).unread);
@@ -34,20 +28,11 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
     }
   }, []);
 
-  // The number from the server is fresh when the app opens, so the first count waits a minute.
   useEffect(() => {
-    lastCount.current = Date.now();
+    const show = (event: Event) => setUnread((event as CustomEvent<number>).detail);
+    window.addEventListener(LIVE_UNREAD_EVENT, show);
+    return () => window.removeEventListener(LIVE_UNREAD_EVENT, show);
   }, []);
-
-  // Counts again after moving to another page, and after coming back to the app.
-  useEffect(() => {
-    const countIfOld = () => {
-      if (document.visibilityState === "visible" && lastCount.current && Date.now() - lastCount.current > COUNT_AGAIN_MS) void countAgain();
-    };
-    countIfOld();
-    document.addEventListener("visibilitychange", countIfOld);
-    return () => document.removeEventListener("visibilitychange", countIfOld);
-  }, [pathname, countAgain]);
 
   // Counts again at once when something was marked as read.
   useEffect(() => {
@@ -64,7 +49,6 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
       const response = await fetch("/api/notifications");
       if (!response.ok) throw new Error("not ok");
       const data = (await response.json()) as { unread: number; items: NoticeItem[]; offerAlerts?: boolean };
-      lastCount.current = Date.now();
       setUnread(data.unread);
       setItems(data.items);
       setOfferAlerts(Boolean(data.offerAlerts));

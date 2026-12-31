@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LIMITS } from "@/lib/config";
+import { useHoldRefresh } from "@/lib/live";
 import type { SayLanguage } from "@/lib/say-it";
 
 // The browser's own live listening (Web Speech). It is free. The app gets only the words, never the recording.
@@ -72,6 +73,7 @@ type Options = {
 
 export function useLiveWords(options: Options) {
   const [phase, setPhase] = useState<LivePhase>("off");
+  useHoldRefresh(phase !== "off");
   const [text, setText] = useState("");
   const [quiet, setQuiet] = useState(false);
   const [ended, setEnded] = useState<LiveEnd | null>(null);

@@ -48,6 +48,9 @@ export function rememberStep(path: string) {
   write(steps);
 }
 
+/** The page of this app that was open before this one, or null. */
+export const stepBefore = (): string | null => read().at(-2)?.path ?? null;
+
 /** True when there is an earlier page of this app to go back to. */
 export function cameFromInside(): boolean {
   return read().length > 1 && window.history.length > 1;

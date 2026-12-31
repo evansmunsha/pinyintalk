@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useHoldRefresh } from "@/lib/live";
 import { blobToWav } from "@/lib/toWav";
 
 export const MAX_RECORD_SECONDS = 15;
@@ -10,6 +11,7 @@ export type RecorderState = "ready" | "recording" | "blocked" | "error";
 export function useRecorder(maxSeconds = MAX_RECORD_SECONDS) {
   const [state, setState] = useState<RecorderState>("ready");
   const [seconds, setSeconds] = useState(0);
+  useHoldRefresh(state === "recording");
   // The open microphone while recording. The live wave (components/LiveWave.tsx) reads the loudness from it.
   const [stream, setStream] = useState<MediaStream | null>(null);
   const microphone = useRef<MediaStream | null>(null);

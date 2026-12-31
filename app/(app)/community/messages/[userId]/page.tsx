@@ -63,12 +63,13 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
       prisma.notification.updateMany({ where: { userId: me, groupKey: messageKey(other.id), readAt: null }, data: { readAt: new Date() } }),
     ]);
   }
-  const messages = acceptedInvite && !blocked ? await prisma.directMessage.findMany({
+  // The newest 300 messages, and then the oldest of them first.
+  const messages = acceptedInvite && !blocked ? (await prisma.directMessage.findMany({
     where: { OR: [{ senderId: me, recipientId: other.id }, { senderId: other.id, recipientId: me }] },
-    orderBy: { createdAt: "asc" },
+    orderBy: { createdAt: "desc" },
     take: 300,
     include: { sender: { select: { name: true, profileImageUrl: true, role: true, nativeSpeaker: true } } },
-  }) : [];
+  })).reverse() : [];
   const follows = followState === "following";
   const adminId = await adminUserId();
 

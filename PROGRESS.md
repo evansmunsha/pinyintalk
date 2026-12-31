@@ -4,18 +4,22 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (small post box, no topics, Admin room on Me):**
+**In the newest round (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+
+**In the round before (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+
+**Two rounds ago (small post box, no topics, Admin room on Me):**
 
 1. No database push and no new setting are needed for this round.
-2. Push the code. Then use the tests under "Changes in this round".
+2. Push the code. Then use the tests under "Changes in the round of the small post box".
 
-**In the round before (videos, Say it, plans):**
+**Before that (videos, Say it, plans):**
 
 1. In the project folder run `pnpm prisma db push`. It adds two empty tables, Subscription and PaymentEvent. Nothing old is changed. If it warns about losing data, stop and answer no. Without the push everything works, and nobody has a plan.
 2. Push the code. No new setting is needed now. The `STRIPE_` settings can stay empty while plans are off.
 3. In Google AI Studio, page Spend, set a monthly limit. The new 300 sounds a day stop one person. The monthly limit stops the whole bill.
 4. Make three videos (see `WELCOME-VIDEOS.md`) and put them in with Admin room, Welcome videos.
-5. Use the tests under "Changes in this round".
+5. Use the tests under "Changes in the round of videos, Say it and plans".
 
 **Two rounds ago (eleven jobs, Part A to K):**
 
@@ -100,7 +104,7 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-The newest document (Part A, B and C: small post box, no topics, Admin room on Me) is written and not committed. No package was added. The round before it is committed.
+The newest work is live updates: changes show in open pages without a refresh. Before it came the scripts for the videos (only text) and the small post box.
 
 Next: Evans pushes the code and tests. If the database push of the round before is not done yet, it is still needed for plans.
 
@@ -123,11 +127,123 @@ Next: Evans pushes the code and tests. If the database push of the round before 
 - **The top of a page** is `PageHeader`, a list of choices is `RowCards` with `RowCard`, one help line is `Help`, a row of tabs or equal buttons is the class `tab-row`.
 - **Voice waves**: `LiveWave` while recording, `AudioClip` or `VoiceWave` while playing.
 - **Teaching videos** are in `lib/teaching-videos.ts`, **phone alerts** in `lib/phone-alerts.ts`, the **Setup check** list in `lib/setup-check.ts`. A new setting must be added there too.
+- **Live updates**: `components/LiveUpdates.tsx` asks `app/api/live` if something changed. All times are in `lib/live-rules.ts`.
 - **Text sizes** are only at the top of `app/globals.css`.
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
-## Changes in this round
+## Changes in the round of live updates (newest round)
+
+Open pages now show changes by themselves. No database change, no new setting, no new package.
+
+### How it works
+
+- `components/LiveUpdates.tsx` is in `app/(app)/layout.tsx`, one time. It asks `app/api/live/route.ts` a tiny question. When a stamp in the answer is different, it calls `router.refresh()` once.
+- **When it asks:** at once when a page opens, when the tab comes back, when the window gets the focus, and when the internet comes back. Then again and again, but only while the page is on the screen and online.
+
+| Page | Every |
+|---|---|
+| Open private chat | 5 seconds |
+| Messages, Inbox, Community (also groups, posts, videos), Plans, Settings (the Plans row is there) | 10 seconds |
+| All other pages | 20 seconds |
+| After 3 minutes without a touch, key or mouse movement | 60 seconds, until the next touch |
+
+- After a problem the wait gets two times longer each time, up to 5 minutes. After a slow answer (over 4 seconds) it is two times longer once. Only one question runs at a time.
+- **To change the times:** the numbers at the top of `lib/live-rules.ts`.
+
+### What the tiny answer holds (`lib/live-stamps.ts`)
+
+- `settings`: the newest change of the switches (also Show plans and Show Plus), the announcement, the corrected labels, and which welcome videos are on.
+- `plans`: open or not. `unread`: the number for the bell. `messages`: unread private messages.
+- `page`: a stamp for the page the person looks at. Chat and Messages: the newest message, how many, how many are deleted, invitations, blocks. Community, profiles and teaching videos: the newest post, reply, video and comment, how many there are, and how many are hidden. History: talks and Say it. Plans: the person's own plan. Me: unread notifications. All pages: waiting chat invitations, for the number in the menu.
+- It never holds words, names or messages. A table that is not in the database yet always gives the same stamp, so nothing happens.
+- The settings and Community stamps are the same for everybody. The server remembers them for 2 seconds, so many open pages do not ask the database the same thing.
+
+### When it waits
+
+It does not refresh while somebody types (until 4 seconds after the last letter), records or uses the microphone, sends a video, hears a sound or a video, has a popup or the tone keyboard open, or is in the middle of a Review game. It looks again every second and refreshes once when the person is free. The bell number changes at once, also then.
+
+### Plans switched off
+
+- The Plans row and the See plans links go away. A person on a plans page goes back to the page before, or to Settings, and the shared popup says "Plans are not open now."
+- **The server, checked by reading the code:** while the switch is off, `/plans` and its two other pages say not found, and `/api/payments/start` and `/api/payments/manage` say not found. The admin with a test key may still try, as before. The webhook still takes real signed events of Stripe. Nothing had to be fixed. An old open tab cannot start a payment.
+- **Good to know:** somebody who is already on the page of Stripe when you switch off can still finish paying there. The app then saves the plan, so the person does not lose money.
+
+### A bug I found and fixed
+
+A private chat with more than 300 messages showed the oldest 300, so a new message never appeared. Now it shows the newest 300. No message was deleted.
+
+### What it costs
+
+| One open page | Small requests in one hour |
+|---|---|
+| Private chat | about 720 |
+| Messages, Community, Plans, Settings | about 360 |
+| Other pages | about 180 |
+| Nobody touches it | about 60 |
+| Hidden tab | 0 |
+
+- One request makes about 10 small reads in the database, and up to 16 on the Community page when nothing is remembered.
+- **Vercel Hobby** has 1,000,000 function calls a month (looked up on 31 December 2026). One person with an open chat for one hour uses about 720. I could not find out if `proxy.ts`, which runs before each request, counts as well. If it does, count double.
+- **Neon free** has 100 compute hours a month, which is about 400 hours awake for the smallest database. It sleeps after 5 minutes without a question. While at least one page is open on a screen, it cannot sleep. A month has about 730 hours, so somebody using the app day and night would use it up. Look at Usage in Neon and Vercel once a week. If it gets high, make the numbers in `lib/live-rules.ts` bigger. A quiet page still asks every 60 seconds, as you wanted. That alone also keeps Neon awake: 360 seconds or more there would let it sleep.
+
+### Honest limits
+
+- This is a quick check, not a true instant push. A change shows within 5 to 20 seconds, and up to 60 seconds on a page nobody touches. A true instant push needs a paid realtime service. That is for later.
+- With the app fully closed, people get the normal phone alerts as before.
+- A changed text of an old post, a changed picture or name, and a new like do not refresh other people's pages. They show at the next page or refresh. New, removed and hidden things do.
+- The first page for visitors who are not signed in does not check. It shows changes at the next visit.
+
+### Choices I made
+
+1. Settings is checked every 10 seconds, not 20, because the Plans row is there and must go away within about 10 seconds.
+2. A Review game that has begun is never refreshed by itself. A new list could end the game.
+3. After an own message or post the page may be drawn one time more. That is cheap and keeps the code simple.
+4. When the server says "not signed in", the page does nothing and asks less often. So a short problem never throws anybody out.
+5. In a chat, a new message while you read old ones does not move you and shows no sign. It is at the bottom.
+
+### What I checked
+
+- One type check of the whole app at the end: no mistakes. It took about 4 minutes.
+- Not checked: nothing was built or opened in a browser. The new database questions were read again but never run on the real database.
+
+### Tests
+
+Two accounts need two browsers, or one normal and one private window. Two tabs of the same browser share one account. Put the windows side by side, because a hidden window does not check.
+
+1. Admin window: Admin room, Plans preview, switch Show plans and payments ON. User window: Settings shows the Plans row in about 10 seconds.
+2. User window: open Settings, then tap Plans. Admin window: switch it OFF. The user goes back to Settings, reads "Plans are not open now.", and the row is gone.
+3. Open the same private chat in both windows. Send a message. It appears in the other window in about 5 seconds. Then open Home in the user window, touch it, send again: the bell number changes in about 20 seconds.
+4. User window: open Community. Admin window: delete a post or hide a video. It goes away in about 10 seconds.
+5. Type half a message in the chat and stop. Send one from the other window. It appears, and your half message is still there.
+6. Leave the user window hidden for a minute and change something as the admin. Come back: it is right in a few seconds.
+
+## Scripts for the welcome videos (one round ago, only text)
+
+New file: `WELCOME-VIDEO-SCRIPTS.md`. It has Chinese characters, because HeyGen needs them. No file of the app uses it, and no file of the app was changed. `WELCOME-VIDEOS.md` is the same as before.
+
+| Video | Syllables | Normal pace (5 a second) | Speed 0.9 | About a minute? |
+|---|---|---|---|---|
+| Video 1 - Story of Evans | 264 | 53 seconds | 59 seconds | Yes |
+| Video 2 - After sign up | 265 | 53 seconds | 59 seconds | Yes |
+| Video 3 - Meet Mei | 269 | 54 seconds | 60 seconds | Yes |
+| Video 4 - Say it | 270 | 54 seconds | 60 seconds | Yes |
+| Video 5 - Review | 264 | 53 seconds | 59 seconds | Yes |
+| Video 6 - Community | 270 | 54 seconds | 60 seconds | Yes |
+| Video 7 - Little flag | 259 | 52 seconds | 58 seconds | Yes |
+| Video 8 - Start here | 260 | 52 seconds | 58 seconds | Yes |
+
+All eight reached 50 to 65 seconds. None had to stay shorter. The lengths are counted, not heard. Video 8 also has the longer version in five parts, 263 syllables, about a minute and a half with the quiet moments.
+
+### Choices I made for the scripts
+
+1. Mei counts as one syllable, because it is one in Chinese. AI and Say it count as two, Pinyin Talk as three.
+2. Some old lines were not quite right for the app of today, so I changed them a little: in Review you listen first and do not see the word; the sound of a new word is in My phrases; the button of the little flag is Submit; a teacher "can" answer, not "will". The list is under each video.
+3. The numbers in the scripts come from the code: 15 seconds, 30 messages a day, 2, 4 and up to 30 days in Review, 20 words at a time, 10 reports a day, 60 days for the level. If one of them changes, that video must change too.
+4. The longer version of video 8 stays below two minutes, because the app takes no longer video.
+5. I compared the pinyin with the pinyin package of the app. It differs only where the package is wrong, for example jiāo (teach), zhǐ (only), qízi and méi guānxi.
+
+## Changes in the round of the small post box (two rounds ago)
 
 Three parts, all written. No database change, no new setting, no new package.
 
@@ -1709,7 +1825,7 @@ Test:
 - **Notifications page**: the same list, longer. Opening it no longer marks everything as read. Only a tap does.
 - **Settings, Notifications** (push): one switch for each kind, and one for each of your groups. The group page has the same switch.
 - Messages from the admin always arrive.
-- The bell asks for a new number at most once a minute. This saves internet and money.
+- The bell asks for a new number at most once a minute. This saves internet and money. (Not any more: see live updates.)
 
 ### Test list for Part 1
 
@@ -2141,7 +2257,7 @@ Things to create:
 - A voice clip is made once and saved. A replay on the same visit does not call the server.
 - Playing a saved clip no longer writes to the database.
 - Lessons are checked once per server, not on every visit.
-- Open chats refresh every 20 seconds, and only while the page is visible.
+- Open chats refresh every 20 seconds, and only while the page is visible. (Not any more: see live updates.)
 - Videos go straight between the phone and the store. They do not pass through your server.
 - Stories: 2 a day for each learner. Change `storiesPerDay` in `lib/config.ts`.
 

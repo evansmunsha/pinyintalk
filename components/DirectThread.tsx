@@ -45,19 +45,17 @@ export function DirectThread({ recipientId, messages, canSend, children }: { rec
   const listRef = useRef<HTMLDivElement>(null);
   const messageInputId = useId();
 
-  // New messages appear without leaving the page. Each check costs server time,
-  // so it runs every 20 seconds and only while the page is on screen.
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
-    }, 20000);
-    return () => clearInterval(timer);
-  }, [router]);
-
+  // New messages come by themselves (components/LiveUpdates.tsx). The list goes down only for the person's own new message,
+  // or when they were at the end already. Somebody who reads old messages stays where they are.
+  const atEnd = useRef(true);
+  const newest = messages.at(-1);
+  const newestId = newest?.id;
+  const newestMine = newest?.mine;
   useEffect(() => {
     const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [messages.length]);
+    if (list && (atEnd.current || newestMine)) list.scrollTop = list.scrollHeight;
+  }, [newestId, newestMine]);
+  const scrolled = (list: HTMLElement) => { atEnd.current = list.scrollHeight - list.scrollTop - list.clientHeight < 80; };
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -83,7 +81,7 @@ export function DirectThread({ recipientId, messages, canSend, children }: { rec
 
   return (
     <div className="chat-body">
-      <div ref={listRef} className="chat-list thin-scroll">
+      <div ref={listRef} className="chat-list thin-scroll" onScroll={(event) => scrolled(event.currentTarget)}>
         {children}
         {messages.length === 0 && <p className="py-6 text-center text-stone-500"><Bi label={T.noMessages} /></p>}
         {/* A deleted message has no words and no recording. */}
