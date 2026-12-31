@@ -19,7 +19,8 @@ import { WrongWordsDialog } from "@/components/WrongWordsDialog";
 import { LIMITS } from "@/lib/config";
 import type { ToneFeedback } from "@/lib/tone-analysis";
 import { useChatScroll } from "@/lib/useChatScroll";
-import { useMeiVoice, voiceArrived, type Part } from "@/lib/useMeiVoice";
+import { useMeiVoice, voiceArrived } from "@/lib/useMeiVoice";
+import { meiParts } from "@/lib/voice-parts";
 import { useRecorder } from "@/lib/useRecorder";
 import { T, recording, type Label } from "@/lib/ui-text";
 
@@ -193,8 +194,7 @@ export function TalkConversation({
 
       // The server saves each clip to this turn while it is generated.
       const turnId = data.turnId;
-      const parts: Part[] = [{ text: reply.pinyin, lang: "zh", speechText: reply.speech, turnId, follow: `turn:${id}` }];
-      if (englishAfter) parts.push({ text: reply.english, lang: "en", turnId });
+      const parts = meiParts(reply, englishAfter, turnId, `turn:${id}`);
       void voice.play(parts);
       // The words are already there. The Replay button works as soon as the voice is saved.
       if (turnId) {
@@ -208,6 +208,7 @@ export function TalkConversation({
     }
   }
 
+  // Only the Chinese, on purpose: this button is for hearing the tones slowly.
   function slowReplay() {
     if (lastReply.current) {
       voice.play([{
@@ -232,7 +233,7 @@ export function TalkConversation({
             {tip}
           </div>
         )}
-        <Thread turns={turns} busy={busy || status === "recording"} onWrongWords={setWrong} />
+        <Thread turns={turns} englishAfter={englishAfter} busy={busy || status === "recording"} onWrongWords={setWrong} />
         {/* While Mei thinks: the own recording, and under it the place where her answer comes. */}
         {busy && previewUrl && !doubt && <div className="chat-bubble chat-bubble--mine"><AudioClip src={previewUrl} label={T.you} /></div>}
         {/* Mei is not sure: she asks, and answers only after "Yes" or after the learner typed the words. */}

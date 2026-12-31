@@ -9,6 +9,7 @@ import { ShowMoreButton } from "@/components/ShowMoreButton";
 import { TabRow } from "@/components/TabRow";
 import { LIMITS } from "@/lib/config";
 import { fullDateLabel, timeAgoLabel } from "@/lib/dates";
+import { englishAfterOf } from "@/lib/english-after";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { readWords, SAY_IT } from "@/lib/say-it";
@@ -29,9 +30,10 @@ function HistoryFrame({ tab, children }: { tab: "talks" | "sayit"; children: Rea
 
 // The sentences from Say it, newest first. Before the database push the list is empty.
 async function SaidList({ userId, show }: { userId: string; show: number }) {
-  const [rows, count] = await Promise.all([
+  const [rows, count, englishAfter] = await Promise.all([
     ifReady(() => prisma.sayItEntry.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: show, select: { id: true, language: true, words: true, english: true, createdAt: true } }), []),
     ifReady(() => prisma.sayItEntry.count({ where: { userId } }), 0),
+    englishAfterOf(userId),
   ]);
   if (rows.length === 0) {
     return (
@@ -44,7 +46,7 @@ async function SaidList({ userId, show }: { userId: string; show: number }) {
   return (
     <>
       {count >= LIMITS.sayItEntries && <div className="app-quote"><Bi label={{ py: "Lìshǐ mǎn le. Shānchú yìxiē, jiù kěyǐ zài bǎocún", en: `History is full: ${LIMITS.sayItEntries} sentences. Delete some to save new ones.` }} reportable={false} /></div>}
-      <SayItHistory entries={rows.map((row) => ({ id: row.id, language: row.language === "en" ? "en" : "zh", words: readWords(row.words), english: row.english, time: timeAgoLabel(row.createdAt) }))} />
+      <SayItHistory englishAfter={englishAfter} entries={rows.map((row) => ({ id: row.id, language: row.language === "en" ? "en" : "zh", words: readWords(row.words), english: row.english, time: timeAgoLabel(row.createdAt) }))} />
       {count > rows.length && <ShowMoreButton href={`/history?tab=sayit&show=${show + LIMITS.sayItPerPage}`} />}
     </>
   );

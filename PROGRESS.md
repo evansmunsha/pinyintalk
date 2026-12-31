@@ -4,9 +4,11 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+**In the newest round (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
 
-**In the round before (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+**In the round before (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+
+**Two rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
 
 **Two rounds ago (small post box, no topics, Admin room on Me):**
 
@@ -104,7 +106,7 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-The newest work is live updates: changes show in open pages without a refresh. Before it came the scripts for the videos (only text) and the small post box.
+The newest work is the English after the pinyin: Mei reads the Chinese and then the English everywhere she speaks a whole sentence of a talk or of Say it. Before it came live updates, and before that the scripts for the videos (only text) and the small post box.
 
 Next: Evans pushes the code and tests. If the database push of the round before is not done yet, it is still needed for plans.
 
@@ -125,6 +127,7 @@ Next: Evans pushes the code and tests. If the database push of the round before 
 - **Notifications**: always send them with `notify` in `lib/notify.ts`. The kinds with a switch are in `lib/notification-kinds.ts`. New posts and likes are in `lib/post-notices.ts`.
 - **Follow requests** are in `lib/follow.ts`.
 - **The top of a page** is `PageHeader`, a list of choices is `RowCards` with `RowCard`, one help line is `Help`, a row of tabs or equal buttons is the class `tab-row`.
+- **What Mei reads** (Chinese, then English) is decided only in `lib/voice-parts.ts`. The setting is read with `englishAfterOf` in `lib/english-after.ts`.
 - **Voice waves**: `LiveWave` while recording, `AudioClip` or `VoiceWave` while playing.
 - **Teaching videos** are in `lib/teaching-videos.ts`, **phone alerts** in `lib/phone-alerts.ts`, the **Setup check** list in `lib/setup-check.ts`. A new setting must be added there too.
 - **Live updates**: `components/LiveUpdates.tsx` asks `app/api/live` if something changed. All times are in `lib/live-rules.ts`.
@@ -132,7 +135,88 @@ Next: Evans pushes the code and tests. If the database push of the round before 
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
-## Changes in the round of live updates (newest round)
+## Changes in the round of the English after the pinyin (newest round)
+
+One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quiet moment of 0.4 seconds, then the English. No database push, no new setting in Vercel, no new package.
+
+### All places where Mei says Chinese
+
+| Place | Before | Now | File |
+|---|---|---|---|
+| Say it, Hear Mei | Only Chinese | Chinese, then English | `components/SayIt.tsx` |
+| Say it History, Hear Mei | Only Chinese | Chinese, then English | `components/SayItHistory.tsx` |
+| Talk, first play after an answer | Chinese, then English | The same, from the shared helper | `components/TalkConversation.tsx` |
+| Talk, Replay | English only when it was saved, and also when the setting was off | Follows the setting. A missing English is made one time and saved | `components/Thread.tsx`, `components/AudioClip.tsx` |
+| Talk, slow replay | Only Chinese | Only Chinese, on purpose: it is for hearing the tones | `components/TalkConversation.tsx` |
+| Type with Mei, first play and Play | Chinese, then English | The same, from the shared helper | `components/MeiChat.tsx` |
+| History, an old talk | Like Replay in Talk | Like Replay in Talk now | `components/HistoryConversation.tsx`, `components/Thread.tsx` |
+| The learner's own recording | Only the recording | Not changed. It is not Mei | `components/Thread.tsx` |
+| My phrases, lesson words | One phrase or word | Looked at, left alone | `components/PhraseList.tsx`, `components/LessonVocab.tsx` |
+| My Story, Review, listening drill | One sentence or word | Looked at, left alone | `components/StoryPlayer.tsx`, `components/ReviewGame.tsx`, `components/DrillPlayer.tsx` |
+| Admin, Check the sounds, and the two test pages | For the admin and for testing | Looked at, left alone | `components/SoundList.tsx`, `app/test-ai`, `components/VoiceLoop.tsx` |
+
+### How it works
+
+- **One place builds the play list:** `lib/voice-parts.ts`. Talk, Type and old talks use `meiParts`. Say it and its History use `sayVoiceParts` in `lib/say-it.ts`, which uses the same helper.
+- **The setting:** Settings, Voice, "English after Chinese". `englishAfterOf` in `lib/english-after.ts` reads it on the server. The Mei page gives it to Talk, Type and Say it in the same way, and the History pages use the same function.
+- **No English:** an empty English, only "I said,", or a text over 1,200 letters gives only the Chinese and no error.
+- **Say it before the English is ready:** Hear Mei can be tapped at once and reads only the Chinese. A later tap reads both.
+- **An English sentence in Say it** is read once.
+- **Stop:** in Say it and its History the button Hear Mei turns into Stop while she speaks. It stops both parts.
+- **The grey box:** it follows the Chinese as before. Then the whole English line gets the same grey, also in Talk, Type and old talks. With "less movement" on it does not fade.
+
+### Two sounds, and a phone that sleeps
+
+- Before, the second part could start over another sound that began in the pause between the parts. Now every start and stop has a number in `lib/player.ts`, and a second part starts only when nothing happened in between.
+- When the phone sleeps, or another tab or app is in front, the sound stops. This is true for every sound of the shared player, also voice notes and My Story.
+- My Story went on with the next line when another sound stopped it. Now it stops.
+
+### What it costs
+
+- One Say it sentence can use **up to 2 new sounds**: the Chinese and the English. Tapped again, it uses 0. Only a sound that must be made counts in the 300 a day.
+- Rare: 3 sounds, when Hear Mei is tapped before the English is ready and the better reading of the sentence then has other words.
+- An old message of Mei without a saved English costs 1 new sound at the first Replay, then never again.
+- When the 300 are used up, saved Chinese still plays, the English is left out, and the calm line about many new sounds today shows. In Talk and old talks the Replay button shows it as a short message.
+- The voice took at most 300 letters for one sound. A long Say it sentence can have more letters in English, so English may now have 1,200 (`englishVoiceLetters` in `lib/config.ts`). Chinese stays at 300. A long English sound costs more than a short one.
+
+### Choices I made
+
+1. The 0.4 seconds are the same everywhere. In Talk and Type it was 0.3, and Replay had no pause.
+2. A Replay without English for another reason than the limit stays quiet and shows no error.
+3. The line about leaving the page goes away after the first words, also after Clear, until the tab is opened again.
+4. Leaving the app stops the sound for good. It does not go on by itself when the person comes back.
+5. If the answer of Mei comes while the app is not on the screen, she stays silent. Tap Replay.
+
+### Design choices
+
+1. Hear Mei and Stop are one button in the same place, so nothing on the bar moves and there is no fourth button.
+2. The line "Choose the language you will speak." stands directly under the two language buttons. The line about History is in the empty page under "Only the words are saved". Both are small and quiet like the lines beside them.
+3. The English gets one box behind the whole line, because a word by word box would pull the eyes away from the Chinese.
+
+### What I noticed and did not change
+
+- "Hear Mei again, slowly" does nothing when an old talk was just opened with Continue. It works again after the next answer of Mei.
+- An old message whose Chinese was never saved has no Replay button in Talk and History, as before.
+- Clear while the microphone still listens throws the words away. They are not saved in History. That was so before.
+
+### What I checked
+
+- One type check of the whole app at the end: no mistakes. It took about 2 and a half minutes.
+- Not checked: nothing was built, opened in a browser or heard on a phone.
+
+### Tests
+
+1. Open Mei, tap Say it, choose Chinese. Read the line under the buttons and the line about saving in History.
+2. Say "Wǒ láizì Zànbǐyà". Tap Done, then Hear Mei. The pinyin comes first with the grey box, then the English by itself.
+3. Tap Hear Mei again. Tap Stop in the middle of the English. It stops.
+4. Choose English, say a short sentence, tap Done, tap Hear Mei. It is read once.
+5. Open History, tab Say it, open an old entry, tap Hear Mei. Chinese, then English.
+6. Open Mei, tab Talk, say something. Mei answers in Chinese, then English. Replay: both again. Slow replay: only Chinese.
+7. Open an old talk in History, tap Replay on a message of Mei. Chinese, then English.
+8. Settings, Voice, switch "English after Chinese" off. Do 2 and 6 again: only Chinese. Switch it on again.
+9. Tap Hear Mei and lock the phone. It is silent, also after you unlock it.
+
+## Changes in the round of live updates (one round ago)
 
 Open pages now show changes by themselves. No database change, no new setting, no new package.
 
@@ -218,7 +302,7 @@ Two accounts need two browsers, or one normal and one private window. Two tabs o
 5. Type half a message in the chat and stop. Send one from the other window. It appears, and your half message is still there.
 6. Leave the user window hidden for a minute and change something as the admin. Come back: it is right in a few seconds.
 
-## Scripts for the welcome videos (one round ago, only text)
+## Scripts for the welcome videos (two rounds ago, only text)
 
 New file: `WELCOME-VIDEO-SCRIPTS.md`. It has Chinese characters, because HeyGen needs them. No file of the app uses it, and no file of the app was changed. `WELCOME-VIDEOS.md` is the same as before.
 
@@ -243,7 +327,7 @@ All eight reached 50 to 65 seconds. None had to stay shorter. The lengths are co
 4. The longer version of video 8 stays below two minutes, because the app takes no longer video.
 5. I compared the pinyin with the pinyin package of the app. It differs only where the package is wrong, for example jiāo (teach), zhǐ (only), qízi and méi guānxi.
 
-## Changes in the round of the small post box (two rounds ago)
+## Changes in the round of the small post box (three rounds ago)
 
 Three parts, all written. No database change, no new setting, no new package.
 

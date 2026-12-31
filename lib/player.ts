@@ -20,6 +20,8 @@ let unlocked = false;
 let finish: ((how: "ended" | "stopped") => void) | null = null;
 const listeners = new Set<() => void>();
 const PLAYER = {};
+// Goes up with every sound that starts and with every stop. A play list with a second part looks at it before that part starts.
+let turn = 0;
 
 function set(next: Partial<PlayerState>) {
   const changed = { ...state, ...next };
@@ -71,7 +73,16 @@ function pauseVideos(except?: EventTarget | null) {
   document.querySelectorAll("video").forEach((video) => { if (video !== except && !video.paused && !video.muted) video.pause(); });
 }
 
+// The phone goes to sleep, or another tab or app is in front: nothing keeps playing.
+function quietWhenAway() {
+  if (document.visibilityState !== "hidden") return;
+  stopSound();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
 if (typeof window !== "undefined") {
+  document.addEventListener("visibilitychange", quietWhenAway);
+  window.addEventListener("pagehide", () => stopSound());
   window.addEventListener("touchend", unlock, true);
   window.addEventListener("click", unlock, true);
   document.addEventListener("play", (event) => {
@@ -86,6 +97,7 @@ if (typeof window !== "undefined") {
 // It throws when the file cannot be played.
 export function playSound(who: object, url: string, options: { rate?: number; at?: number; goOn?: boolean; follow?: string } = {}): Promise<"ended" | "stopped"> {
   const player = getPlayer();
+  turn += 1;
   done("stopped");
   pauseVideos();
   const same = state.url === url && state.who !== null;
@@ -112,11 +124,20 @@ export function playSound(who: object, url: string, options: { rate?: number; at
 
 /** Stops the sound. With "who" it only stops the sound of that button, never the sound of another one. */
 export function stopSound(who?: object) {
-  if (!state.who || (who && state.who !== who)) return;
+  if (who && state.who !== who) return;
+  // A button that leaves the page after its sound ended stops nothing, so it does not stop a play list of somebody else.
+  if (!who || state.playing || finish) turn += 1;
+  if (!state.who) return;
   audio?.pause();
   set({ playing: false });
   done("stopped");
 }
+
+/** The number of the newest start or stop. Keep it, and ask mayPlay before the next part of a play list. */
+export const soundTurn = () => turn;
+
+/** False when another sound started, something stopped the sound, or the person does not look at the page any more. */
+export const mayPlay = (since: number) => since === turn && document.visibilityState !== "hidden";
 
 /** Makes the app silent, so a microphone hears only the person: the sound player, the videos and the phone's own voice. */
 export function silence() {

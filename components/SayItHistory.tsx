@@ -2,23 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ChevronDown, LoaderCircle, Trash2, Volume2 } from "lucide-react";
+import { ChevronDown, Trash2 } from "lucide-react";
 import { deleteSayItAction } from "@/app/actions/say-it";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { FollowWords } from "@/components/FollowWords";
+import { FollowLine, FollowWords } from "@/components/FollowWords";
+import { HearMeiButton } from "@/components/HearMeiButton";
 import { Pinyin } from "@/components/Pinyin";
 import { SayWords } from "@/components/SayWords";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { orNetworkError } from "@/lib/safe-action";
-import { SAY_LANGUAGES, sayVoice, type SayEntry } from "@/lib/say-it";
-import { T } from "@/lib/ui-text";
+import { SAY_LANGUAGES, sayVoiceParts, type SayEntry } from "@/lib/say-it";
 import { useMeiVoice } from "@/lib/useMeiVoice";
 
 const DELETE_ALL = { py: "Quánbù shānchú", en: "Delete all" };
 
 // The tab "Say it" in History. A tap opens every word with its meaning, and Hear Mei.
-export function SayItHistory({ entries }: { entries: SayEntry[] }) {
+export function SayItHistory({ entries, englishAfter }: { entries: SayEntry[]; /** Settings, Voice: "English after Chinese". */ englishAfter: boolean }) {
   const router = useRouter();
   const voice = useMeiVoice();
   const [open, setOpen] = useState<string | null>(null);
@@ -58,14 +58,14 @@ export function SayItHistory({ entries }: { entries: SayEntry[] }) {
               <button type="button" className="say-entry" aria-expanded={isOpen} onClick={() => { voice.stop(); setOpen(isOpen ? null : entry.id); }}>
                 <span>
                   {entry.language === "zh" && <Pinyin text={entry.words.map((word) => word.py).join(" ")} reportable={false} />}
-                  {entry.english && <span className="say-entry-english">{entry.english}</span>}
+                  {entry.english && <span className="say-entry-english"><FollowLine id={`said:${entry.id}`}>{entry.english}</FollowLine></span>}
                 </span>
                 <ChevronDown size={18} aria-hidden="true" />
               </button>
               {isOpen && (
                 <>
                   {entry.language === "zh" && <FollowWords id={`said:${entry.id}`}><SayWords words={entry.words} /></FollowWords>}
-                  <button type="button" className="button self-start" aria-busy={voice.loading} onClick={() => void voice.play([{ ...sayVoice(entry), follow: `said:${entry.id}` }])}>{voice.loading ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}<Bi label={T.hearMei} reportable={false} /></button>
+                  <HearMeiButton voice={voice} parts={sayVoiceParts(entry, englishAfter, `said:${entry.id}`)} className="self-start" />
                   <VoiceProblem voice={voice} />
                 </>
               )}

@@ -3153,6 +3153,7 @@ button.app-icon-button.app-icon-button--boxed {
 
 /* ---------- Say it: the third tab beside Talk and Type ---------- */
 .say-top { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding-top: 8px; }
+.say-choose { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
 .say-languages { display: flex; gap: 8px; }
 .say-languages > .button { min-width: 88px; min-height: 44px; }
 .say-small { --pinyin-size: var(--size-small); color: var(--muted); }
@@ -3421,7 +3422,10 @@ button.app-icon-button.app-icon-button--boxed {
 .follow [data-word] { border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 120ms ease, box-shadow 120ms ease; }
 .follow [data-word][data-now] { background-color: var(--follow-box); box-shadow: 0 0 0 2px var(--follow-box); }
 .follow .say-word[data-now] { box-shadow: 0 0 0 5px var(--follow-box); }
-@media (prefers-reduced-motion: reduce) { .follow [data-word] { transition: none; } }
+/* The English line that Mei reads after the Chinese: one box behind the whole line. */
+.follow-line { border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 120ms ease, box-shadow 120ms ease; }
+.follow-line[data-now] { background-color: var(--follow-box); box-shadow: 0 0 0 2px var(--follow-box); }
+@media (prefers-reduced-motion: reduce) { .follow [data-word], .follow-line { transition: none; } }
 
 /* ---------- A text box that grows: "grow" of components/ToneTextInput.tsx ---------- */
 

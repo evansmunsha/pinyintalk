@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { wordStarts, type SpokenWord, type VoicePlaces } from "@/lib/follow-words";
 import { getPlayer, useFollowed } from "@/lib/player";
+import { englishLine } from "@/lib/voice-parts";
 import { placesOf } from "@/lib/wave";
 
 const TONE = /[\u0300\u0301\u0304\u030c]/;
@@ -103,4 +104,17 @@ export function FollowWords({ id, children }: { id: string; children: ReactNode 
   }, [url, playing]);
 
   return <span ref={box} className="follow">{children}</span>;
+}
+
+// The English line under those words. While Mei reads it, the whole line has the same grey box, not word by word.
+// "id" is the same name as the one of the Chinese words.
+export function FollowLine({ id, children }: { id: string; children: ReactNode }) {
+  const line = useRef<HTMLSpanElement>(null);
+  const { playing } = useFollowed(englishLine(id));
+  useEffect(() => {
+    if (!playing || !line.current) return;
+    watchHands();
+    reveal(line.current);
+  }, [playing]);
+  return <span ref={line} className="follow-line" data-now={playing ? "" : undefined}>{children}</span>;
 }

@@ -1,17 +1,18 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
+import { LIMITS } from "@/lib/config";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { findOrMakeClip, whereIsClip, withoutSilence } from "@/lib/speech-clips";
 import { voiceAllowed, voiceUserId } from "@/lib/voiceAuth";
 
 const bodySchema = z.object({
-  text: z.string().trim().min(1).max(300),
+  text: z.string().trim().min(1).max(LIMITS.englishVoiceLetters),
   lang: z.enum(["zh", "en"]).default("zh"),
   // Kept for older clients. Slow playback is applied in the browser to the saved clip.
   slow: z.boolean().default(false),
   turnId: z.string().min(1).max(60).optional(),
-});
+}).refine(({ text, lang }) => lang === "en" || text.length <= 300);
 
 // Mei's answer in a chat: gives the clip and also saves its place in that chat turn. All other sounds use /api/voice/clip.
 export async function POST(request: Request) {

@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useHoldRefresh } from "@/lib/live";
-import { getPlayer, leavePlayer, playSound, stopFollowing, stopSound, usePlayer } from "@/lib/player";
+import { getPlayer, leavePlayer, mayPlay, playSound, soundTurn, stopFollowing, stopSound, usePlayer } from "@/lib/player";
 import { soundProblemAction } from "@/app/actions/sounds";
+import { PART_GAP } from "@/lib/voice-parts";
 import { clipHere, ClipProblem, forgetClip, loadQuietly, localClip, soundAddress } from "@/lib/wave";
 
 // `turnId` (optional): the server also saves the normal-speed clip to that saved conversation turn.
@@ -84,6 +85,9 @@ export function warmUpCommonClips() {
   prepareVoice(COMMON_PARTS);
 }
 
+/** The sound of one part as a local address. It is made when it was never made. It throws when that does not work. */
+export const voiceAddress = (part: Part): Promise<string> => loadClip(part);
+
 // Tells when the voice of one part is here, or could not be made. It never asks twice for the same clip.
 export const voiceArrived = (part: Part): Promise<boolean> => loadClip(part).then(() => true, () => false);
 
@@ -143,13 +147,15 @@ export function useMeiVoice() {
     []
   );
 
-  // Asks for every part at once, then plays them in order with a short pause between. The answer is false when a sound did not work.
+  // Asks for every part at once, then plays them in order with a short pause between. The answer is false when a sound did not work,
+  // or when something else stopped it, for example another sound. Then no later part starts.
   const play = useCallback(
     async (parts: Part[], slow = false): Promise<boolean> => {
       const id = ++run.current;
       let worked = true;
       last.current = { parts, slow };
       stopSound();
+      let turn = soundTurn();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       setError("");
       setFallbackUsed(false);
@@ -163,16 +169,22 @@ export function useMeiVoice() {
           // A clip that is already here starts inside the tap itself.
           const url = i === 0 && ready ? ready : await clips[i];
           if (id !== run.current) return true;
+          if (!mayPlay(turn)) { worked = false; break; }
           setLoading(false);
           const how = { rate: slow ? 0.7 : 1, follow: parts[i].follow };
-          const end = await playSound(me, url, how).catch(async (problem: unknown) => {
+          const begin = (address: string) => {
+            const sound = playSound(me, address, how);
+            turn = soundTurn();
+            return sound;
+          };
+          const end = await begin(url).catch(async (problem: unknown) => {
             if (!(problem instanceof DOMException) || problem.name === "NotAllowedError") throw problem;
             const fresh = await loadAgain(parts[i]);
-            return id === run.current ? playSound(me, fresh, how) : "stopped";
+            return id === run.current && mayPlay(turn) ? begin(fresh) : "stopped";
           });
           if (id !== run.current) return true;
           // Another sound or a video took over.
-          if (end === "stopped") break;
+          if (end === "stopped") { worked = false; break; }
         } catch (e) {
           if (id !== run.current) return true;
           worked = false;
@@ -182,15 +194,18 @@ export function useMeiVoice() {
           if (e instanceof ClipProblem && e.status === 410) continue;
           const phoneMaySpeak = await tellProblem(parts[i], e);
           if (id !== run.current) return true;
-          if (!phoneMaySpeak) break;
+          if (!phoneMaySpeak || !mayPlay(turn)) break;
           setFallbackUsed(true);
           await browserVoice(parts[i], slow);
           if (id !== run.current) return true;
           worked = true;
         }
-        if (i < parts.length - 1) await new Promise((r) => setTimeout(r, 300));
+        if (i < parts.length - 1) await new Promise((r) => setTimeout(r, PART_GAP));
       }
-      if (id === run.current) setSpeaking(false);
+      if (id === run.current) {
+        setSpeaking(false);
+        setLoading(false);
+      }
       return worked;
     },
     [browserVoice, me]

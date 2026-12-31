@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Check, Ear, Eraser, Headphones, LoaderCircle, Mic, Pause, RotateCcw, Square, Volume2 } from "lucide-react";
+import { Check, Ear, Eraser, Headphones, LoaderCircle, Mic, Pause, RotateCcw, Square } from "lucide-react";
 import { logListenProblemAction } from "@/app/actions/listen-problem";
 import { finishSayItAction } from "@/app/actions/say-it";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { Dialog } from "@/components/Dialog";
-import { FollowWords } from "@/components/FollowWords";
+import { FollowLine, FollowWords } from "@/components/FollowWords";
+import { HearMeiButton } from "@/components/HearMeiButton";
 import { MicProblem } from "@/components/MicProblem";
 import { SayWords } from "@/components/SayWords";
 import { WrongWordsButton } from "@/components/Thread";
@@ -16,7 +17,7 @@ import { VoiceProblem } from "@/components/VoiceProblem";
 import { WrongWordsDialog } from "@/components/WrongWordsDialog";
 import { silence, usePlayer } from "@/lib/player";
 import { orNetworkError } from "@/lib/safe-action";
-import { SAY_LANGUAGES, SAY_PINYIN_MAX, sayVoice, type SayLanguage, type SayWord } from "@/lib/say-it";
+import { SAY_LANGUAGES, SAY_PINYIN_MAX, sayVoiceParts, type SayLanguage, type SayWord } from "@/lib/say-it";
 import { compareSaid, MISHEARD } from "@/lib/tone-analysis";
 import { T } from "@/lib/ui-text";
 import { useChatScroll } from "@/lib/useChatScroll";
@@ -54,7 +55,7 @@ type Finished = { words: SayWord[]; english: string; saved?: "yes" | "full" | "o
 // The tab "Say it" beside Talk and Type. The person speaks and sees every word at once, with pinyin and English.
 // It uses the listening of the phone, so it takes no message with Mei. The app gets only the words: it records nothing and sends no sound.
 // One sentence can have pauses. It is finished, translated and saved after Done, when the phone stops by itself, or when the person leaves.
-export function SayIt({ head, tip }: { head: ReactNode; /** A small card on the empty page, for example a video. */ tip?: ReactNode }) {
+export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A small card on the empty page, for example a video. */ tip?: ReactNode; /** Settings, Voice: "English after Chinese". */ englishAfter: boolean }) {
   const remembered = useSyncExternalStore<SayLanguage>(never, () => (read(REMEMBER) === "en" ? "en" : "zh"), () => "zh");
   const worked = useSyncExternalStore(never, () => Number(read(WORKED)) || 0, () => HINT_TIMES);
   const [chosen, setChosen] = useState<SayLanguage | null>(null);
@@ -66,6 +67,8 @@ export function SayIt({ head, tip }: { head: ReactNode; /** A small card on the 
   const [error, setError] = useState("");
   // A new sentence starts: for a few seconds a line says that the one before is safe.
   const [tellSaved, setTellSaved] = useState(false);
+  // Something was said in this visit. Then the line about leaving the page is not needed any more.
+  const [spoke, setSpoke] = useState(false);
   const [asking, setAsking] = useState<"unknown" | "typing" | null>(null);
   const [meant, setMeant] = useState<{ said: string; round: number } | null>(null);
   const voice = useMeiVoice();
@@ -126,6 +129,7 @@ export function SayIt({ head, tip }: { head: ReactNode; /** A small card on the 
   // The phone stopped listening. After a pause the words wait. In every other case the sentence is finished.
   function ended(text: string, isSure: boolean, why: LiveEnd) {
     setSure(isSure);
+    if (text) setSpoke(true);
     if (text && why !== "paused") void finish(text);
   }
 
@@ -147,6 +151,7 @@ export function SayIt({ head, tip }: { head: ReactNode; /** A small card on the 
   }
 
   function clear() {
+    if (!empty) setSpoke(true);
     run.current += 1;
     sentence.current += 1;
     entryId.current = null;
@@ -191,16 +196,19 @@ export function SayIt({ head, tip }: { head: ReactNode; /** A small card on the 
   }
 
   const heardPinyin = shown.map((word) => word.py).join(" ");
-  const main = listening ? (live.phase === "starting" ? { py: "Tíngzhǐ", en: "Stop" } : { py: "Wánchéng", en: "Done" }) : mayGoOn ? { py: "Jìxù", en: "Continue" } : { py: "Shuō", en: "Speak" };
+  const main = listening ? (live.phase === "starting" ? T.stop : { py: "Wánchéng", en: "Done" }) : mayGoOn ? { py: "Jìxù", en: "Continue" } : { py: "Shuō", en: "Speak" };
 
   return (
     <div className="chat-body">
       <div className="chat-head">{head}</div>
       <div className="say-top">
-        <div className="say-languages" role="group" aria-label="The language you speak">
-          {(["zh", "en"] as const).map((key) => (
-            <button key={key} type="button" className="button" aria-pressed={language === key} onClick={() => choose(key)}><Bi label={SAY_LANGUAGES[key]} reportable={false} /></button>
-          ))}
+        <div className="say-choose">
+          <div className="say-languages" role="group" aria-label="The language you speak">
+            {(["zh", "en"] as const).map((key) => (
+              <button key={key} type="button" className="button" aria-pressed={language === key} onClick={() => choose(key)}><Bi label={SAY_LANGUAGES[key]} reportable={false} /></button>
+            ))}
+          </div>
+          <Bi className="say-small" label={T.sayChooseLanguage} reportable={false} />
         </div>
         <Bi className="say-small" label={{ py: "Miǎnfèi, bú yòng Mei de xiāoxi", en: "Free. It uses no messages with Mei." }} reportable={false} />
       </div>
@@ -212,6 +220,7 @@ export function SayIt({ head, tip }: { head: ReactNode; /** A small card on the 
               ? <Bi label={{ py: "Diǎn màikèfēng, zài tīng yí cì", en: "Tap the microphone to listen again." }} reportable={false} />
               : <Bi label={{ py: "Diǎn màikèfēng, shuō yí jù huà", en: "Tap the microphone and say a sentence." }} reportable={false} />}
             <Bi className="say-small" label={{ py: "Zhǐ bǎocún wénzì, bù bǎocún lùyīn", en: "Only the words are saved, never your voice." }} reportable={false} />
+            {!spoke && <Bi className="say-small" label={T.sayLeaveSaves} reportable={false} />}
             {tip}
           </div>
         )}
@@ -232,7 +241,7 @@ export function SayIt({ head, tip }: { head: ReactNode; /** A small card on the 
             )}
             {!listening && language === "zh" && (busy || english) && (
               <div className="say-meaning" role="status">
-                {busy ? <><LoaderCircle size={18} className="spin" aria-hidden="true" /><Bi label={{ py: "Zhèngzài zhǎo yìsi", en: "Finding the meaning…" }} reportable={false} /></> : <p>I said, {english}</p>}
+                {busy ? <><LoaderCircle size={18} className="spin" aria-hidden="true" /><Bi label={{ py: "Zhèngzài zhǎo yìsi", en: "Finding the meaning…" }} reportable={false} /></> : <p><FollowLine id="say-it">I said, {english}</FollowLine></p>}
               </div>
             )}
             {!listening && !empty && full && <Bi label={{ py: "Tài cháng le. Diǎn “Qīngkōng”", en: "Too long. Tap Clear to start a new sentence." }} reportable={false} />}
@@ -291,9 +300,8 @@ export function SayIt({ head, tip }: { head: ReactNode; /** A small card on the 
           ) : paused && !finished && !busy ? (
             <button type="button" className="button say-side" disabled={empty} onClick={() => { live.settle(); void finish(live.text); }}><Check size={20} aria-hidden="true" /><Bi label={{ py: "Wánchéng", en: "Done" }} align="center" reportable={false} /></button>
           ) : (
-            <button type="button" className="button say-side" disabled={!finished} aria-busy={voice.loading} onClick={() => finished && void voice.play([{ ...sayVoice({ language, words: finished.words, english: finished.english }), follow: "say-it" }])}>
-              {voice.loading ? <LoaderCircle size={20} className="spin" aria-hidden="true" /> : <Volume2 size={20} aria-hidden="true" />}<Bi label={T.hearMei} align="center" reportable={false} />
-            </button>
+            // While the English is still coming, Mei reads the Chinese alone.
+            <HearMeiButton voice={voice} parts={empty ? [] : sayVoiceParts({ language, words: shown, english }, englishAfter, "say-it")} className="say-side" size={20} align="center" />
           )}
         </div>
       </div>

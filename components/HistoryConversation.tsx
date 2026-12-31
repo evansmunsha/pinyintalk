@@ -14,7 +14,7 @@ import { orNetworkError } from "@/lib/safe-action";
 
 // One old talk with Mei, for reading. The page scrolls as a whole. On top is one row: Back, the day, and the three dots with
 // everything about deleting. The one main button, Continue, stays at the bottom above the menu with the icons.
-export function HistoryConversation({ id, turns, children }: { id: string; turns: TurnDTO[]; /** Back and the title. */ children: ReactNode }) {
+export function HistoryConversation({ id, turns, englishAfter, children }: { id: string; turns: TurnDTO[]; /** Settings, Voice: "English after Chinese". */ englishAfter: boolean; /** Back and the title. */ children: ReactNode }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -81,7 +81,7 @@ export function HistoryConversation({ id, turns, children }: { id: string; turns
         <button type="button" className="app-icon-button" aria-label="More" title="More" aria-haspopup="dialog" disabled={pending} onClick={() => setMenu(true)}><EllipsisVertical size={20} aria-hidden="true" /></button>
       </div>
       <ErrorBox message={error} />
-      <div className="talk-list"><Thread turns={turns} onDeleteTurn={choosing ? setConfirmTurnId : undefined} /></div>
+      <div className="talk-list"><Thread turns={turns} englishAfter={englishAfter} onDeleteTurn={choosing ? setConfirmTurnId : undefined} /></div>
       <div className="talk-continue">
         <Link href={`/mei?c=${id}`} className="button primary"><Bi label={T.continueConversation} align="center" reportable={false} /></Link>
       </div>

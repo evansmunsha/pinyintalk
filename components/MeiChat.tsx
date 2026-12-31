@@ -5,7 +5,7 @@ import { LoaderCircle, Play } from "lucide-react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ChatHead } from "@/components/ChatHead";
-import { FollowWords } from "@/components/FollowWords";
+import { FollowLine, FollowWords } from "@/components/FollowWords";
 import { MeiName, MeiThinking } from "@/components/MeiThinking";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -15,7 +15,8 @@ import { SeePlans } from "@/components/SeePlans";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { VoiceWave } from "@/components/VoiceWave";
 import type { TurnDTO } from "@/components/Thread";
-import { prepareVoice, useMeiVoice, type Part } from "@/lib/useMeiVoice";
+import { prepareVoice, useMeiVoice } from "@/lib/useMeiVoice";
+import { meiParts } from "@/lib/voice-parts";
 import type { MeiReply } from "@/lib/types";
 import { T } from "@/lib/ui-text";
 import { useChatScroll } from "@/lib/useChatScroll";
@@ -38,12 +39,6 @@ function messagesFromTurns(turns: TurnDTO[]): Msg[] {
       turnId: turn.id,
     },
   ]);
-}
-
-function partsFor(reply: MeiReply, englishAfter: boolean, turnId: string | undefined, follow: string): Part[] {
-  const parts: Part[] = [{ text: reply.pinyin, lang: "zh", speechText: reply.speech, turnId, follow }];
-  if (englishAfter) parts.push({ text: reply.english, lang: "en", turnId });
-  return parts;
 }
 
 export function MeiChat({
@@ -84,7 +79,7 @@ export function MeiChat({
 
   function speak(reply: MeiReply, turnId: string | undefined, index: number) {
     setHeard(index);
-    void voice.play(partsFor(reply, englishAfter, turnId, `mei:${index}`));
+    void voice.play(meiParts(reply, englishAfter, turnId, `mei:${index}`));
   }
 
   async function send(text: string) {
@@ -167,7 +162,7 @@ export function MeiChat({
               <p>
                 <FollowWords id={`mei:${i}`}><Pinyin text={m.reply?.pinyin ?? ""} reportText={[m.reply?.pinyin, m.reply?.english, m.reply?.note].filter(Boolean).join("\n")} words /></FollowWords>
               </p>
-              <p className="chat-bubble-english"><PinyinText text={m.reply?.english ?? ""} /></p>
+              <p className="chat-bubble-english"><FollowLine id={`mei:${i}`}><PinyinText text={m.reply?.english ?? ""} /></FollowLine></p>
               {m.reply && (
                 <p id={`mei-help-${i}`} hidden={!m.help} className="app-quote" role="status">
                   <PinyinText text={m.reply.note || "Read the pinyin aloud; the English line explains Mei's Mandarin reply."} />

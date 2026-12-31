@@ -48,6 +48,8 @@ export const LIMITS = {
   sayItLookups: 40,
   // The longest text in "That is not what I said" in Talk with Mei. Her answer uses it, so it is shorter than in Say it.
   saidLetters: 300,
+  // The longest English text Mei reads after the Chinese. 300 Chinese signs can become about 1,000 letters of English.
+  englishVoiceLetters: 1200,
   // New saved voice clips one person may cause in a day: sounds the app must make with Gemini. A sound that is saved already never
   // counts. The day starts at midnight in Zambia. The admin has no limit. Paid plans can have another number (lib/plans.ts).
   newClipsPerDay: 300,

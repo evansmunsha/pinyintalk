@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { LIMITS } from "@/lib/config";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { findOrMakeClip, readClip, whereIsClip, withoutSilence } from "@/lib/speech-clips";
 import { voiceAllowed, voiceUserId } from "@/lib/voiceAuth";
 
-const wanted = z.object({ text: z.string().trim().min(1).max(300), lang: z.enum(["zh", "en"]).default("zh") });
+const wanted = z.object({ text: z.string().trim().min(1).max(LIMITS.englishVoiceLetters), lang: z.enum(["zh", "en"]).default("zh") })
+  .refine(({ text, lang }) => lang === "en" || text.length <= 300);
 
 // One phrase as sound. The browser keeps it for an hour, so the next tap needs no internet at all.
 // Without the header "X-Make" only a saved clip is given (used to load quietly before a tap, it never costs anything).

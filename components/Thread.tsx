@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
-import { FollowWords } from "@/components/FollowWords";
+import { FollowLine, FollowWords } from "@/components/FollowWords";
 import { MeiName } from "@/components/MeiThinking";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -11,6 +11,7 @@ import { ToneFeedback } from "@/components/ToneFeedback";
 import { NOT_WHAT_I_SAID } from "@/components/WrongWordsDialog";
 import type { ToneFeedback as ToneFeedbackData } from "@/lib/tone-analysis";
 import { T } from "@/lib/ui-text";
+import { meiParts } from "@/lib/voice-parts";
 
 export type TurnDTO = {
   id: string;
@@ -55,8 +56,13 @@ function Time({ iso }: { iso: string }) {
 }
 
 // Chat view: the learner's voice messages on the right, Mei's replies on the left.
-// Every clip plays from saved audio, so replaying never costs anything. The styles are under "Chat with Mei" in app/globals.css.
-export function Thread({ turns, busy = false, onDeleteTurn, onWrongWords }: { turns: TurnDTO[]; busy?: boolean; onDeleteTurn?: (id: string) => void; /** "That is not what I said" under a message of the learner. */ onWrongWords?: (turn: TurnDTO) => void }) {
+// Every clip plays from saved audio. Only an English that was never made (the switch was off, or it failed) is made one time.
+// Replay follows the same switch as the first play: the Chinese, then the English. The styles are under "Chat with Mei" in app/globals.css.
+export function Thread({ turns, englishAfter, busy = false, onDeleteTurn, onWrongWords }: { turns: TurnDTO[]; /** Settings, Voice: "English after Chinese". */ englishAfter: boolean; busy?: boolean; onDeleteTurn?: (id: string) => void; /** "That is not what I said" under a message of the learner. */ onWrongWords?: (turn: TurnDTO) => void }) {
+  const nextOf = (t: TurnDTO) => {
+    const english = t.hasZh ? meiParts({ pinyin: t.replyPinyin, english: t.replyEnglish }, englishAfter, t.id, `turn:${t.id}`)[1] : undefined;
+    return english ? { src: t.hasEn ? clipUrl(t, "en") : null, part: english } : null;
+  };
   return turns.map((t) => (
     <Fragment key={t.id}>
       <div className="chat-bubble chat-bubble--mine">
@@ -74,12 +80,12 @@ export function Thread({ turns, busy = false, onDeleteTurn, onWrongWords }: { tu
       <div className="chat-bubble" data-mei="">
         <MeiName />
         <p><FollowWords id={`turn:${t.id}`}><Pinyin text={t.replyPinyin} reportText={`${t.replyPinyin}\n${t.replyEnglish}`} words /></FollowWords></p>
-        <p className="chat-bubble-english"><PinyinText text={t.replyEnglish} /></p>
+        <p className="chat-bubble-english"><FollowLine id={`turn:${t.id}`}><PinyinText text={t.replyEnglish} /></FollowLine></p>
         {(t.hasZh || t.hasEn || t.voiceComing) && (
           <AudioClip
             waiting={t.voiceComing}
             src={t.hasZh ? clipUrl(t, "zh") : t.hasEn ? clipUrl(t, "en") : null}
-            nextSrc={t.hasZh && t.hasEn ? clipUrl(t, "en") : null}
+            next={nextOf(t)}
             label={T.replay}
             follow={t.hasZh ? `turn:${t.id}` : undefined}
           />

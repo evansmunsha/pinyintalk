@@ -5,6 +5,7 @@ import { TabRow } from "@/components/TabRow";
 import { TalkConversation } from "@/components/TalkConversation";
 import { WatchCard } from "@/components/WelcomeVideo";
 import { placeVideo } from "@/lib/welcome-videos";
+import { englishAfterOf } from "@/lib/english-after";
 import prisma from "@/lib/prisma";
 import { SAY_IT } from "@/lib/say-it";
 import { requireUserId } from "@/lib/session";
@@ -23,16 +24,12 @@ export default async function MeiPage({
   const userId = await requireUserId();
   const { c, mode, tab } = await searchParams;
 
-  const [user, remaining, seePlans] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: { name: true, englishAfterChinese: true },
-    }),
+  const [englishAfter, remaining, seePlans] = await Promise.all([
+    englishAfterOf(userId),
     meiRemaining(userId),
     maySeePlans(userId),
   ]);
 
-  const englishAfter = user?.englishAfterChinese ?? true;
   const saying = tab === "sayit";
   const typing = !saying && mode === "type";
 
@@ -67,7 +64,7 @@ export default async function MeiPage({
     <section className="chat-page" aria-labelledby="mei-title">
 
       {/* Conversation area — real actions wired inside each component */}
-      {saying ? <SayIt head={head} tip={tip} /> : typing ? (
+      {saying ? <SayIt head={head} tip={tip} englishAfter={englishAfter} /> : typing ? (
         <MeiChat
           head={head}
           key={conversation?.id ?? "new"}

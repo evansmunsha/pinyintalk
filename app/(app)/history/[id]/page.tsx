@@ -4,6 +4,7 @@ import { Bi } from "@/components/Bi";
 import { HistoryLoadError } from "@/components/HistoryLoadError";
 import { HistoryConversation } from "@/components/HistoryConversation";
 import { fullDateLabel } from "@/lib/dates";
+import { englishAfterOf } from "@/lib/english-after";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { toTurnDTO } from "@/lib/turns";
@@ -60,8 +61,9 @@ export default async function HistoryDetailPage({
   const { id } = await params;
 
   let conversation;
+  let englishAfter;
   try {
-    conversation = await findConversation(userId, id);
+    [conversation, englishAfter] = await Promise.all([findConversation(userId, id), englishAfterOf(userId)]);
   } catch (error) {
     const timedOut = error instanceof HistoryLoadTimeout;
     console.error(
@@ -76,7 +78,7 @@ export default async function HistoryDetailPage({
 
   return (
     <section className="talk-page" aria-labelledby="history-detail-title">
-      <HistoryConversation id={conversation.id} turns={conversation.turns.map(toTurnDTO)}>
+      <HistoryConversation id={conversation.id} turns={conversation.turns.map(toTurnDTO)} englishAfter={englishAfter}>
         <BackLink href="/history" />
         {/* The title is short: Mei, and the day of the talk. */}
         <h1 id="history-detail-title" className="chat-head-person"><Bi label={{ py: "Mei", en: fullDateLabel(conversation.createdAt).en }} align="start" reportable={false} /></h1>
