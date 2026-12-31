@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { ReviewGame } from "@/components/ReviewGame";
 import { LIMITS } from "@/lib/config";
+import { WatchCard } from "@/components/WelcomeVideo";
+import { placeVideo } from "@/lib/welcome-videos";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { chineseFor } from "@/lib/speech-text";
@@ -22,7 +24,7 @@ const withSpeech = <T extends { pinyin: string; speechText: string | null }>(phr
 export default async function ReviewPage() {
   const userId = await requireUserId();
   const now = new Date();
-  const [due, all] = await Promise.all([
+  const [due, all, video] = await Promise.all([
     prisma.phrase.findMany({
       where: { userId, nextReviewAt: { lte: now } },
       orderBy: { nextReviewAt: "asc" },
@@ -30,6 +32,7 @@ export default async function ReviewPage() {
       select,
     }),
     prisma.phrase.findMany({ where: { userId }, select }),
+    placeVideo(userId, "review"),
   ]);
 
   /* ── No phrases at all ─────────────────────────────────────────── */
@@ -41,6 +44,7 @@ export default async function ReviewPage() {
             <Bi label={T.review} align="start" />
           </h1>
         </div>
+        {video && <WatchCard video={video} />}
         <div className="card pt-review-empty">
           <Bi label={T.noPhrasesYet} align="start" />
           <Bi
@@ -67,6 +71,7 @@ export default async function ReviewPage() {
             <Bi label={T.review} align="start" />
           </h1>
         </div>
+        {video && <WatchCard video={video} />}
         <div className="card pt-review-empty">
           <Bi label={T.nothingDue} align="start" />
           <Bi
@@ -85,5 +90,10 @@ export default async function ReviewPage() {
   }
 
   /* ── Review game ───────────────────────────────────────────────── */
-  return <ReviewGame due={due.map(withSpeech)} all={all.map(withSpeech)} seed={now.getTime()} />;
+  return (
+    <>
+      {video && <div className="pt-review"><WatchCard video={video} /></div>}
+      <ReviewGame due={due.map(withSpeech)} all={all.map(withSpeech)} seed={now.getTime()} />
+    </>
+  );
 }

@@ -6,6 +6,7 @@ import { Play } from "lucide-react";
 import { deletePhraseAction, updatePhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { FollowWords } from "@/components/FollowWords";
 import { HintCards } from "@/components/HintCards";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -143,14 +144,18 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                       text={p.speechText ?? p.pinyin}
                       label={`Play ${p.pinyin}`}
                       className="button pt-phrase-play"
+                      follow={`phrase:${p.id}`}
                     >
                       <Play size={16} fill="currentColor" aria-hidden="true" />
                     </PlayButton>
                     <div className="pt-phrase-heading">
-                      <Pinyin
-                        text={p.pinyin}
-                        reportText={`${p.pinyin}\n${p.meaning}`}
-                      />
+                      <FollowWords id={`phrase:${p.id}`}>
+                        <Pinyin
+                          text={p.pinyin}
+                          reportText={`${p.pinyin}\n${p.meaning}`}
+                          words
+                        />
+                      </FollowWords>
                       <p className="pt-phrase-meaning"><PinyinText text={p.meaning} /></p>
                     </div>
                     <div className="pt-phrase-actions">

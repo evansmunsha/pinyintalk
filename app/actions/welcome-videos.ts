@@ -8,8 +8,8 @@ import { logAdmin } from "@/lib/admin-log";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { requireUserId } from "@/lib/session";
 import { TEACHING_VIDEO_SECONDS } from "@/lib/teaching-video-rules";
-import { CAPTIONS_MAX, captionsProblem, WELCOME_TITLE_MAX } from "@/lib/welcome-video-rules";
-import { addWelcomeVideo, checkWelcomeUpload, hideWelcomeVideo, removeUnsavedWelcomeFiles, removeWelcomeVideo, saveWelcomeThumb, showWelcomeVideo, WELCOME_TAG } from "@/lib/welcome-videos";
+import { CAPTIONS_MAX, captionsProblem, WELCOME_PLACE_KEYS, WELCOME_TITLE_MAX } from "@/lib/welcome-video-rules";
+import { addWelcomeVideo, checkWelcomeUpload, clearPlace, hideWelcomeVideo, placeIsTaken, removeUnsavedWelcomeFiles, removeWelcomeVideo, saveWelcomeThumb, showWelcomeVideo, WELCOME_TAG } from "@/lib/welcome-videos";
 
 type Result = { ok: true } | { ok: false; error: string };
 const id = z.string().min(1).max(60);
@@ -37,7 +37,9 @@ const videoSchema = z.object({
   seconds: z.number().int().min(1).max(TEACHING_VIDEO_SECONDS + 2),
   titlePy: title,
   titleEn: title,
-  place: z.enum(["landing", "community"]),
+  place: z.enum(WELCOME_PLACE_KEYS, "Please choose where the video goes."),
+  /** The admin said yes to "This place already has a video. Replace it?" */
+  replace: z.boolean(),
   thumb: z.string().max(200_000).nullable(),
   captions: z.string().max(CAPTIONS_MAX).nullable(),
 });
@@ -47,11 +49,13 @@ export async function addWelcomeVideoAction(input: unknown): Promise<Result> {
   return asAdmin(async (adminId) => {
     const parsed = videoSchema.safeParse(input);
     if (!parsed.success) return parsed.error.issues[0]?.message ?? "Please check the form.";
-    const { thumb, captions, ...video } = parsed.data;
+    const { thumb, captions, replace, ...video } = parsed.data;
+    if (!replace && (await placeIsTaken(video.place))) return "This place already has a video. Please choose the place again.";
     const badCaptions = captions && captionsProblem(captions);
     if (badCaptions) return badCaptions;
     const bytes = await checkWelcomeUpload(adminId, video.path);
     if (bytes === null) return "The video could not be found. Please send it again.";
+    if (replace) await clearPlace(video.place);
     await addWelcomeVideo({ ...video, bytes, captions, thumbPath: thumb ? await saveWelcomeThumb(adminId, thumb) : null });
     await logAdmin("Welcome video added", video.titleEn);
     after(() => removeUnsavedWelcomeFiles(adminId));
@@ -70,7 +74,7 @@ export async function deleteWelcomeVideoAction(videoId: string): Promise<Result>
   });
 }
 
-// "Hide" on the card in the Community. The card never comes back for this person.
+// "Hide" on a card, or the end of the Start here video. The card never comes back for this person.
 export async function hideWelcomeVideoAction(videoId: string): Promise<Result> {
   const userId = await requireUserId();
   const parsed = id.safeParse(videoId);

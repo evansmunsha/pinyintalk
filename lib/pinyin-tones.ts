@@ -23,6 +23,12 @@ export function toneOf(syllable: string): number {
   return 5;
 }
 
+// How many syllables a word has when it is read aloud. A word without any tone mark, like the name of the app, counts as one.
+export function syllableCount(word: string): number {
+  if (![...word].some((letter) => TONE_OF[letter])) return 1;
+  return Math.max(1, splitPinyinText(word).filter((piece) => piece.tone !== null).length);
+}
+
 export function splitPinyinText(value: string) {
   return value.split(SYLLABLE).map((text, index) => ({
     text,

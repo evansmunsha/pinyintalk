@@ -68,9 +68,6 @@ function problemOf(error: string): LiveProblem {
 type Options = {
   /** Called one time at every end, good or bad, with all words of the sentence. */
   onEnd: (text: string, sure: boolean, why: LiveEnd) => void;
-  /** The browser listens now. The page may open its own recording before it says "Speak now". */
-  onOpen?: () => Promise<void>;
-  onClose?: () => void;
 };
 
 export function useLiveWords(options: Options) {
@@ -133,7 +130,6 @@ export function useLiveWords(options: Options) {
     const drop = () => {
       window.clearInterval(watch);
       release();
-      calls.current.onClose?.();
     };
     // The end, good or bad. Every way out goes through here, so the button can never stay red.
     // Words that were heard are never lost: they stay on the screen.
@@ -178,13 +174,8 @@ export function useLiveWords(options: Options) {
         if (live !== mine || why) return;
         window.clearTimeout(startTimer);
         opened = Date.now();
-        // "Speak now" comes only when everything listens. The own recording gets one second at most.
-        const ready = () => {
-          if (live !== mine || why) return;
-          lastWord = Date.now();
-          setPhase("on");
-        };
-        void Promise.race([calls.current.onOpen?.(), new Promise((resolve) => window.setTimeout(resolve, 1000))]).then(ready, ready);
+        lastWord = Date.now();
+        setPhase("on");
       };
       mine.onresult = (event) => {
         if (live !== mine) return;

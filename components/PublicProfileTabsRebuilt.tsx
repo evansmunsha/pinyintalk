@@ -6,6 +6,8 @@ import { FileText, Hash, HeartHandshake } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { LinkedText } from "@/components/LinkedText";
+import { FollowWords } from "@/components/FollowWords";
+import { Pair } from "@/components/pair";
 import { PinyinText } from "@/components/PinyinText";
 import { JoinGroupButton } from "@/components/JoinGroupButton";
 import { PostMenu } from "@/components/PostMenu";
@@ -152,18 +154,23 @@ function PostCard({ post, owner, kind, blocked }: { post: PublicProfilePost; own
               {post.meaning && <p><LinkedText text={post.meaning} links /></p>}
             </>
           ) : (
-            <Bi
-              label={{ py: post.text, en: post.meaning ?? "" }}
-              align="start"
-              reportable={!blocked}
-              reportTarget={{ type: "post_owner", targetId: post.contentId }}
-            />
+            <FollowWords id={`profile:${post.contentId}`}>
+              <Pair
+                py={post.text}
+                en={post.meaning ?? ""}
+                align="start"
+                reportable={!blocked}
+                reportTarget={{ type: "post_owner", targetId: post.contentId }}
+                words={Boolean(post.audioSrc)}
+              />
+            </FollowWords>
           )}
         </div>
       )}
       {post.audioSrc && (
         <AudioClip
           src={post.audioSrc}
+          follow={`profile:${post.contentId}`}
           label={PROFILE.playVoice}
           pauseLabel={PROFILE.pauseVoice}
           showDuration

@@ -7,13 +7,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/legal/cookies" },
 };
 
-// The cookie notice. A draft until a lawyer has read it.
+// The cookie notice.
 export default function CookiesPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 text-stone-700">
       <header className="mb-6">
         <h1 className="text-page font-bold text-teal-700"><Bi label={{ py: "Qiǎokè shēngmíng", en: "Cookie notice" }} /></h1>
-        <p className="mt-3 text-help text-stone-500"><Bi label={{ py: "Zhè shì cǎogǎo, xūyào lǜshī shěnchá", en: "This is a draft and should be reviewed by a lawyer before real users" }} /></p>
       </header>
 
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">

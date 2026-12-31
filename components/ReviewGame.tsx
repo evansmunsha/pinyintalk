@@ -5,7 +5,7 @@ import Link from "next/link";
 import { LoaderCircle, Play, Snail } from "lucide-react";
 import { recordAnswerAction } from "@/app/actions/phrases";
 import { Bi } from "@/components/Bi";
-import { AnswerSheet } from "@/components/AnswerSheet";
+import { ANSWER_WORDS, AnswerSheet } from "@/components/AnswerSheet";
 import { PinyinText } from "@/components/PinyinText";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { FILLER_MEANINGS } from "@/lib/data/starterPhrases";
@@ -44,7 +44,7 @@ function buildOptions(current: PhraseDTO, all: PhraseDTO[], seed: string) {
 }
 
 // What the voice gets: the hidden Chinese text. Only a phrase the app does not know is sent as pinyin.
-const partOf = (phrase: PhraseDTO): Part => ({ text: phrase.speechText ?? phrase.pinyin, lang: "zh" });
+const partOf = (phrase: PhraseDTO): Part => ({ text: phrase.speechText ?? phrase.pinyin, lang: "zh", follow: ANSWER_WORDS });
 
 // The review game: hear a phrase and pick its meaning. A wrong answer comes back once.
 export function ReviewGame({ due, all, seed }: { due: PhraseDTO[]; all: PhraseDTO[]; seed: number }) {

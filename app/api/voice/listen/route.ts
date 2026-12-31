@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     rawHistory = null;
   }
   const history = historySchema.safeParse(rawHistory);
-  const said = z.string().max(300).transform((text) => stripHanzi(text)).safeParse(form?.get("said") ?? "");
+  const said = z.string().max(LIMITS.saidLetters).transform((text) => stripHanzi(text)).safeParse(form?.get("said") ?? "");
   const saidEnglish = stripHanzi(String(form?.get("saidEnglish") ?? "")).slice(0, 300);
   const oldTurnId = said.data ? String(form?.get("turnId") ?? "") : "";
   const recording = file instanceof File && file.size > 0 && file.size <= MAX_BYTES && file.type === "audio/wav" ? file : null;

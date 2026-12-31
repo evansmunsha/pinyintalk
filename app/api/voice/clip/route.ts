@@ -32,11 +32,12 @@ export async function GET(request: Request) {
   if (!wav) {
     if (!request.headers.has("x-make")) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
     // Making a clip costs money: at most 40 a minute for each person, counted in the database.
-    const limit = await rateLimitTake(`voice-speak:${(await voiceUserId()) ?? "local"}`, 40, 60_000);
+    const makerId = await voiceUserId();
+    const limit = await rateLimitTake(`voice-speak:${makerId ?? "local"}`, 40, 60_000);
     if (!limit.allowed) {
       return NextResponse.json({ error: "Too many voice requests. Please try again in a moment." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
     }
-    const answer = await findOrMakeClip(text, lang);
+    const answer = await findOrMakeClip(text, lang, false, makerId);
     if ("problem" in answer) return answer.problem;
     wav = answer.clip.wav;
     headers.ETag = `"${answer.clip.path}"`;

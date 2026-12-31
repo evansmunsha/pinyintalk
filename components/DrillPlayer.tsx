@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { LoaderCircle, Play, Snail } from "lucide-react";
 import { submitDrillAction, type DrillResult } from "@/app/actions/learn";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { FollowWords } from "@/components/FollowWords";
 import { Pair } from "@/components/pair";
 import { PinyinText } from "@/components/PinyinText";
 import { VoiceProblem } from "@/components/VoiceProblem";
@@ -31,7 +32,7 @@ export function DrillPlayer({
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  const part = [{ text: speech, lang: "zh" as const }];
+  const part = [{ text: speech, lang: "zh" as const, follow: "drill" }];
   // The saved sound loads quietly when the buttons are on the screen, so it plays at once after a tap.
   const box = useRef<HTMLDivElement>(null);
   useOnScreen(box, () => prepareVoice(part), speech);
@@ -93,7 +94,7 @@ export function DrillPlayer({
         <div className="space-y-2 bg-teal-50 p-4" style={{ borderRadius: "8px" }}>
           <p className="text-section text-teal-900"><Bi label={drillScore(result.score, result.total)} align="start" /></p>
           <p className="text-help text-teal-800"><Bi label={T.transcript} align="start" /></p>
-          <p className="break-words text-help"><Pair py={result.transcriptPinyin} en={result.transcriptEnglish} align="start" className="pair--small" /></p>
+          <p className="break-words text-help"><FollowWords id="drill"><Pair py={result.transcriptPinyin} en={result.transcriptEnglish} align="start" className="pair--small" words /></FollowWords></p>
         </div>
       ) : (
         <button onClick={submit} disabled={!allAnswered || pending} className="button primary w-full">

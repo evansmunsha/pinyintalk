@@ -32,7 +32,7 @@ async function savedMeanings(words: string[]): Promise<Map<string, string>> {
 }
 
 // How many new words this person may still look up today.
-async function takeLookups(userId: string, wanted: number): Promise<number> {
+export async function takeLookups(userId: string, wanted: number): Promise<number> {
   const key = `word-lookup:${userId}`;
   let taken = 0;
   while (taken < wanted && (await rateLimitAllows(key, LIMITS.sayItLookups))) {

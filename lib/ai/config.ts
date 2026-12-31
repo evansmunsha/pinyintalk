@@ -10,4 +10,4 @@ export const VOICES = { zh: "Kore", en: "Kore" } as const;
 export const GEMINI_MAX_OUTPUT_TOKENS = 300;
 export const MEI_MAX_OUTPUT_TOKENS = 1024;
 export const TALK_MAX_OUTPUT_TOKENS = 768;
-export const CHECK_MAX_OUTPUT_TOKENS = 4096; // "Check with Mei": every word and every tone of a longer sentence
+export const SENTENCE_MAX_OUTPUT_TOKENS = 8192; // "Say it": every word of a long sentence with its pinyin and meaning

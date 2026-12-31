@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, AudioLines, BookOpen, Clapperboard, FileWarning, Globe, GraduationCap, Languages, ListChecks, LockKeyhole, Mail, Megaphone, MessageSquareHeart, MonitorPlay, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
+import { Activity, AudioLines, BookOpen, Clapperboard, FileWarning, Globe, GraduationCap, HeartHandshake, Languages, ListChecks, LockKeyhole, Mail, Megaphone, MessageSquareHeart, MonitorPlay, Settings, ShieldAlert, UserRoundX, Users, Video } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
@@ -125,7 +125,7 @@ export default async function AdminHomePage() {
     { href: "/admin/setup", icon: ListChecks, label: { py: "Jiǎnchá shèzhì", en: "Setup check" }, help: { py: "Kàn shénme hái méi zhǔnbèi hǎo", en: "See which setting or store is missing." } },
     { href: "/admin/users", icon: Users, label: { py: "Yònghù", en: "People" }, help: { py: "Zhǎo rén, gǎi juésè, tíngyòng", en: "Find people, change a role, suspend." } },
     { href: "/admin/teacher-videos", icon: Clapperboard, label: { py: "Lǎoshī de shìpín", en: "Teacher videos" }, help: { py: "Yǐncáng huò shānchú shìpín", en: "Hide or delete teaching videos." } },
-    { href: "/admin/welcome-videos", icon: MonitorPlay, label: { py: "Huānyíng shìpín", en: "Welcome videos" }, help: { py: "Nǐ zìjǐ de shìpín, gěi xīn lái de rén", en: "Your own videos for the first page and Community." } },
+    { href: "/admin/welcome-videos", icon: MonitorPlay, label: { py: "Huānyíng shìpín", en: "Welcome videos" }, help: { py: "Nǐ zìjǐ de shìpín, gěi xīn lái de rén", en: "Your own short videos, in eight places of the app." } },
     { href: "/admin/emails", icon: Mail, label: { py: "Kàn yóujiàn", en: "Email preview" }, help: { py: "Kànkan yóujiàn shì shénme yàngzi", en: "See how the emails of the app look." } },
     { href: "/admin/sounds", icon: AudioLines, label: { py: "Jiǎnchá shēngyīn", en: "Check the sounds" }, help: { py: "Tīng měi gè duǎnyǔ, chóng zuò bú duì de", en: "Hear every phrase, and make a wrong one again." } },
     { href: "/admin/videos", icon: Video, label: { py: "Duōyú de shìpín", en: "Loose videos" }, help: { py: "Méiyǒu shēnqǐng yòng de shìpín", en: "Application videos nobody uses." } },
@@ -133,6 +133,7 @@ export default async function AdminHomePage() {
     { href: "/admin/lessons", icon: BookOpen, label: { py: "Kèchéng", en: "Lessons" }, help: { py: "Gǎi kèchéng de zì", en: "Change the words of a lesson." } },
     { href: "/admin/announcement", icon: Megaphone, label: { py: "Gōnggào", en: "Announcement" }, help: { py: "Gěi suǒyǒu rén de xiāoxi", en: "A message for everybody." } },
     { href: "/admin/settings", icon: Settings, label: { py: "Shèzhì", en: "Settings" }, help: { py: "Kāiguān, duì suǒyǒu rén yǒuxiào", en: "Switches for the whole app." } },
+    { href: "/admin/plans", icon: HeartHandshake, label: { py: "Jìhuà yùlǎn", en: "Plans preview" }, help: { py: "Jìhuà hé fùkuǎn, hái méi dǎkāi", en: "Plans and payments, before anybody sees them." } },
     { href: "/admin/log", icon: Activity, label: { py: "Cāozuò jìlù", en: "Activity log" }, help: { py: "Nǐ zuò guo shénme", en: "What you did and when." } },
   ];
   const stats = [

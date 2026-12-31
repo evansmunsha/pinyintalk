@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { LoaderCircle, Pause, Play, RotateCcw, Snail } from "lucide-react";
 import { Bi } from "@/components/Bi";
+import { FollowWords } from "@/components/FollowWords";
+import { Pair } from "@/components/pair";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { VoiceWave } from "@/components/VoiceWave";
 import type { StoryLine } from "@/lib/types";
@@ -30,7 +32,7 @@ export function StoryPlayer({ lines }: { lines: StoryLine[] }) {
       setCurrent(index);
       const next = lines[index + 1];
       if (next && index + 1 < to) prepareVoice([{ text: next.pinyin, lang: "zh", speechText: next.speech }], true);
-      const worked = await play([{ text: lines[index].pinyin, lang: "zh", speechText: lines[index].speech }], slow);
+      const worked = await play([{ text: lines[index].pinyin, lang: "zh", speechText: lines[index].speech, follow: `story:${index}` }], slow);
       if (id !== run.current) return;
       // A line without sound stops the reading here, so no line is skipped.
       if (!worked) return setPlaying(false);
@@ -52,7 +54,7 @@ export function StoryPlayer({ lines }: { lines: StoryLine[] }) {
         {lines.map((line, index) => (
           <li key={index}>
             <button type="button" className="story-line" aria-current={current === index ? "true" : undefined} onClick={() => read(index, index + 1)}>
-              <Bi label={{ py: line.pinyin, en: line.english }} reportable={false} />
+              <FollowWords id={`story:${index}`}><Pair py={line.pinyin} en={line.english} reportable={false} words /></FollowWords>
             </button>
           </li>
         ))}

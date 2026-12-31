@@ -31,6 +31,7 @@ export function ToneKeyboard({ onInsert, onBackspace, disabled = false }: {
   const [position, setPosition] = useState<CSSProperties | null>(null);
   const [vowel, setVowel] = useState<Vowel | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const open = position !== null;
 
   function close() {
@@ -46,13 +47,30 @@ export function ToneKeyboard({ onInsert, onBackspace, disabled = false }: {
     return () => window.removeEventListener("resize", close);
   }, [open]);
 
+  // On a phone the panel is at the bottom of the screen. A popup then makes room for it (--tone-room in app/globals.css).
+  useEffect(() => {
+    if (!open || !panelRef.current) return;
+    const page = document.documentElement;
+    const panel = panelRef.current;
+    const measure = () => page.style.setProperty("--tone-room", `${panel.offsetHeight}px`);
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(panel);
+    measure();
+    return () => {
+      watcher.disconnect();
+      page.style.removeProperty("--tone-room");
+    };
+  }, [open]);
+
   function toggle() {
     if (open || !buttonRef.current) return close();
     const box = buttonRef.current.getBoundingClientRect();
-    const below = box.bottom + 8;
+    // Under or above the whole text box, so the words stay visible.
+    const row = buttonRef.current.closest(".tone-input-row")?.getBoundingClientRect() ?? box;
+    const below = row.bottom + 8;
     setPosition({
       "--tone-left": `${Math.max(8, box.right - PANEL_WIDTH)}px`,
-      "--tone-top": `${below + PANEL_HEIGHT > window.innerHeight ? Math.max(8, box.top - PANEL_HEIGHT - 8) : below}px`,
+      "--tone-top": `${below + PANEL_HEIGHT > window.innerHeight ? Math.max(8, row.top - PANEL_HEIGHT - 8) : below}px`,
     } as CSSProperties);
   }
 
@@ -76,7 +94,7 @@ export function ToneKeyboard({ onInsert, onBackspace, disabled = false }: {
           event.stopPropagation();
           if (event.target === event.currentTarget) close();
         }}>
-          <section role="dialog" aria-label="Tone keyboard" className="tone-panel" style={position}>
+          <section ref={panelRef} role="dialog" aria-label="Tone keyboard" className="tone-panel" style={position}>
             <div className="tone-panel-row">
               {(Object.keys(LETTERS) as Vowel[]).map((item) => (
                 <button type="button" key={item} aria-pressed={vowel === item} aria-label={`Choose a tone for ${item}`}

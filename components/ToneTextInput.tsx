@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { ToneKeyboard } from "@/components/ToneKeyboard";
 import { insertToneAtCursor } from "@/lib/pinyin";
 
@@ -18,6 +19,8 @@ type InputProps = SharedProps & {
 
 type TextareaProps = SharedProps & {
   as: "textarea";
+  /** The box grows with the words, and a small button makes it bigger. For long sentences. */
+  grow?: boolean;
   inputProps?: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange">;
 };
 
@@ -25,6 +28,16 @@ type TextareaProps = SharedProps & {
 export function ToneTextInput(props: InputProps | TextareaProps) {
   const { value, onChange, wrapperClassName = "", belowInput } = props;
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  const grow = props.as === "textarea" && Boolean(props.grow);
+  const [big, setBig] = useState(false);
+
+  // As tall as the words. The smallest and the biggest height are in app/globals.css (.tone-grow).
+  useLayoutEffect(() => {
+    const box = inputRef.current;
+    if (!grow || !box) return;
+    box.style.height = "auto";
+    if (!big) box.style.height = `${box.scrollHeight + 2}px`;
+  }, [grow, big, value]);
 
   // Puts the typing cursor back where it belongs after the text changes.
   function restoreCursor(cursor: number) {
@@ -53,7 +66,7 @@ export function ToneTextInput(props: InputProps | TextareaProps) {
 
   return (
     <div className={wrapperClassName}>
-      <div className="tone-input-row">
+      <div className={`tone-input-row${grow ? " tone-grow" : ""}`} data-big={grow && big ? "" : undefined}>
         {props.as === "textarea" ? (
           <textarea
             {...props.inputProps}
@@ -69,6 +82,11 @@ export function ToneTextInput(props: InputProps | TextareaProps) {
             value={value}
             onChange={(event) => onChange(event.target.value)}
           />
+        )}
+        {grow && (
+          <button type="button" className="app-icon-button tone-grow-button" aria-pressed={big} aria-label={big ? "Make the box smaller" : "Make the box bigger"} title={big ? "Make smaller" : "Make bigger"} onClick={() => setBig(!big)}>
+            {big ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
+          </button>
         )}
         <ToneKeyboard onInsert={insertAtCursor} onBackspace={backspaceAtCursor} disabled={props.inputProps?.disabled} />
       </div>

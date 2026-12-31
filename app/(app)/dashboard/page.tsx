@@ -2,6 +2,10 @@ import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { TeacherWelcome } from "@/components/TeacherWelcome";
 import { findTeacherWelcome } from "@/lib/teacher-welcome";
+import { WatchCard } from "@/components/WelcomeVideo";
+import { placeVideo } from "@/lib/welcome-videos";
+import { PlanReminder } from "@/components/Plans";
+import { mayRemind } from "@/lib/subscriptions";
 import { Pair } from "@/components/pair";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
@@ -35,7 +39,7 @@ async function getPhraseCounts(userId: string) {
 export default async function DashboardPage() {
   const userId = await requireUserId();
   const session = await auth();
-  const [[due, total], welcome] = await Promise.all([getPhraseCounts(userId), findTeacherWelcome(userId)]);
+  const [[due, total], welcome, startHere, remind] = await Promise.all([getPhraseCounts(userId), findTeacherWelcome(userId), placeVideo(userId, "starthere"), mayRemind(userId).catch(() => false)]);
   const name = session?.user?.name?.split(" ")[0] ?? "friend";
   const greeting = hello(name);
 
@@ -48,6 +52,9 @@ export default async function DashboardPage() {
           <Pair py={greeting.py} en={greeting.en} align="start" />
         </h1>
       </div>
+
+      {/* Only when the admin switched a video on for this place. Nothing plays by itself. */}
+      {startHere && <WatchCard video={startHere} label={{ py: "Cóng zhèlǐ kāishǐ", en: "Start here" }} />}
 
       {welcome && <TeacherWelcome {...welcome} />}
 
@@ -81,6 +88,9 @@ export default async function DashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Never while plans are off, and never for somebody who pays. */}
+      {remind && <div className="mt-4"><PlanReminder /></div>}
     </section>
   );
 }

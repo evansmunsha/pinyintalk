@@ -10,11 +10,13 @@ import { MeiThinking } from "@/components/MeiThinking";
 import { MisheardQuestion } from "@/components/MisheardQuestion";
 import { firstSaveOfVisit, SavedInHistory } from "@/components/SavedInHistory";
 import { MicProblem } from "@/components/MicProblem";
+import { SeePlans } from "@/components/SeePlans";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { VoiceWave } from "@/components/VoiceWave";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { LearnerWords, Thread, WrongWordsButton, type TurnDTO } from "@/components/Thread";
 import { WrongWordsDialog } from "@/components/WrongWordsDialog";
+import { LIMITS } from "@/lib/config";
 import type { ToneFeedback } from "@/lib/tone-analysis";
 import { useChatScroll } from "@/lib/useChatScroll";
 import { useMeiVoice, voiceArrived, type Part } from "@/lib/useMeiVoice";
@@ -39,16 +41,22 @@ type Said = { pinyin: string; english?: string; typed: boolean; turn?: TurnDTO }
 // Voice conversation with Mei. Every turn is saved (recording, what Mei heard, her reply and both reply clips).
 export function TalkConversation({
   head,
+  tip,
   initialTurns,
   initialConversationId,
   remainingStart,
+  seePlans = false,
   englishAfter,
 }: {
   /** The title and the tabs. They share one slim row with New conversation. */
   head: ReactNode;
+  /** A small card on the empty page, for example a video. */
+  tip?: ReactNode;
   initialTurns: TurnDTO[];
   initialConversationId: string | null;
   remainingStart: number;
+  /** At the daily limit, also show the link "See plans". False while plans are off. */
+  seePlans?: boolean;
   englishAfter: boolean;
 }) {
   const rec = useRecorder();
@@ -68,7 +76,7 @@ export function TalkConversation({
   // The popup "That is not what I said": for the words Mei is not sure about, or for a saved message.
   const [wrong, setWrong] = useState<TurnDTO | "doubt" | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const lastReply = useRef<{ pinyin: string; speech?: string; english: string; turnId?: string } | null>(null);
+  const lastReply = useRef<{ pinyin: string; speech?: string; english: string; turnId?: string; follow?: string } | null>(null);
   const previewUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -163,7 +171,7 @@ export function TalkConversation({
       }
       setUnsaved(!data.turnId);
       if (data.turnId && firstSaveOfVisit()) setTellSaved(true);
-      lastReply.current = { ...reply, turnId: data.turnId };
+      lastReply.current = { ...reply, turnId: data.turnId, follow: `turn:${id}` };
       const turn: TurnDTO = {
         id,
         createdAt: data.createdAt ?? new Date().toISOString(),
@@ -185,7 +193,7 @@ export function TalkConversation({
 
       // The server saves each clip to this turn while it is generated.
       const turnId = data.turnId;
-      const parts: Part[] = [{ text: reply.pinyin, lang: "zh", speechText: reply.speech, turnId }];
+      const parts: Part[] = [{ text: reply.pinyin, lang: "zh", speechText: reply.speech, turnId, follow: `turn:${id}` }];
       if (englishAfter) parts.push({ text: reply.english, lang: "en", turnId });
       void voice.play(parts);
       // The words are already there. The Replay button works as soon as the voice is saved.
@@ -207,6 +215,7 @@ export function TalkConversation({
         lang: "zh",
         speechText: lastReply.current.speech,
         turnId: lastReply.current.turnId,
+        follow: lastReply.current.follow,
       }], true);
     }
   }
@@ -220,6 +229,7 @@ export function TalkConversation({
           <div className="chat-empty">
             <Bi label={T.startTalking} />
             <Help label={{ py: "Diǎn màikèfēng, shuō “Nǐ hǎo”", en: "Tap the microphone and say “Nǐ hǎo”." }} />
+            {tip}
           </div>
         )}
         <Thread turns={turns} busy={busy || status === "recording"} onWrongWords={setWrong} />
@@ -244,9 +254,9 @@ export function TalkConversation({
         {unsaved && <div className="app-quote" role="status"><Bi label={T.saveFailed} align="start" /></div>}
         <ErrorBox message={error} />
         <MicProblem state={rec.state} />
-        <VoiceProblem voice={voice} />
+        <VoiceProblem voice={voice} talking />
       </div>
-      {wrong && <WrongWordsDialog heard={wrong === "doubt" ? doubt?.pinyin ?? "" : wrong.heardPinyin} onClose={() => setWrong(null)} onSend={(pinyin) => void send({ pinyin, typed: true, turn: wrong === "doubt" ? undefined : wrong })} />}
+      {wrong && <WrongWordsDialog max={LIMITS.saidLetters} heard={wrong === "doubt" ? doubt?.pinyin ?? "" : wrong.heardPinyin} onClose={() => setWrong(null)} onSend={(pinyin) => void send({ pinyin, typed: true, turn: wrong === "doubt" ? undefined : wrong })} />}
 
       {/* The bar at the bottom. It is always visible. */}
       <div className="chat-bar">
@@ -271,6 +281,7 @@ export function TalkConversation({
               </button>
               <div role="status" aria-live="polite">
                 <Bi label={remaining <= 0 && status === "ready" ? { py: "Míngtiān zài lái", en: "No messages left today. Come back tomorrow." } : label} align="start" />
+                {seePlans && remaining <= 0 && status === "ready" && <SeePlans />}
               </div>
             </div>
           </>

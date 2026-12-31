@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   if (turnId && !turn) return NextResponse.json({ error: "Conversation turn not found." }, { status: 404 });
   if ((await whereIsClip(text, lang)).wrong) return NextResponse.json({ error: "This sound is being repaired." }, { status: 410 });
 
-  const answer = await findOrMakeClip(text, lang);
+  const answer = await findOrMakeClip(text, lang, false, userId);
   if ("problem" in answer) return answer.problem;
   // The learner may have corrected their words while this sound was made. Then the turn has another answer, and this sound is not saved to it.
   if (turn && (lang === "zh" ? [turn.replySpeech, turn.replyPinyin] : [turn.replyEnglish]).some((words) => words?.trim() === text)) {

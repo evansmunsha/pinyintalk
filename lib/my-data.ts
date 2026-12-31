@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { ownVisibility } from "@/lib/profile-visibility";
 import { adultState } from "@/lib/adult";
 import { readWords } from "@/lib/say-it";
+import { plansForMyData } from "@/lib/subscriptions";
 import { voiceMessageSeconds } from "@/lib/voice-message";
 
 // Everything one person wrote or saved in the app. Words that other people wrote are never here: no messages they sent,
@@ -52,6 +53,8 @@ export async function readMyData(userId: string) {
   if (!account) return null;
   // What the person once wrote to the admin about an age lock. The table is new, so it is read in plain SQL.
   const ageAppeals = await ifReady(() => prisma.$queryRaw<Array<{ about: string | null; text: string; createdAt: Date }>>`SELECT "about", "text", "createdAt" FROM "AgeAppeal" WHERE "userId" = ${userId} ORDER BY "createdAt" ASC`, []);
+  // Only there when the person has or had a paid plan.
+  const plans = await plansForMyData(userId);
   const saidEighteenOrOlder = (await adultState(userId)) === "yes";
 
   // "speech" is hidden text used only to make audio, so it is left out.
@@ -72,5 +75,5 @@ export async function readMyData(userId: string) {
     inCommunity: extraOf.get(id)?.inCommunity ?? true,
     thumbnail: extraOf.get(id)?.thumbPath ? `/api/teaching-video/${id}/thumb` : null,
   }));
-  return { account: { ...account, saidEighteenOrOlder, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, saidSentences, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, ageAppeals, notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
+  return { account: { ...account, saidEighteenOrOlder, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, saidSentences, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, ageAppeals, ...(plans.length ? { plans } : {}), notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
 }

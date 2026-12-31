@@ -45,6 +45,8 @@
   --side: #f8f9fb;
   --card: #f8f9fb;
   --raised: #e5e7eb;
+  /* The soft box behind the word that is read aloud (components/FollowWords.tsx). */
+  --follow-box: #d3d8e0;
   --line: #d7dbe3;
   --text: #111827;
   --muted: #4b5563;
@@ -118,6 +120,7 @@
   --side: #161d25;
   --card: #1d2731;
   --raised: #25323b;
+  --follow-box: #42525e;
   --line: #3b4b56;
   --text: #f2f5f5;
   --muted: #b7c3c7;
@@ -622,6 +625,7 @@ select {
     --side: #161d25;
     --card: #1d2731;
     --raised: #25323b;
+    --follow-box: #42525e;
     --line: #3b4b56;
     --text: #f2f5f5;
     --muted: #b7c3c7;
@@ -1468,6 +1472,7 @@ select {
   --side: #161d25;
   --card: #1d2731;
   --raised: #25323b;
+  --follow-box: #42525e;
   --line: #3b4b56;
   --text: #f2f5f5;
   --muted: #b7c3c7;
@@ -3164,10 +3169,6 @@ button.app-icon-button.app-icon-button--boxed {
 .say-state { display: flex; min-height: 24px; align-items: center; gap: 8px; color: var(--muted); }
 .say-state > svg { flex: none; }
 .say-state[data-ready] > svg { color: var(--red); }
-.say-checked { display: inline-flex; align-items: center; gap: 8px; }
-.say-checked > svg { flex: none; color: var(--green); }
-.say-check { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.say-check > .button { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; }
 .say-hint { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 8px; color: var(--muted); }
 .say-hint > svg { flex: none; }
 .say-main { display: flex; min-width: 72px; flex-direction: column; align-items: center; gap: 2px; }
@@ -3411,3 +3412,92 @@ button.app-icon-button.app-icon-button--boxed {
 .glance > li:last-child { padding-bottom: 0; border-bottom: 0; }
 .glance-words { display: flex; min-width: 0; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
 .glance-link { display: inline-flex; min-width: 60px; min-height: 44px; flex: none; align-items: center; justify-content: center; color: var(--pt-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Follow along: components/FollowWords.tsx ---------- */
+
+/* It only holds the words together. It has no box of its own, so nothing on the page moves. */
+.follow { display: contents; }
+/* The space around the word is a shadow and not padding, so no other word moves. The colours and the size of the words stay. */
+.follow [data-word] { border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 120ms ease, box-shadow 120ms ease; }
+.follow [data-word][data-now] { background-color: var(--follow-box); box-shadow: 0 0 0 2px var(--follow-box); }
+.follow .say-word[data-now] { box-shadow: 0 0 0 5px var(--follow-box); }
+@media (prefers-reduced-motion: reduce) { .follow [data-word] { transition: none; } }
+
+/* ---------- A text box that grows: "grow" of components/ToneTextInput.tsx ---------- */
+
+.tone-grow { position: relative; }
+.tone-grow > textarea { min-height: 96px !important; max-height: 50dvh; padding-right: 52px !important; overflow-y: auto; resize: none; line-height: 1.6 !important; }
+.tone-grow[data-big] > textarea { height: calc(90dvh - 300px - var(--tone-room, 0px)) !important; max-height: none; }
+.tone-grow-button { position: absolute; top: 2px; right: 54px; }
+/* On a phone the tone keyboard is at the bottom. The popup moves up, so the words stay visible. */
+@media (max-width: 639px) {
+  .app-dialog-overlay:has(.tone-grow) { padding-bottom: var(--tone-room, 0px); }
+  .app-dialog-overlay:has(.tone-grow) .app-dialog { max-height: calc(100dvh - 16px - var(--tone-room, 0px)); }
+  .tone-grow > textarea { max-height: max(96px, calc(50dvh - var(--tone-room, 0px))); }
+}
+
+/* The small "Watch" card of a welcome video (Home, welcome page, Mei, Say it, Review, Feedback and help). */
+.watch-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 10px 12px; text-align: left; }
+.stack-page > .watch-card, .chat-empty > .watch-card { margin-bottom: 0; }
+.chat-empty > .watch-card { width: 100%; max-width: 420px; }
+.watch-card-play { display: flex; min-width: 0; min-height: 44px; flex: 1 1 0; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.watch-card-icon { position: relative; display: grid; width: 44px; height: 44px; flex: none; place-items: center; overflow: hidden; border-radius: var(--corner); background: var(--pt-accent); color: #fff; }
+.watch-card-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); }
+.watch-card-icon svg { position: relative; }
+.watch-card-words { display: flex; min-width: 0; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+
+/* Admin room, Welcome videos. */
+.welcome-anchor { scroll-margin-top: 72px; }
+.welcome-steps { display: flex; margin: 0; flex-direction: column; gap: 12px; list-style: none; }
+.welcome-steps li { display: flex; align-items: center; gap: 12px; }
+.welcome-steps li > svg { flex: none; color: var(--green); }
+.welcome-step-number { display: grid; width: 22px; height: 22px; flex: none; place-items: center; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font-size: var(--size-small); font-weight: 700; }
+.place-list { display: flex; margin: 0; padding: 0; flex-direction: column; list-style: none; }
+.place-list li + li { border-top: 1px solid var(--line); }
+.place-line { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 10px; padding: 8px 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.place-icon { flex: none; color: var(--muted); }
+.place-icon[data-status="on"] { color: var(--green); }
+.place-icon[data-status="waiting"] { color: var(--amber); }
+.place-words { min-width: 0; flex: 1 1 0; overflow-wrap: anywhere; }
+.place-title { display: block; margin-top: 2px; color: var(--muted); font-size: var(--size-small); overflow-wrap: anywhere; }
+.place-status { max-width: 40%; flex: none; }
+.welcome-form-head, .video-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.video-line-words { display: flex; min-width: 0; min-height: 44px; flex: 1 1 0; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.video-line-words > span { min-width: 0; overflow-wrap: anywhere; }
+.video-line-switch { display: flex; min-height: 44px; flex: none; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; }
+.welcome-fold-arrow { flex: none; }
+.welcome-fold-arrow[data-open], .welcome-fold[open] .welcome-fold-arrow { transform: rotate(180deg); }
+.welcome-fold summary { display: flex; min-height: 44px; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+.welcome-fold summary::-webkit-details-marker { display: none; }
+.welcome-fold summary .welcome-fold-arrow { margin-left: auto; }
+.welcome-thumb { width: 100%; max-width: 220px; max-height: 220px; border-radius: var(--corner); object-fit: cover; }
+
+/* Plans and payments (components/Plans.tsx). Only on a page while plans are switched on, and in the Admin room. */
+.plan-periods { display: inline-flex; align-self: flex-start; padding: 3px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); }
+.plan-period { min-height: 44px; padding: 4px 16px; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.plan-period[aria-checked="true"] { background: var(--raised); color: var(--text); }
+.plan-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 900px) { .plan-cards { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; grid-template-columns: none; } }
+.plan-card { display: flex; min-width: 0; flex-direction: column; gap: 12px; }
+.plan-card[data-start] { border-color: var(--pt-accent); }
+.plan-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-mark, .plan-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--pt-accent); border-radius: var(--corner); }
+.plan-mark--quiet, .plan-badge { border-color: var(--muted); }
+.plan-badge > svg { flex: none; color: var(--muted); }
+.plan-price { display: flex; align-items: baseline; gap: 8px; }
+.plan-price strong { font-size: var(--size-number); line-height: 1.15; }
+.plan-saving { color: var(--green); }
+.plan-saving[data-off] { visibility: hidden; }
+.plan-points, .plan-events { display: flex; margin: 0; padding: 0; flex-direction: column; gap: 10px; list-style: none; }
+.plan-points li { display: flex; align-items: center; gap: 8px; }
+.plan-points svg { flex: none; color: var(--green); }
+.plan-events li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.plan-events small { color: var(--muted); font-size: var(--size-small); }
+.plan-action { margin-top: auto; }
+.plan-action > .button { width: 100%; }
+.plan-now { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; color: var(--muted); }
+.see-plans { display: inline-flex; min-height: 44px; align-self: flex-start; align-items: center; gap: 6px; color: var(--pt-accent); }
+.plan-reminder { cursor: default; }
+.plan-big-icon { color: var(--green); }
+.plan-big-icon--quiet { color: var(--muted); }
+.plan-preview-part { padding-top: 16px; border-top: 1px solid var(--line); }

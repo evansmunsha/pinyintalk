@@ -4,7 +4,12 @@ import { Prisma } from "@/generated/prisma/client";
 import { GEMINI_TTS_MODEL } from "@/lib/ai/config";
 import { aiErrorResponse } from "@/lib/gemini";
 import { ifReady } from "@/lib/new-tables";
-import { dayKey } from "@/lib/app-day";
+import { isMistakeReportAdmin } from "@/lib/admin";
+import { logAdmin } from "@/lib/admin-log-write";
+import { dayKey, startOfToday } from "@/lib/app-day";
+import { rateLimitGiveBack, rateLimitTake } from "@/lib/db-rate-limit";
+import { PLANS_HINT } from "@/lib/plans";
+import { limitsOf, maySeePlans } from "@/lib/subscriptions";
 import prisma from "@/lib/prisma";
 import { spokenText } from "@/lib/speech-text";
 import { readAudio, saveAudio } from "@/lib/storage";
@@ -62,8 +67,26 @@ function quotaResponse(blockedUntil: Date) {
   );
 }
 
+// Counts one new clip for a person, before it is made. Playing a saved clip never comes here. The day starts at midnight in Zambia, and the
+// admin has no limit. Gives the answer to send back when the limit of the day is reached, or how to take the count away again.
+async function takeNewClip(userId: string): Promise<{ problem: Response } | { giveBack: () => Promise<void> }> {
+  if (await isMistakeReportAdmin(userId)) return { giveBack: async () => undefined };
+  const key = `new-clips:${userId}:${dayKey()}`;
+  const { newClips } = await limitsOf(userId);
+  const { allowed, count } = await rateLimitTake(key, newClips, 86_400_000);
+  if (allowed) return { giveBack: () => rateLimitGiveBack(key) };
+  if (count === newClips + 1) {
+    const person = await prisma.user.findUnique({ where: { id: userId }, select: { name: true } });
+    await logAdmin("Voice clip limit reached", `${person?.name ?? "Somebody"}: ${newClips} new sounds today`);
+  }
+  const tomorrow = Math.max(60, Math.ceil((startOfToday().getTime() + 86_400_000 - Date.now()) / 1000));
+  return { problem: NextResponse.json({ error: `${CLIP_LIMIT}${(await maySeePlans(userId)) ? PLANS_HINT : ""}` }, { status: 429, headers: { "Retry-After": String(tomorrow) } }) };
+}
+const CLIP_LIMIT = "You heard many new sounds today. Saved sounds still play. New ones come back tomorrow.";
+
 // Gives the saved clip, or makes it. With "again" it is made new, also when a saved clip exists.
-export async function findOrMakeClip(text: string, lang: SpeakLang, again = false): Promise<ClipAnswer> {
+// "makerId" is the person who taps. A new clip counts for that person.
+export async function findOrMakeClip(text: string, lang: SpeakLang, again = false, makerId: string | null = null): Promise<ClipAnswer> {
   const spoken = lang === "zh" ? spokenText(text) : text;
   const key = speechCacheKey(spoken, lang, false);
   const firstPath = speechCachePath(spoken, lang, false);
@@ -115,9 +138,18 @@ export async function findOrMakeClip(text: string, lang: SpeakLang, again = fals
 
   // An older clip stays usable when making the new one fails.
   const giveUp = () => prisma.speechClip.update({ where: { id: clipId }, data: { status: oldPath ? "ready" : "failed" } });
+  let giveBack = async () => {};
   const day = dayKey();
   let wav: Buffer;
   try {
+    if (makerId) {
+      const taken = await takeNewClip(makerId);
+      if ("problem" in taken) {
+        await giveUp();
+        return taken;
+      }
+      giveBack = taken.giveBack;
+    }
     const usage = await prisma.geminiVoiceUsage.upsert({
       where: { day },
       create: { day, count: 1 },
@@ -127,7 +159,7 @@ export async function findOrMakeClip(text: string, lang: SpeakLang, again = fals
     console.log(`[voice] Gemini voice calls today: ${usage.count}`);
     wav = await generateSpeech(spoken, lang);
   } catch (error) {
-    await giveUp();
+    await Promise.all([giveUp(), giveBack()]);
     const retryMs = retryAfterMs(error);
     const message = error instanceof Error ? error.message : String(error);
     if (retryMs && /429|quota|rate limit|RESOURCE_EXHAUSTED/i.test(message)) {
@@ -143,7 +175,7 @@ export async function findOrMakeClip(text: string, lang: SpeakLang, again = fals
     await prisma.speechClip.update({ where: { id: clipId }, data: { audioPath: path, status: "ready" } });
     return { clip: { key, path, wav, made: true } };
   } catch (error) {
-    await giveUp();
+    await Promise.all([giveUp(), giveBack()]);
     console.error("[voice] could not save the new clip:", error);
     return { problem: NextResponse.json({ error: "Could not save this voice clip." }, { status: 500 }) };
   }

@@ -17,11 +17,11 @@ export function getClient() {
   return client;
 }
 
-export async function generateText(prompt: string, systemInstruction?: string) {
+export async function generateText(prompt: string, systemInstruction?: string, maxOutputTokens: number = GEMINI_MAX_OUTPUT_TOKENS) {
   const response = await getClient().models.generateContent({
     model: GEMINI_MODEL,
     contents: prompt,
-    config: { systemInstruction, maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS, thinkingConfig: FAST_THINKING },
+    config: { systemInstruction, maxOutputTokens, thinkingConfig: FAST_THINKING },
   });
   return response.text ?? "";
 }
@@ -30,14 +30,15 @@ export async function generateText(prompt: string, systemInstruction?: string) {
 export async function generateJson(
   messages: { role: "user" | "model"; text: string }[],
   systemInstruction: string,
-  schema: unknown
+  schema: unknown,
+  maxOutputTokens: number = MEI_MAX_OUTPUT_TOKENS
 ) {
   const response = await getClient().models.generateContent({
     model: GEMINI_MODEL,
     contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
     config: {
       systemInstruction,
-      maxOutputTokens: MEI_MAX_OUTPUT_TOKENS,
+      maxOutputTokens,
       responseMimeType: "application/json",
       responseJsonSchema: schema,
       thinkingConfig: FAST_THINKING,

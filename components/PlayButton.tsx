@@ -13,11 +13,14 @@ export function PlayButton({
   text,
   label = "Play",
   className = "",
+  follow,
   children = <Play size={16} aria-hidden="true" />,
 }: {
   text: string;
   label?: string;
   className?: string;
+  /** The name of the <FollowWords> that this button reads. */
+  follow?: string;
   children?: ReactNode;
 }) {
   const { play, speaking, loading, error } = useMeiVoice();
@@ -29,7 +32,7 @@ export function PlayButton({
     <button
       ref={button}
       type="button"
-      onClick={() => play([{ text, lang: "zh" }])}
+      onClick={() => play([{ text, lang: "zh", follow }])}
       aria-label={error ? `${label}, try again` : label}
       aria-busy={loading}
       className={`play-button${speaking && !loading ? " play-button--on" : ""} ${className}`}

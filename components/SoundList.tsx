@@ -5,7 +5,9 @@ import { CircleCheck, CircleX, LoaderCircle, Pause, Play, RefreshCw, Square } fr
 import { checkSoundAction, remakeSoundAction } from "@/app/actions/sounds";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { FollowWords } from "@/components/FollowWords";
 import { Help } from "@/components/Help";
+import { Pair } from "@/components/pair";
 import { TabRow } from "@/components/TabRow";
 import { leavePlayer, playSound, stopSound, usePlayer } from "@/lib/player";
 import { orNetworkError } from "@/lib/safe-action";
@@ -48,10 +50,11 @@ function Listen({ row }: { row: SoundRow }) {
       const url = clipHere(src) ?? await localClip(src, make).catch(() => localClip(src, make));
       setBusy(false);
       // The same second try as for learners, when the phone cannot play the file.
-      await playSound(me, url).catch(async (problem: unknown) => {
+      const follow = `sound:${row.speech}`;
+      await playSound(me, url, { follow }).catch(async (problem: unknown) => {
         if (!(problem instanceof DOMException) || problem.name === "NotAllowedError") throw problem;
         forgetClip(src);
-        return playSound(me, await localClip(src, { ...make, cache: "reload" }));
+        return playSound(me, await localClip(src, { ...make, cache: "reload" }), { follow });
       });
     } catch (error) {
       setBusy(false);
@@ -154,7 +157,7 @@ export function SoundList({ rows: saved, ready }: { rows: SoundRow[]; ready: boo
           <article key={row.speech} className="card form-stack" aria-busy={working === row.speech}>
             <div className="sound-row">
               <Listen row={row} />
-              <Bi label={{ py: row.pinyin, en: row.meaning }} align="start" reportable={false} />
+              <FollowWords id={`sound:${row.speech}`}><Pair py={row.pinyin} en={row.meaning} reportable={false} words /></FollowWords>
             </div>
             <p className="sound-state" data-state={row.verdict ?? "open"}>
               {row.verdict === "good" ? <CircleCheck size={16} aria-hidden="true" /> : row.verdict === "wrong" ? <CircleX size={16} aria-hidden="true" /> : null}

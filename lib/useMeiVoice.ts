@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getPlayer, leavePlayer, playSound, stopSound, usePlayer } from "@/lib/player";
+import { getPlayer, leavePlayer, playSound, stopFollowing, stopSound, usePlayer } from "@/lib/player";
 import { soundProblemAction } from "@/app/actions/sounds";
 import { clipHere, ClipProblem, forgetClip, loadQuietly, localClip, soundAddress } from "@/lib/wave";
 
 // `turnId` (optional): the server also saves the normal-speed clip to that saved conversation turn.
-export type Part = { text: string; lang: "zh" | "en"; speechText?: string; turnId?: string };
+// `follow` (optional): the name of the words on the page that this part reads. They get the moving grey box (components/FollowWords.tsx).
+export type Part = { text: string; lang: "zh" | "en"; speechText?: string; turnId?: string; follow?: string };
 
 function speakText(part: Part) {
   return part.lang === "zh" ? part.speechText || part.text : part.text;
@@ -161,14 +162,15 @@ export function useMeiVoice() {
           const url = i === 0 && ready ? ready : await clips[i];
           if (id !== run.current) return true;
           setLoading(false);
-          const how = await playSound(me, url, { rate: slow ? 0.7 : 1 }).catch(async (problem: unknown) => {
+          const how = { rate: slow ? 0.7 : 1, follow: parts[i].follow };
+          const end = await playSound(me, url, how).catch(async (problem: unknown) => {
             if (!(problem instanceof DOMException) || problem.name === "NotAllowedError") throw problem;
             const fresh = await loadAgain(parts[i]);
-            return id === run.current ? playSound(me, fresh, { rate: slow ? 0.7 : 1 }) : "stopped";
+            return id === run.current ? playSound(me, fresh, how) : "stopped";
           });
           if (id !== run.current) return true;
           // Another sound or a video took over.
-          if (how === "stopped") break;
+          if (end === "stopped") break;
         } catch (e) {
           if (id !== run.current) return true;
           worked = false;
@@ -199,6 +201,7 @@ export function useMeiVoice() {
   const stop = useCallback(() => {
     run.current += 1;
     stopSound(me);
+    stopFollowing(me);
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(false);
     setLoading(false);

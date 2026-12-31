@@ -31,7 +31,19 @@ export const SWITCHES = {
     help: { py: "Guāndiào: méiyǒu rén shōudào shǒujī tíxǐng", en: "Off: nobody gets phone alerts. The bell still works." },
     defaultOn: true,
   },
+  // The next two are not on the Settings page. They are on their own page, Plans preview (app/(app)/admin/plans).
+  showPlans: {
+    label: { py: "Xiǎnshì jìhuà hé fùkuǎn", en: "Show plans and payments" },
+    help: { py: "Guāndiào: méiyǒu rén kàndào jìhuà", en: "Off: nobody sees a plan, a price or a payment page." },
+    defaultOn: false,
+  },
+  showPlus: {
+    label: { py: "Xiǎnshì Plus", en: "Show Plus" },
+    help: { py: "Zhǐyǒu dǎkāi shàngmiàn de cái yǒuyòng", en: "Works only when the switch above is on. The card says “Later”." },
+    defaultOn: false,
+  },
 } as const satisfies Record<string, { label: Label; help: Label; defaultOn: boolean }>;
+export const PLAN_SWITCHES = ["showPlans", "showPlus"] as const;
 
 export type SwitchKey = keyof typeof SWITCHES;
 

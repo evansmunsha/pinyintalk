@@ -12,6 +12,8 @@ type PairProps = {
   className?: string;
   reportable?: boolean;
   reportTarget?: { type: "post_owner"; targetId: string };
+  /** Marks every word for the moving grey box (components/FollowWords.tsx). */
+  words?: boolean;
 };
 
 // The one shared way to show Chinese: pinyin on top, English below. Its size is --pinyin-size in globals.css.
@@ -23,6 +25,7 @@ export function Pair({
   className = "",
   reportable = true,
   reportTarget,
+  words = false,
 }: PairProps) {
   const label = useLabel(codePy, codeEn);
   // Words written by people are never replaced.
@@ -31,7 +34,7 @@ export function Pair({
     <span className={`pair bi-pair ${align === "center" ? "pair--center" : align === "end" ? "pair--end" : ""} ${className}`}>
       <span className="pair-pinyin-row">
         <span className="pinyin wrap-break-word font-semibold">
-          <Pinyin text={py} reportable={false} reportTarget={reportTarget} />
+          <Pinyin text={py} reportable={false} reportTarget={reportTarget} words={words} />
         </span>
         {reportable && (
           <ReportMistake

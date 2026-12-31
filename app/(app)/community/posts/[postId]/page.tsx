@@ -9,6 +9,7 @@ import { isSwitchOn } from "@/lib/app-settings";
 import { getBlockedIds } from "@/lib/community-access";
 import { loadPosts } from "@/lib/community-posts";
 import prisma from "@/lib/prisma";
+import { paidPlansOf } from "@/lib/subscriptions";
 import { requireUserId } from "@/lib/session";
 import "../../community.css";
 
@@ -38,12 +39,13 @@ export default async function PostPage({ params }: { params: Promise<{ postId: s
   ]);
   const post = posts[0];
   const blockedIds = new Set(blocked);
+  const plans = await paidPlansOf(post ? [post.userId] : []);
 
   return (
     <section className="pt-community stack-page" aria-labelledby="post-title">
       <BackLink href={place.groupId ? `/community/groups/${place.groupId}` : "/community"} />
       <PageHeader id="post-title" title={{ py: "Tiězi", en: "Post" }} help={{ py: "Yí gè tiězi hé suǒyǒu huífù", en: "One post, with all replies." }} />
-      {post && <CommunityPost question={post} currentUserId={userId} currentUserRole={viewer?.role} learnersCanReply={learnersCanReply} adminId={adminId} blockedIds={blockedIds} />}
+      {post && <CommunityPost question={post} currentUserId={userId} currentUserRole={viewer?.role} learnersCanReply={learnersCanReply} adminId={adminId} blockedIds={blockedIds} plan={post && plans.get(post.userId)} />}
     </section>
   );
 }

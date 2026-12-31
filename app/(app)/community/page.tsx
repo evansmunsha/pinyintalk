@@ -19,6 +19,7 @@ import prisma from "@/lib/prisma";
 import { openCards } from "@/lib/seen-cards";
 import { requireUserId } from "@/lib/session";
 import { communityVideos, videoCards } from "@/lib/teaching-videos";
+import { paidPlansOf } from "@/lib/subscriptions";
 import { communityWelcomeVideos } from "@/lib/welcome-videos";
 import { T, TEACHING_PROFILE, postCount } from "@/lib/ui-text";
 import "./community.css";
@@ -51,6 +52,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
     communityWelcomeVideos(userId),
   ]);
   const questions = found.slice(0, show);
+  const plans = await paidPlansOf(questions.map((question) => question.userId));
   const hasMore = found.length > show && show < MOST;
   const blockedIds = new Set(blocked);
   // Teaching videos sit between the posts, by time. Videos older than the last post on this page come with "Show more".
@@ -178,6 +180,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                   learnersCanReply={learnersCanReply}
                   adminId={adminId}
                   blockedIds={blockedIds}
+                  plan={plans.get(item.question.userId)}
                 />
               ) : (
                 <CommunityVideoCard card={item.card} teacher={item.video.teacher} mine={item.video.teacher.id === userId} liked={liked.has(item.video.id)} />

@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { BadgeCheck, ChevronDown, LoaderCircle, Trash2, Volume2 } from "lucide-react";
+import { ChevronDown, LoaderCircle, Trash2, Volume2 } from "lucide-react";
 import { deleteSayItAction } from "@/app/actions/say-it";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { FollowWords } from "@/components/FollowWords";
 import { Pinyin } from "@/components/Pinyin";
 import { SayWords } from "@/components/SayWords";
 import { VoiceProblem } from "@/components/VoiceProblem";
@@ -61,11 +62,10 @@ export function SayItHistory({ entries }: { entries: SayEntry[] }) {
                 </span>
                 <ChevronDown size={18} aria-hidden="true" />
               </button>
-              {entry.checked && <span className="say-checked say-small"><BadgeCheck size={16} aria-hidden="true" /><Bi label={{ py: "Mei jiǎnchá guo le", en: "Checked by Mei" }} reportable={false} /></span>}
               {isOpen && (
                 <>
-                  {entry.language === "zh" && <SayWords words={entry.words} />}
-                  <button type="button" className="button self-start" aria-busy={voice.loading} onClick={() => void voice.play([sayVoice(entry)])}>{voice.loading ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}<Bi label={T.hearMei} reportable={false} /></button>
+                  {entry.language === "zh" && <FollowWords id={`said:${entry.id}`}><SayWords words={entry.words} /></FollowWords>}
+                  <button type="button" className="button self-start" aria-busy={voice.loading} onClick={() => void voice.play([{ ...sayVoice(entry), follow: `said:${entry.id}` }])}>{voice.loading ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}<Bi label={T.hearMei} reportable={false} /></button>
                   <VoiceProblem voice={voice} />
                 </>
               )}

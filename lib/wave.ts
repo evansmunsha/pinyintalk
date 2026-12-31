@@ -1,5 +1,7 @@
 "use client";
 
+import type { VoicePlaces } from "@/lib/follow-words";
+
 // Everything the voice waves need: the clip as a local file, and its peaks (how loud each small piece is).
 // A clip is downloaded one time only. The same file is played and measured, so the wave costs no extra internet.
 
@@ -13,7 +15,6 @@ const QUIET_LIMIT = 1_000_000;
 const clips = new Map<string, Promise<string>>();
 // The clips that are completely on this phone now. They can start in the same moment as the tap.
 const here = new Map<string, string>();
-const peaks = new Map<string, Promise<readonly number[]>>();
 
 export class ClipProblem extends Error {
   /** status is the answer of the server, or 0 when the file came but is not a sound. "file" is its size and first letters. */
@@ -99,11 +100,48 @@ async function work() {
   loading = false;
 }
 
-// Measures a local clip. It never fails: a clip that cannot be measured gets steady bars.
-export function peaksOf(localUrl: string): Promise<readonly number[]> {
-  const known = peaks.get(localUrl);
+// ---------- Reading the sound ----------
+
+type Measured = { peaks: readonly number[]; places: VoicePlaces | null };
+const NOTHING: Measured = { peaks: STEADY, places: null };
+const measured = new Map<string, Promise<Measured>>();
+const breathe = () => new Promise((resolve) => setTimeout(resolve));
+
+// Quieter than this part of the voice is a pause, when it is at least this long.
+const QUIET = 0.07;
+const PAUSE_SECONDS = 0.22;
+
+// Finds where the voice starts and ends, and the pauses inside it. Small steps, so a slow phone never stands still.
+async function findPlaces(samples: Float32Array, rate: number): Promise<VoicePlaces | null> {
+  const size = Math.floor(rate / 100);
+  const loud: number[] = [];
+  for (let start = 0; start < samples.length; start += size) {
+    let most = 0;
+    for (let i = start; i < start + size && i < samples.length; i += 4) most = Math.max(most, Math.abs(samples[i]));
+    loud.push(most);
+    if (loud.length % 1500 === 0) await breathe();
+  }
+  // Not the very loudest moment: one knock on the microphone should not make the whole voice "quiet".
+  const limit = ([...loud].sort((a, b) => a - b).at(Math.floor(loud.length * 0.95)) ?? 0) * QUIET;
+  const first = loud.findIndex((value) => value > limit);
+  const last = loud.findLastIndex((value) => value > limit);
+  if (limit <= 0 || first < 0) return null;
+  const gaps: VoicePlaces["gaps"] = [];
+  for (let i = first; i <= last; i++) {
+    if (loud[i] > limit) continue;
+    let end = i;
+    while (loud[end] <= limit) end += 1;
+    if ((end - i) / 100 >= PAUSE_SECONDS) gaps.push({ from: i / 100, to: end / 100 });
+    i = end;
+  }
+  return { from: first / 100, to: (last + 1) / 100, gaps };
+}
+
+// Reads a local clip one time, for the wave and for the grey box. It never fails: a clip that cannot be read gives steady bars.
+function measure(localUrl: string): Promise<Measured> {
+  const known = measured.get(localUrl);
   if (known) return known;
-  const result = (async () => {
+  const result = (async (): Promise<Measured> => {
     try {
       const bytes = await (await fetch(localUrl)).arrayBuffer();
       // This kind of audio context only calculates. It makes no sound and needs no permission.
@@ -117,12 +155,19 @@ export function peaksOf(localUrl: string): Promise<readonly number[]> {
         return most;
       });
       const top = Math.max(...loud);
-      return top > 0.001 ? loud.map((value) => Math.max(0.1, value / top)) : STEADY;
+      if (top <= 0.001) return NOTHING;
+      return { peaks: loud.map((value) => Math.max(0.1, value / top)), places: await findPlaces(samples, audio.sampleRate) };
     } catch {
-      return STEADY;
+      return NOTHING;
     }
   })();
-  peaks.set(localUrl, result);
-  trim(peaks);
+  measured.set(localUrl, result);
+  trim(measured);
   return result;
 }
+
+/** How loud each small piece of a local clip is, for the wave. */
+export const peaksOf = (localUrl: string): Promise<readonly number[]> => measure(localUrl).then((sound) => sound.peaks);
+
+/** The start, the end and the pauses of the voice. Null when the sound is not on this phone or cannot be read. */
+export const placesOf = (url: string): Promise<VoicePlaces | null> => (url.startsWith("blob:") ? measure(url).then((sound) => sound.places) : Promise.resolve(null));

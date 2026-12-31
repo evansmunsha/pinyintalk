@@ -7,9 +7,9 @@ import { useSyncExternalStore } from "react";
 // It is one <audio> that is used again and again. An iPhone allows sound only after a tap, and it remembers that for
 // this one player. A new player for each sound would lose the start of the sound or stay silent.
 
-export type PlayerState = { who: object | null; url: string | null; playing: boolean };
+export type PlayerState = { who: object | null; url: string | null; playing: boolean; /** The words on the page that this sound reads (components/FollowWords.tsx). */ follow: string | null };
 
-const NOBODY: PlayerState = { who: null, url: null, playing: false };
+const NOBODY: PlayerState = { who: null, url: null, playing: false, follow: null };
 // A very short silent sound for the first tap on the page.
 const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
 
@@ -21,7 +21,7 @@ const listeners = new Set<() => void>();
 
 function set(next: Partial<PlayerState>) {
   const changed = { ...state, ...next };
-  if (changed.who === state.who && changed.url === state.url && changed.playing === state.playing) return;
+  if (changed.who === state.who && changed.url === state.url && changed.playing === state.playing && changed.follow === state.follow) return;
   state = changed;
   listeners.forEach((listener) => listener());
 }
@@ -80,7 +80,7 @@ if (typeof window !== "undefined") {
 
 // Plays one file from the start, or goes on where it stopped. The answer comes when it ends, or when something else stops it.
 // It throws when the file cannot be played.
-export function playSound(who: object, url: string, options: { rate?: number; at?: number; goOn?: boolean } = {}): Promise<"ended" | "stopped"> {
+export function playSound(who: object, url: string, options: { rate?: number; at?: number; goOn?: boolean; follow?: string } = {}): Promise<"ended" | "stopped"> {
   const player = getPlayer();
   done("stopped");
   pauseVideos();
@@ -93,7 +93,7 @@ export function playSound(who: object, url: string, options: { rate?: number; at
     if (player.readyState > 0) player.currentTime = place;
     else player.addEventListener("loadedmetadata", () => { if (state.url === url) player.currentTime = place; }, { once: true });
   } else if (same && !options.goOn) player.currentTime = 0;
-  set({ who, url, playing: false });
+  set({ who, url, playing: false, follow: options.follow ?? null });
   return new Promise((resolve, reject) => {
     finish = resolve;
     player.play().catch((error: unknown) => {
@@ -121,6 +121,11 @@ export function silence() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
+/** Takes the grey box away from the words, when a sound stops and will not go on. */
+export function stopFollowing(who: object) {
+  if (state.who === who) set({ follow: null });
+}
+
 /** Forgets the sound of a button that is leaving the page. */
 export function leavePlayer(who: object) {
   if (state.who !== who) return;
@@ -129,6 +134,9 @@ export function leavePlayer(who: object) {
 }
 
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+
+/** The player, but only while it reads the words with this name. */
+export const useFollowed = (id: string) => useSyncExternalStore(subscribe, () => (state.follow === id ? state : NOBODY), () => NOBODY);
 
 /** What the player does now, for buttons and waves. */
 export const usePlayer = () => useSyncExternalStore(subscribe, () => state, () => NOBODY);

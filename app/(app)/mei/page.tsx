@@ -3,11 +3,14 @@ import { MeiChat } from "@/components/MeiChat";
 import { SayIt } from "@/components/SayIt";
 import { TabRow } from "@/components/TabRow";
 import { TalkConversation } from "@/components/TalkConversation";
+import { WatchCard } from "@/components/WelcomeVideo";
+import { placeVideo } from "@/lib/welcome-videos";
 import prisma from "@/lib/prisma";
 import { SAY_IT } from "@/lib/say-it";
 import { requireUserId } from "@/lib/session";
 import { toTurnDTO } from "@/lib/turns";
 import { T } from "@/lib/ui-text";
+import { maySeePlans } from "@/lib/subscriptions";
 import { meiRemaining } from "@/lib/usage";
 
 // Talk with Mei. The layout is a chat: the list scrolls by itself, and the bar with the microphone or the text box stays at the bottom.
@@ -20,17 +23,22 @@ export default async function MeiPage({
   const userId = await requireUserId();
   const { c, mode, tab } = await searchParams;
 
-  const [user, remaining] = await Promise.all([
+  const [user, remaining, seePlans] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { name: true, englishAfterChinese: true },
     }),
     meiRemaining(userId),
+    maySeePlans(userId),
   ]);
 
   const englishAfter = user?.englishAfterChinese ?? true;
   const saying = tab === "sayit";
   const typing = !saying && mode === "type";
+
+  // The short video of the owner, while the person has not hidden it. The tab Type has none.
+  const video = typing ? null : await placeVideo(userId, saying ? "sayit" : "mei");
+  const tip = video && <WatchCard video={video} />;
 
   // Load an existing conversation if one is requested.
   const conversation = c
@@ -59,7 +67,7 @@ export default async function MeiPage({
     <section className="chat-page" aria-labelledby="mei-title">
 
       {/* Conversation area — real actions wired inside each component */}
-      {saying ? <SayIt head={head} checksLeft={remaining} /> : typing ? (
+      {saying ? <SayIt head={head} tip={tip} /> : typing ? (
         <MeiChat
           head={head}
           key={conversation?.id ?? "new"}
@@ -68,17 +76,20 @@ export default async function MeiPage({
           }
           initialConversationId={conversation?.id ?? null}
           remainingStart={remaining}
+          seePlans={seePlans}
           englishAfter={englishAfter}
         />
       ) : (
         <TalkConversation
           head={head}
+          tip={tip}
           key={conversation?.id ?? "new"}
           initialTurns={
             conversation ? conversation.turns.map(toTurnDTO) : []
           }
           initialConversationId={conversation?.id ?? null}
           remainingStart={remaining}
+          seePlans={seePlans}
           englishAfter={englishAfter}
         />
       )}

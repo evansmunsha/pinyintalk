@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Volume2 } from "lucide-react";
 import { addLessonPhrasesAction } from "@/app/actions/learn";
 import { Bi, ErrorBox } from "@/components/Bi";
+import { FollowWords } from "@/components/FollowWords";
 import { HintCards } from "@/components/HintCards";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -47,13 +48,14 @@ export function LessonVocab({ lessonId, vocabulary }: { lessonId: string; vocabu
               <PlayButton
                 className="pt-vocabulary-play"
                 text={v.speech}
+                follow={`word:${v.pinyin}`}
                 label={`Play ${v.pinyin}`}
               >
                 <Volume2 size={18} aria-hidden="true" />
               </PlayButton>
               <div className="pt-vocabulary-copy">
                 <p className="pt-vocabulary-pinyin">
-                  <Pinyin text={v.pinyin} reportText={`${v.pinyin}\n${v.meaning}`} />
+                  <FollowWords id={`word:${v.pinyin}`}><Pinyin text={v.pinyin} reportText={`${v.pinyin}\n${v.meaning}`} words /></FollowWords>
                 </p>
                 <p className="pt-vocabulary-meaning"><PinyinText text={v.meaning} /></p>
                 <HintCards pinyin={v.pinyin} />

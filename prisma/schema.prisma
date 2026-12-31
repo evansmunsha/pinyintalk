@@ -73,6 +73,7 @@ model User {
   voiceFeedback               CommunityVoiceFeedback[]
   communityReports            CommunityContentReport[]
   emailVerification           EmailVerification?
+  subscriptions               Subscription[]
   emailTokens                 EmailToken[]
   accountState                AccountState?
   teacherProfile              TeacherProfile?
@@ -1066,7 +1067,7 @@ model SayItEntry {
   // The whole sentence in English.
   english   String
   createdAt DateTime @default(now())
-  // The day the person tapped "Check with Mei" and these words became what Mei heard. Null: the guess of the phone.
+  // Not used any more ("Check with Mei" is gone). The column stays, so no data is lost.
   checkedAt DateTime?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -1102,7 +1103,7 @@ model WelcomeVideo {
   id        String             @id @default(cuid())
   titlePy   String
   titleEn   String
-  // "landing" or "community"
+  // One of the keys in lib/welcome-video-rules.ts, for example "landing", "community" or "starthere"
   place     String
   path      String
   thumbPath String?
@@ -1126,4 +1127,35 @@ model WelcomeVideoHide {
   video     WelcomeVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
 
   @@id([userId, videoId])
+}
+
+// A paid plan. Off until the admin switches plans on. No card and no email is here, only the numbers of the payment company.
+// Read and written only in lib/subscriptions.ts, in plain SQL.
+model Subscription {
+  id                String   @id @default(cuid())
+  userId            String
+  // "supporter" or "plus", see lib/plans.ts
+  plan              String
+  // "monthly" or "yearly"
+  period            String
+  // "waiting", "paid", "past_due", "cancelled" (works until periodEnd) or "ended"
+  status            String
+  customerId        String
+  subscriptionId    String   @unique
+  periodEnd         DateTime
+  cancelAtPeriodEnd Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// An event of the payment company that the app has taken, so the same one never counts two times. No personal details.
+model PaymentEvent {
+  id        String   @id
+  type      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

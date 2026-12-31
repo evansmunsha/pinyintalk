@@ -12,6 +12,7 @@ import { FollowButton } from "@/components/FollowButton";
 import { Help } from "@/components/Help";
 import { LeavingLink } from "@/components/LeavingLink";
 import { LinkedText } from "@/components/LinkedText";
+import { PlanBadge } from "@/components/Plans";
 import { PrivateChatInviteButton } from "@/components/PrivateChatInviteButton";
 import { BlockedButton } from "@/components/BlockedButton";
 import { ProfilePicture } from "@/components/ProfilePicture";
@@ -31,6 +32,7 @@ import { fullDateLabel } from "@/lib/dates";
 import { mayShareLinks } from "@/lib/link-permission";
 import { isSafeLink } from "@/lib/links";
 import { postTopic } from "@/lib/post-topic";
+import { paidPlansOf } from "@/lib/subscriptions";
 import { requireUserId } from "@/lib/session";
 import { videoCards, videosOf } from "@/lib/teaching-videos";
 import { BLOCKED_NOTICE, EDIT_PROFILE, FOLLOW_BLOCKED_NOTICE, PRIVATE_PROFILE, PROFILE, T, type Label } from "@/lib/ui-text";
@@ -167,6 +169,7 @@ export default async function PublicProfileRebuiltPage({
         : Promise.resolve(null),
       adminUserId(),
     ]);
+  const plan = (await paidPlansOf([profile.id])).get(profile.id);
   const isAdminProfile = adminId === profile.id;
   // Only teachers and the admin may share links. For others, a saved link is plain text.
   const links = mayShareLinks({ role: profile.role, isAdmin: isAdminProfile });
@@ -264,6 +267,7 @@ export default async function PublicProfileRebuiltPage({
             </h1>
             <div className="profile-rebuild__badges">
               <CommunityRoleBadge role={shownRole} nativeSpeaker={profile.nativeSpeaker} />
+              {plan && <PlanBadge plan={plan} />}
             </div>
             <div className="profile-rebuild__stats" aria-label={`${PROFILE.profile.py} — ${PROFILE.profile.en}`}>
               <a href="#profile-rebuilt-tab-posts" className="profile-rebuild__stat">

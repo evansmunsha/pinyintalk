@@ -7,6 +7,7 @@ import { LIMITS } from "@/lib/config";
 import { GEMINI_MODEL } from "@/lib/ai/config";
 import { aiErrorResponse } from "@/lib/gemini";
 import { rateLimitTake } from "@/lib/db-rate-limit";
+import { limitsOf } from "@/lib/subscriptions";
 import { askMei } from "@/lib/mei/reply";
 
 // The client sends ONLY the chat messages. Model and system prompt stay on the server.
@@ -49,8 +50,8 @@ export async function POST(request: Request) {
   }
 
   const day = today();
-  const usage = await prisma.meiUsage.findUnique({ where: { userId_day: { userId, day } } });
-  if ((usage?.count ?? 0) >= LIMITS.meiDailyMessages) {
+  const [usage, { meiTalks }] = await Promise.all([prisma.meiUsage.findUnique({ where: { userId_day: { userId, day } } }), limitsOf(userId)]);
+  if ((usage?.count ?? 0) >= meiTalks) {
     return NextResponse.json(
       { error: "You've used all of today's messages with Mei. Come back tomorrow!", remaining: 0 },
       { status: 429 }
@@ -114,7 +115,7 @@ export async function POST(request: Request) {
       conversationId: saved.conversationId,
       turnId: saved.turnId,
       createdAt: saved.createdAt,
-      remaining: Math.max(LIMITS.meiDailyMessages - saved.count, 0),
+      remaining: Math.max(meiTalks - saved.count, 0),
     });
   } catch (error) {
     console.error("[mei] could not save typed conversation:", error);

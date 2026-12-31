@@ -4,6 +4,7 @@ import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
 import { requireAdmin } from "@/lib/admin-log";
 import { missingInDatabase, settingsCheck, type SetupItem } from "@/lib/setup-check";
+import { plansOn, plusOn } from "@/lib/subscriptions";
 import "../admin.css";
 
 const STATE = {
@@ -28,7 +29,7 @@ function Row({ item }: { item: SetupItem }) {
 // Setup check: which settings and stores are there, and whether the database push was done. Only for the admin.
 export default async function SetupPage() {
   await requireAdmin();
-  const settings = settingsCheck();
+  const settings = settingsCheck(await plansOn(), await plusOn());
   const missing = await missingInDatabase();
   const parts = [
     { key: "must", title: { py: "Bìxū yǒu", en: "Must have" }, items: settings.filter((item) => item.must) },

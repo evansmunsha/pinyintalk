@@ -5,15 +5,18 @@ import { Bi } from "@/components/Bi";
 import { BlockedButton } from "@/components/BlockedButton";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { CommunityVoiceFeedback } from "@/components/CommunityVoiceFeedback";
+import { FollowWords } from "@/components/FollowWords";
 import { LikeButton, LikeCount } from "@/components/LikeButton";
 import { LinkedText } from "@/components/LinkedText";
 import { Pinyin } from "@/components/Pinyin";
+import { PlanBadge } from "@/components/Plans";
 import { PostMenu } from "@/components/PostMenu";
 import { ReplyButton } from "@/components/ReplyButton";
 import { ReplyQuote } from "@/components/ReplyQuote";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { timeAgoLabel } from "@/lib/dates";
 import { countHelpers, helpLine } from "@/lib/help-line";
+import type { PaidPlan } from "@/lib/plans";
 import { personKind } from "@/lib/person-kind";
 import { canReplyToPost } from "@/lib/reply-permission";
 import { quoteWords, replyAnchor, type Quote } from "@/lib/reply-quote";
@@ -59,7 +62,7 @@ const postPage = (id: string) => `/community/posts/${id}`;
 
 // One community post: who, when, the words, the voice note, the replies and a short row of actions.
 // Anything personal (follow, invite, message) belongs on the person's profile page, never here.
-export function CommunityPost({ question, currentUserId, currentUserRole, learnersCanReply, adminId, blockedIds }: {
+export function CommunityPost({ question, currentUserId, currentUserRole, learnersCanReply, adminId, blockedIds, plan }: {
   question: CommunityPostData;
   currentUserId: string;
   currentUserRole: string | undefined;
@@ -69,6 +72,8 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
   adminId: string | null;
   /** People with a block between them and the viewer (see lib/community-access.ts). */
   blockedIds: ReadonlySet<string>;
+  /** The paid plan of the writer, for the small badge. Never given while plans are off. */
+  plan?: PaidPlan;
 }) {
   const isOwner = question.userId === currentUserId;
   const canReply = canReplyToPost({ role: currentUserRole, isOwner, learnersCanReply });
@@ -87,6 +92,7 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
           <div className="post-card-author">
             <UserProfileLink userId={question.userId} name={question.user.name} imageUrl={question.user.profileImageUrl} />
             <CommunityRoleBadge role={question.user.role} nativeSpeaker={question.user.nativeSpeaker} single reportable={false} />
+            {plan && <PlanBadge plan={plan} />}
             {/* A tap on the time opens the page of this post. */}
             <Link href={postPage(question.id)} prefetch={false} aria-label={`Open this post, ${timeAgoLabel(question.createdAt).en}`}>
               <time className="post-card-time" dateTime={question.createdAt.toISOString()}>
@@ -106,11 +112,11 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
         )}
 
         <div className="break-words">
-          <MainWords text={question.text} links={ownerLinks} />
+          <MainWords text={question.text} links={ownerLinks} follow={question.voiceNoteUrl ? `post:${question.id}` : undefined} />
           {question.meaning && <p className="mt-1 text-help text-stone-600"><LinkedText text={question.meaning} links={ownerLinks} /></p>}
         </div>
 
-        {question.voiceNoteUrl && <AudioClip src={`/api/community/audio/question/${question.id}`} label={VOICE_NOTE} />}
+        {question.voiceNoteUrl && <AudioClip src={`/api/community/audio/question/${question.id}`} label={VOICE_NOTE} follow={`post:${question.id}`} />}
 
         {/* Shown until a teacher answers. A teacher's own post is not waiting for a teacher. */}
         {waiting && (
@@ -143,9 +149,9 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
                 owner={response.teacherId === currentUserId} blocked={personBlocked} />
             </div>
             {response.replyTo && <ReplyQuote quote={response.replyTo} />}
-            {response.examplePinyin && <p className="break-words"><MainWords text={response.examplePinyin} links={links} /></p>}
+            {response.examplePinyin && <p className="break-words"><MainWords text={response.examplePinyin} links={links} follow={response.voiceNoteUrl ? `reply:${response.id}` : undefined} /></p>}
             <p className="break-words"><LinkedText text={response.text} links={links} /></p>
-            {response.voiceNoteUrl && <AudioClip src={`/api/community/audio/response/${response.id}`} label={VOICE_NOTE} />}
+            {response.voiceNoteUrl && <AudioClip src={`/api/community/audio/response/${response.id}`} label={VOICE_NOTE} follow={`reply:${response.id}`} />}
             <div className="form-actions">
               {canReply && (blocked || personBlocked
                 ? <BlockedButton label={{ py: "Huífù", en: "Reply" }} icon={<Reply size={16} aria-hidden="true" />} />
@@ -180,7 +186,9 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
 }
 
 // The main pinyin line of a post or reply. Links inside it work only for teachers and the admin.
-function MainWords({ text, links }: { text: string; links: boolean }) {
+// With a voice note the words are followed while it plays, when they are pinyin.
+function MainWords({ text, links, follow }: { text: string; links: boolean; follow?: string }) {
   if (links && splitLinks(text).some((part) => part.href)) return <LinkedText text={text} links />;
+  if (follow) return <FollowWords id={follow}><Pinyin text={text} reportable={false} words /></FollowWords>;
   return <Pinyin text={text} reportable={false} />;
 }

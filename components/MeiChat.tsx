@@ -5,11 +5,13 @@ import { LoaderCircle, Play } from "lucide-react";
 import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ChatHead } from "@/components/ChatHead";
+import { FollowWords } from "@/components/FollowWords";
 import { MeiName, MeiThinking } from "@/components/MeiThinking";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
 import { firstSaveOfVisit, SavedInHistory } from "@/components/SavedInHistory";
 import { ToneTextInput } from "@/components/ToneTextInput";
+import { SeePlans } from "@/components/SeePlans";
 import { VoiceProblem } from "@/components/VoiceProblem";
 import { VoiceWave } from "@/components/VoiceWave";
 import type { TurnDTO } from "@/components/Thread";
@@ -38,8 +40,8 @@ function messagesFromTurns(turns: TurnDTO[]): Msg[] {
   ]);
 }
 
-function partsFor(reply: MeiReply, englishAfter: boolean, turnId?: string): Part[] {
-  const parts: Part[] = [{ text: reply.pinyin, lang: "zh", speechText: reply.speech, turnId }];
+function partsFor(reply: MeiReply, englishAfter: boolean, turnId: string | undefined, follow: string): Part[] {
+  const parts: Part[] = [{ text: reply.pinyin, lang: "zh", speechText: reply.speech, turnId, follow }];
   if (englishAfter) parts.push({ text: reply.english, lang: "en", turnId });
   return parts;
 }
@@ -49,6 +51,7 @@ export function MeiChat({
   initialTurns,
   initialConversationId,
   remainingStart,
+  seePlans = false,
   englishAfter = true,
 }: {
   /** The title and the tabs. They share one slim row with New conversation. */
@@ -56,6 +59,8 @@ export function MeiChat({
   initialTurns: TurnDTO[];
   initialConversationId: string | null;
   remainingStart: number;
+  /** At the daily limit, also show the link "See plans". False while plans are off. */
+  seePlans?: boolean;
   englishAfter?: boolean;
 }) {
   const [msgs, setMsgs] = useState<Msg[]>(() => messagesFromTurns(initialTurns));
@@ -79,7 +84,7 @@ export function MeiChat({
 
   function speak(reply: MeiReply, turnId: string | undefined, index: number) {
     setHeard(index);
-    void voice.play(partsFor(reply, englishAfter, turnId));
+    void voice.play(partsFor(reply, englishAfter, turnId, `mei:${index}`));
   }
 
   async function send(text: string) {
@@ -160,7 +165,7 @@ export function MeiChat({
             <div key={i} className="chat-bubble" data-mei="">
               <MeiName />
               <p>
-                <Pinyin text={m.reply?.pinyin ?? ""} reportText={[m.reply?.pinyin, m.reply?.english, m.reply?.note].filter(Boolean).join("\n")} />
+                <FollowWords id={`mei:${i}`}><Pinyin text={m.reply?.pinyin ?? ""} reportText={[m.reply?.pinyin, m.reply?.english, m.reply?.note].filter(Boolean).join("\n")} words /></FollowWords>
               </p>
               <p className="chat-bubble-english"><PinyinText text={m.reply?.english ?? ""} /></p>
               {m.reply && (
@@ -192,7 +197,7 @@ export function MeiChat({
         {loading && <MeiThinking />}
         {tellSaved && <SavedInHistory />}
         <ErrorBox message={error} />
-        <VoiceProblem voice={voice} />
+        <VoiceProblem voice={voice} talking />
       </div>
 
       {/* The bar at the bottom. It is always visible. */}
@@ -206,6 +211,7 @@ export function MeiChat({
           />
           <button disabled={loading || remaining <= 0 || !input.trim()} className="button primary"><Bi label={T.send} /></button>
         </div>
+        {seePlans && remaining <= 0 && <SeePlans />}
       </form>
     </div>
   );

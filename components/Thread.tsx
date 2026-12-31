@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
+import { FollowWords } from "@/components/FollowWords";
 import { MeiName } from "@/components/MeiThinking";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -72,7 +73,7 @@ export function Thread({ turns, busy = false, onDeleteTurn, onWrongWords }: { tu
 
       <div className="chat-bubble" data-mei="">
         <MeiName />
-        <p><Pinyin text={t.replyPinyin} reportText={`${t.replyPinyin}\n${t.replyEnglish}`} /></p>
+        <p><FollowWords id={`turn:${t.id}`}><Pinyin text={t.replyPinyin} reportText={`${t.replyPinyin}\n${t.replyEnglish}`} words /></FollowWords></p>
         <p className="chat-bubble-english"><PinyinText text={t.replyEnglish} /></p>
         {(t.hasZh || t.hasEn || t.voiceComing) && (
           <AudioClip
@@ -80,6 +81,7 @@ export function Thread({ turns, busy = false, onDeleteTurn, onWrongWords }: { tu
             src={t.hasZh ? clipUrl(t, "zh") : t.hasEn ? clipUrl(t, "en") : null}
             nextSrc={t.hasZh && t.hasEn ? clipUrl(t, "en") : null}
             label={T.replay}
+            follow={t.hasZh ? `turn:${t.id}` : undefined}
           />
         )}
         {onDeleteTurn && (

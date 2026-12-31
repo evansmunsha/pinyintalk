@@ -4,6 +4,7 @@ import { del, get, head, list, put } from "@vercel/blob";
 import { unstable_cache } from "next/cache";
 import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
 import { clock, TEACHING_VIDEO_MAX_BYTES, THUMB_MAX_BYTES } from "@/lib/teaching-video-rules";
 import { signedPlayUrl, VIDEO_TYPES, videoToken } from "@/lib/video";
 import type { WelcomePlace, WelcomeVideoItem } from "@/lib/welcome-video-rules";
@@ -42,14 +43,24 @@ export async function landingVideo(): Promise<WelcomeVideoItem | null> {
   }
 }
 
-// The videos for the Community that this person has not hidden, newest first.
-export async function communityWelcomeVideos(userId: string): Promise<WelcomeVideoItem[]> {
+// The videos for these places that this person has not hidden, newest first. No table, no store or no video that is on: an empty list,
+// so no page ever shows an empty card.
+async function videosFor(userId: string, places: WelcomePlace[]): Promise<Array<WelcomeVideoItem & { place: string }>> {
   if (!videoToken()) return [];
   const rows = await ifReady(() => prisma.$queryRaw<Array<Row & { hasCaptions: boolean }>>`
-    SELECT v."id", v."titlePy", v."titleEn", v."seconds", v."thumbPath", (v."captions" IS NOT NULL) AS "hasCaptions" FROM "WelcomeVideo" v
-    WHERE v."shown" AND v."place" = 'community' AND NOT EXISTS (SELECT 1 FROM "WelcomeVideoHide" h WHERE h."videoId" = v."id" AND h."userId" = ${userId})
-    ORDER BY v."createdAt" DESC LIMIT 6`, []);
-  return rows.map(item);
+    SELECT v."id", v."place", v."titlePy", v."titleEn", v."seconds", v."thumbPath", (v."captions" IS NOT NULL) AS "hasCaptions" FROM "WelcomeVideo" v
+    WHERE v."shown" AND v."place" IN (${Prisma.join(places)}) AND NOT EXISTS (SELECT 1 FROM "WelcomeVideoHide" h WHERE h."videoId" = v."id" AND h."userId" = ${userId})
+    ORDER BY v."createdAt" DESC LIMIT 12`, []);
+  return rows.map((row) => ({ ...item(row), place: row.place }));
+}
+
+/** The video of one place for this person, or null. */
+export const placeVideo = async (userId: string, place: WelcomePlace): Promise<WelcomeVideoItem | null> => (await videosFor(userId, [place]))[0] ?? null;
+
+// The cards between the posts: first the video about the Community, and after it the little flag.
+export async function communityWelcomeVideos(userId: string): Promise<WelcomeVideoItem[]> {
+  const found = await videosFor(userId, ["community", "flag"]);
+  return [...found.filter((video) => video.place === "community"), ...found.filter((video) => video.place === "flag").slice(0, 1)];
 }
 
 // Never shows this video to this person again. False when the table is not there yet.
@@ -64,7 +75,7 @@ export async function hideWelcomeVideo(userId: string, videoId: string): Promise
 
 // ---------- For the routes that play a video ----------
 
-// A video this visitor may open, or null: on the first page everybody, in the Community only signed in people, and the admin always.
+// A video this visitor may open, or null: on the first page everybody, in the other places only signed in people, and the admin always.
 export async function openableWelcomeVideo(id: string, viewer: { signedIn: boolean; isAdmin: boolean }): Promise<Row | null> {
   const rows = await ifReady(() => prisma.$queryRaw<Row[]>`SELECT * FROM "WelcomeVideo" WHERE "id" = ${id.slice(0, 60)}`, []);
   const row = rows[0];
@@ -117,7 +128,22 @@ export async function addWelcomeVideo(video: { titlePy: string; titleEn: string;
     WHERE NOT EXISTS (SELECT 1 FROM "WelcomeVideo" WHERE "path" = ${video.path})`;
 }
 
-export const showWelcomeVideo = (id: string, shown: boolean) => prisma.$executeRaw`UPDATE "WelcomeVideo" SET "shown" = ${shown} WHERE "id" = ${id}`;
+// One video for each place: when one is switched on, the others of the same place go off. Nothing is deleted.
+export async function showWelcomeVideo(id: string, shown: boolean): Promise<number> {
+  const [, changed] = await prisma.$transaction([
+    prisma.$executeRaw`UPDATE "WelcomeVideo" SET "shown" = FALSE WHERE ${shown} AND "id" <> ${id} AND "shown" AND "place" = (SELECT v."place" FROM "WelcomeVideo" v WHERE v."id" = ${id})`,
+    prisma.$executeRaw`UPDATE "WelcomeVideo" SET "shown" = ${shown} WHERE "id" = ${id}`,
+  ]);
+  return changed;
+}
+
+export async function placeIsTaken(place: WelcomePlace): Promise<boolean> {
+  const rows = await prisma.$queryRaw<Array<{ id: string }>>`SELECT "id" FROM "WelcomeVideo" WHERE "place" = ${place} LIMIT 1`;
+  return rows.length > 0;
+}
+
+/** Switches off what a place shows now, because a new video takes its place. The old video stays in the list. */
+export const clearPlace = (place: WelcomePlace) => prisma.$executeRaw`UPDATE "WelcomeVideo" SET "shown" = FALSE WHERE "place" = ${place} AND "shown"`;
 
 // Removes a video from the app, and then its files.
 export async function removeWelcomeVideo(id: string): Promise<string | null> {

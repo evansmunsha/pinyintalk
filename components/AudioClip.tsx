@@ -15,7 +15,7 @@ const clock = (seconds: number) => `${Math.floor(Math.round(seconds) / 60)}:${St
 // Plays a saved voice recording (it never calls Gemini): a play button, the words, and the wave.
 // A small recording loads quietly when it comes into view, so it plays at once. A long one plays straight from the
 // internet while it loads. nextSrc plays right after it, for example the English. All clips use the one player of the app.
-export function AudioClip({ src, nextSrc, label, pauseLabel, seconds, showDuration = false, reportable = false, waiting = false }: {
+export function AudioClip({ src, nextSrc, label, pauseLabel, seconds, showDuration = false, reportable = false, waiting = false, follow }: {
   src: string | null;
   nextSrc?: string | null;
   label: Label;
@@ -26,6 +26,8 @@ export function AudioClip({ src, nextSrc, label, pauseLabel, seconds, showDurati
   reportable?: boolean;
   /** The recording is still being made. The button is already there, with a small spinner. */
   waiting?: boolean;
+  /** The name of the <FollowWords> with the words of this recording. Not for nextSrc. */
+  follow?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [me] = useState<object>(() => ({}));
@@ -73,7 +75,7 @@ export function AudioClip({ src, nextSrc, label, pauseLabel, seconds, showDurati
         const ready = clipHere(clips[i]) ?? (long ? clips[i] : await localClip(clips[i]).catch(() => clips[i]));
         if (id !== run.current) return;
         if (i === 0 && ready !== clips[i]) setLocal({ src: clips[i], url: ready });
-        const how = await playSound(me, ready, i === 0 ? { at, goOn } : {});
+        const how = await playSound(me, ready, i === 0 ? { at, goOn, follow } : {});
         if (how === "stopped" || id !== run.current) break;
       }
     } catch (error) {

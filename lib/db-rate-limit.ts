@@ -38,7 +38,12 @@ export async function rateLimitHit(key: string, windowMs: number): Promise<void>
 // Counts one request and says whether it is allowed. Used by the Mei, voice and upload routes.
 export async function rateLimitTake(key: string, limit: number, windowMs: number) {
   const row = await addOne(key, windowMs);
-  return { allowed: row.count <= limit, retryAfterSeconds: Math.max(1, Math.ceil((row.resetAt.getTime() - Date.now()) / 1000)) };
+  return { allowed: row.count <= limit, count: row.count, retryAfterSeconds: Math.max(1, Math.ceil((row.resetAt.getTime() - Date.now()) / 1000)) };
+}
+
+// Takes one away again, when the thing that was counted did not work.
+export async function rateLimitGiveBack(key: string): Promise<void> {
+  await prisma.$executeRaw`UPDATE "AuthRateLimit" SET "count" = GREATEST("count" - 1, 0) WHERE "key" = ${key}`;
 }
 
 // Forgets a counter, for example after a correct sign in.

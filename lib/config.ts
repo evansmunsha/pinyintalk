@@ -44,10 +44,13 @@ export const LIMITS = {
   sayItPerDay: 60,
   sayItLetters: 300,
   sayItPerPage: 20,
-  // New words whose meaning one person may look up in a day. A word somebody looked up before costs nothing.
+  // How often one person may ask for the meaning of words in a day. A whole sentence is one, and so is a single word that is asked alone.
   sayItLookups: 40,
-  // The longest sentence for "Check with Mei", in seconds. The recording stays on the phone until the tap.
-  sayItCheckSeconds: 50,
+  // The longest text in "That is not what I said" in Talk with Mei. Her answer uses it, so it is shorter than in Say it.
+  saidLetters: 300,
+  // New saved voice clips one person may cause in a day: sounds the app must make with Gemini. A sound that is saved already never
+  // counts. The day starts at midnight in Zambia. The admin has no limit. Paid plans can have another number (lib/plans.ts).
+  newClipsPerDay: 300,
   // Posts on the Community page, and how many more each tap on "Show more" adds.
   postsPerPage: 30,
 } as const;

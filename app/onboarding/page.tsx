@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bi } from "@/components/Bi";
 import { PhraseForm } from "@/components/PhraseForm";
+import { WatchCard } from "@/components/WelcomeVideo";
+import { placeVideo } from "@/lib/welcome-videos";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { T } from "@/lib/ui-text";
@@ -11,7 +13,7 @@ export const metadata: Metadata = { title: "Welcome", robots: { index: false, fo
 // The first page after sign up. It says what the app is for and asks for a few known phrases.
 export default async function OnboardingPage() {
   const userId = await requireUserId();
-  const phrases = await prisma.phrase.findMany({ where: { userId }, select: { pinyin: true } });
+  const [phrases, video] = await Promise.all([prisma.phrase.findMany({ where: { userId }, select: { pinyin: true } }), placeVideo(userId, "welcome")]);
 
   return (
     <main className="mx-auto w-full max-w-md space-y-6 px-4 py-8">
@@ -23,6 +25,7 @@ export default async function OnboardingPage() {
           <li><Bi label={{ py: "Gēn Mei liànxí shuōhuà", en: "Practise speaking with Mei" }} reportable={false} /></li>
         </ul>
       </section>
+      {video && <WatchCard video={video} />}
       <div className="space-y-2">
         <h2 className="text-page"><Bi label={T.onboardingTitle} align="start" /></h2>
         <p className="text-stone-600"><Bi label={T.onboardingHelp} align="start" /></p>

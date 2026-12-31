@@ -3,6 +3,7 @@ import { nativeProofPath } from "@/lib/native-speaker";
 import prisma from "@/lib/prisma";
 import { deleteAllPictures } from "@/lib/profile-picture";
 import { deleteOwnAudio } from "@/lib/storage";
+import { stopPlansOf } from "@/lib/subscriptions";
 import { removeAllTeachingVideos } from "@/lib/teaching-videos";
 import { deleteAllVideos } from "@/lib/video";
 
@@ -15,6 +16,9 @@ export async function deleteAccountAndFiles(userId: string): Promise<void> {
     prisma.teacherResponse.findMany({ where: { teacherId: userId }, select: { voiceNoteUrl: true } }),
     prisma.directMessage.findMany({ where: { OR: [{ senderId: userId }, { recipientId: userId }], voiceNoteUrl: { not: null } }, select: { voiceNoteUrl: true } }),
   ]);
+
+  // A paid plan is stopped first. Does nothing when there is none.
+  await stopPlansOf(userId);
 
   await prisma.$transaction([
     // Replies would otherwise stay with the person's name on them.

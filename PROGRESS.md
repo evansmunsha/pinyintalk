@@ -4,7 +4,15 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (eleven jobs, Part A to K):**
+**In the newest round (videos, Say it, plans):**
+
+1. In the project folder run `pnpm prisma db push`. It adds two empty tables, Subscription and PaymentEvent. Nothing old is changed. If it warns about losing data, stop and answer no. Without the push everything works, and nobody has a plan.
+2. Push the code. No new setting is needed now. The `STRIPE_` settings can stay empty while plans are off.
+3. In Google AI Studio, page Spend, set a monthly limit. The new 300 sounds a day stop one person. The monthly limit stops the whole bill.
+4. Make three videos (see `WELCOME-VIDEOS.md`) and put them in with Admin room, Welcome videos.
+5. Use the tests under "Changes in this round".
+
+**In the round before (eleven jobs, Part A to K):**
 
 1. In the project folder run `pnpm prisma db push`. It adds four empty tables (WordMeaning, AgeAppeal, WelcomeVideo, WelcomeVideoHide) and three empty columns (`underageAt` and `underageReason` in User, `checkedAt` in SayItEntry). Nothing old is changed. If it warns about losing data, stop and answer no.
 2. In Vercel, Settings, Environment Variables, look at these:
@@ -13,7 +21,7 @@ Read this first in every new session. The code is the truth. This file says what
    - `EMAIL_CHECK_FROM`: the date belongs here, for example 2026-12-31.
    - `VAPID_SUBJECT`: `mailto:` and your contact email. It is missing on your computer, so look if it is in Vercel. Without it there are no phone alerts.
 3. Push the code. If you change a setting after that, redeploy.
-4. Open Admin room, Setup check. Then use the tests under "Changes in this round".
+4. Open Admin room, Setup check. Then use the tests under "Changes in the eleven-job round".
 5. Go through "Before going live" at the end of this file.
 
 **From the round before (six jobs):**
@@ -22,7 +30,7 @@ Read this first in every new session. The code is the truth. This file says what
 2. In Vercel add `EMAIL_CHECK_FROM` with the day you put this online, for example 2026-12-31. Then older accounts get 14 days to confirm their email. Without it they are only asked.
 3. Look at `EMAIL_CHECK_REQUIRED` in Vercel. Empty or true means on. Write false only to switch the rule off.
 4. Push the code. If you changed a setting after that, redeploy.
-5. Open Admin room, Setup check, and use the tests under "Changes in the round before".
+5. Open Admin room, Setup check, and use the tests under "Changes in the six-job round".
 
 **From an older round (8 steps).** Skip what you did already:
 
@@ -87,11 +95,9 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-All eleven parts (A to K) are written. The one allowed type check ran at the very end, after the last code change, and found no errors (about 3 minutes). Nothing was built, linted, tested in a browser or seen on a screen. Nothing is committed. No package was added and nothing was installed.
+The newest document (First, Part A to I) is written. Nothing is committed. No package was added. The one allowed type check found one mistake, and it is fixed (see "What I checked" below).
 
-The type check was run as `node node_modules/typescript/bin/tsc --noEmit`. It is the same check as `pnpm exec tsc --noEmit`, but it can never install anything.
-
-Next: Evans does the list above, tests, and answers "Questions of this round" below.
+Next: Evans runs the database push, pushes the code, and tests.
 
 ## How the app works (simple summary)
 
@@ -117,6 +123,169 @@ Next: Evans does the list above, tests, and answers "Questions of this round" be
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
 ## Changes in this round
+
+Nine parts: the Welcome videos page and its places (First, A, B, C), the legal lines (D), Check with Mei removed and a clip limit (E), Say it words (F, G), the words that follow the voice (H), and plans and payments behind a switch (I). All are written. Small things that were left out are named in their part.
+
+### The page "Welcome videos" (First and Part A)
+
+**How it was built before:** one long form first, always open: video, picture, titles, place (two round buttons), captions, Save. Under it one big card for each video.
+
+**What it had too much of:** the place came near the end, so it was not clear what the video was for. Captions, picture and every button were always on the screen. Nothing said what to do first, or which place still has no video.
+
+**How the new parts fit:** same Admin cards, headings, switch, popup and toast. No new design.
+
+**The page now, from top to bottom:**
+
+1. Title and one line.
+2. Three steps with a done mark. While the form is open they follow the form. When it is closed they tell about the newest video.
+3. "All places": eight lines with the name, the status and the title of the video. A tap opens that video. An empty place opens the form with that place chosen.
+4. The button "Add a video". It opens the form: place, file, picture and titles, "Captions (optional)" folded, Save. Each part comes only after the one before it. The form closes after saving.
+5. "Your videos": title, place and Show switch in one line. A tap opens picture, size, captions, Watch, Replace, Delete.
+
+- The list of places is only in `lib/welcome-video-rules.ts` (`WELCOME_PLACES`). The keys `landing` and `community` are the old ones. New: `welcome`, `mei`, `sayit`, `review`, `flag`, `starthere`.
+- All eight places are built, so all say "ready". The code for "coming soon" is there: set `built: false` on a place.
+- One video for each place. Replacing asks one time. The old video is switched off and stays in the list. Switching a video on switches the others of that place off.
+- Nothing that worked before was removed.
+
+### Start here and the other places (Parts B and C)
+
+One small card for all of them: `WatchCard` in `components/WelcomeVideo.tsx`. It has a play button, the title and a Hide icon. It opens the same popup player, with the line "An avatar of the owner, made with AI". Nothing plays by itself.
+
+| Place | Where the card is |
+|---|---|
+| Start here | Home, under the greeting |
+| Welcome page after sign up | Under the first heading |
+| Mei | Tab Talk, while there is no message |
+| Say it | Before the person speaks |
+| Review | At the top, also when nothing is due |
+| Little flag | Community, as the second video card, and Settings, Feedback and help |
+
+- **Without a video that is on, no card is drawn.** The same when the video store is not set, or when the table WelcomeVideo is missing.
+- When only the table WelcomeVideoHide is missing, no card shows either, because the app asks both in one question.
+- Hide is for good, on all devices. The card also goes away after the video was watched to the end one time. The big cards in Community go away only with Hide.
+- Hiding the little flag in Community also hides it in Settings, because it is the same video.
+- No page was skipped. The tab Type has no card, because the place is "Talk".
+
+### Part D: lines about a lawyer or a draft
+
+| File | What went away or changed |
+|---|---|
+| `app/legal/terms/page.tsx` | Line 16: "This is a draft and should be reviewed by a lawyer before real users" |
+| `app/legal/privacy/page.tsx` | Line 18: the same line. Line 24: now "This page describes how Pinyin Talk handles your data." Line 69: "This is a draft page and should be reviewed by a lawyer…". Line 12: a comment |
+| `app/legal/cookies/page.tsx` | Line 16: the same line. Line 10: a comment |
+| `app/legal/community-rules/page.tsx` | Line 16: the same line. Line 10: a comment |
+| `WELCOME-VIDEOS.md` | The line at the top, the column "Check" in all tables, step 1 of "Before you record" |
+
+(The line numbers are from before the change.) Every rule and promise stayed. No page of the Admin room had such a line. Three comments in the code (`lib/data/common-words.ts`, `lib/known-words.ts`, `public/word-game-words.js`) still say that a native speaker should look. Nobody sees them in the app.
+
+### Part E: Check with Mei is gone, and a limit for new sounds
+
+**Removed:** the button and everything behind it. Files deleted: `app/api/say-it/check/route.ts`, `lib/say-it-check.ts`, `lib/say-it-recorder.ts`. Also gone: the mark "Checked by Mei" in History, its number in `lib/config.ts` and its styles. The column `checkedAt` stays in the database and is not used.
+
+**The limit:** at most 300 new saved sounds a day for each person (`newClipsPerDay` in `lib/config.ts`). Only a sound that must be made counts. Playing a saved one never counts. When making fails, it is not counted. The day starts at midnight in Zambia. The admin has no limit. Then people read: "You heard many new sounds today. Saved sounds still play. New ones come back tomorrow." The Activity log gets one line for that person and day.
+
+### Part F: words, tones and the translation in Say it
+
+- **Cutting words:** the app now looks at the whole sentence, not from left to right. When the sentence ends, Gemini reads all of it one time and gives words, tones, meanings and the translation together. The app checks the answer: all words must be there, and each sound must be a real sound of that sign. If not, it asks once more, and then uses the words of the phone.
+- **Tones:** signs with two sounds follow rules in the app: jiāo (teach), zhǐ (only), and light endings like qízi and méiguānxi.
+- **Names:** Zànbǐyà and Āiwénsī are in `lib/known-words.ts`. The phone writes such a name with other signs. The app compares the sound without tones, so it finds the name. Pinyin Talk, Mei and Evans are there too.
+- **Why the translation was wrong:** the phone gives no commas and no full stops, and the old question did not say so. Long answers were also cut. Both are fixed.
+- The meanings from a whole sentence stay in that person's own History. They are not saved for everybody, so nobody can put a wrong meaning there on purpose.
+
+### Part G: the box "That is not what I said"
+
+- The box grows with the text, and has a button to make it big. It shows the number of letters, and how many to take away when it is too long.
+- Say it: up to 2,100 letters of pinyin (7 for each of the 300 signs). Talk with Mei: 300 letters.
+- The button in Say it is now "Compare". A quiet line says that History does not change.
+- "Saved by itself. See it in History" stands under the sentence. After a new start, "The last sentence is saved in History" shows for 6 seconds.
+
+### Part H: the grey box that follows the voice
+
+**This is an estimate.** The sounds do not say when each word starts. The app takes the length of the sound and the number of syllables, and looks for quiet gaps. So the box can be a little early or late.
+
+- **Gaps:** a gap is quieter than 7 % of the loud parts, for at least 0.22 seconds. When there are as many gaps as commas and stops, they are matched in order. When not, only gaps very near a comma, a stop or a new word are used. The rest are left out, and then only the length counts.
+- When the speed would be impossible (below 0.8 or above 9 syllables a second), there is no box.
+- **Places that have it:** Say it, its History, Talk with Mei and its History, Type with Mei, My phrases, lesson words, the answer in Review, My Story, the listening drill, posts and replies with a voice note, posts on a profile, and Check the sounds in the Admin room.
+- **Skipped:** private messages (the voice and the text are two different things), the small box with a new phrase in the chat and hint cards (no sound of their own), test pages, and posts in English or with links.
+
+### Part I: plans and payments, off
+
+**While "Show plans and payments" is off, people see nothing:** no name, price, badge, link, page or line. The pages and the payment addresses answer "not found". Legal pages and the site map say nothing.
+
+**New files**
+
+| File | What it does |
+|---|---|
+| `lib/plans.ts` | Prices, limits and badges, in one place |
+| `lib/payments.ts` | The only file that knows the payment company (Stripe) |
+| `lib/subscriptions.ts` | The switches, `getPlan`, and saving of events |
+| `lib/payment-gate.ts`, `lib/plans-page.ts` | The checks before a payment and before a page |
+| `app/api/payments/start`, `manage`, `webhook` | Open the payment page, open the manage page, take events |
+| `app/(app)/plans`, `plans/thanks`, `plans/not-finished` | The pages for people |
+| `app/(app)/admin/plans`, `admin/plans/preview` | The switches and numbers, and the preview with made-up data |
+| `components/Plans.tsx`, `components/SeePlans.tsx` | All cards, the badge and the small link |
+
+| Plan | Price | Talks with Mei a day | New sounds a day |
+|---|---|---|---|
+| Free | 0 | 30, as today | 300 |
+| Supporter | $3 a month, $30 a year | 60 | 600 |
+| Plus | $7 a month, $60 a year | 120 | 1,000 |
+
+- **Plus cannot be bought yet.** It promises a voice that is not in the app. With "Show Plus" on, its card says "Later" and has no button. When the voice is there: `PLUS_FOR_SALE = true` in `lib/plans.ts`.
+- **When Plus or Supporter ends**, the person is on Free. Nothing is ever deleted. A late payment has 3 days.
+- **Reminders:** a small "See plans" beside a daily limit, the line "Plans" in Settings, and one card on the home page after 5 different days with Mei. Hide is for good. Never in Say it, and never for somebody who pays. In a talk it shows only when the talks of the day are used up.
+- **Events:** the signature is checked, events older than 5 minutes are refused, each event counts one time. The app then asks the company how the plan is now, so the order does not matter.
+- **Deleting an account** cancels the plan first. If that fails, the Activity log tells you to cancel it by hand.
+- **Not solved:** an account that is locked because of age keeps paying until it is removed. Then cancel it by hand in Stripe. Somebody who opens two payment pages and pays both, pays two times. The Activity log tells you.
+
+**What Evans must do to go live with payments, in this order. Not now.**
+
+1. The free Vercel plan is only for use that makes no money. Change to Pro first.
+2. Look if Stripe accepts your country. I did not check this. If it does not, another company can take its place in `lib/payments.ts`.
+3. Make an account at stripe.com. Stay in test mode.
+4. Make the product "Supporter" with two prices: 3 dollars each month and 30 dollars each year. Copy the two price ids.
+5. In Stripe switch on the customer portal, with "cancel" allowed.
+6. In Stripe add a webhook with the address `https://www.pinyintalk.com/api/payments/webhook`. Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`.
+7. Put the keys in Vercel (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_SUPPORTER_MONTHLY`, `STRIPE_PRICE_SUPPORTER_YEARLY`) and redeploy.
+8. Admin room, Plans preview, "Try a test payment". Only you see it. Pay with the test card of Stripe, look at Settings, cancel it.
+9. Write about payments, refunds and taxes on the legal pages. They say nothing now.
+10. Make the same product, prices and webhook in live mode, change the four settings, redeploy.
+11. Setup check has no red line. Then switch "Show plans and payments" on.
+
+### Choices I made
+
+1. An empty place in "All places" opens the form with that place chosen. In the menu itself nothing is chosen.
+2. After a replace the place shows nothing until the new video is switched on.
+3. A video in the little cards counts as watched only at its real end.
+4. After 300 new sounds every new one is refused until midnight in Zambia.
+5. Real events of the payment company are taken also while the switch is off. Else somebody who paid would keep a wrong plan. Everybody else gets "not found".
+6. The admin alone can open the plans pages while the switch is off, and only with a test key. Without this nobody could test before the switch.
+7. The app sends no email address to the payment company. The person writes it there.
+8. The badge shows on the profile and on posts, not on replies.
+9. The highest numbers for Supporter and Plus are my suggestion. Change them in `lib/plans.ts`.
+
+### Design choices
+
+1. The three steps look like the other Admin cards. Done is an icon and a colour, not only a colour.
+2. The Watch card is one line high, so a page never looks like an advertisement.
+3. The Supporter badge has a grey line and a heart. It never uses a tone colour or the gold of teachers.
+4. The three plan cards have the same order of parts, so the eye can compare them. Only Supporter has a green line.
+5. The grey box behind a word is quiet, and the colours of the tones stay on top. With "less movement" on the phone, nothing moves.
+
+### What I checked
+
+- One type check of the whole app at the end. It found one mistake, in `components/Pinyin.tsx`. I fixed it and tested that line alone. The whole check did not run a second time, because only one was allowed.
+- Small tests with made-up data: 20 for payments (signature, old events, repeated events, late and ended plans, the switch), and tests for the words of Say it and for the grey box. All right.
+- Not checked: nothing was built, opened in a browser or seen on a phone. No real payment, no real video and no real sound was used.
+
+### Tests
+
+1. **Videos:** see the list in the last message of this round, or: Admin room, Welcome videos, Add a video, choose a place, save, switch it on, open that page, tap Hide.
+2. **Say it:** say "Wǒ láizì Zànbǐyà, wǒ jiāo zhōngwén". Look at the words, then tap Hear Mei and watch the grey box.
+3. **The box:** tap "That is not what I said" and write a long sentence.
+4. **Plans:** open Admin room, Plans preview. Then sign in with another account: `/plans` says not found, and Settings has no line about plans.
+
+## Changes in the eleven-job round (one round ago)
 
 Eleven jobs, Part A to Part K. All are written. Nothing was skipped as a whole. Small things that were left out are named in their part.
 
@@ -363,7 +532,7 @@ Nothing was deleted. Say yes or no for each group. For all of them: no other par
 8. **Word game:** see Part J.
 9. **Welcome video:** upload one, switch it on, sign out, open the first page.
 
-## Changes in the round before (six jobs)
+## Changes in the six-job round (two rounds ago)
 
 Six jobs, Part A to Part F. All six are written. Evans may be away, so I made the small choices. They are under "Choices I made".
 
@@ -1745,7 +1914,9 @@ If it ever warns about losing data, stop and answer no. This change should not g
 
 Before the push, old pages keep working. Nobody is private, there is no Like button, and the new parts say "not switched on yet".
 
-**New in this round**: tables `WordMeaning`, `AgeAppeal`, `WelcomeVideo`, `WelcomeVideoHide`; columns `underageAt` and `underageReason` in User, `checkedAt` in SayItEntry. All start empty.
+**New in this round**: tables `Subscription` and `PaymentEvent`. Both start empty.
+
+**From the eleven-job round**: tables `WordMeaning`, `AgeAppeal`, `WelcomeVideo`, `WelcomeVideoHide`; columns `underageAt` and `underageReason` in User, `checkedAt` in SayItEntry. All start empty.
 
 **From an older round**: one new column, `replyToId`, may be empty, in `TeachingVideoComment` and in `TeacherResponse`. It holds the id of the message a reply answers.
 
@@ -1887,7 +2058,7 @@ Things to create:
 
 ## Questions for Evans
 
-1. **Legal pages**: a lawyer should read them. The terms now say 18 and older, as Evans decided. The pages still say they are a draft.
+1. **Legal pages**: a lawyer should read them. The terms now say 18 and older, as Evans decided. The pages do not say "draft" any more.
 2. **Email check**: answered. It is on when emails work. See Part B and Part F of the newest round.
 3. **Unused field**: `pendingVideoPath` in `TeacherProfile` is not used any more. May it go one day?
 4. **Pinyin**: please ask a native speaker to read the new labels and the headings on the legal pages. You can correct them in the admin room under Labels.
@@ -1934,15 +2105,15 @@ Things to create:
 - [ ] `pnpm prisma db push`. Not done.
 - [ ] Push the code, then Setup check shows no red line. Not done.
 - [ ] Monthly spend cap in Google AI Studio. Look.
-- [ ] A daily limit for new voice clips. Not done, waits for your yes.
-- [ ] Update pnpm, zod, ws, cross-spawn and semver. Not done, waits for your yes.
+- [x] A daily limit for new voice clips: 300 for each person. Done.
+- [ ] Update pnpm, ws, cross-spawn and semver. zod is done (4.6.7).
 - [ ] Domain: `www.pinyintalk.com` opens with https, and the address without www goes there. Look.
 - [ ] Email domain is verified in Resend. Look. Without it emails reach only you.
 - [ ] Analytics is enabled in Vercel. The code is done. Look in Vercel.
 - [ ] Search Console and site map. Not done. The site map itself is done.
 - [ ] A Neon snapshot, and a decision about the paid plan. Not done.
 - [ ] A native speaker reads the labels, the 65 game words, the common word list and the video scripts. Not done.
-- [ ] A lawyer reads the legal pages. Not done. The pages still say they are a draft.
+- [ ] A lawyer reads the legal pages. Not done. The pages do not say "draft" any more.
 - [ ] The free Vercel plan is right for you (only for use that makes no money). Look.
 
 **Test with two real accounts, on two phones.** Not done.
