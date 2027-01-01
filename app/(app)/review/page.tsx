@@ -14,7 +14,6 @@ const select = {
   id: true,
   pinyin: true,
   meaning: true,
-  note: true,
   speechText: true,
 } as const;
 
@@ -31,7 +30,8 @@ export default async function ReviewPage() {
       take: LIMITS.reviewBatchSize,
       select,
     }),
-    prisma.phrase.findMany({ where: { userId }, select }),
+    // Only the meanings, for the wrong answers of the game.
+    prisma.phrase.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: LIMITS.maxPhrasesPerPerson, select: { id: true, meaning: true } }),
     placeVideo(userId, "review"),
   ]);
 
@@ -93,7 +93,7 @@ export default async function ReviewPage() {
   return (
     <>
       {video && <div className="pt-review"><WatchCard video={video} /></div>}
-      <ReviewGame due={due.map(withSpeech)} all={all.map(withSpeech)} seed={now.getTime()} />
+      <ReviewGame due={due.map(withSpeech)} all={all} seed={now.getTime()} />
     </>
   );
 }

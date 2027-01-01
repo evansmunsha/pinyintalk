@@ -46,6 +46,8 @@ export type PublicProfileGroup = {
   role: "owner" | "member";
   /** True when the person who looks at the page is in this group already. */
   joined: boolean;
+  /** True when the person who looks at the page made this group. */
+  mine: boolean;
 };
 
 type Part = "videos" | "posts" | "groups";
@@ -108,7 +110,7 @@ export function PublicProfileTabsRebuilt({
                 </div>
                 <div className="form-actions">
                   <Link href={`/community/groups/${encodeURIComponent(group.id)}`} className="button"><Bi label={PROFILE.viewGroup} /></Link>
-                  {!blocked && <JoinGroupButton groupId={group.id} isMember={group.joined} />}
+                  {!blocked && <JoinGroupButton groupId={group.id} isMember={group.joined} isOwner={group.mine} />}
                 </div>
               </article>
             ))}

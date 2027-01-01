@@ -6,6 +6,7 @@ import { addPhraseAction } from "@/app/actions/phrases";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ChatHead } from "@/components/ChatHead";
 import { FollowLine, FollowWords } from "@/components/FollowWords";
+import { useMadeHere } from "@/components/KeepChat";
 import { MeiName, MeiThinking } from "@/components/MeiThinking";
 import { Pinyin } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
@@ -66,6 +67,7 @@ export function MeiChat({
   const [remaining, setRemaining] = useState(remainingStart);
   // "Saved in History", once in a visit.
   const [tellSaved, setTellSaved] = useState(false);
+  const madeHere = useMadeHere();
   const voice = useMeiVoice();
   // The message whose voice plays now. It shows the wave.
   const [heard, setHeard] = useState<number | null>(null);
@@ -106,6 +108,7 @@ export function MeiChat({
         setInput(text);
         if (typeof data.remaining === "number") setRemaining(data.remaining);
       } else {
+        if (!conversationId) madeHere(data.conversationId);
         setConversationId(data.conversationId);
         if (firstSaveOfVisit()) setTellSaved(true);
         window.history.replaceState(null, "", `/mei?mode=type&c=${encodeURIComponent(data.conversationId)}`);
@@ -125,8 +128,11 @@ export function MeiChat({
   // Empties the page for a new chat. The old one stays in History.
   function startNew() {
     voice.stop();
+    madeHere(null);
     setMsgs([]);
+    setInput("");
     setConversationId(null);
+    setTellSaved(false);
     setError("");
   }
 

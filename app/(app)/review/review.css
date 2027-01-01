@@ -134,3 +134,9 @@
   align-items: center;
   margin-bottom: 0.25rem;
 }
+
+/* ── Answers that wait for the internet: calm and amber, like the line about the email ── */
+
+.pt-review-wait { display: flex; align-items: flex-start; gap: 10px; margin: 0.75rem 0; padding: 8px 12px; border: 1px solid var(--amber); border-radius: var(--corner); background: color-mix(in srgb, var(--amber) 12%, var(--card)); text-align: left; }
+.pt-review-wait > svg { flex: none; margin-top: 2px; color: var(--amber); }
+.pt-review-wait > div { display: flex; min-width: 0; flex-direction: column; gap: 6px; }

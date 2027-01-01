@@ -1,4 +1,5 @@
 import { Bi } from "@/components/Bi";
+import { KeepChat } from "@/components/KeepChat";
 import { MeiChat } from "@/components/MeiChat";
 import { SayIt } from "@/components/SayIt";
 import { TabRow } from "@/components/TabRow";
@@ -65,9 +66,8 @@ export default async function MeiPage({
 
       {/* Conversation area — real actions wired inside each component */}
       {saying ? <SayIt head={head} tip={tip} englishAfter={englishAfter} /> : typing ? (
-        <MeiChat
+        <KeepChat key="type" id={conversation?.id ?? null}><MeiChat
           head={head}
-          key={conversation?.id ?? "new"}
           initialTurns={
             conversation ? conversation.turns.map(toTurnDTO) : []
           }
@@ -75,12 +75,11 @@ export default async function MeiPage({
           remainingStart={remaining}
           seePlans={seePlans}
           englishAfter={englishAfter}
-        />
+        /></KeepChat>
       ) : (
-        <TalkConversation
+        <KeepChat key="talk" id={conversation?.id ?? null}><TalkConversation
           head={head}
           tip={tip}
-          key={conversation?.id ?? "new"}
           initialTurns={
             conversation ? conversation.turns.map(toTurnDTO) : []
           }
@@ -88,7 +87,7 @@ export default async function MeiPage({
           remainingStart={remaining}
           seePlans={seePlans}
           englishAfter={englishAfter}
-        />
+        /></KeepChat>
       )}
     </section>
   );

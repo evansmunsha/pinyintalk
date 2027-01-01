@@ -346,8 +346,36 @@ export const sessionScore = (right: number, best: number): Label =>
 export const progress = (i: number, n: number, streak: number): Label =>
   L(`${i} / ${n} · liánxù ${streak}`, `${i} of ${n} · streak ${streak}`);
 
+// Join and leave a learning group (components/JoinGroupButton.tsx).
+export const GROUP = {
+  join: L("Jiārù xiǎozǔ", "Join group"),
+  joining: L("Zhèngzài jiārù", "Joining…"),
+  joined: L("Nǐ yǐ jiārù", "You joined this group"),
+  leave: L("Líkāi xiǎozǔ", "Leave group"),
+  leaving: L("Zhèngzài líkāi", "Leaving…"),
+  leaveAsk: L("Yào líkāi zhège xiǎozǔ ma?", "Leave this group?"),
+  leaveHelp: L("Nǐ de tiězi hé huífù hái zài. Zài jiārù cái néng kàn", "Your posts and replies stay in the group. To read the group again, join again."),
+  leaveNow: L("Líkāi", "Leave"),
+  left: L("Nǐ yǐ líkāi xiǎozǔ", "You left the group"),
+  owner: L("Zhè shì nǐ jiàn de xiǎozǔ. Xiǎng guānbì, qǐng wèn guǎnlǐyuán", "You made this group. Ask the admin to close it."),
+};
+
+// Answers of Review that could not be sent yet (lib/useKeptAnswers.ts).
+export const REVIEW_WAIT = {
+  offline: L("Méiyǒu wǎngluò. Nǐ de huídá hái zài, yǒu wǎngluò jiù bǎocún", "No internet. Your answer is kept and will be saved when you are online."),
+  problem: L("Hái méi bǎocún. Nǐ de huídá hái zài, wǒmen zài shì", "Not saved yet. Your answer is kept, and we try again."),
+  leave: L("Xiànzài líkāi, zhèxiē huídá jiù méiyǒu le", "If you leave this page now, these answers are lost."),
+  end: L("Yǒude huídá hái méi bǎocún. Qǐng bié guān zhège yèmiàn", "Some answers are not saved yet. Keep this page open. If you leave, they are lost."),
+};
+
 // Known error messages (English from the server) get a pinyin headline. Anything else uses "Chū cuò le".
 const ERRORS: [RegExp, string][] = [
+  [/^You have [\d,]+ phrases/, "Nǐ de duǎnyǔ tài duō le. Shānchú yìxiē, cái néng jiā xīn de"],
+  [/^You have room for/, "Wèizhi bú gòu. Xiān shānchú yìxiē duǎnyǔ"],
+  [/^You made many groups today/, "Nǐ jīntiān jiàn le hěn duō xiǎozǔ, míngtiān zài shì"],
+  [/^You have \d+ groups/, "Nǐ de xiǎozǔ tài duō le, bù néng zài jiàn"],
+  [/^You made this group/, "Zhè shì nǐ jiàn de xiǎozǔ, bù néng líkāi"],
+  [/^You are not in this group/, "Nǐ bú zài zhège xiǎozǔ lǐ"],
   [/has blocked the other/i, BLOCKED_NOTICE.py],
   [/has blocked you/i, FOLLOW_BLOCKED_NOTICE.py],
   [/not taking followers/i, "Zhège rén xiànzài bù jiēshòu guānzhù"],

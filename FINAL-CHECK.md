@@ -2,7 +2,16 @@
 
 Date: 1 January 2027. I read the code. I did not open the app in a browser or on a phone.
 
-**43 problems found. 13 fixed. 30 not fixed** (2 High, 13 Medium, 15 Low). No database push is needed.
+**43 problems found. 17 fixed. 26 not fixed** (2 High, 9 Medium, 15 Low). Numbers 3, 5, 7 and 8 were fixed later the same day, in the round "Fix 17". No database push is needed.
+
+## Fixed in the round "Fix 17" (1 January 2027)
+
+| # | Was | What was wrong | What happens now | Where |
+|---|---|---|---|---|
+| 3 | Medium | In a new talk with Mei, a refresh after the first answer could remove typed words, the tone result and the "New phrase" card. | The page knows that it is still the same talk. Everything stays. | `components/KeepChat.tsx`, `app/(app)/mei/page.tsx` |
+| 5 | Medium | In Review an answer was lost without a word when the internet stopped. | The answer is kept on the page, a calm line says so, and it is sent again by itself. It is never counted twice. | `lib/useKeptAnswers.ts`, `app/actions/phrases.ts` |
+| 7 | Medium | A person could not leave a group. | There is a "Leave group" button. Posts stay. | `components/JoinGroupButton.tsx`, `app/actions/community-groups.ts` |
+| 8 | Medium | No limit for phrases and groups. | 2,000 phrases for one person, 5 groups a day and 30 in all. The admin has no limit. | `lib/config.ts`, `lib/phrase-limit.ts` |
 
 ## Not fixed: High
 
@@ -15,12 +24,8 @@ Date: 1 January 2027. I read the code. I did not open the app in a browser or on
 
 | # | What is wrong | Where | What Evans must decide |
 |---|---|---|---|
-| 3 | In a new talk with Mei, typed words that are not sent, the tone result and the "New phrase" card can disappear. It happens when the page refreshes after the first answer, for example after "Add to my phrases". The talk itself is safe. I saw this in the code only. | `app/(app)/mei/page.tsx:70` and `:83`, `app/actions/phrases.ts:49` | Yes to a small rebuild of how the chat remembers itself. Do this one first. |
 | 4 | Posts, replies and the profile of a suspended person stay visible. Only their videos and their card in Find a teacher go away. | `lib/community-posts.ts:13-26`, `app/(app)/community/people/page.tsx:23` | Hide everything of a suspended person, or leave it. |
-| 5 | In Review an answer is lost without a word when the internet stops. The game goes on, but the phrase is not counted. | `components/ReviewGame.tsx:106` | Show a message, or send the answer again later. |
 | 6 | The admin cannot hear a reported voice note of a group when the admin is not in the group. | `app/api/community/audio/[kind]/[id]/route.ts:37` | May the admin hear these voice notes? |
-| 7 | A person can join a group but cannot leave it. They can only switch off its notifications. | `app/actions/community-groups.ts:42` | Add a "Leave group" button. |
-| 8 | There is no limit for how many phrases one person saves, or how many groups a teacher makes. Review reads all phrases each time. | `app/actions/phrases.ts:27`, `app/(app)/review/page.tsx:34`, `app/actions/community-groups.ts:13` | Choose numbers, for example 2,000 phrases and 5 groups a day. |
 | 9 | The privacy page says nothing about phone alerts (the address of the phone is saved), and does not name Vercel and Neon. | `app/legal/privacy/page.tsx` | Add the lines, with advice. |
 | 10 | The terms do not say which country's law counts. | `app/legal/terms/page.tsx` | Choose, with advice. |
 | 11 | The free Vercel plan is only for use that makes no money. | Vercel | Change to Pro before you switch on payments. |
@@ -79,7 +84,7 @@ On a day with many new people, Resend (100 emails a day) can be first.
 
 - **Plans and payments while off**: no page, link, email or live answer shows them. The addresses say "not found". No secret key goes to the browser.
 - **Rights**: every action and route checks the sign in. Admin pages are only for the admin. Files open only for people who may see them. Blocks stop messages, follows, likes and replies. They do not hide posts, as the rules say.
-- **Live updates**: one question at a time, every timer is cleared, it stops in a hidden tab and waits longer after errors. Number 3 is the only place where a refresh can lose words.
+- **Live updates**: one question at a time, every timer is cleared, it stops in a hidden tab and waits longer after errors. Number 3 was the only place where a refresh could lose words. It is fixed.
 - **Sound**: a new sound stops the old one. It also stops when you leave the page or the phone sleeps.
 - **Accounts**: I found no dead end.
 - **Google**: no private page is in the site map. Setup check lists every setting of `.env.example`.

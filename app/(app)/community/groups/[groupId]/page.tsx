@@ -58,7 +58,7 @@ export default async function CommunityGroupPage({ params }: { params: Promise<{
           <UserProfileLink userId={owner.id} name={owner.name} imageUrl={owner.profileImageUrl} size={28} />
           <Bi label={PROFILE.groupTeacher} align="start" />
         </div>
-        <JoinGroupButton groupId={group.id} isMember={isMember} />
+        <JoinGroupButton groupId={group.id} isMember={isMember} isOwner={group.ownerId === userId} />
         {isMember && <NoticeSwitches rows={[{ kind: muteKind, label: { py: "Xiǎozǔ tōngzhī", en: "Notifications from this group" }, on: !quiet }]} />}
       </section>
       {isMember && <AskQuestion groupId={group.id} />}

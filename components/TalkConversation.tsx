@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AudioClip } from "@/components/AudioClip";
 import { ChatHead } from "@/components/ChatHead";
 import { Help } from "@/components/Help";
+import { useMadeHere } from "@/components/KeepChat";
 import { LiveWave } from "@/components/LiveWave";
 import { MeiThinking } from "@/components/MeiThinking";
 import { MisheardQuestion } from "@/components/MisheardQuestion";
@@ -60,6 +61,7 @@ export function TalkConversation({
   seePlans?: boolean;
   englishAfter: boolean;
 }) {
+  const madeHere = useMadeHere();
   const rec = useRecorder();
   const voice = useMeiVoice();
   const [turns, setTurns] = useState(initialTurns);
@@ -116,8 +118,11 @@ export function TalkConversation({
     clearPreview();
     voice.stop();
     lastReply.current = null;
+    madeHere(null);
     setTurns([]);
     setConversationId(null);
+    setTellSaved(false);
+    setWrong(null);
     setUnsaved(false);
     setError("");
   }
@@ -167,6 +172,7 @@ export function TalkConversation({
 
       const id = data.turnId ?? `unsaved-${Date.now()}`;
       if (data.conversationId && data.conversationId !== conversationId) {
+        if (!conversationId) madeHere(data.conversationId);
         setConversationId(data.conversationId);
         window.history.replaceState(null, "", `/mei?c=${data.conversationId}`);
       }

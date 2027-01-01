@@ -85,10 +85,10 @@ export default async function PublicProfileRebuiltPage({
       nativeSpeaker: true,
       proficiencyLevelSetAt: true,
       ownedGroups: {
-        select: { id: true, name: true, description: true },
+        select: { id: true, ownerId: true, name: true, description: true },
       },
       groupMemberships: {
-        select: { group: { select: { id: true, name: true, description: true } } },
+        select: { group: { select: { id: true, ownerId: true, name: true, description: true } } },
       },
       followers: {
         where: { followerId: { notIn: locked } },
@@ -186,7 +186,7 @@ export default async function PublicProfileRebuiltPage({
     ...(profile.role === "teacher" ? [] : profile.groupMemberships.map(({ group }) => ({ ...group, role: "member" as const }))),
   ].filter((group, index, all) => all.findIndex((candidate) => candidate.id === group.id) === index);
   const memberships = foundGroups.length ? await prisma.communityGroupMember.findMany({ where: { userId: viewerId, groupId: { in: foundGroups.map((group) => group.id) } }, select: { groupId: true } }) : [];
-  const groups = foundGroups.map((group) => ({ ...group, joined: memberships.some((item) => item.groupId === group.id) }));
+  const groups = foundGroups.map(({ ownerId, ...group }) => ({ ...group, mine: ownerId === viewerId, joined: memberships.some((item) => item.groupId === group.id) }));
   const formatPost = (post: (typeof posts)[number]) => ({
     id: post.id,
     authorName: profile.name,

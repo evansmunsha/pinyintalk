@@ -43,7 +43,7 @@ export default async function CommunityGroupsPage() {
             <UserProfileLink userId={group.owner.id} name={group.owner.name} imageUrl={group.owner.profileImageUrl} size={28} />
             <Bi label={PROFILE.groupStats(group._count.members, group._count.posts)} align="start" />
           </div>
-          <JoinGroupButton groupId={group.id} isMember={group.members.length > 0} />
+          <JoinGroupButton groupId={group.id} isMember={group.members.length > 0} isOwner={group.ownerId === userId} />
         </article>
       ))}
     </div>

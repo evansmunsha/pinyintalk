@@ -5,6 +5,7 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { detectHints } from "@/lib/hints";
+import { phraseProblem } from "@/lib/phrase-limit";
 import type { Vocab } from "@/lib/data/lessons";
 
 const idSchema = z.string().min(1).max(60);
@@ -24,6 +25,8 @@ export async function addLessonPhrasesAction(lessonId: string): Promise<{ ok: tr
   );
   const fresh = vocab.filter((v) => !have.has(v.pinyin.toLowerCase()));
   if (fresh.length) {
+    const full = await phraseProblem(userId, fresh.length);
+    if (full) return { ok: false, error: full };
     await prisma.phrase.createMany({
       data: fresh.map((v) => ({
         userId,

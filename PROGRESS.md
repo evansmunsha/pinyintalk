@@ -4,15 +4,17 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (the final check):** no database push, no new setting, no new package. Push the code, read [FINAL-CHECK.md](FINAL-CHECK.md), and decide the High ones first. Then go through "Before going live" at the end of this file.
+**In the newest round (Fix 17, four jobs from the final check):** no database push, no new setting, no new package. Push the code, then use the tests under "Fix 17: four jobs from the final check".
 
-**In the round before (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
+**In the round before (the final check):** no database push, no new setting, no new package. Read [FINAL-CHECK.md](FINAL-CHECK.md), and decide the High ones first. Then go through "Before going live" at the end of this file.
 
-**Two rounds ago (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+**Two rounds ago (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
 
-**Three rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+**Three rounds ago (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
 
-**Two rounds ago (small post box, no topics, Admin room on Me):**
+**Four rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+
+**Five rounds ago (small post box, no topics, Admin room on Me):**
 
 1. No database push and no new setting are needed for this round.
 2. Push the code. Then use the tests under "Changes in the round of the small post box".
@@ -108,9 +110,9 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-The newest work is the final check of the whole app: small mistakes are fixed, and the rest is in [FINAL-CHECK.md](FINAL-CHECK.md). Before it came the English after the pinyin, live updates, the scripts for the videos and the small post box.
+The newest work is Fix 17: numbers 3, 5, 7 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md) are done. Before it came the final check of the whole app, the English after the pinyin, live updates, the scripts for the videos and the small post box.
 
-Next: Evans pushes the code, tests, and decides what to do with the open points. The first one for the code is number 3 there: words that can disappear in a new talk with Mei. If the database push of the plans round is not done yet, it is still needed for plans.
+Next: Evans pushes the code, tests, and decides what to do with the open points in FINAL-CHECK.md, the two High ones first. If the database push of the plans round is not done yet, it is still needed for plans.
 
 ## How the app works (simple summary)
 
@@ -137,7 +139,61 @@ Next: Evans pushes the code, tests, and decides what to do with the open points.
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
-## The final check (newest round)
+## Fix 17: four jobs from the final check (newest round)
+
+Date: 1 January 2027. Numbers 3, 7, 5 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md). No database push, no new setting, no new package.
+
+**Job 1: a new talk with Mei keeps its words**
+
+- The reason: the page gave the chat the name "new" until the server knew the talk. After the first answer, the next refresh gave it the real id as its name. React then threw the old chat away and made a new one from the saved lines.
+- Now `components/KeepChat.tsx` stands around Talk and Type. The chat tells it "this talk began here". When the server sends that id for the first time, nothing is drawn again. Another talk, or a new conversation, still starts the chat again.
+- Everything that refreshes the page was read: Add to my phrases, Clear, New conversation, the live update check and the line "This talk is saved". The times in `lib/live-rules.ts` are the same.
+- New conversation in Type now also empties the typing box.
+- Files: `components/KeepChat.tsx` (new), `app/(app)/mei/page.tsx`, `components/MeiChat.tsx`, `components/TalkConversation.tsx`.
+
+**Job 2: Leave group**
+
+- The button is in the same place as Join, on the list of groups, on the page of the group and on the Groups tab of a profile. The shared popup asks once. Only the membership goes. Posts and replies stay.
+- The teacher who made the group sees the line "You made this group. Ask the admin to close it." The server refuses too.
+- The notification switch of this group is removed with the membership. Somebody who joins again starts with notifications on.
+- Groups have no private or invitation setting, so the popup says nothing about an invitation.
+- **Good to know:** the app has no button to close a group, also not for the admin. Evans can only do it in the database. This needs a round of its own.
+- Files: `app/actions/community-groups.ts`, `components/JoinGroupButton.tsx`, the two group pages, `app/(app)/people-rebuilt/[id]/page.tsx`, `components/PublicProfileTabsRebuilt.tsx`, `lib/ui-text.ts`.
+
+**Job 3: Review keeps an answer without internet**
+
+- `lib/useKeptAnswers.ts` sends the answers one after the other. An answer that fails stays in a list on the page only. It is sent again when the internet comes back, every 10 seconds, with the next answer and at the end of the round.
+- Each answer has its own key. The server saves the key and the count together, in the table `AuthRateLimit` that exists already. If the same key comes again, it is not counted again. Keys are old after one day and are then cleaned by themselves.
+- The amber line with a cloud icon is above the game and in the result. When the internet works but the server does not, it says "Not saved yet. Your answer is kept, and we try again." From the question before the last one it also says that leaving the page loses the answers.
+- Points, streak, marking, sound and the popup are the same.
+- Files: `lib/useKeptAnswers.ts` (new), `components/ReviewGame.tsx`, `app/(app)/review/review.css`, `app/actions/phrases.ts`, `lib/ui-text.ts`.
+
+**Job 4: limits**
+
+- All numbers are in `lib/config.ts`: `maxPhrasesPerPerson` 2,000, `groupsPerDay` 5 (the day starts at midnight in Zambia), `maxGroupsPerPerson` 30. The admin has no limit.
+- Two places save phrases, and both ask `lib/phrase-limit.ts` first: one phrase (the form and a new phrase from Mei), and all phrases of a lesson. Say it does not save phrases, and there is no import.
+- A lesson is added as a whole or not at all. If only some phrases fit, the message says how many.
+- Making a group is still only for teachers, as before.
+- Two taps at the very same moment could go one over the limit. That does no harm, so there is no lock.
+- Review reads at most 2,000 phrases, the newest first, and only their meanings. How it chooses phrases is the same.
+- Nothing is deleted. Somebody with more than 2,000 keeps them all.
+- Files: `lib/config.ts`, `lib/phrase-limit.ts` (new), `app/actions/phrases.ts`, `app/actions/learn.ts`, `app/actions/community-groups.ts`, `app/(app)/review/page.tsx`, `lib/ui-text.ts`.
+
+**Checked:** the code was read, and the type check is clean. It ran twice: the first run found one place I had missed (the Groups tab of a profile). **Not checked:** nothing was opened in a browser or on a phone. No build, lint or tests. No native speaker has read the new pinyin.
+
+**Tests for Evans**
+
+1. Open Mei, Type. Start a new conversation and send a message. When a "New phrase" card shows, type half a message and do not send it. Tap Add to my phrases. Your half message and the card are still there.
+2. Open Talk, start a new conversation and say something. The tone result shows. Wait one minute. It is still there.
+3. Tap New conversation. The page is empty. Open an old talk from History. The right talk opens.
+4. With a second account open Community, Learning groups. Join a group. Look at the number of members. Tap Leave group, then Cancel: nothing changes. Tap Leave group, then Leave: the number goes down by one and Join group is back. Join again.
+5. With the teacher who made the group, open it. You see the line, not the button.
+6. Open Review. Switch the phone to airplane mode. Answer two questions. The amber line shows. Switch the internet on. After a few seconds the line goes away.
+7. Do it again, and stay offline until the end. The result says that some answers are not saved yet.
+8. With a teacher who is not the admin, make 5 groups in one day. The 6th is refused and your words stay in the form.
+9. The phrase limit is hard to test by hand. On your computer, write 3 for `maxPhrasesPerPerson` in `lib/config.ts`, try with a normal account, and put 2000 back.
+
+## The final check (one round ago)
 
 43 problems found, 13 fixed, 30 left (2 High, 13 Medium, 15 Low). Everything is in [FINAL-CHECK.md](FINAL-CHECK.md).
 
@@ -170,7 +226,7 @@ None. Nothing was redesigned.
 4. Sign out and open Sign up. The title is "Chuàngjiàn zhànghào".
 5. Set the phone to dark and open the app in a private window. Switches and amber lines are easy to see.
 
-## Changes in the round of the English after the pinyin (one round ago)
+## Changes in the round of the English after the pinyin (two rounds ago)
 
 One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quiet moment of 0.4 seconds, then the English. No database push, no new setting in Vercel, no new package.
 
@@ -251,7 +307,7 @@ One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quie
 8. Settings, Voice, switch "English after Chinese" off. Do 2 and 6 again: only Chinese. Switch it on again.
 9. Tap Hear Mei and lock the phone. It is silent, also after you unlock it.
 
-## Changes in the round of live updates (two rounds ago)
+## Changes in the round of live updates (three rounds ago)
 
 Open pages now show changes by themselves. No database change, no new setting, no new package.
 
@@ -337,7 +393,7 @@ Two accounts need two browsers, or one normal and one private window. Two tabs o
 5. Type half a message in the chat and stop. Send one from the other window. It appears, and your half message is still there.
 6. Leave the user window hidden for a minute and change something as the admin. Come back: it is right in a few seconds.
 
-## Scripts for the welcome videos (two rounds ago, only text)
+## Scripts for the welcome videos (four rounds ago, only text)
 
 New file: `WELCOME-VIDEO-SCRIPTS.md`. It has Chinese characters, because HeyGen needs them. No file of the app uses it, and no file of the app was changed. `WELCOME-VIDEOS.md` is the same as before.
 
@@ -362,7 +418,7 @@ All eight reached 50 to 65 seconds. None had to stay shorter. The lengths are co
 4. The longer version of video 8 stays below two minutes, because the app takes no longer video.
 5. I compared the pinyin with the pinyin package of the app. It differs only where the package is wrong, for example jiāo (teach), zhǐ (only), qízi and méi guānxi.
 
-## Changes in the round of the small post box (three rounds ago)
+## Changes in the round of the small post box (five rounds ago)
 
 Three parts, all written. No database change, no new setting, no new package.
 
@@ -702,7 +758,7 @@ All three emails (confirm, new email, new password) have one design with the log
 - Admin pages and routes are only for the admin. The daily job needs `CRON_SECRET`.
 - Uploads: type and size are checked, pictures are made new, sounds and videos are in private stores.
 - Text of people is shown as text, never as code. Only https links can be tapped.
-- Limits: sign in (5 wrong for each email, 20 for each address in 15 minutes), new password (3 and 10 an hour), voice (15 recordings a minute), Mei (30 messages a day), invitations, replies, reports.
+- Limits: sign in (5 wrong for each email, 20 for each address in 15 minutes), new password (3 and 10 an hour), voice (15 recordings a minute), Mei (30 messages a day), invitations, replies, reports, phrases (2,000 for each person), groups (5 a day and 30 in all for each teacher). The admin has no limit for phrases and groups.
 - Passwords are saved with bcrypt. A sign in lasts 30 days and ends after a new password. Password links work 1 hour, email links 24 hours, both once.
 - `.env` is ignored and was never in Git. I searched all 374 commits for keys: only example lines in the README.
 - Error pages show no details. The age, email and block rules are on the server, so calling a route directly does not help.

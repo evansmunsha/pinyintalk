@@ -55,4 +55,9 @@ export const LIMITS = {
   newClipsPerDay: 300,
   // Posts on the Community page, and how many more each tap on "Show more" adds.
   postsPerPage: 30,
+  // Phrases one person may have. Review and My phrases read them all. The admin has no limit, and nothing is ever deleted.
+  maxPhrasesPerPerson: 2000,
+  // Learning groups one teacher may make in a day, and in all. The day starts at midnight in Zambia. The admin has no limit.
+  groupsPerDay: 5,
+  maxGroupsPerPerson: 30,
 } as const;
