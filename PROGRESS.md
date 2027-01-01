@@ -4,11 +4,13 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
+**In the newest round (the final check):** no database push, no new setting, no new package. Push the code, read [FINAL-CHECK.md](FINAL-CHECK.md), and decide the High ones first. Then go through "Before going live" at the end of this file.
 
-**In the round before (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+**In the round before (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
 
-**Two rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+**Two rounds ago (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+
+**Three rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
 
 **Two rounds ago (small post box, no topics, Admin room on Me):**
 
@@ -106,9 +108,9 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-The newest work is the English after the pinyin: Mei reads the Chinese and then the English everywhere she speaks a whole sentence of a talk or of Say it. Before it came live updates, and before that the scripts for the videos (only text) and the small post box.
+The newest work is the final check of the whole app: small mistakes are fixed, and the rest is in [FINAL-CHECK.md](FINAL-CHECK.md). Before it came the English after the pinyin, live updates, the scripts for the videos and the small post box.
 
-Next: Evans pushes the code and tests. If the database push of the round before is not done yet, it is still needed for plans.
+Next: Evans pushes the code, tests, and decides what to do with the open points. The first one for the code is number 3 there: words that can disappear in a new talk with Mei. If the database push of the plans round is not done yet, it is still needed for plans.
 
 ## How the app works (simple summary)
 
@@ -135,7 +137,40 @@ Next: Evans pushes the code and tests. If the database push of the round before 
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
-## Changes in the round of the English after the pinyin (newest round)
+## The final check (newest round)
+
+43 problems found, 13 fixed, 30 left (2 High, 13 Medium, 15 Low). Everything is in [FINAL-CHECK.md](FINAL-CHECK.md).
+
+### Choices I made
+
+1. Say it: two or more signs that are one common word are joined, with the meaning from our own list. These stay apart when the AI cut them apart, because they can be two words: 8 words like hǎode, duìle, yìdiǎn and búguò (`MAY_BE_TWO` in `lib/data/common-words.ts`).
+2. Say it: de, le, zhe, ma, me, ne, ba and bǎ always take the meaning of our list, never the one of the AI. So "le" is "done, now" and "ma" is "yes or no?".
+3. "may" becomes "Mei" only beside Chinese words. An English sentence does not change.
+4. Sentences with the old meanings are not used again from memory, because the name of that memory changed. Entries that are already in History keep their old words.
+5. A recording where Mei hears nothing counts like one she is not sure about: 30 a day are free, then each takes one message.
+6. "Hear Mei again, slowly" is hidden in an old talk until Mei answers again. The page does not know the hidden text of old answers.
+7. Nothing was deleted. Files that nobody uses are only listed.
+
+### Design choices
+
+None. Nothing was redesigned.
+
+### What I checked
+
+- One type check of the whole app: no mistakes. It took about 2 minutes.
+- Say it with made-up sentences, without the real database and without Gemini: all right.
+- No secret key and no real database address in the changed files.
+- Not checked: nothing was built, opened in a browser or heard on a phone.
+
+### Tests
+
+1. Open Mei, Say it, Chinese. Say "méi guānxi, wǒmen tiàoguò zhège". You see "no problem", "we, us" and "to skip".
+2. Say "nǐ shuō shénme", then "gēn Mei liànxí shuōhuà". You see "what", and the name is Mei.
+3. Open an old talk from History and tap Continue. There is no slow button. Say something: after the answer it is there and works.
+4. Sign out and open Sign up. The title is "Chuàngjiàn zhànghào".
+5. Set the phone to dark and open the app in a private window. Switches and amber lines are easy to see.
+
+## Changes in the round of the English after the pinyin (one round ago)
 
 One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quiet moment of 0.4 seconds, then the English. No database push, no new setting in Vercel, no new package.
 
@@ -195,7 +230,7 @@ One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quie
 
 ### What I noticed and did not change
 
-- "Hear Mei again, slowly" does nothing when an old talk was just opened with Continue. It works again after the next answer of Mei.
+- "Hear Mei again, slowly" did nothing when an old talk was just opened with Continue. Fixed in the final check.
 - An old message whose Chinese was never saved has no Replay button in Talk and History, as before.
 - Clear while the microphone still listens throws the words away. They are not saved in History. That was so before.
 
@@ -216,7 +251,7 @@ One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quie
 8. Settings, Voice, switch "English after Chinese" off. Do 2 and 6 again: only Chinese. Switch it on again.
 9. Tap Hear Mei and lock the phone. It is silent, also after you unlock it.
 
-## Changes in the round of live updates (one round ago)
+## Changes in the round of live updates (two rounds ago)
 
 Open pages now show changes by themselves. No database change, no new setting, no new package.
 

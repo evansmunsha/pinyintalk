@@ -26,7 +26,7 @@ export default function SignUpPage() {
     <main className="auth-wrap auth-page">
       <AppLogo />
       <div className="card auth-card">
-        <h1><V0Pair py="Kāishǐ ba" en="Create your account" /></h1>
+        <h1><V0Pair py="Chuàngjiàn zhànghào" en="Create your account" /></h1>
         <div className="muted"><V0Pair py="Yǒu zhànghào jiù néng bǎocún duǎnyǔ" en="With an account you can save your phrases and practise." /></div>
         <form action={formAction} className="stack">
           {state?.error && (

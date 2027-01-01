@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   },
 };
 
-// The About page: who made the app and why. The words are in lib/story.ts.
+// The About page: who made the app and why. The words are in lib/about-story.ts.
 export default function AboutPage() {
   const card = "space-y-4 rounded-lg bg-white p-5 shadow-sm";
   return (

@@ -58,7 +58,7 @@ export function VoiceNoteInput({ onChange, onClose, help }: { onChange: (audio: 
     <div className="space-y-2 border border-stone-200 p-3" style={{ borderRadius: "8px" }}>
       <div className="flex items-start justify-between gap-2">
         <Bi
-          label={help ?? { py: "Kěyǐ lù yì duàn yǔyīn, zuì duō shíwǔ miǎo", en: "You can add a voice note of up to 15 seconds." }}
+          label={help ?? { py: "Kěyǐ lù yí duàn yǔyīn, zuì duō shíwǔ miǎo", en: "You can add a voice note of up to 15 seconds." }}
           align="start"
           className="text-help text-stone-600"
         />

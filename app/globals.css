@@ -616,6 +616,8 @@ select {
     --pt-accent: #5eead4;
     --pt-accent-border: #99f6e4;
     --pt-focus: #93c5fd;
+    --pt-switch-on: #14b8a6;
+    --pt-switch-thumb: #f9fafb;
     --tone-first: #60a5fa;
     --tone-second: #4ade80;
     --tone-third: #c084fc;
@@ -633,6 +635,7 @@ select {
     --green: #81dfa9;
     --purple: #d8aeff;
     --red: #ffaba3;
+    --amber: #fcd34d;
     --post-bg: #232b34;
     --post-border: #4a5564;
     --kind-beginner: #a3b1c6;

@@ -8,7 +8,7 @@ import { PhraseList } from "@/components/PhraseList";
 import type { PhraseDTO } from "@/lib/types";
 import { T } from "@/lib/ui-text";
 
-// Thin shell: owns the add-form toggle so the header button matches V0's design.
+// Thin shell: owns the add-form toggle so the button in the header can open and close it.
 // PhraseForm and PhraseList handle all real database actions.
 export function PhrasesShell({
   phrases,

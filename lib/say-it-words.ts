@@ -18,6 +18,8 @@ const MEANINGS = new Map([...COMMON_WORDS, ...APP_PHRASES.map((phrase) => [bare(
 const NAMES = KNOWN_WORDS.flatMap((word) => (word.zh && word.sound ? [{ ...word, zh: word.zh, sound: word.sound }] : []));
 const LATIN_NAMES = KNOWN_WORDS.filter((word) => !word.zh);
 const latinName = (text: string) => LATIN_NAMES.find((word) => word.py.toLowerCase() === text.toLowerCase());
+/** The short meaning from the lists of the app. */
+export const listedMeaning = (word: string) => MEANINGS.get(word);
 /** The word when it is one of the names that are always kept whole. */
 export const knownWord = (text: string) => NAMES.find((word) => word.zh === text) ?? latinName(text);
 
@@ -67,7 +69,11 @@ export function fixNames(text: string): string {
     }
     return signs.join("");
   });
-  return LATIN_NAMES.reduce((all, name) => all.replace(new RegExp(`(?<![\\p{L}])${name.py.replace(" ", "\\s*")}(?![a-z])`, "giu"), name.py), inSigns);
+  // The phone often hears the name Mei as the English word "may". Between Chinese words it is always the name.
+  const withMei = inSigns
+    .replace(new RegExp(`([${SIGNS}][\\s,，]*)may(?=[\\s,，]*(?:[${SIGNS}]|$))`, "giu"), "$1Mei")
+    .replace(new RegExp(`^(\\s*)may(?=[\\s,，]*[${SIGNS}])`, "iu"), "$1Mei");
+  return LATIN_NAMES.reduce((all, name) => all.replace(new RegExp(`(?<![\\p{L}])${name.py.replace(" ", "\\s*")}(?![a-z])`, "giu"), name.py), withMei);
 }
 
 // ---------- Where one word ends and the next begins ----------

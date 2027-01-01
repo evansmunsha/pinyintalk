@@ -10,7 +10,7 @@ export default function LearnPage() {
     {
       href: "/learn/drills", icon: Headphones,
       title: T.drills,
-      help: { py: "Tīng yì duàn huà, huídá wèntí", en: T.drillsHelp.en },
+      help: T.drillsHelp,
     },
     { href: "/review", icon: RotateCcw, title: T.review, help: T.reviewHelp },
     { href: "/phrases", icon: Bookmark, title: T.myPhrases, help: T.phrasesHelp },

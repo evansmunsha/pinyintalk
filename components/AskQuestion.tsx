@@ -109,7 +109,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
           <VoiceNoteInput
             onChange={setVoiceNote}
             onClose={() => setRecorderOpen(false)}
-            help={{ py: "Zuì duō shíwǔ miǎo. Bùyào hànzì, bùyào gèrén xìnxī.", en: "Up to 15 seconds. No Chinese characters, no personal information." }}
+            help={{ py: "Zuì duō shíwǔ miǎo. Búyào hànzì, búyào gèrén xìnxī.", en: "Up to 15 seconds. No Chinese characters, no personal information." }}
           />
         ) : (
           <button type="button" className="button" onClick={() => setRecorderOpen(true)}>

@@ -248,7 +248,8 @@ export function TalkConversation({
           </>
         )}
         {busy && <MeiThinking />}
-        {turns.length > 0 && !busy && !doubt && (
+        {/* Only for an answer of this visit: the page does not know the hidden text of an older one. */}
+        {turns.at(-1)?.voiceComing !== undefined && !busy && !doubt && (
           <button type="button" onClick={slowReplay} className="button self-start"><Snail size={16} aria-hidden="true" /><Bi label={{ py: "Màn màn de zài tīng", en: "Hear Mei again, slowly" }} /></button>
         )}
         {tellSaved && <SavedInHistory />}

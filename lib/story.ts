@@ -1,6 +1,5 @@
 import "server-only";
 import { z } from "zod";
-import { GEMINI_MODEL } from "@/lib/ai/config";
 import { generateJson } from "@/lib/gemini";
 import { stripHanzi } from "@/lib/pinyin";
 import type { StoryLine } from "@/lib/types";

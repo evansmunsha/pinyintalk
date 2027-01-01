@@ -137,7 +137,7 @@ export default function WelcomePage() {
         </main>
         <footer className="landing-footer">
           <AppLogo />
-          <div className="muted"><Pair py="Yì cì yì cì, mànmàn xué Zhōngwén" en="Learn Mandarin, one conversation at a time." /></div>
+          <div className="muted"><Pair py="Yí cì yí cì, mànmàn xué Zhōngwén" en="Learn Mandarin, one conversation at a time." /></div>
           <p><ContactEmail /></p>
           <nav className="landing-footer-links" aria-label="Information">
             <Link href="/tone-guide"><Pair py="Shēngdiào zhǐnán" en="Tone guide" /></Link>

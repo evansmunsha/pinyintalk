@@ -3,11 +3,12 @@ import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { SENTENCE_MAX_OUTPUT_TOKENS } from "@/lib/ai/config";
 import { generateJson } from "@/lib/gemini";
+import { COMMON_WORDS, GRAMMAR_WORDS, MAY_BE_TWO } from "@/lib/data/common-words";
 import { KNOWN_WORDS } from "@/lib/known-words";
 import { stripHanzi } from "@/lib/pinyin";
 import { SAY_ENGLISH_MAX, type SayWord } from "@/lib/say-it";
 import { TRANSLATE_RULES } from "@/lib/say-it-lookup";
-import { decidedHere, joinSyllables, knownWord, signSounds, soundsOfSign, wordSounds } from "@/lib/say-it-words";
+import { decidedHere, joinSyllables, knownWord, listedMeaning, signSounds, soundsOfSign, wordSounds } from "@/lib/say-it-words";
 
 // Reads one finished sentence of "Say it" as a whole: where each word ends, its pinyin in this sentence, its meaning, and the
 // English of everything. One question for the whole sentence. The answer is checked here before anybody sees it:
@@ -20,9 +21,9 @@ const RULES = `You help a beginner who learns Mandarin. You get what the learner
 ${TRANSLATE_RULES}
 1. "words": the whole text cut into words, in order. "t" is the word exactly as it stands in the text. All "t" together must be exactly the text: change nothing, leave nothing out, repeat nothing.
 - Cut like a dictionary: one entry is one word. Write "only" and "want" as two words, "also" and "want" as two words, "I" and a verb as two words, "not" and a verb as two words.
-- Keep together: names of people and places, a number with its measure word, words like "this one", "it does not matter", "a little", and a word with the small "er" at its end.
+- Keep together: names of people and places, a number with its measure word, words like "this one", "we", "what", "to skip", "it does not matter", "a little", and a word with the small "er" at its end.
 - "s": the pinyin syllables of this word with tone marks and a space between them, one syllable for each Chinese sign. Use the tone that is right in THIS sentence for signs with two readings, for example "teach" is jiāo when somebody teaches, and "only" is zhǐ. Write a light syllable without a tone mark, like "qí zi", "péng you", "guān xi". Change the tone of "yi" and "bu" as it is spoken. Write the small "er" at the end of a word as "r". For a word in Latin letters "s" is empty.
-- "e": the plain English meaning in this sentence, at most 4 words. For a name write only the name in English. For a small grammar word say what it does in brackets, for example "(finished)". For a word in Latin letters "e" is empty.
+- "e": the plain English meaning in this sentence, at most 4 words. For a name write only the name in English. For a small grammar word say in one to three plain words what it does, for example "done" or "of". Never use brackets, and never write words like "suffix", "plural" or "particle". For a word in Latin letters "e" is empty.
 - "n": "person" for the name of a person, "place" for the name of a place, otherwise "".
 2. "english": the English of the whole text.
 These names are always one word: ${KNOWN_WORDS.map((word) => word.zh ?? word.py).join(", ")}.
@@ -51,7 +52,11 @@ const isSign = (letter: string) => /[\u3400-\u9fff]/.test(letter);
 const plain = (sound: string) => sound.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const hasTone = (sound: string) => /[\u0300\u0301\u0304\u030c]/.test(sound.normalize("NFD"));
 
-// Names stay in one piece, also when the answer cut them. The small "r" never stands alone.
+// A common word of two or more signs, like "we" or "no problem". Some pairs can also be two words, and those stay as the answer cut them.
+const isListed = (text: string) => text.length > 1 && isSign(text[0]) && COMMON_WORDS.has(text) && !MAY_BE_TWO.has(text);
+
+// Names and common words stay in one piece, also when the answer cut them. Then the meaning comes from the list of the app, because
+// the answer only has the meanings of the parts. The small "r" never stands alone.
 function together(pieces: Piece[]): Piece[] {
   const done: Piece[] = [];
   for (let at = 0; at < pieces.length; at++) {
@@ -59,11 +64,12 @@ function together(pieces: Piece[]): Piece[] {
     let end = -1;
     for (let next = at; next < Math.min(pieces.length, at + 4); next++) {
       text += letters(pieces[next].t);
-      if (KNOWN_WORDS.some((word) => letters(word.zh ?? word.py) === text)) end = next;
+      if (isListed(text) || KNOWN_WORDS.some((word) => letters(word.zh ?? word.py) === text)) end = next;
     }
     const before = done.at(-1);
     if (end > at) {
-      done.push({ ...pieces[at], t: pieces.slice(at, end + 1).map((piece) => piece.t).join(/^[a-z]/i.test(text) ? " " : ""), s: pieces.slice(at, end + 1).map((piece) => piece.s).join(" ") });
+      const whole = letters(pieces.slice(at, end + 1).map((piece) => piece.t).join(""));
+      done.push({ ...(isListed(whole) ? { e: listedMeaning(whole) ?? "", n: "" } : { e: pieces[at].e, n: pieces[at].n }), t: pieces.slice(at, end + 1).map((piece) => piece.t).join(/^[a-z]/i.test(text) ? " " : ""), s: pieces.slice(at, end + 1).map((piece) => piece.s).join(" ") });
       at = end;
     } else if (letters(pieces[at].t) === "儿" && before && isSign(before.t.at(-1) ?? "")) {
       done[done.length - 1] = { ...before, t: before.t + letters(pieces[at].t), s: `${before.s} r` };
@@ -97,7 +103,9 @@ function toSayWords(text: string, pieces: Piece[]): SayWord[] {
     // A number in front, like "3 个", stays in front.
     const number = /^[a-z0-9]+/i.exec(word)?.[0] ?? "";
     const pinyin = `${number ? `${number} ` : ""}${joinSyllables(sounds)}`;
-    const meaning = stripHanzi(piece.e).replace(/\s+/g, " ").slice(0, 60);
+    const fixed = GRAMMAR_WORDS.has(word) ? listedMeaning(word) : undefined;
+    // A meaning that is only a note in brackets loses the brackets.
+    const meaning = (fixed ?? stripHanzi(piece.e)).replace(/\s+/g, " ").trim().replace(/^\(([^()]*)\)$/, "$1").slice(0, 60);
     const name = piece.n === "person" ? "a name" : piece.n === "place" ? "a place" : "";
     return [{
       py: name ? pinyin.charAt(0).toUpperCase() + pinyin.slice(1) : pinyin,
@@ -115,7 +123,7 @@ const ask = unstable_cache(
     if (letters(found.words.map((word) => word.t).join("")) !== letters(text)) throw new Error("The words are not the sentence.");
     return { words: toSayWords(text, found.words), english: stripHanzi(found.english).slice(0, SAY_ENGLISH_MAX) };
   },
-  ["say-it-whole-1"],
+  ["say-it-whole-2"],
 );
 
 /** The sentence as words with meanings, and its English. Null when the AI did not give a good answer, also not the second time. */

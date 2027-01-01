@@ -79,6 +79,8 @@ export async function POST(request: Request) {
     } else if (audio) result = await talk(audio.toString("base64"), history.data, learnerName);
     console.log(`[timing] /api/voice/listen total: ${Date.now() - started}ms`);
     if (!result) {
+      // Hearing nothing costs money too, so it counts like words that are not sure (below).
+      if (speakerId && !(await rateLimitTake(`voice-unsure:${speakerId}`, LIMITS.meiDailyMessages, 86_400_000)).allowed) await bumpMeiUsage(speakerId);
       return NextResponse.json(
         { error: "I did not hear you. Speak a little louder and closer, then say it again." },
         { status: 422 }

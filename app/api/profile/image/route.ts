@@ -97,7 +97,7 @@ export async function POST(request: Request) {
   const profileToken = pictureToken();
   if (!profileToken) {
     console.error("[profile-image] profile Blob token missing; expected PROFILE_READ_WRITE_TOKEN or PROFILE_BLOB_READ_WRITE_TOKEN");
-    return Response.json({ error: "The profile image store is not connected to this deployment. Check the Production Blob token in Vercel, then retry." }, { status: 500 });
+    return Response.json({ error: "Profile pictures are not configured yet. Please try again later." }, { status: 500 });
   }
 
   let blob: Awaited<ReturnType<typeof put>>;
@@ -111,7 +111,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("[profile-image] Blob upload failed:", error);
-    return Response.json({ error: "The profile image store rejected the upload. Check Vercel Logs and retry." }, { status: 502 });
+    return Response.json({ error: "The new photo could not be saved. Please try again later." }, { status: 502 });
   }
 
   try {

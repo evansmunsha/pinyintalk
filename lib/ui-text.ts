@@ -80,7 +80,7 @@ export const T = {
   sessionDone: L("Liànxí wánchéng", "Session done"),
   practiseAgain: L("Zàicì liànxí", "Practise again"),
   nothingDue: L("Xiànzài méiyǒu yào fùxí de", "Nothing due right now"),
-  comeBack: L("Děng yīhuìr zài lái. Nǐ de duǎnyǔ huì àn jìhuà huílái.", "Come back later. Your phrases return on schedule."),
+  comeBack: L("Děng yíhuìr zài lái. Nǐ de duǎnyǔ huì àn jìhuà huílái.", "Come back later. Your phrases return on schedule."),
   noPhrasesYet: L("Hái méiyǒu duǎnyǔ", "No phrases yet"),
   addPhrasesFirst: L("Xiān tiānjiā nǐ huì de duǎnyǔ", "Add the phrases you know first"),
   chatWithMei: L("Gēn Mei liáotiān", "Chat with Mei"),
@@ -101,7 +101,7 @@ export const T = {
   tapToTalk: L("Diǎn yíxià shuōhuà", "Tap to talk"),
   youSaid: L("Nǐ shuō", "You said"),
   meiSaid: L("Mei shuō", "Mei said"),
-  replay: L("Zài tīng yī biàn", "Replay"),
+  replay: L("Zài tīng yí biàn", "Replay"),
   replayEnglish: L("Zài tīng Yīngwén", "Replay English"),
   talkToMei: L("Gēn Mei shuōhuà", "Talk to Mei"),
   micBlocked: L(
@@ -141,7 +141,7 @@ export const T = {
 
   // Errors and empty pages
   oops: L("Chū cuò le", "Something went wrong"),
-  notFound: L("Zhǎo bù dào zhège yèmiàn", "Page not found"),
+  notFound: L("Zhǎo bú dào zhège yèmiàn", "Page not found"),
   goHome: L("Huí zhǔyè", "Go home"),
 
   // History and saved conversations
@@ -160,7 +160,7 @@ export const T = {
   talkMode: L("Shuōhuà", "Talk"),
   typeMode: L("Dǎzì", "Type"),
   noRecording: L("Méiyǒu lùyīn", "No recording"),
-  saveFailed: L("Zhè yī huí méi bǎocún chénggōng", "This turn could not be saved"),
+  saveFailed: L("Zhè yì huí méi bǎocún chénggōng", "This turn could not be saved"),
   savedPlayback: L("Zhè shì bǎocún de lùyīn, bōfàng bú yòng huāqián", "Saved audio, replaying is free"),
 
   // Lessons and drills
