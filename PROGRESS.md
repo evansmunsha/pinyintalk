@@ -4,17 +4,19 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (Fix 17, four jobs from the final check):** no database push, no new setting, no new package. Push the code, then use the tests under "Fix 17: four jobs from the final check".
+**In the newest round (Fix 18, old files removed):** no database push, no new setting, no new package. Push the code, look that Vercel is green, then use the tests under "Fix 18: old files removed".
 
-**In the round before (the final check):** no database push, no new setting, no new package. Read [FINAL-CHECK.md](FINAL-CHECK.md), and decide the High ones first. Then go through "Before going live" at the end of this file.
+**In the round before (Fix 17, four jobs from the final check):** no database push, no new setting, no new package. Push the code, then use the tests under "Fix 17: four jobs from the final check".
 
-**Two rounds ago (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
+**Two rounds ago (the final check):** no database push, no new setting, no new package. Read [FINAL-CHECK.md](FINAL-CHECK.md), and decide the High ones first. Then go through "Before going live" at the end of this file.
 
-**Three rounds ago (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+**Three rounds ago (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
 
-**Four rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+**Four rounds ago (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
 
-**Five rounds ago (small post box, no topics, Admin room on Me):**
+**Five rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+
+**Six rounds ago (small post box, no topics, Admin room on Me):**
 
 1. No database push and no new setting are needed for this round.
 2. Push the code. Then use the tests under "Changes in the round of the small post box".
@@ -110,7 +112,7 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-The newest work is Fix 17: numbers 3, 5, 7 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md) are done. Before it came the final check of the whole app, the English after the pinyin, live updates, the scripts for the videos and the small post box.
+The newest work is Fix 18: old files and old code that nobody used are deleted. Before it came Fix 17: numbers 3, 5, 7 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md) are done. Before it came the final check of the whole app, the English after the pinyin, live updates, the scripts for the videos and the small post box.
 
 Next: Evans pushes the code, tests, and decides what to do with the open points in FINAL-CHECK.md, the two High ones first. If the database push of the plans round is not done yet, it is still needed for plans.
 
@@ -139,7 +141,48 @@ Next: Evans pushes the code, tests, and decides what to do with the open points 
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
-## Fix 17: four jobs from the final check (newest round)
+## Fix 18: old files removed (newest round)
+
+Date: 1 January 2027. Numbers 25 and 26 of [FINAL-CHECK.md](FINAL-CHECK.md). Evans said yes. Nothing new was made, and nothing looks different. The database, `prisma/schema.prisma`, `public` and the packages were not touched. Each name was searched in the whole project before and after deleting.
+
+**Deleted files (30)**
+
+- In `components` (13): `CommunityPostMenu.tsx`, `CommunityProfileForm.tsx`, `CommunityQuestionReport.tsx`, `CommunityReportReviewButtons.tsx`, `PrivateThreadModeration.tsx`, `ProfileDotsMenu.tsx`, `ProfileImageUpload.tsx`, `PublicProfilePostMenu.tsx`, `PublicProfileTabs.tsx`, `TeacherApplicationForm.tsx`, `TeacherApplicationReviewButtons.tsx`, `TeacherReplyForm.tsx`, `V0Pair.module.css`.
+- In `lib` and `app` (6): `lib/rate-limit.ts` (with `rateLimitWindow`), `lib/useSpeech.ts`, `app/(app)/me/me.css`, `app/(app)/mei/mei.css`, `app/landing.module.css`, `app/(app)/people/[id]/profile.module.css`.
+- In the main folder (2): `profile.css`, `profile.js`.
+- Old copies (8): `README.md.new`, `next.config.ts.new`, `lib/ai/config.ts.new`, `app/globals.css.new`, `app/layout.tsx.new`, `app/page.tsx.new`, and `page.tsx.new` of sign in and sign up. The real file exists for each one.
+- The route `app/api/voice/reply/route.ts` (1).
+- Also two empty folders: `_restored` and `app/profile-preview`.
+
+**Deleted code**
+
+- `changeEmailAction` (`app/actions/account.ts`), `audioExists` (`lib/storage.ts`), `transcribe` (`lib/voice.ts`), `newVideoPath` (`lib/video.ts`), `TONE_COLORS_LIGHT` and `TONE_COLORS_DARK` (`lib/tone-colors.ts`).
+- In `lib/ui-text.ts`: `CONFIRM_DELETE_CONVERSATION`, `CONFIRM_DELETE_MESSAGE` and 53 labels. 47 were old already. 6 were used only by the deleted files.
+- Labels in `T` (42): `speed`, `signIn`, `signUp`, `password`, `passwordShort`, `name`, `welcomeBack`, `createAccount`, `newHere`, `iHaveAccount`, `getStarted`, `privacyPolicy`, `terms`, `communityRules`, `cookieNotice`, `tagline`, `tagline2`, `emptyPhrases`, `tapAddFirst`, `streak`, `search`, `noVoice`, `messageMei`, `askQuestion`, `teacherReply`, `waitingTeacher`, `level`, `beginner`, `tones`, `travel`, `englishAfterHelp`, `on`, `off`, `account`, `chineseClip`, `englishClip`, `noRecording`, `savedPlayback`, `objectives`, `startListening`, `recentConnections`, `followFirst`.
+- Labels in `HELP` (1): `shortcutBlocked`. Labels in `PROFILE` (10): `voice`, `learningGroups`, `level`, `postDate`, `saving`, `noVoice`, `noGroups`, `otherLevel`, `duration`, `darkMode`.
+- `lib/data/label-list.json` was made again with the script: 1,365 labels before, 1,322 now. Corrections of labels in the database were not touched.
+- Two comments that named the old route were changed (`components/VoiceLoop.tsx`, `lib/mei/reply.ts`).
+
+**Kept, and why**
+
+- `sendEmailChangeLink` in `lib/email.ts`: `lib/email-check.ts` still uses it, in the same function that sends the link for new accounts. Nobody asks for the "change" link now.
+- `TONE_COLORS` in `lib/tone-colors.ts`: nobody uses it, but it was not on the list. Evans can decide.
+- The name `_restored` in `eslint.config.mjs` and `tsconfig.json`: it only says "skip this folder". It does no harm.
+- `app/test-ai`, `app/test-voice`, `components/VoiceLoop.tsx`, `app/api/ai/test`: the test pages. They never called the deleted route.
+- `profile-labels.md`, `scripts/list-labels.mjs`, `WELCOME-VIDEOS.md`, `WELCOME-VIDEO-SCRIPTS.md`.
+- `README-for-v0.md`, `VS-CODE-PROMPT.md`, `public-profile-handoff.md`: no yes yet. They still name some deleted files.
+- The table `TeachingVideoCommentAnswer` and the column `pendingVideoPath`.
+
+**Checked:** searches for every name, and the type check, one time. It found no mistake in the code of the app. It named the deleted route `/api/voice/reply` two times, in `.next/types/validator.ts` and `.next/dev/types/validator.ts`. Next.js writes these files by itself on your computer. They are not in Git, so Vercel does not get them. They are written again at the next `pnpm dev` or build. **Not checked:** no build, and nothing was opened in a browser.
+
+**Tests for Evans**
+
+1. Push the code and wait until Vercel is green.
+2. Open Home, Mei (Talk and Type), Community, a profile, Settings and Review. Each page looks as before.
+3. Open sign in and sign up in a private window.
+4. Open Admin room, Labels. The list opens.
+
+## Fix 17: four jobs from the final check (one round ago)
 
 Date: 1 January 2027. Numbers 3, 7, 5 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md). No database push, no new setting, no new package.
 
@@ -193,7 +236,7 @@ Date: 1 January 2027. Numbers 3, 7, 5 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md).
 8. With a teacher who is not the admin, make 5 groups in one day. The 6th is refused and your words stay in the form.
 9. The phrase limit is hard to test by hand. On your computer, write 3 for `maxPhrasesPerPerson` in `lib/config.ts`, try with a normal account, and put 2000 back.
 
-## The final check (one round ago)
+## The final check (two rounds ago)
 
 43 problems found, 13 fixed, 30 left (2 High, 13 Medium, 15 Low). Everything is in [FINAL-CHECK.md](FINAL-CHECK.md).
 
@@ -226,7 +269,7 @@ None. Nothing was redesigned.
 4. Sign out and open Sign up. The title is "Chuàngjiàn zhànghào".
 5. Set the phone to dark and open the app in a private window. Switches and amber lines are easy to see.
 
-## Changes in the round of the English after the pinyin (two rounds ago)
+## Changes in the round of the English after the pinyin (three rounds ago)
 
 One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quiet moment of 0.4 seconds, then the English. No database push, no new setting in Vercel, no new package.
 
@@ -307,7 +350,7 @@ One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quie
 8. Settings, Voice, switch "English after Chinese" off. Do 2 and 6 again: only Chinese. Switch it on again.
 9. Tap Hear Mei and lock the phone. It is silent, also after you unlock it.
 
-## Changes in the round of live updates (three rounds ago)
+## Changes in the round of live updates (four rounds ago)
 
 Open pages now show changes by themselves. No database change, no new setting, no new package.
 
@@ -393,7 +436,7 @@ Two accounts need two browsers, or one normal and one private window. Two tabs o
 5. Type half a message in the chat and stop. Send one from the other window. It appears, and your half message is still there.
 6. Leave the user window hidden for a minute and change something as the admin. Come back: it is right in a few seconds.
 
-## Scripts for the welcome videos (four rounds ago, only text)
+## Scripts for the welcome videos (five rounds ago, only text)
 
 New file: `WELCOME-VIDEO-SCRIPTS.md`. It has Chinese characters, because HeyGen needs them. No file of the app uses it, and no file of the app was changed. `WELCOME-VIDEOS.md` is the same as before.
 
@@ -418,7 +461,7 @@ All eight reached 50 to 65 seconds. None had to stay shorter. The lengths are co
 4. The longer version of video 8 stays below two minutes, because the app takes no longer video.
 5. I compared the pinyin with the pinyin package of the app. It differs only where the package is wrong, for example jiāo (teach), zhǐ (only), qízi and méi guānxi.
 
-## Changes in the round of the small post box (five rounds ago)
+## Changes in the round of the small post box (six rounds ago)
 
 Three parts, all written. No database change, no new setting, no new package.
 
@@ -732,7 +775,7 @@ All three emails (confirm, new email, new password) have one design with the log
 **Small holes I closed**
 
 1. Sign up had no limit. Now 20 tries an hour for each network address. Many phones can share one address, so the number is not small.
-2. `/api/voice/reply` is not used by any page, but a signed in person could call it and go around the 30 messages a day. Now only the admin can.
+2. `/api/voice/reply` is not used by any page, but a signed in person could call it and go around the 30 messages a day. Now only the admin can. (Deleted later, in Fix 18.)
 3. New security headers: browsers must use https (HSTS), no plug-ins, no changed base address, forms only go to this site.
 4. The offline page was closed for people who are not signed in (Part J).
 
@@ -809,32 +852,32 @@ How many pages Google really shows today I cannot see. Search `site:pinyintalk.c
 
 ### Part K, 3: what can be deleted
 
-Nothing was deleted. Say yes or no for each group. For all of them: no other part of the app uses them, and deleting only makes the code cleaner, unless a line says something else.
+**Update, 1 January 2027: Evans said yes, and the lines marked "Deleted" are gone (see "Fix 18").** The other lines are still there. For all of them: no other part of the app uses them, and deleting only makes the code cleaner, unless a line says something else.
 
 | What it is | What replaced it | Can deleting cause a problem? |
 |---|---|---|
-| `lib/useSpeech.ts`: the phone's own voice | `lib/useMeiVoice.ts` | No, nobody uses it |
-| `lib/rate-limit.ts`: counting in memory | `lib/db-rate-limit.ts` | No |
-| `components/PublicProfileTabs.tsx` | `PublicProfileTabsRebuilt.tsx` | No, but delete it together with the next three |
-| `components/CommunityPostMenu.tsx` | `PostMenu.tsx` | No, used only by the line above |
-| `components/ProfileDotsMenu.tsx` | `ProfileBlockButton.tsx` | No |
-| `app/(app)/people/[id]/profile.module.css` | `people-rebuilt/[id]/public-profile.css` | No, used only by the three lines above |
-| `components/PublicProfilePostMenu.tsx` | `PostMenu.tsx` | No |
-| `components/CommunityQuestionReport.tsx` | `PostMenu.tsx` | No |
-| `components/CommunityReportReviewButtons.tsx` | `AdminForms.tsx` | No |
-| `components/TeacherReplyForm.tsx` | `ReplyButton.tsx` | No |
-| `components/TeacherApplicationForm.tsx` | `TeacherProfileForm.tsx` | No |
-| `components/TeacherApplicationReviewButtons.tsx` | `AdminForms.tsx` | No |
-| `components/PrivateThreadModeration.tsx` | `ChatMenu.tsx` | No |
-| `components/CommunityProfileForm.tsx` | `LevelForm.tsx` | No |
-| `components/ProfileImageUpload.tsx` | `ProfilePictureInput.tsx` | No |
-| `app/(app)/me/me.css`, `app/(app)/mei/mei.css` | `app/globals.css` | No |
-| `app/landing.module.css` (new find) | `app/globals.css` | No |
-| `app/profile-preview` (new find) and `_restored`: empty folders | Nothing | No |
-| `app/api/voice/reply` (new find) | `/api/voice/listen` | No, no page calls it. It also takes away one door. |
+| **Deleted.** `lib/useSpeech.ts`: the phone's own voice | `lib/useMeiVoice.ts` | No, nobody uses it |
+| **Deleted.** `lib/rate-limit.ts`: counting in memory | `lib/db-rate-limit.ts` | No |
+| **Deleted.** `components/PublicProfileTabs.tsx` | `PublicProfileTabsRebuilt.tsx` | No, but delete it together with the next three |
+| **Deleted.** `components/CommunityPostMenu.tsx` | `PostMenu.tsx` | No, used only by the line above |
+| **Deleted.** `components/ProfileDotsMenu.tsx` | `ProfileBlockButton.tsx` | No |
+| **Deleted.** `app/(app)/people/[id]/profile.module.css` | `people-rebuilt/[id]/public-profile.css` | No, used only by the three lines above |
+| **Deleted.** `components/PublicProfilePostMenu.tsx` | `PostMenu.tsx` | No |
+| **Deleted.** `components/CommunityQuestionReport.tsx` | `PostMenu.tsx` | No |
+| **Deleted.** `components/CommunityReportReviewButtons.tsx` | `AdminForms.tsx` | No |
+| **Deleted.** `components/TeacherReplyForm.tsx` | `ReplyButton.tsx` | No |
+| **Deleted.** `components/TeacherApplicationForm.tsx` | `TeacherProfileForm.tsx` | No |
+| **Deleted.** `components/TeacherApplicationReviewButtons.tsx` | `AdminForms.tsx` | No |
+| **Deleted.** `components/PrivateThreadModeration.tsx` | `ChatMenu.tsx` | No |
+| **Deleted.** `components/CommunityProfileForm.tsx` | `LevelForm.tsx` | No |
+| **Deleted.** `components/ProfileImageUpload.tsx` | `ProfilePictureInput.tsx` | No |
+| **Deleted.** `app/(app)/me/me.css`, `app/(app)/mei/mei.css` | `app/globals.css` | No |
+| **Deleted.** `app/landing.module.css` (new find) | `app/globals.css` | No |
+| **Deleted.** `app/profile-preview` (new find) and `_restored`: empty folders | Nothing | No |
+| **Deleted.** `app/api/voice/reply` (new find) | `/api/voice/listen` | No, no page calls it. It also takes away one door. |
 | `app/test-ai`, `app/test-voice`, `components/VoiceLoop.tsx`, `app/api/ai/test`: admin test pages | The Mei page, Setup check | Small: you lose two test pages. Keep them if you use them. |
-| `README.md.new`, `next.config.ts.new`, `lib/ai/config.ts.new`, `app/*.new`, sign in and sign up `page.tsx.new` | The file without `.new` | No |
-| `profile.css`, `profile.js` in the main folder: a design example | The profile page | No |
+| **Deleted.** `README.md.new`, `next.config.ts.new`, `lib/ai/config.ts.new`, `app/*.new`, sign in and sign up `page.tsx.new` | The file without `.new` | No |
+| **Deleted.** `profile.css`, `profile.js` in the main folder: a design example | The profile page | No |
 | `README-for-v0.md`, `VS-CODE-PROMPT.md`, `public-profile-handoff.md` (new finds): old notes for AI helpers | `PROGRESS.md` | No for the app. You lose the old notes. |
 | `profile-labels.md` (new find): list of words for a language check | Admin room, Labels | Keep it until a native speaker has read the words |
 | `scripts/list-labels.mjs` (new find): prints a list of labels | Nothing | Keep it, it helps the native speaker |
@@ -962,7 +1005,7 @@ It is the same `kind-glow` as on posts. 8px between the cards, no thin lines. Th
 
 ### Part F, 4: the old files
 
-Nothing was deleted. "Nobody" means: no other file uses it.
+**Update, 1 January 2027: everything in this table is deleted (see "Fix 18").** "Nobody" means: no other file uses it.
 
 | File | What it was for | What replaced it | Who still uses it |
 |---|---|---|---|
@@ -1991,7 +2034,7 @@ Test:
 - **Confirm my email**: says what will happen. When emails are not set up, it says "Emails are not switched on yet. Please try later."
 - **My data** (new page): profile, phrases, stories, posts and replies, messages, chats with Mei, feedback. You can read it, print it or save it as a PDF. Under the button is a small link: "For developers: the raw file".
 - Password and Delete account work as before.
-- **Not used now**: `changeEmailAction` in `app/actions/account.ts`, `sendEmailChangeLink` in `lib/email.ts`, and the "change" links in the email token table. Nothing was deleted.
+- **Not used now**: `changeEmailAction` in `app/actions/account.ts`, `sendEmailChangeLink` in `lib/email.ts`, and the "change" links in the email token table. (`changeEmailAction` was deleted later, in Fix 18.)
 
 ### The bell (Part 1, D) (switches need the push)
 

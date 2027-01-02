@@ -1,6 +1,6 @@
 import "server-only";
 import { del, get, put } from "@vercel/blob";
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = path.join(process.cwd(), "storage", "audio");
@@ -58,20 +58,6 @@ export async function readAudio(relPath: string): Promise<Buffer | null> {
     return await readFile(resolveSafe(relPath));
   } catch (error) {
     if (isMissingFile(error)) return null;
-    throw error;
-  }
-}
-
-export async function audioExists(relPath: string): Promise<boolean> {
-  if (USE_BLOB_STORAGE) {
-    if (!AUDIO_TOKEN) throw new Error("AUDIO_READ_WRITE_TOKEN is not configured");
-    return (await get(normalizeAudioPath(relPath), { access: "private", token: AUDIO_TOKEN }))?.statusCode === 200;
-  }
-
-  try {
-    return (await stat(resolveSafe(relPath))).isFile();
-  } catch (error) {
-    if (isMissingFile(error)) return false;
     throw error;
   }
 }

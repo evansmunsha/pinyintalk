@@ -1,6 +1,6 @@
 "use server";
 
-// Server actions for a person's own account: confirm email, change email, change password, delete account.
+// Server actions for a person's own account: confirm email, change password, delete account.
 import { compare, hash } from "bcryptjs";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
@@ -12,7 +12,7 @@ import { signIn, signOut } from "@/lib/auth";
 import { rateLimitTake } from "@/lib/db-rate-limit";
 import { getEmailStatus, hashToken, sendEmailLink } from "@/lib/email-check";
 import { KIND_WORDS_TAG } from "@/lib/kind-words";
-import { isMissingTable, NOT_READY } from "@/lib/new-tables";
+import { NOT_READY } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 
@@ -43,29 +43,6 @@ export async function sendEmailCheckAction(): Promise<Result> {
   } catch (error) {
     console.error("[account] could not send email check:", error);
     return { ok: false, error: "The email could not be sent." };
-  }
-}
-
-// Asks for a new email. Nothing changes until the link in the new inbox is opened.
-export async function changeEmailAction(input: unknown): Promise<Result> {
-  const userId = await requireUserId();
-  const parsed = z.object({ email: z.string().trim().toLowerCase().email().max(254), password: z.string().min(1).max(200) }).safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Please type a real email address and your password." };
-  try {
-    // The admin is found by email, so changing it here would lock the admin out of the admin pages.
-    if (await isMistakeReportAdmin(userId)) return { ok: false, error: "The admin email is set on the server. Change ADMIN_EMAIL there first." };
-    const check = await checkPassword(userId, parsed.data.password);
-    if (!check.ok) return check;
-    if (check.email === parsed.data.email) return { ok: false, error: "This is already your email." };
-    const limit = await rateLimitTake(`email-change:${userId}`, 3, 24 * HOUR);
-    if (!limit.allowed) return { ok: false, error: "You can ask for a new email 3 times a day. Please try tomorrow." };
-    const taken = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } });
-    if (taken) return { ok: false, error: "This email cannot be used." };
-    return await sendEmailLink(userId, parsed.data.email, "change");
-  } catch (error) {
-    if (isMissingTable(error)) return { ok: false, error: NOT_READY };
-    console.error("[account] could not start email change:", error);
-    return { ok: false, error: "Your email could not be changed. Please try again." };
   }
 }
 

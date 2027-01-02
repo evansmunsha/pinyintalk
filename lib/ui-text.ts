@@ -21,7 +21,6 @@ export const T = {
   play: L("Bōfàng", "Play"),
   slow: L("Màn", "Slow"),
   normal: L("Zhèngcháng", "Normal"),
-  speed: L("Sùdù", "Speed"),
   next: L("Xià yí gè", "Next"),
   done: L("Wánchéng", "Done"),
   send: L("Fāsòng", "Send"),
@@ -32,41 +31,21 @@ export const T = {
   hint: L("Tíshì", "Hint"),
 
   // Account
-  signIn: L("Dēnglù", "Sign in"),
-  signUp: L("Zhùcè", "Sign up"),
   signOut: L("Tuìchū", "Sign out"),
   email: L("Yóuxiāng", "Email"),
-  password: L("Mìmǎ", "Password (8+ characters)"),
-  passwordShort: L("Mìmǎ", "Password"),
-  name: L("Míngzi", "Name"),
-  welcomeBack: L("Huānyíng huílái", "Welcome back"),
-  createAccount: L("Chuàngjiàn zhànghào", "Create your account"),
   creating: L("Zhèngzài chuàngjiàn…", "Creating account…"),
   signingIn: L("Zhèngzài dēnglù…", "Signing in…"),
-  newHere: L("Dì yí cì lái?", "New here?"),
   haveAccount: L("Yǐjīng yǒu zhànghào?", "Already have an account?"),
-  iHaveAccount: L("Wǒ yǒu zhànghào le", "I already have an account"),
-  getStarted: L("Kāishǐ ba", "Get started"),
   acceptTerms: L("Wǒ yǐjīng mǎn shíbā suì, bìng tóngyì tiáokuǎn", "I am 18 or older and I accept the terms"),
-  privacyPolicy: L("Yǐnsī zhèngcè", "Privacy policy"),
-  terms: L("Fúwù tiáokuǎn", "Terms of use"),
-  communityRules: L("Shèqū guīzé", "Community rules"),
-  cookieNotice: L("Qiǎokè shēngmíng", "Cookie notice"),
-  tagline: L("Bǎ nǐ huì de Zhōngwén jì láo", "Keep the Mandarin you know"),
-  tagline2: L("Tīng yī tīng, shuō yī shuō, hé Mei liáotiān", "Hear it, say it, chat with Mei"),
 
   // Home
   startReview: L("Kāishǐ fùxí", "Start review"),
   review: L("Fùxí", "Review"),
   myPhrases: L("Wǒ de duǎnyǔ", "My phrases"),
-  emptyPhrases: L("Nǐ hái méiyǒu tiānjiā duǎnyǔ", "You haven't added any phrases yet"),
-  tapAddFirst: L("Diǎn zhèlǐ tiānjiā dì yī gè", "Tap here to add your first one"),
-  streak: L("Liánxù", "Streak"),
 
   // Phrases
   phraseInPinyin: L("Pīnyīn duǎnyǔ", "Phrase in pinyin"),
   meaning: L("Yìsi", "Meaning"),
-  search: L("Sōusuǒ", "Search"),
   addPhrase: L("Tiānjiā duǎnyǔ", "Add a phrase"),
   quickAdd: L("Kuàisù tiānjiā", "Quick add"),
   noMatch: L("Méiyǒu zhǎodào", "No phrases match your search"),
@@ -84,10 +63,8 @@ export const T = {
   noPhrasesYet: L("Hái méiyǒu duǎnyǔ", "No phrases yet"),
   addPhrasesFirst: L("Xiān tiānjiā nǐ huì de duǎnyǔ", "Add the phrases you know first"),
   chatWithMei: L("Gēn Mei liáotiān", "Chat with Mei"),
-  noVoice: L("Zhège shǒujī méiyǒu Zhōngwén yǔyīn", "No Mandarin voice on this device. Check your phone's text-to-speech settings."),
 
   // Mei
-  messageMei: L("Gěi Mei fā xiāoxi", "Message Mei"),
   thinking: L("Mei zhèngzài xiǎng", "Mei is thinking"),
   speaking: L("Mei zhèngzài shuōhuà", "Mei is speaking"),
   newPhrase: L("Xīn duǎnyǔ", "New phrase"),
@@ -119,25 +96,14 @@ export const T = {
   testVoiceHelp: L("Diǎn yíxià, shuō nǐ hǎo, nǐ jiào shénme míngzi, huò nǐ hǎo ma, zài diǎn yíxià tíngzhǐ.", "Tap the mic, say nǐ hǎo, nǐ jiào shénme míngzi or nǐ hǎo ma, then tap again to stop."),
 
   // Community
-  askQuestion: L("Wèn gè wèntí", "Ask a question"),
   noQuestions: L("Hái méiyǒu wèntí", "No questions yet"),
   beFirst: L("Lái wèn dì yī gè ba", "Be the first to ask"),
-  teacherReply: L("Lǎoshī huídá", "Teacher reply"),
-  waitingTeacher: L("Děngdài lǎoshī huídá", "Waiting for a teacher"),
-  level: L("Shuǐpíng", "Level"),
-  beginner: L("Chūjí", "Beginner"),
-  tones: L("Shēngdiào", "Tones"),
-  travel: L("Lǚxíng", "Travel"),
 
   // Learn hub / Me
   reviewHelp: L("Tīng duǎnyǔ, xuǎn yìsi", "Hear a phrase and pick its meaning"),
   phrasesHelp: L("Kàn, tīng, xiūgǎi nǐ de duǎnyǔ", "See, hear and edit your phrases"),
   settings: L("Shèzhì", "Settings"),
   englishAfter: L("Zhōngwén hòu shuō Yīngwén", "English after Chinese"),
-  englishAfterHelp: L("Mei shuō wán Zhōngwén hòu, yòng Yīngwén jiěshì", "After speaking Mandarin, Mei explains in English"),
-  on: L("Kāi", "On"),
-  off: L("Guān", "Off"),
-  account: L("Zhànghào", "Account"),
 
   // Errors and empty pages
   oops: L("Chū cuò le", "Something went wrong"),
@@ -153,15 +119,11 @@ export const T = {
   noConversations: L("Hái méiyǒu duìhuà", "No conversations yet"),
   startTalking: L("Gēn Mei shuō jǐ jù ba", "Say a few words to Mei"),
   you: L("Nǐ", "You"),
-  chineseClip: L("Zhōngwén", "Chinese"),
-  englishClip: L("Yīngwén", "English"),
   previewTitle: L("Xiān tīng yī tīng", "Listen before sending"),
   reRecord: L("Chóngxīn lùyīn", "Record again"),
   talkMode: L("Shuōhuà", "Talk"),
   typeMode: L("Dǎzì", "Type"),
-  noRecording: L("Méiyǒu lùyīn", "No recording"),
   saveFailed: L("Zhè yì huí méi bǎocún chénggōng", "This turn could not be saved"),
-  savedPlayback: L("Zhè shì bǎocún de lùyīn, bōfàng bú yòng huāqián", "Saved audio, replaying is free"),
 
   // Lessons and drills
   lessons: L("Kèchéng", "Lessons"),
@@ -170,9 +132,7 @@ export const T = {
   drillsHelp: L("Tīng yí duàn huà, huídá wèntí", "Listen, then answer questions"),
   addAllPhrases: L("Dōu tiānjiā dào wǒ de duǎnyǔ", "Add all to my phrases"),
   vocabulary: L("Cíhuì", "Vocabulary"),
-  objectives: L("Mùbiāo", "Goals"),
   relatedDrills: L("Xiāngguān tīnglì liànxí", "Related listening drills"),
-  startListening: L("Kāishǐ tīng", "Start listening"),
   question: L("Wèntí", "Question"),
   submitAnswers: L("Tíjiāo dá'àn", "Submit answers"),
   transcript: L("Yuánwén", "Transcript"),
@@ -183,11 +143,9 @@ export const T = {
   messages: L("Sīxìn", "Messages"),
   follow: L("Guānzhù", "Follow"),
   following: L("Yǐ guānzhù", "Following"),
-  recentConnections: (count: number): Label => L(`Zuìjìn ${count} gè`, `${count} most recent`),
   message: L("Fā xiāoxi", "Message"),
   noPeople: L("Hái méiyǒu qítā xuéxízhě", "No other learners yet"),
   noMessages: L("Hái méiyǒu sīxìn", "No messages yet"),
-  followFirst: L("Xiān guānzhù tā, zài fā xiāoxi", "Follow this learner first to send a message"),
   newBadge: L("Xīn", "New"),
   back: L("Fǎnhuí", "Back"),
 } as const;
@@ -209,7 +167,6 @@ export const HELP = {
   settingsAdmin: L("Zhǐyǒu guǎnlǐyuán néng kàndào", "Only the admin sees this."),
   signOut: L("Zhǐ zài zhège shèbèi shàng tuìchū", "This signs you out on this device only."),
   shortcutRequests: L("Shéi xiǎng guānzhù nǐ", "Who wants to follow you."),
-  shortcutBlocked: L("Nǐ lāhēi de rén", "People you blocked."),
   shortcutFeedback: L("Gàosu wǒmen nǐ de xiǎngfǎ", "Tell us what you think."),
   // The teacher form
   teacherPhoto: L("Zhèngfāngxíng de zhàopiàn zuì hǎo", "A square picture works best."),
@@ -248,16 +205,12 @@ export const PROFILE = {
   profile: L("Gèrén zīliào", "Public profile"),
   about: L("Guānyú", "About"),
   posts: L("Tiězi", "Posts"),
-  voice: L("Yǔyīn", "Voice"),
-  learningGroups: L("Xuéxí xiǎozǔ", "Learning groups"),
   profileTabs: L("Gèrén zīliào", "Profile sections"),
   followers: L("Fěnsī", "Followers"),
   following: L("Yǐ guānzhù", "Following"),
   recentConnections: (count: number): Label => L(`Zuìjìn ${count} gè`, `${count} most recent`),
   memberSince: L("Jiārù shíjiān", "Member since"),
-  level: L("Shuǐpíng", "Level"),
   learnedPhrases: L("Yǐ xué duǎnyǔ", "Learned phrases"),
-  postDate: L("Fābiǎo shíjiān", "Posted"),
   replies: (count: number): Label => L(`${count} tiáo huífù`, `${count} ${count === 1 ? "reply" : "replies"}`),
   feedback: (count: number): Label => L(`${count} tiáo fǎnkuì`, `${count} ${count === 1 ? "rating" : "ratings"}`),
   ownedGroup: L("Jǔbàn", "Runs"),
@@ -277,16 +230,12 @@ export const PROFILE = {
   postText: L("Tiězi nèiróng", "Post text"),
   postMeaning: L("Yìsi", "Meaning"),
   save: L("Bǎocún", "Save"),
-  saving: L("Zhèngzài bǎocún", "Saving…"),
   deleting: L("Zhèngzài shānchú", "Deleting…"),
   reportNote: L("Kě xuǎn: shuōmíng wèntí", "Optional: add a note"),
   sendReport: L("Fāsòng bàogào", "Send report"),
   reportSent: L("Bàogào yǐ fāsòng", "Report sent"),
   sending: L("Zhèngzài fāsòng", "Sending…"),
   noPosts: L("Zhèlǐ hái méiyǒu tiězi", "Nothing here yet"),
-  noVoice: L("Zhèlǐ hái méiyǒu yǔyīn", "Nothing here yet"),
-  noGroups: L("Zhèlǐ hái méiyǒu xiǎozǔ", "Nothing here yet"),
-  otherLevel: L("Qítā", "Other"),
   playVoice: L("Bōfàng lùyīn", "Play recording"),
   profileNotFound: L("Zhǎo bú dào zhège gèrén zīliào", "Profile not found"),
   profileLoadError: L("Gèrén zīliào xiànzài wúfǎ jiāzài", "This profile could not be loaded"),
@@ -296,8 +245,6 @@ export const PROFILE = {
   openChat: L("Dǎkāi liáotiān", "Open chat"),
   chatPrivately: L("Sīxiàng liáotiān", "Chat privately"),
   pauseVoice: L("Zàntíng lùyīn", "Pause recording"),
-  duration: L("Shícháng", "Duration"),
-  darkMode: L("Shēnsè mòshì", "Dark mode"),
 } as const;
 
 export const PROFILE_LEVELS: Record<string, Label> = {
@@ -329,9 +276,6 @@ export const PRIVATE_PROFILE = L("Zhège rén de zīliào shì sīrén de", "Thi
 
 // Counts and names are built here so the pinyin and English stay together.
 export const hello = (name: string): Label => L(`Nǐ hǎo, ${name}!`, `Hello, ${name}!`);
-export const CONFIRM_DELETE_CONVERSATION =
-  "Shānchú zhège duìhuà hé suǒyǒu lùyīn? (Delete this conversation and all its recordings?)";
-export const CONFIRM_DELETE_MESSAGE = "Shānchú zhè tiáo xiāoxi hé lùyīn? (Delete this message and its recordings?)";
 export const postCount = (n: number): Label => L(`${n} gè tiězi`, `${n} ${n === 1 ? "post" : "posts"}`);
 export const turnCount = (n: number): Label => L(`${n} tiáo xiāoxi`, `${n} ${n === 1 ? "message" : "messages"}`);
 export const drillScore = (n: number, m: number): Label => L(`${n} / ${m} zhèngquè`, `${n} of ${m} correct`);

@@ -183,31 +183,3 @@ export async function talk(
     },
   };
 }
-
-// Gemini understands the Mandarin audio and answers in pinyin with tone marks plus English.
-export async function transcribe(audioBase64: string, mimeType: string): Promise<Heard | null> {
-  const response = await getClient().models.generateContent({
-    model: GEMINI_LISTEN_MODEL,
-    contents: [
-      {
-        role: "user",
-        parts: [
-          { inlineData: { data: audioBase64, mimeType } },
-          {
-            text:
-              'The learner is speaking Mandarin Chinese. Write what they said in pinyin with tone marks (never Chinese characters) and its English meaning. If there is no clear speech, return {"pinyin": "", "english": ""}. Answer ONLY with JSON: {"pinyin": string, "english": string}',
-          },
-        ],
-      },
-    ],
-    config: { responseMimeType: "application/json", maxOutputTokens: 200, thinkingConfig: FAST_THINKING },
-  });
-  let parsed: Partial<Heard> = {};
-  try {
-    parsed = JSON.parse(response.text ?? "{}") as Partial<Heard>;
-  } catch {
-    throw new Error("Gemini returned an unreadable answer for the recording.");
-  }
-  if (!parsed.pinyin?.trim()) return null;
-  return { pinyin: parsed.pinyin.trim(), english: (parsed.english ?? "").trim() };
-}

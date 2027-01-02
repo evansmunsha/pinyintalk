@@ -1,5 +1,4 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { del, head, issueSignedToken, list, presignUrl } from "@vercel/blob";
 
 // Application videos of people who want to teach. They are private proof for the admin and never public.
@@ -14,7 +13,6 @@ export const videoToken = () => process.env.VIDEO_READ_WRITE_TOKEN?.trim() || un
 
 // Every video has its owner's id in its path, so a person can only save their own upload.
 export const videoFolder = (userId: string) => `teacher-videos/${userId}/`;
-export const newVideoPath = (userId: string, extension: string) => `${videoFolder(userId)}${randomUUID()}.${extension}`;
 
 // Checks that an uploaded video exists, belongs to this person, and is allowed.
 export async function isOwnVideo(userId: string, path: string): Promise<boolean> {

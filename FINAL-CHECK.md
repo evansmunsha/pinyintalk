@@ -2,7 +2,7 @@
 
 Date: 1 January 2027. I read the code. I did not open the app in a browser or on a phone.
 
-**43 problems found. 17 fixed. 26 not fixed** (2 High, 9 Medium, 15 Low). Numbers 3, 5, 7 and 8 were fixed later the same day, in the round "Fix 17". No database push is needed.
+**43 problems found. 19 fixed. 24 not fixed** (2 High, 9 Medium, 13 Low). Numbers 3, 5, 7 and 8 were fixed later the same day, in the round "Fix 17". Numbers 25 and 26 were fixed in the round "Fix 18". No database push is needed.
 
 ## Fixed in the round "Fix 17" (1 January 2027)
 
@@ -12,6 +12,13 @@ Date: 1 January 2027. I read the code. I did not open the app in a browser or on
 | 5 | Medium | In Review an answer was lost without a word when the internet stopped. | The answer is kept on the page, a calm line says so, and it is sent again by itself. It is never counted twice. | `lib/useKeptAnswers.ts`, `app/actions/phrases.ts` |
 | 7 | Medium | A person could not leave a group. | There is a "Leave group" button. Posts stay. | `components/JoinGroupButton.tsx`, `app/actions/community-groups.ts` |
 | 8 | Medium | No limit for phrases and groups. | 2,000 phrases for one person, 5 groups a day and 30 in all. The admin has no limit. | `lib/config.ts`, `lib/phrase-limit.ts` |
+
+## Fixed in the round "Fix 18" (1 January 2027)
+
+| # | Was | What was wrong | What happens now |
+|---|---|---|---|
+| 25 | Low | Old files that nobody uses. | 29 files and 2 empty folders are deleted. The names are in `PROGRESS.md`, "Fix 18". |
+| 26 | Low | Old code and labels that nobody uses. | Deleted: 7 pieces of code, 2 `CONFIRM_DELETE_` texts, 53 labels and the route `/api/voice/reply`. `sendEmailChangeLink` stayed, because `lib/email-check.ts` still uses it. |
 
 ## Not fixed: High
 
@@ -47,8 +54,6 @@ Date: 1 January 2027. I read the code. I did not open the app in a browser or on
 | 22 | Easy passwords with 8 letters are accepted. | `app/actions/auth.ts` | Refuse the 100 most common ones later. |
 | 23 | A password link opened two times in the same second could work two times. | `app/actions/auth.ts` | A later small job. |
 | 24 | Groups of a locked account (under 18) still show in the list, and the numbers count locked people. | `app/(app)/community/groups/page.tsx:18` | Hide them, or leave them. |
-| 25 | Nobody uses these files: `CommunityProfileForm`, `CommunityQuestionReport`, `CommunityReportReviewButtons`, `PrivateThreadModeration`, `ProfileDotsMenu`, `ProfileImageUpload`, `PublicProfilePostMenu`, `PublicProfileTabs`, `TeacherApplicationForm`, `TeacherApplicationReviewButtons`, `TeacherReplyForm`, `V0Pair.module.css` (all in `components`), `lib/rate-limit.ts`, `lib/useSpeech.ts`, `app/(app)/me/me.css`, `app/(app)/mei/mei.css`, `app/landing.module.css`, `profile.css`, `profile.js`, and 8 files that end in `.new`. | See the names | May they be deleted? |
-| 26 | Code that nobody uses: `changeEmailAction`, `rateLimitWindow`, `audioExists`, `transcribe`, `newVideoPath`, `TONE_COLORS_LIGHT`, `TONE_COLORS_DARK`, two `CONFIRM_DELETE_` labels, and about 45 old labels. `/api/voice/reply` is used by no page. | `app/actions/account.ts`, `lib/storage.ts`, `lib/voice.ts`, `lib/video.ts`, `lib/tone-colors.ts`, `lib/ui-text.ts` | May it be deleted? |
 | 27 | The same code stands in three routes that send sound. Two folders, `people` and `people-rebuilt`, are for one page. | `app/api/community/audio`, `app/api/community/messages`, `app/api/files` | A later clean-up round. |
 | 28 | Some files are much bigger than the others: `globals.css` (3,527 lines), the profile page (504), `AdminForms.tsx` (400), `WelcomeVideoAdmin.tsx` (339), `SayIt.tsx` (310). | `app`, `components` | Nothing now. |
 | 29 | Some code writes times and counts into the server log. There are no names or words in them. | `lib/voice.ts:79` and `:140`, `lib/speech-clips.ts:159`, `app/api/voice/listen/route.ts` | Leave it. It helps to see problems. |

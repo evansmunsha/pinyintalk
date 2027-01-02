@@ -18,7 +18,7 @@ const replySchema = z.object({
     .nullish(),
 });
 
-// Shared by /api/mei and /api/voice/reply so every Mei reply follows the two-part rule.
+// Used by /api/mei, so every Mei reply follows the two-part rule.
 // Structured output should always be valid; if parsing still fails we retry once.
 export async function askMei(
   messages: { role: "user" | "model"; text: string }[],

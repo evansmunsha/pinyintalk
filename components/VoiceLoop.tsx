@@ -14,7 +14,7 @@ type Heard = { pinyin: string; english: string };
 type MeiSaid = { pinyin: string; speech?: string; english: string };
 type Status = "ready" | "recording" | "thinking" | "speaking";
 
-// Full loop: mic -> /api/voice/listen -> /api/voice/reply -> Mei speaks Mandarin, then English.
+// Full loop: mic -> /api/voice/listen -> Mei speaks Mandarin, then English.
 export function VoiceLoop() {
   const rec = useRecorder();
   const voice = useMeiVoice();
