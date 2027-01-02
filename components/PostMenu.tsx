@@ -10,7 +10,7 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Dialog } from "@/components/Dialog";
 import { DialogButtons } from "@/components/DialogButtons";
-import { MistakeReportDialog } from "@/components/ReportMistake";
+import { MistakeReportDialog } from "@/components/ReportPopup";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { showToast } from "@/lib/toast";
 import { BLOCKED_NOTICE, GROUP, PROFILE, T } from "@/lib/ui-text";
@@ -73,26 +73,26 @@ export function PostMenu({ contentType, contentId, questionId, text, meaning, ow
           <div className="app-dialog-stack">
             {pinned !== null && (
               <button type="button" className="button" disabled={pending} onClick={() => run(() => pinPostAction(questionId, !pinned), pinned ? GROUP.unpinDone : GROUP.pinDone)}>
-                <Bi label={pinned ? GROUP.unpin : GROUP.pin} reportable={false} />
+                <Bi label={pinned ? GROUP.unpin : GROUP.pin} />
               </button>
             )}
             {owner ? (
               <>
                 <button type="button" className="button" onClick={() => { setEditedText(text); setEditedMeaning(meaning ?? ""); show("edit"); }}>
-                  <Bi label={PROFILE.editPost} reportable={false} />
+                  <Bi label={PROFILE.editPost} />
                 </button>
                 <button type="button" className="button danger" onClick={() => show("delete")}>
-                  <Bi label={PROFILE.deletePost} reportable={false} />
+                  <Bi label={PROFILE.deletePost} />
                 </button>
               </>
             ) : (
               <>
                 <button type="button" className={`button ${blocked ? "button--blocked" : ""}`} aria-disabled={blocked || undefined}
                   onClick={() => (blocked ? showToast({ type: "error", ...BLOCKED_NOTICE }) : show("mistake"))}>
-                  <Bi label={{ py: "Bàogào cuòwù", en: "Report a mistake in the words" }} reportable={false} />
+                  <Bi label={{ py: "Bàogào cuòwù", en: "Report a mistake in the words" }} />
                 </button>
                 <button type="button" className="button" onClick={() => { setNote(""); show("report"); }}>
-                  <Bi label={PROFILE.reportPost} reportable={false} />
+                  <Bi label={PROFILE.reportPost} />
                 </button>
               </>
             )}

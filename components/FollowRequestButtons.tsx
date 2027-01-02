@@ -27,8 +27,8 @@ export function FollowRequestButtons({ requesterId }: { requesterId: string }) {
   return (
     <>
       <div className="form-actions">
-        <button type="button" className="button primary" disabled={pending} onClick={() => answer(true)}><Check size={16} aria-hidden="true" /><Bi label={{ py: "Jiēshòu", en: "Accept" }} reportable={false} /></button>
-        <button type="button" className="button" disabled={pending} onClick={() => answer(false)}><X size={16} aria-hidden="true" /><Bi label={{ py: "Jùjué", en: "Decline" }} reportable={false} /></button>
+        <button type="button" className="button primary" disabled={pending} onClick={() => answer(true)}><Check size={16} aria-hidden="true" /><Bi label={{ py: "Jiēshòu", en: "Accept" }} /></button>
+        <button type="button" className="button" disabled={pending} onClick={() => answer(false)}><X size={16} aria-hidden="true" /><Bi label={{ py: "Jùjué", en: "Decline" }} /></button>
       </div>
       <ErrorBox message={error} />
     </>

@@ -35,7 +35,6 @@ export default async function LessonsPage() {
                       en: lesson.level,
                     }
                   }
-                  reportable={false}
                 />
               </span>
               <span className="pt-lesson-title">
@@ -58,7 +57,7 @@ export default async function LessonsPage() {
                 />
               </span>
               <span className="pt-lesson-action">
-                <Bi label={{ py: "Kàn kèchéng", en: "View lesson" }} reportable={false} />
+                <Bi label={{ py: "Kàn kèchéng", en: "View lesson" }} />
                 <ArrowRight size={18} aria-hidden="true" />
               </span>
             </Link>

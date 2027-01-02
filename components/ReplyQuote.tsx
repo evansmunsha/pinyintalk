@@ -22,7 +22,7 @@ function showReply(id: string) {
 // The quote and its message are in the same list, so when a person sees the quote, the list is open already.
 // "still" is for the popup where the reply is written. There the box is only for reading.
 export function ReplyQuote({ quote, still = false }: { quote: Quote | "deleted"; still?: boolean }) {
-  if (quote === "deleted") return <div className="reply-quote"><Bi label={{ py: "Xiāoxi yǐ shānchú", en: "Message deleted" }} reportable={false} /></div>;
+  if (quote === "deleted") return <div className="reply-quote"><Bi label={{ py: "Xiāoxi yǐ shānchú", en: "Message deleted" }} /></div>;
   // Names and messages are the words of people, so they stay as they were typed.
   const words = (
     <>

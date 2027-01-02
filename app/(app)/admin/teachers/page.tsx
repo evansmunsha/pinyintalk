@@ -2,6 +2,7 @@ import { Help } from "@/components/Help";
 import { PageHeader } from "@/components/PageHeader";
 import { TabRow } from "@/components/TabRow";
 import { DeleteVideoButton, TeacherChangeButtons, TeacherDecisionButtons } from "@/components/AdminForms";
+import { ReportMistake } from "@/components/ReportMistake";
 import { Bi } from "@/components/Bi";
 import { TeacherCountry, TeacherDetails } from "@/components/TeacherDetails";
 import { TeacherVideo } from "@/components/TeacherVideo";
@@ -64,8 +65,8 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
           {profile.pendingCountry && (
             <div className="form-field">
               <Bi label={{ py: "Xīn guójiā", en: "New country" }} />
-              <p>Xiànzài / Now: <TeacherCountry country={profile.country} livingIn={null} /></p>
-              <p>Xīn de / New: <TeacherCountry country={profile.pendingCountry} livingIn={null} /></p>
+              <p>Xiànzài / Now <ReportMistake exactText={"Xiànzài\nNow"} />: <TeacherCountry country={profile.country} livingIn={null} /></p>
+              <p>Xīn de / New <ReportMistake exactText={"Xīn de\nNew"} />: <TeacherCountry country={profile.pendingCountry} livingIn={null} /></p>
             </div>
           )}
           <TeacherChangeButtons userId={profile.userId} />
@@ -81,7 +82,7 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
           <article key={application.id} className="card form-stack">
             <UserProfileLink userId={application.userId} name={application.user.name} imageUrl={application.user.profileImageUrl} size={64} />
             <p className="admin-report-meta">{application.user.name} · {application.user.email}</p>
-            <Bi label={fullDateLabel(application.createdAt)} reportable={false} />
+            <Bi label={fullDateLabel(application.createdAt)} />
             {hasVideo && <TeacherVideo userId={application.userId} />}
             {isNewest && !hasVideo && profile && (
               <Bi label={profile.videoDeletedAt ? { py: "Shìpín yǐ shānchú", en: `Video deleted on ${fullDateLabel(profile.videoDeletedAt).en}` } : { py: "Méiyǒu shìpín", en: "No video was sent" }} />

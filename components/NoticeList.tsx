@@ -64,7 +64,7 @@ export function NoticeList({ items, unread, onOpen }: { items: NoticeItem[]; /**
     <div className="notice-box">
       <div className="notice-tools">
         {unread > 0 && !allRead && <MarkNotificationsRead onDone={() => setAllRead(true)} />}
-        <button type="button" className="button" disabled={busy} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={CLEAR} reportable={false} /></button>
+        <button type="button" className="button" disabled={busy} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={CLEAR} /></button>
       </div>
       <ErrorBox message={error} />
       <ul className="notice-list thin-scroll">
@@ -73,8 +73,8 @@ export function NoticeList({ items, unread, onOpen }: { items: NoticeItem[]; /**
           const words = (
             <>
               <span className="notice-dot" aria-hidden="true" />
-              <span className="notice-words">{fresh && <span className="sr-only">New. </span>}<Bi label={item.label} reportable={false} /></span>
-              <span className="notice-time"><Bi label={item.time} align="end" reportable={false} /></span>
+              <span className="notice-words">{fresh && <span className="sr-only">New. </span>}<Bi label={item.label} /></span>
+              <span className="notice-time"><Bi label={item.time} align="end" /></span>
             </>
           );
           return (

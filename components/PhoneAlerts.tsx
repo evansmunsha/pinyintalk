@@ -66,7 +66,7 @@ export function PhoneAlerts({ publicKey }: { publicKey: string }) {
       {state === "off" && <Help label={{ py: "Dǎkāi yǐhòu, wǒmen mǎshàng fā yí gè cèshì", en: "When you switch it on, we send you a test alert." }} />}
       {state === "on" && (
         <button type="button" className="button" disabled={pending} onClick={() => { setError(""); start(test); }}>
-          <Send size={16} aria-hidden="true" /><Bi label={{ py: "Fāsòng cèshì", en: "Send test" }} reportable={false} />
+          <Send size={16} aria-hidden="true" /><Bi label={{ py: "Fāsòng cèshì", en: "Send test" }} />
         </button>
       )}
       {state === "none" && <Bi label={{ py: "Zhège liúlǎnqì bù zhīchí shǒujī tíxǐng", en: "This browser cannot show phone alerts." }} />}

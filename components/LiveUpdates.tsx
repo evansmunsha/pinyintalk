@@ -223,7 +223,7 @@ export function LiveUpdates() {
     <Dialog title={{ py: "Jìhuà", en: "Plans" }} onClose={close}>
       <p role="status"><Bi label={{ py: "Jìhuà xiànzài méiyǒu kāifàng", en: "Plans are not open now." }} /></p>
       <div className="app-dialog-actions">
-        <button type="button" className="button primary" data-focus="" onClick={close}><Bi label={{ py: "Hǎo de", en: "OK" }} align="center" reportable={false} /></button>
+        <button type="button" className="button primary" data-focus="" onClick={close}><Bi label={{ py: "Hǎo de", en: "OK" }} align="center" /></button>
       </div>
     </Dialog>
   );

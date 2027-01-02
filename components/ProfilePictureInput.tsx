@@ -41,7 +41,7 @@ export function ProfilePictureInput({ name, imageUrl, onUploaded }: { name: stri
       <div className="form-picture">
         <UserAvatar name={name} imageUrl={url} size={64} />
         <button type="button" className="button" disabled={busy} onClick={() => input.current?.click()}>
-          <Bi label={busy ? { py: "Shàngchuán zhōng…", en: "Uploading…" } : { py: "Xuǎn zhàopiàn", en: "Choose picture" }} reportable={false} />
+          <Bi label={busy ? { py: "Shàngchuán zhōng…", en: "Uploading…" } : { py: "Xuǎn zhàopiàn", en: "Choose picture" }} />
         </button>
       </div>
       <input ref={input} type="file" hidden accept="image/jpeg,image/png,image/webp" aria-label="Choose picture" onChange={upload} />

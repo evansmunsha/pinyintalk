@@ -4,7 +4,7 @@ import { T } from "@/lib/ui-text";
 
 // The name line on top of every message of Mei.
 export function MeiName() {
-  return <span className="mei-name"><UserAvatar name="Mei" imageUrl={null} size={24} /><Bi label={{ py: "Mei", en: "" }} align="start" reportable={false} /></span>;
+  return <span className="mei-name"><UserAvatar name="Mei" imageUrl={null} size={24} /><Bi label={{ py: "Mei", en: "" }} align="start" /></span>;
 }
 
 // The message of Mei while she thinks. Her answer comes in the same place.

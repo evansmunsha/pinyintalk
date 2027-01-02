@@ -24,7 +24,7 @@ export function AnswerSheet({ correct, answer, onNext }: {
       <div className="answer-result">
         <Mark size={56} strokeWidth={3} className={correct ? "answer-mark" : "answer-mark answer-mark--wrong"} aria-hidden="true" />
         <div className="answer-word thin-scroll"><FollowWords id={ANSWER_WORDS}><Pair py={answer.py} en={answer.en} align="center" words /></FollowWords></div>
-        <button type="button" data-focus="" className="button primary" onClick={onNext}><Bi label={T.next} reportable={false} /></button>
+        <button type="button" data-focus="" className="button primary" onClick={onNext}><Bi label={T.next} /></button>
       </div>
     </Dialog>
   );

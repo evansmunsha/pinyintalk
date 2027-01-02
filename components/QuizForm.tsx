@@ -63,10 +63,10 @@ export function QuizForm({ groupId, onClose }: { groupId: string; onClose: () =>
           </fieldset>
         ))}
         {quiz.options.length < QUIZ_LIMITS.answersMax && (
-          <button type="button" className="button" onClick={() => change({ options: [...quiz.options, none()] })}><Bi label={QUIZ.addAnswer} reportable={false} /></button>
+          <button type="button" className="button" onClick={() => change({ options: [...quiz.options, none()] })}><Bi label={QUIZ.addAnswer} /></button>
         )}
         {quiz.options.length > QUIZ_LIMITS.answersMin && (
-          <button type="button" className="button" onClick={() => change({ options: quiz.options.slice(0, -1), correct: Math.min(quiz.correct, quiz.options.length - 2) })}><Bi label={QUIZ.removeAnswer} reportable={false} /></button>
+          <button type="button" className="button" onClick={() => change({ options: quiz.options.slice(0, -1), correct: Math.min(quiz.correct, quiz.options.length - 2) })}><Bi label={QUIZ.removeAnswer} /></button>
         )}
         <ToneField label={QUIZ.whyPy} value={quiz.explanation.py} onChange={(py) => change({ explanation: { ...quiz.explanation, py } })} max={QUIZ_LIMITS.explanation} rows={2} required />
         <ToneField label={QUIZ.whyEn} value={quiz.explanation.en} onChange={(en) => change({ explanation: { ...quiz.explanation, en } })} max={QUIZ_LIMITS.explanation} rows={2} required />

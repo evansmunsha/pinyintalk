@@ -54,7 +54,7 @@ export default async function ReviewPage() {
           />
           <div className="pt-review-actions">
             <Link href="/onboarding" className="button primary">
-              <Bi label={T.add} reportable={false} />
+              <Bi label={T.add} />
             </Link>
           </div>
         </div>
@@ -81,7 +81,7 @@ export default async function ReviewPage() {
           />
           <div className="pt-review-actions">
             <Link href="/mei" className="button primary">
-              <Bi label={T.chatWithMei} reportable={false} />
+              <Bi label={T.chatWithMei} />
             </Link>
           </div>
         </div>

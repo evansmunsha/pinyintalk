@@ -18,7 +18,7 @@ import { QUIZ, type Label } from "@/lib/ui-text";
 // A mistake in them is reported through the three dots of the post.
 const Words = ({ label }: { label: Label }) => (
   <span className="pair bi-pair">
-    <span className="pinyin wrap-break-word font-semibold"><Pinyin text={label.py} reportable={false} /></span>
+    <span className="pinyin wrap-break-word font-semibold"><Pinyin text={label.py} reportable={false /* no flag: words of a person */} /></span>
     <span className="english wrap-break-word font-normal opacity-75"><PinyinText text={label.en} /></span>
   </span>
 );
@@ -82,8 +82,8 @@ export function QuizBox({ questionId, quiz, children }: { questionId: string; qu
           return (
             <li key={index} className="quiz-result" data-right={index === result.correct ? "" : undefined}>
               <Words label={option} />
-              {index === result.correct && <span className="quiz-mark"><CircleCheck size={18} aria-hidden="true" /><Bi label={QUIZ.rightAnswer} reportable={false} /></span>}
-              {index === mine && <span className="quiz-mark"><CircleDot size={18} aria-hidden="true" /><Bi label={QUIZ.yourAnswer} reportable={false} /></span>}
+              {index === result.correct && <span className="quiz-mark"><CircleCheck size={18} aria-hidden="true" /><Bi label={QUIZ.rightAnswer} /></span>}
+              {index === mine && <span className="quiz-mark"><CircleDot size={18} aria-hidden="true" /><Bi label={QUIZ.yourAnswer} /></span>}
               <span className="quiz-count">
                 <span className="quiz-bar" aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
                 <span aria-label={`${count} of ${total} people chose this`}>{count}</span>

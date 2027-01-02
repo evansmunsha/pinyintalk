@@ -63,7 +63,7 @@ export default async function TeacherVideosPage() {
             <strong>{video.title}</strong>
           </Link>
           {video.description && <p>{video.description}</p>}
-          <Bi label={fullDateLabel(video.createdAt)} reportable={false} />
+          <Bi label={fullDateLabel(video.createdAt)} />
           <p className="admin-report-meta">{clock(video.seconds)} · {Math.max(1, Math.round(video.bytes / 1024 / 1024))} MB · {video._count.likes} likes</p>
           {video.hidden && <Help label={{ py: "Yǐ yǐncáng, xuéshēng kàn bu dào", en: "Hidden. Learners cannot see it." }} />}
           {video.reports.map((report) => <p key={report.id} className="app-quote"><strong>{report.reporter.name}, {fullDateLabel(report.createdAt).en}:</strong> {report.note}</p>)}

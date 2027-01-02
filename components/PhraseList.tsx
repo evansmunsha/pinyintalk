@@ -81,7 +81,7 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
       {phrases.length === 0 ? (
         <div className="card pt-phrases-empty">
           <Bi label={{ py: "Hái méiyǒu duǎnyǔ", en: "You have no phrases yet" }} />
-          <Link href="/onboarding" className="button primary mt-3"><Bi label={{ py: "Tiānjiā dì yī gè duǎnyǔ", en: "Add your first phrase" }} reportable={false} /></Link>
+          <Link href="/onboarding" className="button primary mt-3"><Bi label={{ py: "Tiānjiā dì yī gè duǎnyǔ", en: "Add your first phrase" }} /></Link>
         </div>
       ) : shown.length === 0 ? (
         <div className="card pt-phrases-empty">
@@ -126,13 +126,13 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                       onClick={() => save(p.id)}
                       className="button primary"
                     >
-                      <Bi label={T.save} reportable={false} />
+                      <Bi label={T.save} />
                     </button>
                     <button
                       onClick={() => setEditing(null)}
                       className="button"
                     >
-                      <Bi label={T.cancel} reportable={false} />
+                      <Bi label={T.cancel} />
                     </button>
                   </div>
                 </div>
@@ -169,14 +169,14 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                         className="button"
                         aria-label={`Edit ${p.pinyin}`}
                       >
-                        <Bi label={T.edit} reportable={false} />
+                        <Bi label={T.edit} />
                       </button>
                       <button
                         onClick={() => setConfirmDeleteId(p.id)}
                         className="button"
                         aria-label={`Delete ${p.pinyin}`}
                       >
-                        <Bi label={T.delete} reportable={false} />
+                        <Bi label={T.delete} />
                       </button>
                     </div>
                   </div>

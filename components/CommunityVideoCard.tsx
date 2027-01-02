@@ -24,8 +24,8 @@ export function CommunityVideoCard({ card, teacher, mine, liked }: {
         <div className="post-card-head">
           <div className="post-card-author">
             <UserProfileLink userId={teacher.id} name={teacher.name} imageUrl={teacher.profileImageUrl} />
-            <CommunityRoleBadge role={teacher.role} nativeSpeaker={teacher.nativeSpeaker} single reportable={false} />
-            <span className="post-card-time"><Bi label={card.time} reportable={false} /></span>
+            <CommunityRoleBadge role={teacher.role} nativeSpeaker={teacher.nativeSpeaker} single />
+            <span className="post-card-time"><Bi label={card.time} /></span>
           </div>
           {!mine && <VideoMenu videoId={card.id} />}
         </div>

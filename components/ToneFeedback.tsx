@@ -42,7 +42,7 @@ export function ToneFeedback({ feedback, startOpen = false }: { feedback: ToneFe
     <>
       <button type="button" className="tone-line" data-practice={practice > 0 || misheard ? "" : undefined} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         {misheard ? <TriangleAlert size={14} aria-hidden="true" /> : !nothing && practice === 0 ? <Check size={14} className="tone-line-good" aria-hidden="true" /> : <span className="tone-line-dot" aria-hidden="true" />}
-        <Bi label={misheard ? { py: "Kěnéng tīngcuò le", en: "May be misheard" } : compared ? COMPARED : { py: "Shēngdiào", en: "Tone check" }} align="start" reportable={false} />
+        <Bi label={misheard ? { py: "Kěnéng tīngcuò le", en: "May be misheard" } : compared ? COMPARED : { py: "Shēngdiào", en: "Tone check" }} align="start" />
         {!nothing && !misheard && <span className="tone-line-score" aria-label={`${clear} of ${all} clear`}>{clear}/{all}</span>}
         <ChevronRight size={14} aria-hidden="true" />
       </button>
@@ -58,8 +58,8 @@ export function ToneFeedback({ feedback, startOpen = false }: { feedback: ToneFe
               <ul className="tone-rows thin-scroll" tabIndex={0} aria-label="Every syllable">
                 {syllables.map((item, index) => (
                   <li key={index} data-status={item.status}>
-                    <Pinyin text={item.pinyin || "–"} reportable={false} className="font-semibold" />
-                    <Bi label={rowWords(item)} align="start" reportable={false} />
+                    <Pinyin text={item.pinyin || "–"} className="font-semibold" />
+                    <Bi label={rowWords(item)} align="start" />
                     {item.status === "clear" ? <Check size={18} aria-hidden="true" /> : item.status === "practice" ? <span className="tone-row-dot" aria-hidden="true" /> : <Minus size={18} aria-hidden="true" />}
                   </li>
                 ))}

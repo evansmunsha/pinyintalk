@@ -61,7 +61,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
       {nobody && (
         <div className="card form-stack">
           <Bi label={{ py: "Zhǎo lǎoshī: hái méiyǒu lǎoshī", en: "Find a teacher: no teachers yet. Teachers who are approved by the admin will show here." }} />
-          <Link href="/me/settings/teaching" className="button primary"><Bi label={viewer?.role === "teacher" ? { py: "Tiánxiě wǒ de jiāoxué zīliào", en: "Fill in my Teaching profile" } : { py: "Shēnqǐng dāng lǎoshī", en: "Apply to teach" }} reportable={false} /></Link>
+          <Link href="/me/settings/teaching" className="button primary"><Bi label={viewer?.role === "teacher" ? { py: "Tiánxiě wǒ de jiāoxué zīliào", en: "Fill in my Teaching profile" } : { py: "Shēnqǐng dāng lǎoshī", en: "Apply to teach" }} /></Link>
         </div>
       )}
       {!nobody && <TeacherFilters
@@ -72,18 +72,18 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
       {!nobody && teachers.length === 0 && (
         <div className="card form-stack">
           <Bi label={filtered ? { py: "Méiyǒu héshì de lǎoshī", en: "No teacher matches your filters." } : { py: "Zhè yí yè méiyǒu lǎoshī", en: "No teachers on this page." }} />
-          <Link href="/community/teachers" className="button primary"><Bi label={filtered ? { py: "Qīngchú shāixuǎn", en: "Clear filters" } : { py: "Kàn suǒyǒu lǎoshī", en: "See all teachers" }} reportable={false} /></Link>
+          <Link href="/community/teachers" className="button primary"><Bi label={filtered ? { py: "Qīngchú shāixuǎn", en: "Clear filters" } : { py: "Kàn suǒyǒu lǎoshī", en: "See all teachers" }} /></Link>
         </div>
       )}
       <div className="teacher-grid">
         {teachers.map((teacher) => (
           <article key={teacher.userId} className="card form-stack">
             <UserProfileLink userId={teacher.userId} name={teacher.user.name} imageUrl={teacher.user.profileImageUrl} size={48} />
-            <CommunityRoleBadge role={teacher.user.role} nativeSpeaker={teacher.user.nativeSpeaker} reportable={false} />
+            <CommunityRoleBadge role={teacher.user.role} nativeSpeaker={teacher.user.nativeSpeaker} />
             <TeacherCountry country={teacher.country} livingIn={teacher.livingIn} />
             <p className="teacher-short-bio">{teacher.bio}</p>
-            <div className="teacher-topics">{teacher.topics.slice(0, 3).map((key) => TEACHER_TOPICS[key] && <span key={key} className="post-topic"><Bi label={TEACHER_TOPICS[key]} reportable={false} /></span>)}</div>
-            <Link href={`/people/${encodeURIComponent(teacher.userId)}`} className="button"><Bi label={{ py: "Kàn zīliào", en: "View profile" }} reportable={false} /></Link>
+            <div className="teacher-topics">{teacher.topics.slice(0, 3).map((key) => TEACHER_TOPICS[key] && <span key={key} className="post-topic"><Bi label={TEACHER_TOPICS[key]} /></span>)}</div>
+            <Link href={`/people/${encodeURIComponent(teacher.userId)}`} className="button"><Bi label={{ py: "Kàn zīliào", en: "View profile" }} /></Link>
           </article>
         ))}
       </div>
@@ -130,9 +130,9 @@ function Pages({ page, pages, link }: { page: number; pages: number; link: (to: 
   if (pages <= 1) return null;
   return (
     <nav className="form-actions" aria-label="Pages">
-      {page > 1 && <Link href={link(page - 1)} className="button"><Bi label={{ py: "Shàng yí yè", en: "Previous" }} reportable={false} /></Link>}
+      {page > 1 && <Link href={link(page - 1)} className="button"><Bi label={{ py: "Shàng yí yè", en: "Previous" }} /></Link>}
       <span>{page} / {pages}</span>
-      {page < pages && <Link href={link(page + 1)} className="button"><Bi label={{ py: "Xià yí yè", en: "Next" }} reportable={false} /></Link>}
+      {page < pages && <Link href={link(page + 1)} className="button"><Bi label={{ py: "Xià yí yè", en: "Next" }} /></Link>}
     </nav>
   );
 }

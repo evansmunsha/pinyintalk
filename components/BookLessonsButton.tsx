@@ -12,7 +12,7 @@ export function BookLessonsButton({ url }: { url: string }) {
     <>
       <button type="button" className="button primary" onClick={() => setOpen(true)}>
         <ExternalLink size={16} aria-hidden="true" />
-        <Bi label={{ py: "Yùdìng wǒ de kèchéng", en: "Book lessons with me" }} reportable={false} />
+        <Bi label={{ py: "Yùdìng wǒ de kèchéng", en: "Book lessons with me" }} />
       </button>
       {open && <LeavingDialog url={url} onClose={() => setOpen(false)}><Bi label={{ py: "Zhè shì lǎoshī zìjǐ de yèmiàn, kèchéng hé fùkuǎn yóu nǐ hé lǎoshī juédìng", en: "This is the teacher's own page. Lessons and payment are between you and the teacher." }} /></LeavingDialog>}
     </>

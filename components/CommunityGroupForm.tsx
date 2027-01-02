@@ -72,7 +72,7 @@ export function CommunityGroupForm({ covers }: { covers: boolean }) {
       )}
       <ErrorBox message={error} />
       <button disabled={pending} className="button primary w-full">
-        <Bi label={{ py: pending ? "Zhèngzài chuàngjiàn…" : "Chuàngjiàn xiǎozǔ", en: pending ? "Creating…" : "Create group" }} reportable={false} />
+        <Bi label={{ py: pending ? "Zhèngzài chuàngjiàn…" : "Chuàngjiàn xiǎozǔ", en: pending ? "Creating…" : "Create group" }} />
       </button>
     </form>
   );

@@ -17,7 +17,7 @@ export default async function AdminLogPage() {
       {rows.length === 0 && <div className="card"><Help label={{ py: "Hái méiyǒu jìlù", en: "Nothing yet. What you do in the Admin room will be here." }} /></div>}
       {rows.map((row) => (
         <div key={row.id} className="card form-stack">
-          <div className="admin-row"><strong>{row.action}</strong><Bi label={timeAgoLabel(row.createdAt)} reportable={false} /></div>
+          <div className="admin-row"><strong>{row.action}</strong><Bi label={timeAgoLabel(row.createdAt)} /></div>
           {row.detail && <p>{row.detail}</p>}
         </div>
       ))}

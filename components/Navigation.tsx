@@ -43,7 +43,7 @@ export default function Navigation({ pendingInvitationCount }: { pendingInvitati
           >
             <Icon className="pt-nav-icon" aria-hidden="true" />
             <span className="pt-nav-label">
-              <Bi label={t.label} className="md:items-start md:text-left" reportable={false} />
+              <Bi label={t.label} className="md:items-start md:text-left" />
             </span>
             {t.href === "/community" && pendingInvitationCount > 0 && (
               <span className="pt-invitation-badge absolute right-2 top-1 px-2 py-0.5 text-small md:right-3 md:top-1/2 md:-translate-y-1/2" aria-label={`${pendingInvitationCount} pending invitations`}>

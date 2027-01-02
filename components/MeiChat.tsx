@@ -154,8 +154,8 @@ export function MeiChat({
           <div className="chat-empty">
             <Bi label={T.chatIntro} />
             <div className="form-actions justify-center">
-              <button type="button" onClick={() => send("nǐ hǎo")} className="button"><Bi label={{ py: "nǐ hǎo", en: "hello" }} reportable={false} /></button>
-              <button type="button" onClick={() => send("how do I say goodbye?")} className="button"><Bi label={T.howSayGoodbye} reportable={false} /></button>
+              <button type="button" onClick={() => send("nǐ hǎo")} className="button"><Bi label={{ py: "nǐ hǎo", en: "hello" }} /></button>
+              <button type="button" onClick={() => send("how do I say goodbye?")} className="button"><Bi label={T.howSayGoodbye} /></button>
             </div>
           </div>
         )}
@@ -184,12 +184,12 @@ export function MeiChat({
               {/* The newest answer keeps a free line for the wave, so it does not move when the voice starts. */}
               {(i === msgs.length - 1 || heard === i) && <div className="chat-wave-place">{voice.speaking && heard === i && <VoiceWave voice={voice} />}</div>}
               <div className="form-actions">
-                <button type="button" onClick={() => m.reply && speak(m.reply, m.turnId, i)} aria-busy={voice.loading && heard === i} className="button">{voice.loading && heard === i ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}<Bi label={T.play} reportable={false} /></button>
+                <button type="button" onClick={() => m.reply && speak(m.reply, m.turnId, i)} aria-busy={voice.loading && heard === i} className="button">{voice.loading && heard === i ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}<Bi label={T.play} /></button>
                 {m.reply?.newPhrase && (
-                  <button type="button" disabled={m.added} onClick={() => addNew(i)} className="button"><Bi label={m.added ? T.added : T.addToPhrases} reportable={false} /></button>
+                  <button type="button" disabled={m.added} onClick={() => addNew(i)} className="button"><Bi label={m.added ? T.added : T.addToPhrases} /></button>
                 )}
                 <button type="button" aria-expanded={!!m.help} aria-controls={`mei-help-${i}`} onClick={() => setMsgs((x) => x.map((y, j) => (j === i ? { ...y, help: !y.help } : y)))} className="button">
-                  <Bi label={m.help ? { py: "Yǐncáng yīngwén bāngzhù", en: "Hide English help" } : T.helpEnglish} reportable={false} />
+                  <Bi label={m.help ? { py: "Yǐncáng yīngwén bāngzhù", en: "Hide English help" } : T.helpEnglish} />
                 </button>
               </div>
             </div>
@@ -210,7 +210,7 @@ export function MeiChat({
             wrapperClassName="min-w-0 flex-1"
             inputProps={{ maxLength: 500, placeholder: "Pīnyīn huò Yīngwén — Pinyin or English", "aria-label": "Message Mei", className: "field-input" }}
           />
-          <button disabled={loading || remaining <= 0 || !input.trim()} className="button primary"><Bi label={T.send} reportable={false} /></button>
+          <button disabled={loading || remaining <= 0 || !input.trim()} className="button primary"><Bi label={T.send} /></button>
         </div>
         {seePlans && remaining <= 0 && <SeePlans />}
       </form>

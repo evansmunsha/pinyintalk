@@ -39,7 +39,7 @@ export function LevelForm({ role, lockedUntil }: { role: string; /** The day a c
       {!lockedUntil && <Help label={{ py: "Měi liùshí tiān kěyǐ gǎi yí cì", en: "You can change it once every 60 days." }} />}
       {lockedUntil
         ? <Help label={{ py: "Yǐhòu kěyǐ zài gǎi", en: `You can change your level again after ${lockedUntil}.` }} />
-        : <button className="button" disabled={pending || level === role}><Bi label={pending ? { py: "Zhèngzài bǎocún", en: "Saving…" } : T.save} reportable={false} /></button>}
+        : <button className="button" disabled={pending || level === role}><Bi label={pending ? { py: "Zhèngzài bǎocún", en: "Saving…" } : T.save} /></button>}
     </form>
   );
 }

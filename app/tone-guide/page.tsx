@@ -62,7 +62,7 @@ export default function ToneGuidePage() {
 
       <div className="pt-2">
         <Link href="/signup" className="button primary w-full">
-          <Bi label={{ py: "Kāishǐ xuéxí", en: "Start learning" }} reportable={false} />
+          <Bi label={{ py: "Kāishǐ xuéxí", en: "Start learning" }} />
         </Link>
       </div>
     </main>

@@ -34,7 +34,7 @@ export function PhrasesShell({
             aria-expanded={adding}
             onClick={() => setAdding((v) => !v)}
           >
-            <Bi label={T.addPhrase} reportable={false} />
+            <Bi label={T.addPhrase} />
           </button>
         </div>
       </div>

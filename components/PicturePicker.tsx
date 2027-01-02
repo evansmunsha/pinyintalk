@@ -45,7 +45,7 @@ export function PicturePicker({ shape, file, onFile, current = null, help = PICT
       )}
       <button type="button" className="button" onClick={() => input.current?.click()}>
         <ImagePlus size={18} aria-hidden="true" />
-        <Bi label={shown ? PICTURE.other : PICTURE.choose} reportable={false} />
+        <Bi label={shown ? PICTURE.other : PICTURE.choose} />
       </button>
       <input ref={input} type="file" hidden accept={TYPES.join(",")} aria-label="Choose a picture" onChange={choose} />
       <Help label={help} />

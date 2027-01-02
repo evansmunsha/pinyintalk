@@ -50,7 +50,7 @@ export function FeedbackButton({ withWords = false }: { withWords?: boolean }) {
     <>
       <button type="button" className={withWords ? "button" : "app-icon-button app-icon-button--boxed"} title={TITLE.en} aria-label={withWords ? undefined : TITLE.en} aria-haspopup="dialog" onClick={() => { setError(""); setOpen(true); }}>
         <MessageSquareHeart size={20} aria-hidden="true" />
-        {withWords && <Bi label={TITLE} reportable={false} />}
+        {withWords && <Bi label={TITLE} />}
       </button>
       {open && (
         <Dialog title={TITLE} onClose={() => setOpen(false)} busy={pending}>
@@ -58,7 +58,7 @@ export function FeedbackButton({ withWords = false }: { withWords?: boolean }) {
             <div className="form-actions" role="radiogroup" aria-label="Kind of message">
               {KINDS.map((key) => (
                 <button key={key} type="button" role="radio" aria-checked={kind === key} className={`button ${kind === key ? "primary" : ""}`} onClick={() => { setKind(key); setError(""); }}>
-                  <Bi label={FEEDBACK_KINDS[key]} reportable={false} />
+                  <Bi label={FEEDBACK_KINDS[key]} />
                 </button>
               ))}
             </div>

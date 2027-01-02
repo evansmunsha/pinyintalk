@@ -45,11 +45,11 @@ export function ProfileBlockButton({ userId, initialBlocked, showReport = true }
   return (
     <div className="flex flex-wrap gap-2">
       <button type="button" className="button" onClick={() => { setError(""); setPopup("block"); }}>
-        <Ban size={16} aria-hidden="true" /><Bi label={blockLabel} reportable={false} />
+        <Ban size={16} aria-hidden="true" /><Bi label={blockLabel} />
       </button>
       {showReport && (
         <button type="button" className="button" onClick={() => { setError(""); setPopup("report"); }}>
-          <Flag size={16} aria-hidden="true" /><Bi label={{ py: "Jǔbào", en: "Report" }} reportable={false} />
+          <Flag size={16} aria-hidden="true" /><Bi label={{ py: "Jǔbào", en: "Report" }} />
         </button>
       )}
       {popup === "block" && (

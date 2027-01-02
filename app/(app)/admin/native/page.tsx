@@ -36,7 +36,7 @@ export default async function NativeSpeakersPage() {
         <article key={request.userId} className="card form-stack">
           <UserProfileLink userId={request.userId} name={request.user.name} imageUrl={request.user.profileImageUrl} size={48} />
           <p className="admin-report-meta">{request.user.email}</p>
-          <Bi label={fullDateLabel(request.createdAt)} reportable={false} />
+          <Bi label={fullDateLabel(request.createdAt)} />
           <AudioClip src={`/api/native-speaker/${encodeURIComponent(request.userId)}`} label={{ py: "Yǔyīn", en: "Voice note, only you can hear it" }} />
           <NativeDecisionButtons userId={request.userId} name={request.user.name} />
         </article>

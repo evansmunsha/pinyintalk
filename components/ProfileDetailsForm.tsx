@@ -49,7 +49,7 @@ export function ProfileDetailsForm({ imageUrl, initial }: { imageUrl: string | n
       <ToneField label={{ py: "Shuō de yǔyán", en: "Languages you speak" }} value={form.languages} onChange={set("languages")} max={300} help={HELP.languagesComma} />
       {draft.restored && <Help label={HELP.profileDraft} />}
       <ErrorBox message={error} />
-      <button className="button primary" disabled={pending}><Bi label={pending ? { py: "Zhèngzài bǎocún", en: "Saving…" } : T.save} reportable={false} /></button>
+      <button className="button primary" disabled={pending}><Bi label={pending ? { py: "Zhèngzài bǎocún", en: "Saving…" } : T.save} /></button>
     </form>
   );
 }

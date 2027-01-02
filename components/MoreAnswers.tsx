@@ -20,7 +20,7 @@ export function MoreAnswers({ count, children }: { count: number; children: Reac
     <>
       <button type="button" className="button answers-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
-        <Bi label={open ? { py: "Shōu qǐ huífù", en: "Hide replies" } : { py: `Kàn ${py} gè huífù`, en: `Show ${count} replies` }} reportable={false} />
+        <Bi label={open ? { py: "Shōu qǐ huífù", en: "Hide replies" } : { py: `Kàn ${py} gè huífù`, en: `Show ${count} replies` }} />
       </button>
       {open && children}
     </>

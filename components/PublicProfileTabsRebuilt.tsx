@@ -109,7 +109,7 @@ export function PublicProfileTabsRebuilt({
                   <Bi label={group.role === "owner" ? PROFILE.ownedGroup : PROFILE.memberGroup} align="start" />
                 </div>
                 <div className="form-actions">
-                  <Link href={`/community/groups/${encodeURIComponent(group.id)}`} className="button"><Bi label={PROFILE.viewGroup} reportable={false} /></Link>
+                  <Link href={`/community/groups/${encodeURIComponent(group.id)}`} className="button"><Bi label={PROFILE.viewGroup} /></Link>
                   {!blocked && <JoinGroupButton groupId={group.id} isMember={group.joined} isOwner={group.mine} />}
                 </div>
               </article>
@@ -130,7 +130,7 @@ function PostCard({ post, owner, kind, blocked }: { post: PublicProfilePost; own
           <span className="profile-rebuild__post-author">{post.authorName}</span>
           {post.topic && (
             <span className="topic-line">
-              <Bi label={post.topic} reportable={false} />
+              <Bi label={post.topic} />
             </span>
           )}
           <time className="profile-rebuild__post-date" dateTime={post.createdAt}>
@@ -160,7 +160,7 @@ function PostCard({ post, owner, kind, blocked }: { post: PublicProfilePost; own
                 py={post.text}
                 en={post.meaning ?? ""}
                 align="start"
-                reportable={!blocked}
+                reportable={!blocked /* no flag: words of a person */}
                 reportTarget={{ type: "post_owner", targetId: post.contentId }}
                 words={Boolean(post.audioSrc)}
               />
@@ -175,12 +175,11 @@ function PostCard({ post, owner, kind, blocked }: { post: PublicProfilePost; own
           label={PROFILE.playVoice}
           pauseLabel={PROFILE.pauseVoice}
           showDuration
-          reportable
         />
       )}
       {post.help && <p className="post-help"><HeartHandshake size={18} aria-hidden="true" /><Bi label={post.help} /></p>}
       <div className="profile-rebuild__post-footer">
-        <Link href={`/community/posts/${post.questionId}`} prefetch={false} className="form-link"><Bi label={{ py: "Dǎkāi tiězi", en: "Open post" }} reportable={false} /></Link>
+        <Link href={`/community/posts/${post.questionId}`} prefetch={false} className="form-link"><Bi label={{ py: "Dǎkāi tiězi", en: "Open post" }} /></Link>
         {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" />}
         {post.audioSrc && post.feedbackCount !== null && <Bi label={PROFILE.feedback(post.feedbackCount)} align="start" />}
       </div>

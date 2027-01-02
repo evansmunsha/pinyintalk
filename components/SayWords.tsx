@@ -26,7 +26,7 @@ export function SayWords({ words, live = false, wait = false, onUnknown }: {
       continue;
     }
     flush();
-    const card = <Bi label={{ py: word.py, en: word.en || (wait ? "…" : "?") }} reportable={false} />;
+    const card = <Bi label={{ py: word.py, en: word.en || (wait ? "…" : "?") }} />;
     parts.push(!word.en && !wait && onUnknown
       ? <button key={parts.length} type="button" className="say-word say-word--unknown" data-word={syllableCount(word.py)} aria-label={`${word.py}: meaning not found`} onClick={onUnknown}>{card}</button>
       : <span key={parts.length} className="say-word" data-word={syllableCount(word.py)}>{card}</span>);

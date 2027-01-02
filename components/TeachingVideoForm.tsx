@@ -69,7 +69,7 @@ export function TeachingVideoForm({ userId }: { userId: string }) {
         <Help label={{ py: "Guāndiào yǐhòu, tā zhǐ zài nǐ de zīliào shàng", en: "Off: people find it only on your profile. You can change it later." }} />
       </div>
       <ErrorBox message={error} />
-      <button type="submit" className="button primary" disabled={pending || videoBusy}><Bi label={pending ? { py: "Zhèngzài fābiǎo…", en: "Posting…" } : { py: "Fābiǎo shìpín", en: "Post video" }} reportable={false} /></button>
+      <button type="submit" className="button primary" disabled={pending || videoBusy}><Bi label={pending ? { py: "Zhèngzài fābiǎo…", en: "Posting…" } : { py: "Fābiǎo shìpín", en: "Post video" }} /></button>
     </form>
   );
 }

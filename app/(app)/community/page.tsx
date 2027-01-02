@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Help } from "@/components/Help";
 import { AskQuestion } from "@/components/AskQuestion";
+import { ReportMistake } from "@/components/ReportMistake";
 import { Bi } from "@/components/Bi";
 import { ClosableCard } from "@/components/ClosableCard";
 import { CommunityPost } from "@/components/CommunityPost";
@@ -210,10 +211,10 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               label={{ py: "Shēngdiào tíxǐng", en: "Tone reminder" }}
             />
             <div className="pt-community-tone">
-              <span className="one">mā 1</span>
-              <span className="two">má 2</span>
-              <span className="three">mǎ 3</span>
-              <span className="four">mà 4</span>
+              <span className="one">mā 1 <ReportMistake exactText="mā" /></span>
+              <span className="two">má 2 <ReportMistake exactText="má" /></span>
+              <span className="three">mǎ 3 <ReportMistake exactText="mǎ" /></span>
+              <span className="four">mà 4 <ReportMistake exactText="mà" /></span>
             </div>
             <Help label={{ py: "Měi gè shēngdiào yǒu yí gè yánsè", en: "Every tone has its own colour." }} />
           </ClosableCard>}

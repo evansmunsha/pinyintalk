@@ -26,7 +26,7 @@ export function MarkNotificationsRead({ onDone }: { onDone?: () => void }) {
     <>
       <button type="button" className="button" disabled={busy} onClick={markAll}>
         <CheckCheck size={16} aria-hidden="true" />
-        <Bi label={{ py: "Quánbù biāo wéi yǐ dú", en: "Mark all as read" }} reportable={false} />
+        <Bi label={{ py: "Quánbù biāo wéi yǐ dú", en: "Mark all as read" }} />
       </button>
       <ErrorBox message={error} />
     </>

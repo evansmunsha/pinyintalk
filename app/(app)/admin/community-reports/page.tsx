@@ -102,7 +102,7 @@ export default async function CommunityReportsPage() {
                 </p>
 
                 <div className="admin-report-text">
-                  <Pinyin text={postText} reportable={false} />
+                  <Pinyin text={postText} reportable={false /* no flag: words of a person */} />
                   {postMeaning && (
                     <p className="text-help" style={{ marginTop: "0.25rem", color: "var(--muted)" }}>
                       <PinyinText text={postMeaning} />

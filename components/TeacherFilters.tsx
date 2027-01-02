@@ -29,7 +29,7 @@ export function TeacherFilters({ initial, countries }: { initial: Filters; count
           onChange={(q) => setFilters({ ...filters, q })}
           inputProps={{ "aria-label": "Search teachers", placeholder: "Míngzi — Name", maxLength: 60 }}
         />
-        <button className="button" disabled={pending}><Search size={16} aria-hidden="true" /><Bi label={{ py: "Sōusuǒ", en: "Search" }} reportable={false} /></button>
+        <button className="button" disabled={pending}><Search size={16} aria-hidden="true" /><Bi label={{ py: "Sōusuǒ", en: "Search" }} /></button>
       </div>
       <div className="form-field teacher-filter-row">
         <select aria-label="Country" value={filters.country} onChange={choose("country")}>

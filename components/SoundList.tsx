@@ -143,11 +143,11 @@ export function SoundList({ rows: saved, ready }: { rows: SoundRow[]; ready: boo
       {progress ? (
         <div className="card form-stack" role="status">
           <Bi label={{ py: `Zhèngzài zuò dì ${progress.done + 1} gè, yígòng ${progress.of} gè`, en: `Making sound ${progress.done + 1} of ${progress.of}. Please keep this page open.` }} align="start" />
-          <div className="button-row"><button type="button" className="button danger" onClick={() => { stopped.current = true; }}><Square size={16} aria-hidden="true" /><Bi label={{ py: "Tíngzhǐ", en: "Stop" }} reportable={false} /></button></div>
+          <div className="button-row"><button type="button" className="button danger" onClick={() => { stopped.current = true; }}><Square size={16} aria-hidden="true" /><Bi label={{ py: "Tíngzhǐ", en: "Stop" }} /></button></div>
         </div>
       ) : ready && queue.length > 0 && (
         <div className="button-row">
-          <button type="button" className="button" disabled={busy} onClick={() => setAsking("all")}><RefreshCw size={16} aria-hidden="true" /><Bi label={{ py: `Chóng zuò zhèxiē shēngyīn (${queue.length})`, en: `Make all in this list again (${queue.length})` }} reportable={false} /></button>
+          <button type="button" className="button" disabled={busy} onClick={() => setAsking("all")}><RefreshCw size={16} aria-hidden="true" /><Bi label={{ py: `Chóng zuò zhèxiē shēngyīn (${queue.length})`, en: `Make all in this list again (${queue.length})` }} /></button>
         </div>
       )}
 
@@ -157,19 +157,19 @@ export function SoundList({ rows: saved, ready }: { rows: SoundRow[]; ready: boo
           <article key={row.speech} className="card form-stack" aria-busy={working === row.speech}>
             <div className="sound-row">
               <Listen row={row} />
-              <FollowWords id={`sound:${row.speech}`}><Pair py={row.pinyin} en={row.meaning} reportable={false} words /></FollowWords>
+              <FollowWords id={`sound:${row.speech}`}><Pair py={row.pinyin} en={row.meaning} words /></FollowWords>
             </div>
             <p className="sound-state" data-state={row.verdict ?? "open"}>
               {row.verdict === "good" ? <CircleCheck size={16} aria-hidden="true" /> : row.verdict === "wrong" ? <CircleX size={16} aria-hidden="true" /> : null}
-              <Bi label={row.verdict === "good" ? { py: "Duì", en: "Good" } : row.verdict === "wrong" ? { py: "Bú duì", en: "Wrong" } : row.verdict === "new" ? { py: "Xīn de, qǐng zài tīng", en: "New sound, please listen again" } : NOT_CHECKED} align="start" reportable={false} />
+              <Bi label={row.verdict === "good" ? { py: "Duì", en: "Good" } : row.verdict === "wrong" ? { py: "Bú duì", en: "Wrong" } : row.verdict === "new" ? { py: "Xīn de, qǐng zài tīng", en: "New sound, please listen again" } : NOT_CHECKED} align="start" />
             </p>
             {ready && (
               <div className="button-row">
-                <button type="button" className="button" aria-pressed={row.verdict === "good"} disabled={busy} onClick={() => check(row, "good")}><Bi label={GOOD} reportable={false} /></button>
-                <button type="button" className="button" aria-pressed={row.verdict === "wrong"} disabled={busy} onClick={() => check(row, "wrong")}><Bi label={WRONG} reportable={false} /></button>
+                <button type="button" className="button" aria-pressed={row.verdict === "good"} disabled={busy} onClick={() => check(row, "good")}><Bi label={GOOD} /></button>
+                <button type="button" className="button" aria-pressed={row.verdict === "wrong"} disabled={busy} onClick={() => check(row, "wrong")}><Bi label={WRONG} /></button>
                 {row.verdict === "wrong" && (
                   <button type="button" className="button primary" disabled={busy} onClick={() => { setOne(row); setAsking("one"); }}>
-                    {working === row.speech ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />}<Bi label={AGAIN} reportable={false} />
+                    {working === row.speech ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />}<Bi label={AGAIN} />
                   </button>
                 )}
               </div>

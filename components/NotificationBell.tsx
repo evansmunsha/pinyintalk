@@ -75,13 +75,13 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
             <div className="app-banner">
               <Bi label={{ py: "Xiǎng zài shǒujī shàng shōudào tíxǐng ma?", en: "Do you want alerts on your phone?" }} />
               <div className="form-actions">
-                <Link href="/me/settings/notifications#phone-alerts" className="button primary" onClick={() => { closeOffer(); close(); }}><Bi label={{ py: "Kàn yíxià", en: "Show me" }} reportable={false} /></Link>
-                <button type="button" className="button" onClick={closeOffer}><Bi label={{ py: "Bú yào", en: "No, thanks" }} reportable={false} /></button>
+                <Link href="/me/settings/notifications#phone-alerts" className="button primary" onClick={() => { closeOffer(); close(); }}><Bi label={{ py: "Kàn yíxià", en: "Show me" }} /></Link>
+                <button type="button" className="button" onClick={closeOffer}><Bi label={{ py: "Bú yào", en: "No, thanks" }} /></button>
               </div>
             </div>
           )}
           <div className="bell-actions">
-            <Link href="/me/notifications" className="button" onClick={close}><Bi label={{ py: "Kàn quánbù", en: "See all" }} reportable={false} /></Link>
+            <Link href="/me/notifications" className="button" onClick={close}><Bi label={{ py: "Kàn quánbù", en: "See all" }} /></Link>
           </div>
         </Dialog>
       )}

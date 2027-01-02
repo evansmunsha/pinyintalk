@@ -58,7 +58,7 @@ export default async function LooseVideosPage() {
       <article key={video.path} className="card form-stack">
         {person ? <strong>{person.name}</strong> : <Bi label={{ py: "Zhège zhànghào yǐ shānchú", en: "This account was deleted" }} />}
         <p className="admin-report-meta">{person ? `${person.email} · ` : ""}{video.megabytes} MB</p>
-        <Bi label={fullDateLabel(video.sentAt)} reportable={false} />
+        <Bi label={fullDateLabel(video.sentAt)} />
         <Help label={line} />
         <LooseVideo path={video.path} draft={draft} />
       </article>

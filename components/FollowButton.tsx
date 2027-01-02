@@ -42,7 +42,7 @@ export function FollowButton({ userId, initial: state }: { userId: string; initi
   return (
     <>
       <button type="button" onClick={() => (state === "waiting" ? setAsking(true) : save(state === "none"))} disabled={pending} aria-pressed={state === "following"} className={`button ${state === "none" ? "primary" : ""}`}>
-        <Bi label={state === "following" ? T.following : state === "waiting" ? SENT : T.follow} reportable={false} />
+        <Bi label={state === "following" ? T.following : state === "waiting" ? SENT : T.follow} />
       </button>
       {asking && (
         <ConfirmDialog

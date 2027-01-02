@@ -26,8 +26,8 @@ export default async function AdminPlansPage() {
     <section className="stack-page">
       <PageHeader back="/admin" title={{ py: "Jìhuà yùlǎn", en: "Plans preview" }} help={{ py: "Zhǐyǒu nǐ kàndào zhège yèmiàn", en: "Only you see this page. While the first switch is off, nobody else sees anything about plans." }} />
       <div className="form-actions">
-        <Link href="/admin/plans/preview" className="button primary"><Eye size={18} aria-hidden="true" /><Bi label={{ py: "Kàn suǒyǒu de bùfen", en: "See how it will look" }} reportable={false} /></Link>
-        {mode === "test" && <Link href="/plans" className="button"><Bi label={{ py: "Shì yí cì fùkuǎn", en: "Try a test payment" }} reportable={false} /></Link>}
+        <Link href="/admin/plans/preview" className="button primary"><Eye size={18} aria-hidden="true" /><Bi label={{ py: "Kàn suǒyǒu de bùfen", en: "See how it will look" }} /></Link>
+        {mode === "test" && <Link href="/plans" className="button"><Bi label={{ py: "Shì yí cì fùkuǎn", en: "Try a test payment" }} /></Link>}
       </div>
       {PLAN_SWITCHES.map((key, index) => <SettingSwitch key={key} settingKey={key} label={SWITCHES[key].label} help={SWITCHES[key].help} initial={states[index]} />)}
       <section className="card form-stack">
@@ -40,7 +40,7 @@ export default async function AdminPlansPage() {
       </section>
       <section className="card form-stack">
         <h2><Bi label={{ py: "Duōshao rén", en: "People with a plan" }} /></h2>
-        {counts ? <ul className="plan-points">{PAID_PLANS.map((plan) => <li key={plan}><strong>{counts[plan]}</strong><Bi label={PLANS[plan].name} reportable={false} /></li>)}</ul>
+        {counts ? <ul className="plan-points">{PAID_PLANS.map((plan) => <li key={plan}><strong>{counts[plan]}</strong><Bi label={PLANS[plan].name} /></li>)}</ul>
           : <Bi label={{ py: "Shùjùkù hái méi gēngxīn", en: "The database push was not done yet." }} />}
       </section>
       <section className="card form-stack">

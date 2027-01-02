@@ -23,7 +23,7 @@ export function WelcomePlayer({ video, onClose, onEnd }: { video: WelcomeVideoIt
         )}
         <Help label={MADE_WITH_AI} />
       </div>
-      <button type="button" className="button" onClick={onClose}><X size={18} aria-hidden="true" /><Bi label={{ py: "Tiàoguò", en: "Skip and close" }} align="center" reportable={false} /></button>
+      <button type="button" className="button" onClick={onClose}><X size={18} aria-hidden="true" /><Bi label={{ py: "Tiàoguò", en: "Skip and close" }} align="center" /></button>
     </Dialog>
   );
 }
@@ -33,7 +33,7 @@ export function WelcomeVideoButton({ video }: { video: WelcomeVideoItem }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="button welcome-button" onClick={() => setOpen(true)}><Video size={18} aria-hidden="true" /><Bi label={{ py: "Kànkan wǒ wèishénme zuò zhège", en: "Watch why I built this" }} reportable={false} /></button>
+      <button type="button" className="button welcome-button" onClick={() => setOpen(true)}><Video size={18} aria-hidden="true" /><Bi label={{ py: "Kànkan wǒ wèishénme zuò zhège", en: "Watch why I built this" }} /></button>
       {open && <WelcomePlayer video={video} onClose={() => setOpen(false)} />}
     </>
   );
@@ -79,8 +79,8 @@ export function WatchCard({ video, label = { py: "Kàn yí gè duǎn shìpín", 
           <Play size={20} fill="currentColor" aria-hidden="true" />
         </span>
         <span className="watch-card-words">
-          <span className="say-small"><Bi label={{ py: label.py, en: `${label.en}, ${video.length}` }} reportable={false} /></span>
-          <Bi label={video.title} reportable={false} />
+          <span className="say-small"><Bi label={{ py: label.py, en: `${label.en}, ${video.length}` }} /></span>
+          <Bi label={video.title} />
         </span>
       </button>
       <HideButton onClick={() => void hide()} />

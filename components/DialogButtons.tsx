@@ -10,8 +10,8 @@ export function DialogButtons({ pending, label, onCancel, disabled = false }: {
 }) {
   return (
     <div className="app-dialog-actions">
-      <button type="button" className="button" disabled={pending} onClick={onCancel}><Bi label={T.cancel} reportable={false} /></button>
-      <button type="submit" className="button primary" disabled={pending || disabled}><Bi label={pending ? PROFILE.sending : label} reportable={false} /></button>
+      <button type="button" className="button" disabled={pending} onClick={onCancel}><Bi label={T.cancel} /></button>
+      <button type="submit" className="button primary" disabled={pending || disabled}><Bi label={pending ? PROFILE.sending : label} /></button>
     </div>
   );
 }

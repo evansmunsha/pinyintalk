@@ -10,10 +10,10 @@ export function ChatHead({ children, remaining, newHref, onNew }: { children: Re
   return (
     <div className="chat-head">
       {children}
-      <span className="chat-count" title={messagesLeft(remaining).en}><Bi label={{ py: `Hái yǒu ${remaining}`, en: `${remaining} left` }} align="end" reportable={false} /></span>
+      <span className="chat-count" title={messagesLeft(remaining).en}><Bi label={{ py: `Hái yǒu ${remaining}`, en: `${remaining} left` }} align="end" /></span>
       <Link href={newHref} onClick={onNew} className="button chat-new" aria-label={T.newConversation.en} title={T.newConversation.en}>
         <SquarePen size={18} aria-hidden="true" />
-        <span className="chat-new-words"><Bi label={T.newConversation} reportable={false} /></span>
+        <span className="chat-new-words"><Bi label={T.newConversation} /></span>
       </Link>
     </div>
   );

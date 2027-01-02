@@ -75,7 +75,7 @@ export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwn
       <button type="button" className={`button ${blocked && votes.length === 0 ? "button--blocked" : ""}`} aria-disabled={(blocked && votes.length === 0) || undefined}
         onClick={() => (blocked && votes.length === 0 ? showToast({ type: "error", ...BLOCKED_NOTICE }) : setOpen(true))}>
         <ThumbsUp size={16} aria-hidden="true" />
-        <Bi label={{ py: "Yǔyīn fǎnkuì", en: "Voice feedback" }} reportable={false} />
+        <Bi label={{ py: "Yǔyīn fǎnkuì", en: "Voice feedback" }} />
         {votes.length > 0 && <strong>{votes.length}</strong>}
       </button>
       {open && (
@@ -87,7 +87,7 @@ export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwn
                 {RATINGS.map((option) => (
                   <button key={option.value} type="button" role="radio" aria-checked={rating === option.value}
                     className={`button ${rating === option.value ? "primary" : ""}`} onClick={() => { setRating(option.value); setError(""); }}>
-                    <Bi label={option} reportable={false} />
+                    <Bi label={option} />
                   </button>
                 ))}
               </div>
@@ -107,7 +107,7 @@ export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwn
                   <li key={vote.id} className="app-quote">
                     <div className="post-card-author">
                       <UserProfileLink userId={vote.user.id} name={vote.user.name} imageUrl={vote.user.profileImageUrl} size={28} />
-                      <CommunityRoleBadge role={vote.user.role} nativeSpeaker={vote.user.nativeSpeaker} single reportable={false} />
+                      <CommunityRoleBadge role={vote.user.role} nativeSpeaker={vote.user.nativeSpeaker} single />
                     </div>
                     {given && <Bi label={given} className="mt-1" />}
                     {vote.comment && <p className="mt-1"><PinyinText text={vote.comment} /></p>}

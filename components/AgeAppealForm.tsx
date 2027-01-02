@@ -29,8 +29,8 @@ export function AgeAppealForm({ reason, state }: { reason: "said" | "text:name" 
   useEffect(() => { void clearOfflineCopies(); }, []);
 
   if (state === "hidden") return null;
-  if (!open) return <button type="button" className="button" onClick={() => setOpen(true)}><Bi label={{ py: "Zhè shì cuòwù", en: "This is a mistake" }} reportable={false} /></button>;
-  if (state === "off") return <p className="card" role="status"><Bi label={{ py: "Xiànzài hái bù néng yòng", en: "This form is not available now." }} reportable={false} /></p>;
+  if (!open) return <button type="button" className="button" onClick={() => setOpen(true)}><Bi label={{ py: "Zhè shì cuòwù", en: "This is a mistake" }} /></button>;
+  if (state === "off") return <p className="card" role="status"><Bi label={{ py: "Xiànzài hái bù néng yòng", en: "This form is not available now." }} /></p>;
 
   function send(event: React.FormEvent) {
     event.preventDefault();
@@ -45,12 +45,12 @@ export function AgeAppealForm({ reason, state }: { reason: "said" | "text:name" 
 
   return (
     <form className="card form-stack" onSubmit={send}>
-      <h2><Bi label={{ py: "Zhè shì cuòwù", en: "This is a mistake" }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Zhè shì cuòwù", en: "This is a mistake" }} /></h2>
       <Help label={{ py: "Guǎnlǐyuán huì dú. Zhǐ yòng wénzì bù néng zhèngmíng niánlíng, kěshì chéngshí de huídá hěn yǒu bāngzhù", en: "The admin reads this. Words alone cannot prove an age, but honest answers help." }} />
       {reason !== "said" && <ToneField label={WHERE[reason]} value={about} onChange={setAbout} min={3} max={APPEAL_LETTERS} rows={3} required counter />}
       <ToneField label={{ py: "Jièshào nǐ zìjǐ. Wèishénme nǐ quèdìng nǐ mǎn shíbā suì?", en: "Tell us about yourself and why you are sure you are 18 or older." }} value={text} onChange={setText} min={3} max={APPEAL_LETTERS} rows={4} required counter />
       <ErrorBox message={error} />
-      <button className="button primary" disabled={pending}><Bi label={pending ? { py: "Zhèngzài fāsòng", en: "Sending…" } : T.send} reportable={false} /></button>
+      <button className="button primary" disabled={pending}><Bi label={pending ? { py: "Zhèngzài fāsòng", en: "Sending…" } : T.send} /></button>
     </form>
   );
 }

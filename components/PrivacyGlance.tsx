@@ -31,7 +31,7 @@ export function PrivacyGlance({ visibility, hidePicture, invites, alwaysPublic }
         {rows.map((row) => (
           <li key={row.what.en}>
             <div className="glance-words"><strong><Bi label={row.what} /></strong><Bi label={row.now} /></div>
-            <Link href={row.href} className="glance-link" aria-label={`${(row.link ?? CHANGE).en}: ${row.what.en}`}><Bi label={row.link ?? CHANGE} align="center" reportable={false} /></Link>
+            <Link href={row.href} className="glance-link" aria-label={`${(row.link ?? CHANGE).en}: ${row.what.en}`}><Bi label={row.link ?? CHANGE} align="center" /></Link>
           </li>
         ))}
       </ul>

@@ -161,8 +161,8 @@ export default async function AdminHomePage() {
         <ul className="card admin-stats">
           {(Object.keys(PEOPLE_GROUPS) as PeopleGroup[]).map((group) => (
             <li key={group}>
-              <Link href={`/admin/users?group=${group}`} prefetch={false} className="admin-stat"><strong>{counts[group]}</strong><Bi label={PEOPLE_GROUPS[group]} align="start" reportable={false} /></Link>
-              {group === "teacher" && pendingTeachers > 0 && <Link href="/admin/teachers" className="admin-stat-more"><Bi label={{ py: "Děngdài shěnchá", en: `${pendingTeachers} waiting for your approval` }} align="start" reportable={false} /></Link>}
+              <Link href={`/admin/users?group=${group}`} prefetch={false} className="admin-stat"><strong>{counts[group]}</strong><Bi label={PEOPLE_GROUPS[group]} align="start" /></Link>
+              {group === "teacher" && pendingTeachers > 0 && <Link href="/admin/teachers" className="admin-stat-more"><Bi label={{ py: "Děngdài shěnchá", en: `${pendingTeachers} waiting for your approval` }} align="start" /></Link>}
             </li>
           ))}
         </ul>
@@ -181,10 +181,10 @@ export default async function AdminHomePage() {
             <div className="admin-home-card-icon">{card.icon}</div>
             <div className="admin-home-card-body">
               <span className="admin-home-count">{card.count}</span>
-              <Bi label={card.countLabel} align="start" reportable={false} />
+              <Bi label={card.countLabel} align="start" />
             </div>
             <div className="admin-home-card-label">
-              <Bi label={card.label} align="start" reportable={false} />
+              <Bi label={card.label} align="start" />
             </div>
           </Link>
         ))}

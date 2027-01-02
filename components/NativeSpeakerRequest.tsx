@@ -60,7 +60,7 @@ export function NativeSpeakerRequest({ step, message, until }: { step: "ask" | "
 
   return (
     <div className="form-stack mt-3">
-      {step === "badge" && <button type="button" className="button" disabled={pending} onClick={() => setAsking(true)}><Bi label={REMOVE} reportable={false} /></button>}
+      {step === "badge" && <button type="button" className="button" disabled={pending} onClick={() => setAsking(true)}><Bi label={REMOVE} /></button>}
       {step === "waiting" && (
         <div role="status">
           <Bi label={{ py: "Děngdài guǎnlǐyuán", en: "Waiting for the admin" }} />
@@ -83,7 +83,7 @@ export function NativeSpeakerRequest({ step, message, until }: { step: "ask" | "
             <>
               <VoiceNoteInput help={{ py: "Qǐng yòng Pǔtōnghuà jièshào nǐ zìjǐ", en: "Say a few words about yourself in Mandarin. Only the admin hears it." }} onChange={(audio) => { setVoiceNote(audio); setError(""); }} />
               <button type="button" className="button primary" disabled={pending || !voiceNote} onClick={send}>
-                <Bi label={pending ? { py: "Zhèngzài fāsòng", en: "Sending…" } : { py: "Shēnqǐng biāozhì", en: "Ask for the badge" }} reportable={false} />
+                <Bi label={pending ? { py: "Zhèngzài fāsòng", en: "Sending…" } : { py: "Shēnqǐng biāozhì", en: "Ask for the badge" }} />
               </button>
             </>
           )}

@@ -35,7 +35,7 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
       ) : phraseCount < LIMITS.storyMinPhrases ? (
         <div className="card form-stack">
           <Bi label={{ py: "Xiān bǎocún wǔ gè duǎnyǔ", en: `Save at least ${LIMITS.storyMinPhrases} phrases first. You have ${phraseCount}.` }} />
-          <Link href="/phrases" className="button primary"><Bi label={T.myPhrases} reportable={false} /></Link>
+          <Link href="/phrases" className="button primary"><Bi label={T.myPhrases} /></Link>
         </div>
       ) : !story ? (
         <div className="card form-stack">
@@ -56,7 +56,7 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
               <h2><Bi label={{ py: "Bǎocún de gùshi", en: "Saved stories" }} /></h2>
               {saved.map((item) => (
                 <Link key={item.id} href={`/learn/story?id=${encodeURIComponent(item.id)}`} className="card form-stack">
-                  <Bi label={fullDateLabel(item.createdAt)} reportable={false} />
+                  <Bi label={fullDateLabel(item.createdAt)} />
                   <span className="teacher-short-bio">{(item.lines as unknown as StoryLine[])[0]?.english}</span>
                 </Link>
               ))}

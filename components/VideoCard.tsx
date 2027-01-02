@@ -15,8 +15,8 @@ export function VideoCard({ video, href, preview = false }: { video: VideoCardIt
       <span className="video-card-words">
         <strong><PinyinText text={video.title} /></strong>
         {video.teacher && <span>{video.teacher}</span>}
-        {video.hidden && <Bi label={{ py: "Yǐ yǐncáng", en: "Hidden by the admin" }} reportable={false} />}
-        <span className="video-card-foot"><Bi label={video.time} reportable={false} />{video.likes > 0 && <span className="video-card-likes"><Heart size={14} aria-label="Likes" />{video.likes}</span>}</span>
+        {video.hidden && <Bi label={{ py: "Yǐ yǐncáng", en: "Hidden by the admin" }} />}
+        <span className="video-card-foot"><Bi label={video.time} />{video.likes > 0 && <span className="video-card-likes"><Heart size={14} aria-label="Likes" />{video.likes}</span>}</span>
       </span>
     </Link>
   );

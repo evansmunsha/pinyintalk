@@ -60,7 +60,7 @@ function Notice({ py, en, href, linkPy, linkEn }: { py: string; en: string; href
       <BackLink href="/community" />
       <div className="card form-stack">
         <Bi label={{ py, en }} />
-        <Link href={href} className="button primary"><Bi label={{ py: linkPy, en: linkEn }} reportable={false} /></Link>
+        <Link href={href} className="button primary"><Bi label={{ py: linkPy, en: linkEn }} /></Link>
       </div>
     </section>
   );

@@ -44,10 +44,10 @@ export function PrivateChatInviteButton({ userId, state }: { userId: string; sta
   }
 
   if (state.kind === "accepted") {
-    return <Link href={`/community/messages/${userId}`} className="button"><MessageCircle size={16} aria-hidden="true" /><Bi label={T.message} reportable={false} /></Link>;
+    return <Link href={`/community/messages/${userId}`} className="button"><MessageCircle size={16} aria-hidden="true" /><Bi label={T.message} /></Link>;
   }
   if (state.kind === "received") {
-    return <Link href="/community/inbox" className="button primary"><Bi label={{ py: "Huídá yāoqǐng", en: "Answer invitation" }} reportable={false} /></Link>;
+    return <Link href="/community/inbox" className="button primary"><Bi label={{ py: "Huídá yāoqǐng", en: "Answer invitation" }} /></Link>;
   }
   if (state.kind === "wait") {
     return <Bi label={{ py: "Xiànzài bù néng yāoqǐng", en: `You can invite again after ${state.until}` }} />;
@@ -63,7 +63,7 @@ export function PrivateChatInviteButton({ userId, state }: { userId: string; sta
     <>
       <button type="button" className="button" onClick={() => { setError(""); setOpen(true); }}>
         <MessageCircle size={16} aria-hidden="true" />
-        <Bi label={state.kind === "sent" ? { py: "Yǐ fāchū yāoqǐng", en: "Invitation sent" } : PROFILE.chatPrivately} reportable={false} />
+        <Bi label={state.kind === "sent" ? { py: "Yǐ fāchū yāoqǐng", en: "Invitation sent" } : PROFILE.chatPrivately} />
       </button>
       {open && state.kind === "sent" && (
         <ConfirmDialog

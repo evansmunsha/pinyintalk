@@ -448,7 +448,9 @@ button[aria-disabled="true"],
 }
 
 /* The small flag beside pinyin: "there is a mistake in these words". It looks the same everywhere.
-   You see 20px, and the part that feels a tap is 44px: the ::after part is bigger than the flag and has no colour. */
+   You see 20px, and the part that feels a tap is 44px: the ::after part is bigger than the flag and has no colour.
+   Inside a button, tab, link or tick row only 28px feel the tap, so the rest still belongs to that button.
+   Never hide the flag. scripts/flag-check.mjs looks for that. */
 .pt-report-control[role="button"] {
   position: relative;
   width: 1.25rem;
@@ -473,6 +475,26 @@ button[aria-disabled="true"],
   transform: translate(-50%, -50%);
 }
 
+:is(a, button, summary, label) .pt-report-control[role="button"]::after {
+  width: 28px;
+  height: 28px;
+}
+
+/* In a tab, the side bar and a small badge the flag stays on the line of the pinyin. */
+:is(.pt-nav-link, .kind-badge, .post-topic, .plan-badge, .plan-mark, .glance-link, .chat-count) .pair-pinyin-row { flex-wrap: nowrap; }
+
+/* Three small buttons beside each other on a phone (Say it): a little less space before the flag. */
+.say-side .pair-pinyin-row { gap: 3px; }
+
+/* The first page is always dark, also when the phone is in light mode. */
+.landing .pt-report-control {
+  --pt-line: var(--line);
+  --pt-muted: var(--muted);
+  --pt-text: var(--text);
+  --pt-button-hover: var(--raised);
+  --pt-accent-border: var(--green);
+}
+
 .pt-report-control[role="button"]:hover {
   border-color: var(--pt-accent-border) !important;
   background: var(--pt-button-hover) !important;
@@ -480,7 +502,9 @@ button[aria-disabled="true"],
   opacity: 1;
 }
 
-.pt-report-control svg {
+.pt-report-control[role="button"] > svg {
+  flex: none;
+  color: inherit;
   width: 0.75rem;
   height: 0.75rem;
 }
@@ -1632,7 +1656,7 @@ select {
   gap: 12px;
 }
 
-.landing .features svg {
+.landing .features article > svg {
   width: 20px;
   height: 20px;
   color: var(--green);
@@ -1953,11 +1977,6 @@ select {
 .auth-page button:disabled {
   cursor: wait;
   opacity: 0.6;
-}
-
-.landing .pt-report-control,
-.auth-page .pt-report-control {
-  display: none;
 }
 
 @media (max-width: 760px) {

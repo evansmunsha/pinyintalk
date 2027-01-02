@@ -66,7 +66,7 @@ export default async function MessagesPage() {
       {threads.length === 0 && (
         <Link href="/community/people" className="block rounded-lg bg-white p-6 text-center shadow-sm">
           <Bi label={T.noMessages} />
-          <span className="mt-2 block text-teal-700"><Bi label={T.people} reportable={false} /></span>
+          <span className="mt-2 block text-teal-700"><Bi label={T.people} /></span>
         </Link>
       )}
       {threads.map((t) => (
@@ -78,10 +78,10 @@ export default async function MessagesPage() {
               {t.unread && <span className="shrink-0 rounded-lg bg-teal-600 px-3 py-1 text-help text-white"><Bi label={T.newBadge} /></span>}
             </div>
             {/* A message with only a voice note has no words. A deleted one has nothing. */}
-            {t.last?.text ? <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last.text} reportable={false} /></p> : <div className="mt-1"><Bi label={!t.last ? NO_MESSAGE_YET : t.last.voiceNoteUrl ? { py: "Yǔyīn xiāoxi", en: "Voice message" } : { py: "Xiāoxi yǐ shānchú", en: "Message deleted" }} reportable={false} /></div>}
+            {t.last?.text ? <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last.text} reportable={false /* no flag: words of a person */} /></p> : <div className="mt-1"><Bi label={!t.last ? NO_MESSAGE_YET : t.last.voiceNoteUrl ? { py: "Yǔyīn xiāoxi", en: "Voice message" } : { py: "Xiāoxi yǐ shānchú", en: "Message deleted" }} /></div>}
           </div>
           <Link href={`/community/messages/${t.id}`} className="button">
-            <Bi label={T.message} reportable={false} />
+            <Bi label={T.message} />
           </Link>
         </article>
       ))}

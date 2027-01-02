@@ -14,7 +14,7 @@ export function TeacherWelcome({ canPublish }: { /** True when the teaching prof
         <li><Bi label={{ py: "Nǐ kěyǐ fàng nǐ de kèchéng liànjiē", en: "You can show a link to your lessons" }} /></li>
         <li><Bi label={{ py: "Xuéshēng kěyǐ zài “Zhǎo lǎoshī” lǐ zhǎodào nǐ", en: "Learners find you in Find a teacher" }} /></li>
       </ul>
-      {canPublish && <Link href="/me/settings/teaching" className="button primary"><Bi label={{ py: "Tiánxiě jiāoxué zīliào", en: "Fill in my Teaching profile" }} reportable={false} /></Link>}
+      {canPublish && <Link href="/me/settings/teaching" className="button primary"><Bi label={{ py: "Tiánxiě jiāoxué zīliào", en: "Fill in my Teaching profile" }} /></Link>}
     </ClosableCard>
   );
 }

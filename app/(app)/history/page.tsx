@@ -39,7 +39,7 @@ async function SaidList({ userId, show }: { userId: string; show: number }) {
     return (
       <div className="card pt-history-list">
         <Bi label={{ py: "Hái méiyǒu bǎocún de huà", en: "Nothing saved yet" }} />
-        <Link href="/mei?tab=sayit" className="button primary"><Bi label={SAY_IT} reportable={false} /></Link>
+        <Link href="/mei?tab=sayit" className="button primary"><Bi label={SAY_IT} /></Link>
       </div>
     );
   }
@@ -81,7 +81,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
         <div className="card pt-history-list">
           <Bi label={T.noConversations} align="start" />
           <Link href="/mei" className="button primary" style={{ marginTop: "0.75rem" }}>
-            <Bi label={T.startTalking} reportable={false} />
+            <Bi label={T.startTalking} />
           </Link>
         </div>
       ) : (
@@ -95,10 +95,10 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
               {/* Meta: date on left, turn count on right */}
               <span className="pt-history-meta">
                 <time dateTime={c.updatedAt.toISOString()}>
-                  <Bi label={fullDateLabel(c.updatedAt)} reportable={false} />
+                  <Bi label={fullDateLabel(c.updatedAt)} />
                 </time>
                 <span>
-                  <Bi label={turnCount(c._count.turns)} reportable={false} />
+                  <Bi label={turnCount(c._count.turns)} />
                 </span>
               </span>
               {/* First message preview */}

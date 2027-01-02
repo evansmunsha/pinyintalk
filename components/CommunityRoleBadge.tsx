@@ -13,12 +13,12 @@ const ICONS: Record<PersonKind, typeof Sprout> = {
 };
 
 // One badge: icon and word with a thin coloured line around them.
-export function KindBadge({ kind, reportable = false }: { kind: PersonKind; reportable?: boolean }) {
+export function KindBadge({ kind }: { kind: PersonKind }) {
   const Icon = ICONS[kind];
   return (
     <span className="kind-badge" data-kind={kind}>
       <Icon size={16} aria-hidden="true" />
-      <Bi label={COMMUNITY_ROLE_LABELS[kind]} reportable={reportable} />
+      <Bi label={COMMUNITY_ROLE_LABELS[kind]} />
     </span>
   );
 }
@@ -29,19 +29,17 @@ export function CommunityRoleBadge({
   role,
   nativeSpeaker,
   single = false,
-  reportable = true,
 }: {
   role: string;
   nativeSpeaker: boolean;
   /** Post cards show one badge at most. Profiles show both Teacher and Native speaker. */
   single?: boolean;
-  reportable?: boolean;
 }) {
   const kind = personKind(role, nativeSpeaker);
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <KindBadge kind={kind} reportable={reportable} />
-      {!single && kind === "teacher" && nativeSpeaker && <KindBadge kind="nativeSpeaker" reportable={reportable} />}
+      <KindBadge kind={kind} />
+      {!single && kind === "teacher" && nativeSpeaker && <KindBadge kind="nativeSpeaker" />}
     </span>
   );
 }

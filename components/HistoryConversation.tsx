@@ -70,9 +70,9 @@ export function HistoryConversation({ id, turns, englishAfter, children }: { id:
           <div className="app-dialog-stack">
             <button type="button" className="button" onClick={() => { setMenu(false); setChoosing(!choosing); }}>
               {choosing ? <Check size={18} aria-hidden="true" /> : <MessageSquareX size={18} aria-hidden="true" />}
-              <Bi label={choosing ? { py: "Bù shān le", en: "Stop deleting messages" } : { py: "Shānchú dān tiáo xiāoxi", en: "Delete single messages" }} reportable={false} />
+              <Bi label={choosing ? { py: "Bù shān le", en: "Stop deleting messages" } : { py: "Shānchú dān tiáo xiāoxi", en: "Delete single messages" }} />
             </button>
-            <button type="button" className="button danger" onClick={() => { setMenu(false); setConfirmConversation(true); }}><Trash2 size={18} aria-hidden="true" /><Bi label={T.deleteConversation} reportable={false} /></button>
+            <button type="button" className="button danger" onClick={() => { setMenu(false); setConfirmConversation(true); }}><Trash2 size={18} aria-hidden="true" /><Bi label={T.deleteConversation} /></button>
           </div>
         </Dialog>
       )}
@@ -83,7 +83,7 @@ export function HistoryConversation({ id, turns, englishAfter, children }: { id:
       <ErrorBox message={error} />
       <div className="talk-list"><Thread turns={turns} englishAfter={englishAfter} onDeleteTurn={choosing ? setConfirmTurnId : undefined} /></div>
       <div className="talk-continue">
-        <Link href={`/mei?c=${id}`} className="button primary"><Bi label={T.continueConversation} align="center" reportable={false} /></Link>
+        <Link href={`/mei?c=${id}`} className="button primary"><Bi label={T.continueConversation} align="center" /></Link>
       </div>
     </>
   );

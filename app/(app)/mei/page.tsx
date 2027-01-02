@@ -56,7 +56,7 @@ export default async function MeiPage({
   // The title and the tabs, Talk, Type and Say it. The chat puts them in one slim row with New conversation.
   const head = (
     <>
-      <h1 id="mei-title" aria-label="Talk with Mei"><Bi label={{ py: "Mei", en: "" }} align="start" reportable={false} /></h1>
+      <h1 id="mei-title" aria-label="Talk with Mei"><Bi label={{ py: "Mei", en: "" }} align="start" /></h1>
       <TabRow label="Conversation mode" active={saying ? "sayit" : typing ? "type" : "talk"} tabs={[{ key: "talk", label: T.talkMode, href: talkHref }, { key: "type", label: T.typeMode, href: typeHref }, { key: "sayit", label: SAY_IT, href: sayHref }]} />
     </>
   );

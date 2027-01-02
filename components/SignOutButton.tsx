@@ -14,7 +14,7 @@ import { HELP, T } from "@/lib/ui-text";
 export function SignOutButton() {
   return (
     <form action={async () => { await forgetPhone(); await signOutAction(); }} onSubmit={() => { void clearOfflineCopies(); }} className="row-card-apart form-field">
-      <button type="submit" className="button danger"><LogOut size={18} aria-hidden="true" /><Bi label={T.signOut} reportable={false} /></button>
+      <button type="submit" className="button danger"><LogOut size={18} aria-hidden="true" /><Bi label={T.signOut} /></button>
       <Help label={HELP.signOut} />
     </form>
   );

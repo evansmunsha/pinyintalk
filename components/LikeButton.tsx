@@ -34,7 +34,7 @@ export function LikeButton({ kind = "post", id, likes }: { kind?: keyof typeof S
   return (
     <button type="button" className="button" aria-pressed={shown.mine} disabled={pending} onClick={toggle}>
       <Heart size={16} aria-hidden="true" fill={shown.mine ? "currentColor" : "none"} />
-      <Bi label={shown.mine ? { py: "Yǐ xǐhuan", en: "Liked" } : { py: "Xǐhuan", en: "Like" }} reportable={false} />
+      <Bi label={shown.mine ? { py: "Yǐ xǐhuan", en: "Liked" } : { py: "Xǐhuan", en: "Like" }} />
       {shown.count > 0 && <strong>{shown.count}</strong>}
     </button>
   );

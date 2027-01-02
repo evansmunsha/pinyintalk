@@ -25,7 +25,7 @@ const clock = (seconds: number) => `${Math.floor(Math.round(seconds) / 60)}:${St
 // A small recording loads quietly when it comes into view, so it plays at once. A long one plays straight from the
 // internet while it loads. "next" plays right after it: the English after the Chinese of Mei. Only that one can call Gemini,
 // when it was never made before. All clips use the one player of the app.
-export function AudioClip({ src, next, label, pauseLabel, seconds, showDuration = false, reportable = false, waiting = false, follow }: {
+export function AudioClip({ src, next, label, pauseLabel, seconds, showDuration = false, waiting = false, follow }: {
   src: string | null;
   next?: NextClip | null;
   label: Label;
@@ -33,7 +33,6 @@ export function AudioClip({ src, next, label, pauseLabel, seconds, showDuration 
   /** The length, when the page knows it. A long recording is then not loaded before the tap. */
   seconds?: number;
   showDuration?: boolean;
-  reportable?: boolean;
   /** The recording is still being made. The button is already there, with a small spinner. */
   waiting?: boolean;
   /** The name of the <FollowWords> with the words of this recording. "next" has its own name in its part. */
@@ -144,7 +143,7 @@ export function AudioClip({ src, next, label, pauseLabel, seconds, showDuration 
     <div className="clip" ref={box}>
       <button type="button" className="clip-button" onClick={toggle} disabled={!src} aria-pressed={on} aria-busy={busy || waiting}>
         <span className="clip-icon">{busy || waiting ? <LoaderCircle size={18} className="spin" aria-hidden="true" /> : on ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}</span>
-        <Bi label={on ? pauseLabel ?? label : label} align="start" reportable={reportable} />
+        <Bi label={on ? pauseLabel ?? label : label} align="start" />
       </button>
       <span className="clip-line">
         <PlayWave audio={mine ? getPlayer() : null} url={url} playing={playing} onJump={src ? jump : undefined} />

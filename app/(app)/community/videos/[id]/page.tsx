@@ -63,9 +63,9 @@ export default async function TeachingVideoPage({ params, searchParams }: { para
         <div className="video-page-teacher">
           <div className="post-card-author">
             <UserProfileLink userId={teacher.id} name={teacher.name} imageUrl={teacher.profileImageUrl} size={44} />
-            <CommunityRoleBadge role={teacher.role} nativeSpeaker={teacher.nativeSpeaker} single reportable={false} />
+            <CommunityRoleBadge role={teacher.role} nativeSpeaker={teacher.nativeSpeaker} single />
           </div>
-          {asVisitor && <span className="button" aria-hidden="true"><Bi label={T.follow} reportable={false} /></span>}
+          {asVisitor && <span className="button" aria-hidden="true"><Bi label={T.follow} /></span>}
           {!mine && (blocked ? <BlockedButton label={T.follow} /> : <FollowButton userId={teacher.id} initial={follow} />)}
           <span className="video-page-like">
             {mine ? <LikeCount kind="video" id={video.id} count={video._count.likes} /> : blocked ? <BlockedButton label={{ py: "Xǐhuan", en: "Like" }} /> : <LikeButton kind="video" id={video.id} likes={{ count: video._count.likes, mine: Boolean(liked) }} />}

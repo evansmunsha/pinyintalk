@@ -17,7 +17,7 @@ export function NewStoryButton({ first }: { first: boolean }) {
     <>
       <button type="button" className="button" disabled={pending} onClick={() => { setError(""); start(async () => { const result = await orNetworkError(makeStoryAction()); if (result.ok) router.push("/learn/story"); else setError(result.error); }); }}>
         <Sparkles size={16} aria-hidden="true" />
-        <Bi label={pending ? { py: "Mei zhèngzài xiě…", en: "Mei is making your story…" } : first ? { py: "Xiě wǒ de gùshi", en: "Make my story" } : { py: "Xīn gùshi", en: "New story" }} reportable={false} />
+        <Bi label={pending ? { py: "Mei zhèngzài xiě…", en: "Mei is making your story…" } : first ? { py: "Xiě wǒ de gùshi", en: "Make my story" } : { py: "Xīn gùshi", en: "New story" }} />
       </button>
       <ErrorBox message={error} />
     </>
@@ -32,7 +32,7 @@ export function SaveStoryButton({ storyId, saved }: { storyId: string; saved: bo
     <>
       <button type="button" className="button" aria-pressed={saved} disabled={pending} onClick={() => { setError(""); start(async () => { const result = await orNetworkError(saveStoryAction(storyId, !saved)); if (!result.ok) setError(result.error); }); }}>
         {saved ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}
-        <Bi label={saved ? { py: "Yǐ bǎocún", en: "Saved" } : T.save} reportable={false} />
+        <Bi label={saved ? { py: "Yǐ bǎocún", en: "Saved" } : T.save} />
       </button>
       <ErrorBox message={error} />
     </>

@@ -41,8 +41,8 @@ export function MyKindWords({ words }: { words: Word[] }) {
           <p className="app-quote whitespace-pre-wrap"><PinyinText text={word.text} /></p>
           <Help label={word.onFirstPage ? { py: "Xiànzài zài shǒuyè shàng", en: "On the first page now." } : word.mayShow ? { py: "Děngdài guǎnlǐyuán", en: "Not on the first page. The admin may put it there." } : { py: "Bú zài shǒuyè shàng", en: "Not on the first page. Only the admin can read it." }} />
           <div className="form-actions">
-            {word.mayShow && <button type="button" className="button" disabled={pending} onClick={() => change(word.id, "take-off")}><Bi label={{ py: "Cóng shǒuyè ná xiàlái", en: "Do not show it" }} reportable={false} /></button>}
-            <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(word.id)}><Bi label={REMOVE} reportable={false} /></button>
+            {word.mayShow && <button type="button" className="button" disabled={pending} onClick={() => change(word.id, "take-off")}><Bi label={{ py: "Cóng shǒuyè ná xiàlái", en: "Do not show it" }} /></button>}
+            <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(word.id)}><Bi label={REMOVE} /></button>
           </div>
         </div>
       ))}

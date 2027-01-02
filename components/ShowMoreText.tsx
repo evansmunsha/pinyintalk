@@ -9,7 +9,7 @@ export function ShowMoreText({ long, children }: { /** False for a short text: t
   return (
     <div className="show-more">
       <div className={long && !open ? "show-more-short" : undefined}>{children}</div>
-      {long && <button type="button" className="form-link" aria-expanded={open} onClick={() => setOpen(!open)}><Bi label={open ? { py: "Shōu qǐlái", en: "Show less" } : { py: "Xiǎnshì gèng duō", en: "Show more" }} reportable={false} /></button>}
+      {long && <button type="button" className="form-link" aria-expanded={open} onClick={() => setOpen(!open)}><Bi label={open ? { py: "Shōu qǐlái", en: "Show less" } : { py: "Xiǎnshì gèng duō", en: "Show more" }} /></button>}
     </div>
   );
 }

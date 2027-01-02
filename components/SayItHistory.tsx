@@ -40,7 +40,7 @@ export function SayItHistory({ entries, englishAfter }: { entries: SayEntry[]; /
   return (
     <>
       <div className="form-actions justify-end">
-        <button type="button" className="button danger" disabled={pending} onClick={() => setAsking("all")}><Trash2 size={18} aria-hidden="true" /><Bi label={DELETE_ALL} reportable={false} /></button>
+        <button type="button" className="button danger" disabled={pending} onClick={() => setAsking("all")}><Trash2 size={18} aria-hidden="true" /><Bi label={DELETE_ALL} /></button>
       </div>
       <ErrorBox message={error} />
       <ul className="pt-history-list say-list" aria-label="What you said">
@@ -49,15 +49,15 @@ export function SayItHistory({ entries, englishAfter }: { entries: SayEntry[]; /
           return (
             <li key={entry.id} className="pt-history-card">
               <span className="pt-history-meta">
-                <Bi label={entry.time} reportable={false} />
+                <Bi label={entry.time} />
                 <span className="say-entry-side">
-                  <Bi label={SAY_LANGUAGES[entry.language]} align="end" reportable={false} />
+                  <Bi label={SAY_LANGUAGES[entry.language]} align="end" />
                   <button type="button" className="app-icon-button" aria-label="Delete this sentence" title="Delete" disabled={pending} onClick={() => setAsking(entry.id)}><Trash2 size={18} aria-hidden="true" /></button>
                 </span>
               </span>
               <button type="button" className="say-entry" aria-expanded={isOpen} onClick={() => { voice.stop(); setOpen(isOpen ? null : entry.id); }}>
                 <span>
-                  {entry.language === "zh" && <Pinyin text={entry.words.map((word) => word.py).join(" ")} reportable={false} />}
+                  {entry.language === "zh" && <Pinyin text={entry.words.map((word) => word.py).join(" ")} />}
                   {entry.english && <span className="say-entry-english"><FollowLine id={`said:${entry.id}`}>{entry.english}</FollowLine></span>}
                 </span>
                 <ChevronDown size={18} aria-hidden="true" />

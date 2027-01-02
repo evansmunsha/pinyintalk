@@ -80,7 +80,7 @@ export default async function TeachingSettingsPage() {
 
       {/* Before the admin approves, only the person themself can open this preview. */}
       {saved
-        ? <Link href={`/people/${encodeURIComponent(userId)}?preview=teaching`} className="button"><Eye size={16} aria-hidden="true" /><Bi label={{ py: "Kàn xuéshēng kàndào de zīliào", en: "See how learners see my Teaching profile" }} reportable={false} /></Link>
+        ? <Link href={`/people/${encodeURIComponent(userId)}?preview=teaching`} className="button"><Eye size={16} aria-hidden="true" /><Bi label={{ py: "Kàn xuéshēng kàndào de zīliào", en: "See how learners see my Teaching profile" }} /></Link>
         : showForm && <Help label={HELP.teacherPreviewLater} />}
 
       {canPostVideos && <RowCard href="/me/settings/teaching/videos" icon={Video} title={{ py: "Wǒ de shìpín", en: "My videos" }} help={{ py: "Fābiǎo hé shānchú nǐ de jiāoxué shìpín", en: "Post or delete your teaching videos." }} />}

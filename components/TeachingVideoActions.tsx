@@ -36,7 +36,7 @@ export function VideoMenu({ videoId }: { videoId: string }) {
       <button type="button" className="app-icon-button" aria-label="Video menu" aria-haspopup="dialog" onClick={() => setView("menu")}><EllipsisVertical size={18} aria-hidden="true" /></button>
       {view === "menu" && (
         <Dialog title={{ py: "Shìpín", en: "Video" }} onClose={close}>
-          <div className="app-dialog-stack"><button type="button" className="button" onClick={() => setView("report")}><Bi label={{ py: "Jǔbào shìpín", en: "Report this video" }} reportable={false} /></button></div>
+          <div className="app-dialog-stack"><button type="button" className="button" onClick={() => setView("report")}><Bi label={{ py: "Jǔbào shìpín", en: "Report this video" }} /></button></div>
         </Dialog>
       )}
       {view === "report" && <ReportDialog question={{ py: "Zhège shìpín yǒu shénme wèntí?", en: "What is wrong with this video?" }} onSend={(note) => reportVideoAction(videoId, note)} onClose={close} />}
@@ -64,7 +64,7 @@ export function DeleteVideoButton({ videoId, goTo }: { videoId: string; /** The 
 
   return (
     <>
-      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={DELETE} reportable={false} /></button>
+      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={DELETE} /></button>
       <ErrorBox message={error} />
       {asking && <ConfirmDialog title={DELETE} message={{ py: "Shìpín huì yǒngyuǎn shānchú, bù néng huīfù", en: "The video, its likes and its comments will be removed for good." }} confirmLabel={T.delete} danger onCancel={() => setAsking(false)} onConfirm={remove} />}
     </>
@@ -120,7 +120,7 @@ export function ChangeThumbnailButton({ videoId, seconds }: { videoId: string; s
 
   return (
     <>
-      <button type="button" className="button" onClick={() => { setPicture(null); setError(""); setOpen(true); }}><PictureIcon size={16} aria-hidden="true" /><Bi label={CHANGE} reportable={false} /></button>
+      <button type="button" className="button" onClick={() => { setPicture(null); setError(""); setOpen(true); }}><PictureIcon size={16} aria-hidden="true" /><Bi label={CHANGE} /></button>
       {open && (
         <Dialog title={CHANGE} onClose={() => setOpen(false)} busy={pending}>
           <form onSubmit={save}>

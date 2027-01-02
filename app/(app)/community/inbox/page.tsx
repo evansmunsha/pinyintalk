@@ -64,7 +64,7 @@ export default async function CommunityInboxPage() {
       <PageHeader back="/community" title={{ py: "Shōujiànxiāng", en: "Inbox" }} help={{ py: "Liáotiān yāoqǐng hé duì nǐ tiězi de xiūzhèng", en: "Chat invitations, and corrections of your posts." }} />
 
       {/* Who may invite this person is a setting, so it is in Settings and not here. */}
-      <Link href="/me/settings/people#invite" className="button"><Bi label={{ py: "Shéi kěyǐ yāoqǐng wǒ", en: "Choose who can invite me" }} reportable={false} /></Link>
+      <Link href="/me/settings/people#invite" className="button"><Bi label={{ py: "Shéi kěyǐ yāoqǐng wǒ", en: "Choose who can invite me" }} /></Link>
 
       <section className="space-y-3">
         <h2 className="text-section font-semibold"><Bi label={{ py: "Tiězi xiūzhèng", en: "Post corrections" }} align="start" /></h2>
@@ -80,17 +80,17 @@ export default async function CommunityInboxPage() {
               imageUrl={hidePicture(privacy, report.user).profileImageUrl}
               size={32}
             />
-            <Bi label={timeAgoLabel(report.createdAt)} reportable={false} />
+            <Bi label={timeAgoLabel(report.createdAt)} />
             <div className="rounded-lg bg-stone-50 p-3">
               <p className="mb-1 text-small font-semibold text-stone-500"><Bi label={{ py: "Bèi biāojì de wénzì", en: "Flagged text" }} align="start" /></p>
-              <Pinyin text={report.exactText} reportable={false} />
+              <Pinyin text={report.exactText} reportable={false /* no flag: words of a person */} />
             </div>
             <p className="whitespace-pre-wrap break-words">{report.note}</p>
             <Link
               href={`/community/posts/${encodeURIComponent(postOfReply.get(report.targetId ?? "") ?? report.targetId ?? "")}`}
               className="button"
             >
-              <Bi label={{ py: "Chákàn tiězi", en: "View post" }} reportable={false} />
+              <Bi label={{ py: "Chákàn tiězi", en: "View post" }} />
             </Link>
           </article>
         ))}
@@ -125,7 +125,7 @@ export default async function CommunityInboxPage() {
         {acceptedInvites.length === 0 ? (
           <div className="rounded-lg bg-white p-4 text-stone-600 shadow-sm">
             <Bi label={{ py: "Hái méiyǒu liáotiān", en: "No active private chats yet" }} align="start" />
-            <Link href="/community/people" className="button mt-3"><Bi label={{ py: "Zhǎo rén liáotiān", en: "Find people to chat with" }} reportable={false} /></Link>
+            <Link href="/community/people" className="button mt-3"><Bi label={{ py: "Zhǎo rén liáotiān", en: "Find people to chat with" }} /></Link>
           </div>
         ) : (
           acceptedInvites.map((invitation) => {
@@ -140,7 +140,7 @@ export default async function CommunityInboxPage() {
                 </div>
                 <CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} />
                 {blockedIds.has(other.id) ? <BlockedButton label={PROFILE.openChat} /> : <Link href={`/community/messages/${other.id}`} className="button primary">
-                  <Bi label={PROFILE.openChat} reportable={false} />
+                  <Bi label={PROFILE.openChat} />
                 </Link>}
               </article>
             );

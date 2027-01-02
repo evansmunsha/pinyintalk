@@ -12,8 +12,8 @@ export function LeavingDialog({ url, onClose, children }: { url: string; onClose
       {children}
       <p className="app-quote">{new URL(url).hostname}</p>
       <div className="app-dialog-actions">
-        <button type="button" className="button" onClick={onClose}><Bi label={T.cancel} reportable={false} /></button>
-        <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="button primary" onClick={onClose}><Bi label={T.continue} reportable={false} /></a>
+        <button type="button" className="button" onClick={onClose}><Bi label={T.cancel} /></button>
+        <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="button primary" onClick={onClose}><Bi label={T.continue} /></a>
       </div>
     </Dialog>
   );

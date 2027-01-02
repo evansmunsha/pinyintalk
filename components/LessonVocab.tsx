@@ -38,7 +38,7 @@ export function LessonVocab({ lessonId, vocabulary }: { lessonId: string; vocabu
           disabled={pending || !!done}
           className="button primary pt-vocabulary-add-all"
         >
-          <Bi label={done ?? T.addAllPhrases} reportable={false} />
+          <Bi label={done ?? T.addAllPhrases} />
         </button>
       </div>
       <div className="pt-vocabulary-list">

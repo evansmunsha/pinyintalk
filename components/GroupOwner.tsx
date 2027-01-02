@@ -9,7 +9,7 @@ export function GroupOwner({ owner, size = 40 }: { owner: { id: string; name: st
   return (
     <Link href={`/people/${encodeURIComponent(owner.id)}`} className="group-owner" aria-label={`By ${owner.name}. Open the profile`}>
       <UserAvatar name={owner.name} imageUrl={owner.profileImageUrl} size={size} />
-      <Bi label={GROUP.by(owner.name)} reportable={false} />
+      <Bi label={GROUP.by(owner.name)} />
     </Link>
   );
 }

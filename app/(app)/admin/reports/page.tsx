@@ -74,7 +74,7 @@ export default async function MistakeReportsPage() {
                     className="pair--small"
                   />
                 </p>
-                <Pinyin text={report.exactText} reportable={false} />
+                <Pinyin text={report.exactText} />
               </div>
 
               {/* Optional note from the reporter */}
@@ -83,11 +83,11 @@ export default async function MistakeReportsPage() {
               )}
 
               {report.note?.startsWith(SOUND_NOTE) && (
-                <Link href="/admin/sounds" className="button"><Bi label={{ py: "Jiǎnchá shēngyīn", en: "Check the sounds" }} reportable={false} /></Link>
+                <Link href="/admin/sounds" className="button"><Bi label={{ py: "Jiǎnchá shēngyīn", en: "Check the sounds" }} /></Link>
               )}
               {/* Labels from the code can be corrected right away. Lesson words are corrected under Lessons. */}
               {correctionKey(report) && (
-                <Link href={`/admin/labels?key=${encodeURIComponent(correctionKey(report)!)}`} className="button"><Bi label={{ py: "Gǎi biāoqiān", en: "Correct this label" }} reportable={false} /></Link>
+                <Link href={`/admin/labels?key=${encodeURIComponent(correctionKey(report)!)}`} className="button"><Bi label={{ py: "Gǎi biāoqiān", en: "Correct this label" }} /></Link>
               )}
               {/* Mark fixed / Reject */}
               <ReportStatusButtons reportId={report.id} />

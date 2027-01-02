@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-  <!-- Shown by the service worker (sw.js) when the phone has no internet. It must work without any other file except the icon. -->
+  <!-- Shown by the service worker (sw.js) when the phone has no internet. It must work without any other file except the icon and report-flag.js (the small flags). -->
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,7 +8,10 @@
     <meta name="robots" content="noindex" />
     <title>Pinyin Talk offline</title>
     <link rel="icon" href="/icons/icon-b-pin.svg" type="image/svg+xml" />
+    <script src="/report-flag.js" defer></script>
     <style>
+      :root { --card: #fff; --raised: #e5e7eb; --line: #d5dade; --text: #1f2937; --muted: #4b5563; }
+      @media (prefers-color-scheme: dark) { :root { --card: #1d2731; --raised: #25323b; --line: #3b4b56; --text: #f2f5f5; --muted: #b7c3c7; } }
       body { font-family: system-ui, "Segoe UI", sans-serif; margin: 0; padding: 14px; box-sizing: border-box; background: #f0f2f5; color: #1f2937; display: grid; place-items: center; min-height: 100vh; }
       .card { max-width: 420px; background: #fff; border: 1px solid #d5dade; border-radius: 8px; padding: 20px; }
       h1 { margin: 12px 0; font-size: 1.25rem; }

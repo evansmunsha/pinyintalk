@@ -98,7 +98,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
           {TOPICS.map((l) => (
             // A second tap takes the topic away again.
             <button key={l.value} type="button" aria-pressed={level === l.value} onClick={() => setLevel(level === l.value ? "" : l.value)} className="button">
-              <Bi label={l.label} reportable={false} />
+              <Bi label={l.label} />
             </button>
           ))}
         </div>
@@ -114,7 +114,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
         ) : (
           <button type="button" className="button" onClick={() => setRecorderOpen(true)}>
             <Mic size={18} aria-hidden="true" />
-            <Bi label={{ py: "Lù yǔyīn", en: "Record a voice note" }} reportable={false} />
+            <Bi label={{ py: "Lù yǔyīn", en: "Record a voice note" }} />
           </button>
         )}
         {voiceNote && (
@@ -131,7 +131,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
           </div>
         )}
         <button disabled={pending} className="button primary post-box-send">
-          <Bi label={T.post} reportable={false} />
+          <Bi label={T.post} />
         </button>
       </div>
       <ErrorBox message={error} />

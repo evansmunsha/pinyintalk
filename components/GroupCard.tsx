@@ -24,7 +24,7 @@ export function GroupCard({ group, invite = false }: { group: GroupCardData; inv
         <Bi label={invite ? GROUP.members(group.members) : PROFILE.groupStats(group.members, group.posts)} />
       </div>
       {invite && group.isMember
-        ? <div><Link href={page} className="button primary"><Bi label={GROUP.openThis} reportable={false} /></Link></div>
+        ? <div><Link href={page} className="button primary"><Bi label={GROUP.openThis} /></Link></div>
         : <JoinGroupButton groupId={group.id} isMember={group.isMember} isOwner={group.isOwner} joinLabel={invite ? GROUP.joinThis : undefined} />}
     </article>
   );

@@ -39,9 +39,9 @@ export function WrongWordsDialog({ heard, max, compare = false, onSend, onClose 
         />
         {over > 0 && <div role="alert"><Bi label={{ py: `Tài cháng le. Qǐng shānchú ${over} gè zìmǔ`, en: `Too long. Remove ${over} ${over === 1 ? "character" : "characters"}, then the button works.` }} /></div>}
         <div className="app-dialog-actions">
-          <button type="button" className="button" onClick={() => setSaid("")} disabled={!said}><Bi label={{ py: "Qīngkōng", en: "Clear" }} reportable={false} /></button>
+          <button type="button" className="button" onClick={() => setSaid("")} disabled={!said}><Bi label={{ py: "Qīngkōng", en: "Clear" }} /></button>
           <button type="submit" className="button primary" disabled={!words || over > 0}>
-            {compare ? <><GitCompareArrows size={18} aria-hidden="true" /><Bi label={{ py: "Bǐjiào", en: "Compare" }} reportable={false} /></> : <><Send size={16} aria-hidden="true" /><Bi label={T.send} reportable={false} /></>}
+            {compare ? <><GitCompareArrows size={18} aria-hidden="true" /><Bi label={{ py: "Bǐjiào", en: "Compare" }} /></> : <><Send size={16} aria-hidden="true" /><Bi label={T.send} /></>}
           </button>
         </div>
       </form>

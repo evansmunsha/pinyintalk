@@ -33,9 +33,14 @@
     if (text) element.textContent = text;
     return element;
   }
+  // The small flag at the end of the pinyin (public/report-flag.js). Without that file the game still works.
+  function flag(element, words) {
+    if (window.addReportFlag) window.addReportFlag(element, words);
+    return element;
+  }
   function pair(py, en) {
     var box = make("span");
-    box.append(make("span", "py", py), make("span", "en", en));
+    box.append(flag(make("span", "py", py), py + "\n" + en), make("span", "en", en));
     return box;
   }
   function drawing(path, size) {
@@ -203,7 +208,8 @@
     });
     place.append(top, bar);
     if (again) place.append(pair("Zài shì yí cì", "One more time"));
-    place.append(colour(word.py), list);
+    // The report holds only the pinyin here, so the popup does not show the answer.
+    place.append(flag(colour(word.py), word.py), list);
     // Another level can be chosen before the first answer, and after the round.
     if (done === 0 && !missed.length) place.append(levelList());
     if (focus) list.firstChild.focus();
@@ -279,7 +285,7 @@
       var words = make("ul");
       missed.forEach(function (word) {
         var item = make("li");
-        item.append(colour(word.py), make("span", "", word.en));
+        item.append(flag(colour(word.py), word.py + "\n" + word.en), make("span", "", word.en));
         words.append(item);
       });
       box.append(words);

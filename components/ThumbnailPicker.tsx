@@ -78,8 +78,8 @@ export function ThumbnailPicker({ video, address, seconds, picture, onChange }: 
         </>
       )}
       <div className="form-actions">
-        {ready && <button type="button" className="button" onClick={() => void take()}><Check size={16} aria-hidden="true" /><Bi label={{ py: "Yòng zhège huàmiàn", en: "Use this picture" }} reportable={false} /></button>}
-        <button type="button" className="button" onClick={() => file.current?.click()}><ImageUp size={16} aria-hidden="true" /><Bi label={{ py: "Yòng wǒ zìjǐ de túpiàn", en: "Upload my own picture" }} reportable={false} /></button>
+        {ready && <button type="button" className="button" onClick={() => void take()}><Check size={16} aria-hidden="true" /><Bi label={{ py: "Yòng zhège huàmiàn", en: "Use this picture" }} /></button>}
+        <button type="button" className="button" onClick={() => file.current?.click()}><ImageUp size={16} aria-hidden="true" /><Bi label={{ py: "Yòng wǒ zìjǐ de túpiàn", en: "Upload my own picture" }} /></button>
       </div>
       <input ref={file} type="file" hidden accept="image/*" aria-label="Choose a picture" onChange={(event) => {
         const chosen = event.target.files?.[0];

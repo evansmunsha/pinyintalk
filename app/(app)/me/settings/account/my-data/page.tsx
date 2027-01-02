@@ -53,16 +53,16 @@ export default async function MyDataPage() {
       </Part>
 
       <Part title={{ py: "Wǒ de duǎnyǔ", en: "My phrases" }} count={account.phrases.length}>
-        {account.phrases.map((phrase, index) => <Item key={index}><Bi label={{ py: phrase.pinyin, en: phrase.meaning }} reportable={false} />{phrase.note && <p>{phrase.note}</p>}</Item>)}
+        {account.phrases.map((phrase, index) => <Item key={index}><Bi label={{ py: phrase.pinyin, en: phrase.meaning }} />{phrase.note && <p>{phrase.note}</p>}</Item>)}
       </Part>
 
       <Part title={{ py: "Wǒ de gùshi", en: "My stories" }} count={stories.length}>
-        {stories.map((story, index) => <Item key={index} date={story.createdAt}>{story.lines.map((line, i) => <Bi key={i} label={{ py: line.pinyin ?? "", en: line.english ?? "" }} reportable={false} />)}</Item>)}
+        {stories.map((story, index) => <Item key={index} date={story.createdAt}>{story.lines.map((line, i) => <Bi key={i} label={{ py: line.pinyin ?? "", en: line.english ?? "" }} />)}</Item>)}
       </Part>
 
       <Part title={{ py: "Wǒ de tiězi hé huífù", en: "My posts and replies" }} count={account.communityQuestions.length + account.teacherResponses.length}>
-        {account.communityQuestions.map((post, index) => <Item key={`p${index}`} date={post.createdAt}><Bi label={{ py: post.text, en: post.meaning ?? "" }} reportable={false} /></Item>)}
-        {account.teacherResponses.map((reply, index) => <Item key={`r${index}`} date={reply.createdAt} note="Reply">{reply.examplePinyin ? <Bi label={{ py: reply.examplePinyin, en: reply.text }} reportable={false} /> : <p><PinyinText text={reply.text} /></p>}</Item>)}
+        {account.communityQuestions.map((post, index) => <Item key={`p${index}`} date={post.createdAt}><Bi label={{ py: post.text, en: post.meaning ?? "" }} reportable={false /* no flag: words of a person */} /></Item>)}
+        {account.teacherResponses.map((reply, index) => <Item key={`r${index}`} date={reply.createdAt} note="Reply">{reply.examplePinyin ? <Bi label={{ py: reply.examplePinyin, en: reply.text }} reportable={false /* no flag: words of a person */} /> : <p><PinyinText text={reply.text} /></p>}</Item>)}
       </Part>
 
       <Part title={{ py: "Wǒ de sīxìn", en: "My messages" }} count={account.sentMessages.length} help={{ py: "Zhǐyǒu nǐ xiě de xiāoxi", en: "Only messages you wrote. Messages from other people are not here." }}>
@@ -74,8 +74,8 @@ export default async function MyDataPage() {
           <Item key={index} date={chat.createdAt}>
             {chat.turns.map((turn, i) => (
               <div key={i} className="form-stack">
-                <div><strong>You</strong><Bi label={{ py: turn.heardPinyin, en: turn.heardEnglish }} reportable={false} /></div>
-                <div><strong>Mei</strong><Bi label={{ py: turn.replyPinyin, en: turn.replyEnglish }} reportable={false} /></div>
+                <div><strong>You</strong><Bi label={{ py: turn.heardPinyin, en: turn.heardEnglish }} /></div>
+                <div><strong>Mei</strong><Bi label={{ py: turn.replyPinyin, en: turn.replyEnglish }} /></div>
               </div>
             ))}
           </Item>
@@ -84,7 +84,7 @@ export default async function MyDataPage() {
 
       {data.saidSentences.length > 0 && (
         <Part title={{ py: "Wǒ shuō de huà", en: "What I said in Say it" }} count={data.saidSentences.length}>
-          {data.saidSentences.map((said, index) => <Item key={index} date={said.createdAt}><Bi label={{ py: said.pinyin, en: said.english }} reportable={false} /></Item>)}
+          {data.saidSentences.map((said, index) => <Item key={index} date={said.createdAt}><Bi label={{ py: said.pinyin, en: said.english }} /></Item>)}
         </Part>
       )}
 

@@ -49,7 +49,7 @@ export function ChoiceCard({ title, help, choices, initial, onSave, id, children
         {choices.map((item) => (
           <button key={item.key} type="button" className="choice-row" aria-pressed={chosen === item.key} disabled={pending} onClick={() => choose(item.key)}>
             <span className="choice-mark" aria-hidden="true">{chosen === item.key && <Check size={16} />}</span>
-            <span><Bi label={item.label} reportable={false} /><Help label={item.help} reportable={false} /></span>
+            <span><Bi label={item.label} /><Help label={item.help} /></span>
           </button>
         ))}
       </div>

@@ -75,14 +75,14 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
               {/* Who wrote it: only the admin sees this part. */}
               <div className="feedback-who">
                 <UserProfileLink userId={row.user.id} name={row.user.name} imageUrl={row.user.profileImageUrl} size={44} />
-                <CommunityRoleBadge role={row.user.role} nativeSpeaker={row.user.nativeSpeaker} single reportable={false} />
+                <CommunityRoleBadge role={row.user.role} nativeSpeaker={row.user.nativeSpeaker} single />
               </div>
               <p className="feedback-small">{row.user.email} · {zambiaTime(row.createdAt)}</p>
               <div className="feedback-kind">
-                <span><Icon size={18} aria-hidden="true" /><Bi label={FEEDBACK_KINDS[row.kind as FeedbackKind] ?? ALL} reportable={false} /></span>
+                <span><Icon size={18} aria-hidden="true" /><Bi label={FEEDBACK_KINDS[row.kind as FeedbackKind] ?? ALL} /></span>
                 {row.status === "shown"
                   ? <span className="feedback-on"><CircleCheck size={18} aria-hidden="true" /><Bi label={{ py: "Xiànzài zài shǒuyè", en: "On the first page now" }} /></span>
-                  : <span><Bi label={STATES[row.status] ?? STATES.new} reportable={false} /></span>}
+                  : <span><Bi label={STATES[row.status] ?? STATES.new} /></span>}
               </div>
               <p className="app-quote whitespace-pre-wrap"><PinyinText text={row.text} /></p>
               {row.kind === "kind" && <Help label={row.mayShow ? { py: "Shǒuyè shàng de míngzi", en: `Shown on the first page as: ${shownName(names.get(row.id), row.user.name)}` } : { py: "Zhèxiē huà bù kěyǐ fàng zài shǒuyè", en: "This person did not allow you to show these words." }} />}

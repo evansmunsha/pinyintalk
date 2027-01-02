@@ -162,29 +162,29 @@ export function VideoInput({ title, folder, uploadUrl, maxSeconds, maxMegabytes,
       {recording && (
         <>
           <video ref={live} className="form-video" autoPlay muted playsInline />
-          {liveLabel && <Bi label={liveLabel(seconds)} reportable={false} />}
+          {liveLabel && <Bi label={liveLabel(seconds)} />}
           <p className="form-timer">{clock(seconds)} / {clock(maxSeconds)}</p>
           <button type="button" className="button danger" onClick={() => recorder.current?.stop()}>
             <Square size={16} aria-hidden="true" />
-            <Bi label={{ py: "Tíngzhǐ", en: "Stop" }} reportable={false} />
+            <Bi label={{ py: "Tíngzhǐ", en: "Stop" }} />
           </button>
         </>
       )}
       {!recording && preview && (fresh || watching) && <video className="form-video" src={preview.url} controls playsInline />}
       {!recording && !preview && value && watching && watchUrl && <video className="form-video" src={watchUrl} controls autoPlay playsInline controlsList="nodownload" onError={() => { setWatching(false); setError("The video could not be played. Please try again."); }} />}
-      {busy && <div role="status"><Bi label={{ py: `Zhèngzài fāsòng shìpín, ${percent}%`, en: `Sending your video, ${percent}%` }} reportable={false} /></div>}
+      {busy && <div role="status"><Bi label={{ py: `Zhèngzài fāsòng shìpín, ${percent}%`, en: `Sending your video, ${percent}%` }} /></div>}
       {!recording && !busy && (
         <>
           <div role="status">
             {fresh ? <Help label={HELP.videoWatchFirst} /> : value ? <Bi label={{ py: "Shìpín yǐjīng shàngchuán", en: "Your video is uploaded" }} /> : null}
           </div>
           <div className="form-actions">
-            {fresh && <button type="button" className="button primary" onClick={() => void send()}><Check size={16} aria-hidden="true" /><Bi label={{ py: "Yòng zhège shìpín", en: "Use this video" }} reportable={false} /></button>}
-            {fresh && value && <button type="button" className="button" onClick={() => setPreview(null)}><Undo2 size={16} aria-hidden="true" /><Bi label={{ py: "Liúxià jiù de shìpín", en: "Keep the old video" }} reportable={false} /></button>}
-            {!fresh && value && (watchUrl || preview) && !watching && <button type="button" className="button" onClick={() => { setError(""); setWatching(true); }}><Play size={16} aria-hidden="true" /><Bi label={{ py: "Kàn shìpín", en: "Watch" }} reportable={false} /></button>}
-            <button type="button" className={`button${preview || value ? "" : " primary"}`} onClick={startRecording}><Circle size={16} aria-hidden="true" /><Bi label={preview || value ? { py: "Chóngxīn lùzhì", en: "Record again" } : { py: "Lùzhì shìpín", en: "Record a video" }} reportable={false} /></button>
-            <button type="button" className="button" onClick={() => file.current?.click()}><Upload size={16} aria-hidden="true" /><Bi label={{ py: "Xuǎn shìpín", en: "Choose a video file" }} reportable={false} /></button>
-            {!fresh && value && <button type="button" className="button danger" onClick={() => setRemoving(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={{ py: "Shāndiào", en: "Remove" }} reportable={false} /></button>}
+            {fresh && <button type="button" className="button primary" onClick={() => void send()}><Check size={16} aria-hidden="true" /><Bi label={{ py: "Yòng zhège shìpín", en: "Use this video" }} /></button>}
+            {fresh && value && <button type="button" className="button" onClick={() => setPreview(null)}><Undo2 size={16} aria-hidden="true" /><Bi label={{ py: "Liúxià jiù de shìpín", en: "Keep the old video" }} /></button>}
+            {!fresh && value && (watchUrl || preview) && !watching && <button type="button" className="button" onClick={() => { setError(""); setWatching(true); }}><Play size={16} aria-hidden="true" /><Bi label={{ py: "Kàn shìpín", en: "Watch" }} /></button>}
+            <button type="button" className={`button${preview || value ? "" : " primary"}`} onClick={startRecording}><Circle size={16} aria-hidden="true" /><Bi label={preview || value ? { py: "Chóngxīn lùzhì", en: "Record again" } : { py: "Lùzhì shìpín", en: "Record a video" }} /></button>
+            <button type="button" className="button" onClick={() => file.current?.click()}><Upload size={16} aria-hidden="true" /><Bi label={{ py: "Xuǎn shìpín", en: "Choose a video file" }} /></button>
+            {!fresh && value && <button type="button" className="button danger" onClick={() => setRemoving(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={{ py: "Shāndiào", en: "Remove" }} /></button>}
           </div>
         </>
       )}

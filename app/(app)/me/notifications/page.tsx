@@ -22,11 +22,11 @@ export default async function NotificationsPage({ searchParams }: { searchParams
     <section className="stack-page">
       <PageHeader back="/me" title={{ py: "Tōngzhī", en: "Notifications" }} help={{ py: "Huífù, diǎnzàn hé xīn de guānzhù zhě", en: "Replies, likes and new followers. Tap a line to open it." }} />
       <div className="flex flex-wrap gap-2">
-        <Link href="/me/settings/notifications" className="button"><Settings size={16} aria-hidden="true" /><Bi label={{ py: "Tōngzhī shèzhì", en: "Choose what you hear about" }} reportable={false} /></Link>
+        <Link href="/me/settings/notifications" className="button"><Settings size={16} aria-hidden="true" /><Bi label={{ py: "Tōngzhī shèzhì", en: "Choose what you hear about" }} /></Link>
       </div>
       <NoticeList items={items} unread={unread} />
       {found.length > show && show < MOST && (
-        <Link href={`/me/notifications?show=${show + STEP}`} scroll={false} className="button"><Bi label={{ py: "Kàn gèng duō", en: "Show more" }} reportable={false} /></Link>
+        <Link href={`/me/notifications?show=${show + STEP}`} scroll={false} className="button"><Bi label={{ py: "Kàn gèng duō", en: "Show more" }} /></Link>
       )}
     </section>
   );

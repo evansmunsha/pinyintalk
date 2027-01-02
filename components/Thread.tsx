@@ -44,7 +44,7 @@ export function LearnerWords({ pinyin, english }: { pinyin: string; english: str
 
 // The small action under the words of the learner.
 export function WrongWordsButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
-  return <button type="button" className="tone-line tone-line--plain" aria-haspopup="dialog" disabled={disabled} onClick={onClick}><Bi label={NOT_WHAT_I_SAID} align="end" reportable={false} /></button>;
+  return <button type="button" className="tone-line tone-line--plain" aria-haspopup="dialog" disabled={disabled} onClick={onClick}><Bi label={NOT_WHAT_I_SAID} align="end" /></button>;
 }
 
 function Time({ iso }: { iso: string }) {
@@ -91,7 +91,7 @@ export function Thread({ turns, englishAfter, busy = false, onDeleteTurn, onWron
           />
         )}
         {onDeleteTurn && (
-          <button type="button" onClick={() => onDeleteTurn(t.id)} className="button danger self-start"><Bi label={T.deleteMessage} align="start" reportable={false} /></button>
+          <button type="button" onClick={() => onDeleteTurn(t.id)} className="button danger self-start"><Bi label={T.deleteMessage} align="start" /></button>
         )}
       </div>
     </Fragment>

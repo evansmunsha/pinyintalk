@@ -53,8 +53,8 @@ export function DrillPlayer({
       <div ref={box} className="space-y-3 bg-white p-5 text-center shadow-sm" style={{ borderRadius: "8px" }}>
         <VoiceWave voice={voice} />
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => voice.play(part)} aria-busy={voice.loading} className="button primary">{voice.loading ? waiting : <Play size={16} aria-hidden="true" />} <Bi label={T.play} className="inline-flex" reportable={false} /></button>
-          <button onClick={() => voice.play(part, true)} className="button"><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" reportable={false} /></button>
+          <button onClick={() => voice.play(part)} aria-busy={voice.loading} className="button primary">{voice.loading ? waiting : <Play size={16} aria-hidden="true" />} <Bi label={T.play} className="inline-flex" /></button>
+          <button onClick={() => voice.play(part, true)} className="button"><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" /></button>
         </div>
         <VoiceProblem voice={voice} />
       </div>
@@ -80,7 +80,7 @@ export function DrillPlayer({
                 className={`min-h-12 w-full border-2 px-4 text-left ${style}`}
                 style={{ borderRadius: "8px" }}>
                 {q.optionPinyin[oi]
-                  ? <Pair py={q.optionPinyin[oi]} en={o} align="start" className="pair--small" reportable={false} />
+                  ? <Pair py={q.optionPinyin[oi]} en={o} align="start" className="pair--small" />
                   : <PinyinText text={o} />}
               </button>
             );
@@ -98,7 +98,7 @@ export function DrillPlayer({
         </div>
       ) : (
         <button onClick={submit} disabled={!allAnswered || pending} className="button primary w-full">
-          <Bi label={T.submitAnswers} reportable={false} />
+          <Bi label={T.submitAnswers} />
         </button>
       )}
     </div>

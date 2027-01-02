@@ -11,7 +11,7 @@ export function BlockedButton({ label, icon, notice = BLOCKED_NOTICE }: { label:
   return (
     <button type="button" className="button button--blocked" aria-disabled="true" onClick={() => showToast({ type: "error", ...notice })}>
       {icon}
-      <Bi label={label} reportable={false} />
+      <Bi label={label} />
     </button>
   );
 }

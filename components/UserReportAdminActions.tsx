@@ -50,11 +50,11 @@ export function UserReportAdminActions({
         />
       )}
       <button type="button" className="button" disabled={pending} onClick={() => setConfirmDismiss(true)}>
-        <Bi label={{ py: "Hūlüè", en: "Dismiss" }} reportable={false} />
+        <Bi label={{ py: "Hūlüè", en: "Dismiss" }} />
       </button>
       <SuspendButton userId={reportedUserId} name={reportedUserName} suspended={false} />
       <Link href={`/people/${encodeURIComponent(reportedUserId)}`} className="button">
-        <Bi label={{ py: "Kàn zīliào", en: "Open profile" }} reportable={false} />
+        <Bi label={{ py: "Kàn zīliào", en: "Open profile" }} />
       </Link>
       <ErrorBox message={error} />
     </div>

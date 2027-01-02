@@ -43,8 +43,8 @@ export function VideoComments({ videoId, comments, viewerId, teacherId, adminId,
         <div className="post-card-head">
           <div className="post-card-author">
             <UserProfileLink userId={comment.author.id} name={comment.author.name} imageUrl={comment.author.profileImageUrl} size={32} />
-            <CommunityRoleBadge role={comment.author.role} nativeSpeaker={comment.author.nativeSpeaker} single reportable={false} />
-            <time className="post-card-time" dateTime={comment.createdAt.toISOString()}><Bi label={timeAgoLabel(comment.createdAt)} reportable={false} /></time>
+            <CommunityRoleBadge role={comment.author.role} nativeSpeaker={comment.author.nativeSpeaker} single />
+            <time className="post-card-time" dateTime={comment.createdAt.toISOString()}><Bi label={timeAgoLabel(comment.createdAt)} /></time>
           </div>
           <VideoCommentMenu commentId={comment.id} mine={mine} canDelete={mine || teacherId === viewerId || adminId === viewerId} />
         </div>

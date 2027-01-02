@@ -46,13 +46,13 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
           <Help label={{ py: "Sōusuǒ yí gè cí, bù xūyào shēngdiào", en: "Search a word in pinyin or English. Tone marks are not needed." }} />
           <form className="form-field">
             <input name="q" defaultValue={query} maxLength={100} aria-label="Search labels" placeholder="Lìrú — For example: save" />
-            <button className="button"><Bi label={{ py: "Sōusuǒ", en: "Search" }} reportable={false} /></button>
+            <button className="button"><Bi label={{ py: "Sōusuǒ", en: "Search" }} /></button>
           </form>
           {query && <Help label={{ py: `Zhǎodào ${found.length} gè`, en: `${found.length} found${found.length > MAX_RESULTS ? `, the first ${MAX_RESULTS} are shown` : ""}.` }} />}
           {found.slice(0, MAX_RESULTS).map(({ key, now }) => (
             <div key={key} className="card admin-row">
-              <div><Pinyin text={now.py} reportable={false} /><p>{now.en}</p></div>
-              <Link href={`/admin/labels?key=${encodeURIComponent(key)}`} className="button"><Bi label={{ py: "Gǎi", en: "Change" }} reportable={false} /></Link>
+              <div><Pinyin text={now.py} /><p>{now.en}</p></div>
+              <Link href={`/admin/labels?key=${encodeURIComponent(key)}`} className="button"><Bi label={{ py: "Gǎi", en: "Change" }} /></Link>
             </div>
           ))}
         </>
@@ -62,10 +62,10 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
       {changes.length === 0 && <Help label={{ py: "Hái méiyǒu xiūgǎi", en: "No changes yet." }} />}
       {changes.map((change) => (
         <article key={change.id} className="card form-stack">
-          <Bi label={timeAgoLabel(change.createdAt)} reportable={false} />
-          <Bi label={{ py: "Yǐqián", en: "Before" }} reportable={false} />
+          <Bi label={timeAgoLabel(change.createdAt)} />
+          <Bi label={{ py: "Yǐqián", en: "Before" }} />
           <p>{change.oldPy} / {change.oldEn}</p>
-          <Bi label={{ py: "Xiànzài", en: "After" }} reportable={false} />
+          <Bi label={{ py: "Xiànzài", en: "After" }} />
           <p>{change.newPy} / {change.newEn}</p>
           <UndoLabelButton changeId={change.id} />
         </article>

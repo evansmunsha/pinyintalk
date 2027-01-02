@@ -1,7 +1,7 @@
 "use client";
 
 import { useLabel } from "@/components/LabelProvider";
-import { Pinyin } from "@/components/Pinyin";
+import { PinyinWords } from "@/components/Pinyin";
 import { PinyinText } from "@/components/PinyinText";
 import { ReportMistake } from "@/components/ReportMistake";
 
@@ -10,6 +10,7 @@ type PairProps = {
   en: string;
   align?: "center" | "start" | "end";
   className?: string;
+  /** False only for words that a person typed. Write the reason beside it, see scripts/flag-check.mjs. */
   reportable?: boolean;
   reportTarget?: { type: "post_owner"; targetId: string };
   /** Marks every word for the moving grey box (components/FollowWords.tsx). */
@@ -34,9 +35,9 @@ export function Pair({
     <span className={`pair bi-pair ${align === "center" ? "pair--center" : align === "end" ? "pair--end" : ""} ${className}`}>
       <span className="pair-pinyin-row">
         <span className="pinyin wrap-break-word font-semibold">
-          <Pinyin text={py} reportable={false} reportTarget={reportTarget} words={words} />
+          <span className="pinyin-text align-middle font-bold"><PinyinWords text={py} words={words} /></span>
         </span>
-        {reportable && (
+        {reportable && py.trim() && (
           <ReportMistake
             exactText={en ? `${py}\n${en}` : py}
             target={reportTarget}

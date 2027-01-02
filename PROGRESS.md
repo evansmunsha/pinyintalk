@@ -4,7 +4,9 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (Fix 19, follow emails, groups, word game, quizzes, flags):**
+**In the newest round (Fix 20, the flag on every pinyin):** no database push for this round, no new setting, no new package. Push the code, then run `pnpm exec node scripts/flag-check.mjs`, then use the tests under "Fix 20: the flag on every pinyin".
+
+**In the round before (Fix 19, follow emails, groups, word game, quizzes, flags).** Skip what you did already:
 
 1. In Neon make a snapshot of the database.
 2. In the project folder run `pnpm prisma db push`. It adds four empty tables (FollowEmail, Quiz, QuizAnswer, PostExtra) and two empty columns in CommunityGroup (`coverUrl`, `coverAlt`). Nothing old is changed. If it warns about losing data, stop and answer no. It also brings every older push that was not done yet.
@@ -12,19 +14,19 @@ Read this first in every new session. The code is the truth. This file says what
 4. Look that `CRON_SECRET` is in Vercel. Without it, followers who had to wait get into an email only with the next follow.
 5. Open Admin room, Setup check. Then use the tests under "Fix 19: follow emails".
 
-**In the round before (Fix 18, old files removed):** no database push, no new setting, no new package. Push the code, look that Vercel is green, then use the tests under "Fix 18: old files removed".
+**Two rounds ago (Fix 18, old files removed):** no database push, no new setting, no new package. Push the code, look that Vercel is green, then use the tests under "Fix 18: old files removed".
 
-**Two rounds ago (Fix 17, four jobs from the final check):** no database push, no new setting, no new package. Push the code, then use the tests under "Fix 17: four jobs from the final check".
+**Three rounds ago (Fix 17, four jobs from the final check):** no database push, no new setting, no new package. Push the code, then use the tests under "Fix 17: four jobs from the final check".
 
-**Three rounds ago (the final check):** no database push, no new setting, no new package. Read [FINAL-CHECK.md](FINAL-CHECK.md), and decide the High ones first. Then go through "Before going live" at the end of this file.
+**Four rounds ago (the final check):** no database push, no new setting, no new package. Read [FINAL-CHECK.md](FINAL-CHECK.md), and decide the High ones first. Then go through "Before going live" at the end of this file.
 
-**Four rounds ago (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
+**Five rounds ago (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
 
-**Five rounds ago (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+**Six rounds ago (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
 
-**Six rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+**Seven rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
 
-**Seven rounds ago (small post box, no topics, Admin room on Me):**
+**Eight rounds ago (small post box, no topics, Admin room on Me):**
 
 1. No database push and no new setting are needed for this round.
 2. Push the code. Then use the tests under "Changes in the round of the small post box".
@@ -37,7 +39,7 @@ Read this first in every new session. The code is the truth. This file says what
 4. Make three videos (see `WELCOME-VIDEOS.md`) and put them in with Admin room, Welcome videos.
 5. Use the tests under "Changes in the round of videos, Say it and plans".
 
-**Nine rounds ago (eleven jobs, Part A to K):**
+**Ten rounds ago (eleven jobs, Part A to K):**
 
 1. In the project folder run `pnpm prisma db push`. It adds four empty tables (WordMeaning, AgeAppeal, WelcomeVideo, WelcomeVideoHide) and three empty columns (`underageAt` and `underageReason` in User, `checkedAt` in SayItEntry). Nothing old is changed. If it warns about losing data, stop and answer no.
 2. In Vercel, Settings, Environment Variables, look at these:
@@ -49,7 +51,7 @@ Read this first in every new session. The code is the truth. This file says what
 4. Open Admin room, Setup check. Then use the tests under "Changes in the eleven-job round".
 5. Go through "Before going live" at the end of this file.
 
-**Ten rounds ago (six jobs):**
+**Eleven rounds ago (six jobs):**
 
 1. In the project folder run `pnpm prisma db push`. It adds one empty column, `adultConfirmedAt`, to User. Without it the question about 18 is off and everything else works.
 2. In Vercel add `EMAIL_CHECK_FROM` with the day you put this online, for example 2026-12-31. Then older accounts get 14 days to confirm their email. Without it they are only asked.
@@ -120,7 +122,7 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-The newest work is Fix 19: follow emails, group covers and Share group, a word game with 500 words, teacher quizzes, one narrow column, and the flag on the pinyin. Before it came Fix 18: old files and old code that nobody used are deleted. Before it came Fix 17: numbers 3, 5, 7 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md) are done. Before it came the final check of the whole app, the English after the pinyin, live updates, the scripts for the videos and the small post box.
+The newest work is Fix 20: the small flag is on every pinyin. Before it came Fix 19: follow emails, group covers and Share group, a word game with 500 words, teacher quizzes, one narrow column, and the flag on the pinyin. Before it came Fix 18: old files and old code that nobody used are deleted. Before it came Fix 17: numbers 3, 5, 7 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md) are done. Before it came the final check of the whole app, the English after the pinyin, live updates, the scripts for the videos and the small post box.
 
 Next: Evans makes a Neon snapshot, pushes the database, pushes the code, tests, and decides what to do with the open points in FINAL-CHECK.md, the two High ones first. If the database push of the plans round is not done yet, it is still needed for plans.
 
@@ -145,11 +147,107 @@ Next: Evans makes a Neon snapshot, pushes the database, pushes the code, tests, 
 - **Voice waves**: `LiveWave` while recording, `AudioClip` or `VoiceWave` while playing.
 - **Teaching videos** are in `lib/teaching-videos.ts`, **phone alerts** in `lib/phone-alerts.ts`, the **Setup check** list in `lib/setup-check.ts`. A new setting must be added there too.
 - **Live updates**: `components/LiveUpdates.tsx` asks `app/api/live` if something changed. All times are in `lib/live-rules.ts`.
+- **The small flag** is on every pinyin (`components/ReportMistake.tsx`). Only words that a person types may be without it, with the reason beside it in the code. Check: `pnpm exec node scripts/flag-check.mjs`.
 - **Text sizes** are only at the top of `app/globals.css`.
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
-## Fix 19: follow emails (newest round)
+## Fix 20: the flag on every pinyin (newest round)
+
+Date: 2 January 2027. In Fix 19 I left the flag off in buttons, tabs, menus, badges and on the first page. That was wrong. **The rule now: every pinyin a person can read has the small flag.** No database push, no new setting, no new package.
+
+### Fix 20: before and after
+
+| Place | Before | Now |
+|---|---|---|
+| Side bar (computer) | No flag | Flag beside each of the 6 names |
+| Bottom bar (phone) | Icons only, no words | **Not changed.** There is no pinyin to read there, so there is no flag. See "Evans decides" below. |
+| Every tab row | No flag | Flag at the end of the pinyin of each tab |
+| Buttons and links that look like buttons | No flag | Flag in each one |
+| Lists with cards (Learn, Me, Settings, Admin room) | No flag in the cards | Flag after the title and after the help line |
+| Badges, times, counters, short messages | No flag | Flag |
+| Talk, Type, Say it, Review, History, My phrases, lessons, drills | Missing in buttons, in the words of Say it and in the names | Flag everywhere |
+| Word game and offline page | No flag at all | Flag, with the same popup |
+| Community: Discussion, Teachers, Learners, Inbox, groups, quiz | Missing in buttons, tabs, badges and times | Flag |
+| People, Me, Settings, Notifications | Missing in cards, switches, choices and lines | Flag |
+| First page, sign in, sign up, password, confirm email, emails off | Hidden by a style | Flag. The style is gone. |
+| Page for locked accounts | No flag | Flag. A tap says kindly that a locked account cannot send reports. |
+| Titles of the legal pages | Had it | The same |
+
+406 places had the flag switched off. Now 11 places in the code have it off, all for words that people type.
+
+### The only places without a flag
+
+| Where | Reason (the four allowed cases) |
+|---|---|
+| The "Report a mistake" popup, in the app and in the word game | The report popup itself |
+| Posts, replies, private messages, quiz words of a teacher, the name on a profile | Words of a person. Posts have "Report a mistake in the words" in the three dots. |
+| The lists inside a choice box, for example "Suǒyǒu guójiā" in Find a teacher, and words in an empty text box | Text box. A browser shows only plain text there. |
+| The browser tab, the picture for sharing a link, emails and phone alerts | Plain text or a picture outside the app |
+
+An English line directly under a pinyin line has no second flag. The flag of the pinyin line covers both.
+
+### Design choices
+
+- **One way everywhere:** the flag is a small span with `role="button"` at the end of the pinyin line, also inside buttons, tabs and links.
+- **Same look:** 20px, thin grey line, the lucide Flag. In free text 44px feel the tap. Inside a button, tab, link or tick row only 28px do, so the rest belongs to that button.
+- **The tap:** the flag stops the tap, so the button or link never starts.
+- **Screen readers:** inside a button the flag is hidden from them, and the Tab key does not stop on it. They hear one normal button. The price: somebody who uses only a keyboard cannot reach a flag inside a button. Flags in free text can be reached.
+- **One popup for the whole app** (`components/ReportPopup.tsx`, used once in `app/layout.tsx`). Before, the popup lived inside the button. It would have closed together with a short message that goes away after 5 seconds.
+- **Visitors** who are not signed in can open the popup. When they send, it says "Please sign in first", and their words stay.
+- **Word game:** before the answer the report holds only the pinyin, so the popup does not show the meaning.
+- The word game and the offline page are plain pages without the app. They use `public/report-flag.js` and the small address `/api/mistake-report`, which uses the same checks (10 a day, the same words once a day).
+
+### Evans decides: the bottom bar
+
+On a phone the bottom bar shows 6 icons (not 5) and no words. It is like that for a long time. With words and flags each item has 60px at 360px, and "Shǒuyè" with a flag needs about 70px. So it does not fit at the normal text size. I did not add words, because this round must not change the layout.
+
+### The check, so nobody forgets
+
+```
+pnpm exec node scripts/flag-check.mjs
+```
+
+It changes nothing. It lists every place where the flag is off, with the reason. It ends with "problems" when a reason is missing or not one of the four, when a style hides the flag, or when pinyin stands as plain text. In the code the reason is written like this: `reportable={false /* no flag: words of a person */}`. I did not run it. That is for Evans.
+
+### Not connected
+
+I looked at every new part of Fix 19: the follow email switch, the page for turning emails off, the cover form, the cover, the owner line, the group card, Share group, the quiz form, the quiz card, the picture post, the pinned badge and the word game screens. Each one is shown from a page. All 77 new labels are used. **Nothing is unconnected.** Some parts show only when their time has come:
+
+- The follow email switch: after the database push, and when emails are set up.
+- Cover, quiz, picture post and pin: after the database push. Quiz, picture post and pin only for the teacher of the group and the admin, who must be a member.
+
+### Limits, honest
+
+- I did not see it in a browser or on a phone. I read the code and the styles. Look first at Say it (the three buttons at the bottom), the tab rows and the post cards at 360px. There the flags need the most room, and a button can get one line higher.
+- There are many flags now. Pages look busier than before.
+- A button that is switched off for a moment ("Please wait") may not react to a tap on its flag. Some browsers stop every tap there.
+- Without internet a report cannot be sent. The popup says so.
+
+**Checked:** the type check, one time. It found no mistake in the code of the app. It names the deleted route `/api/voice/reply` two times, in old files that Next.js wrote in `.next`. The word game was played with a small script, and it still works.
+
+### Tests for Evans
+
+For each place: the flag is at the end of the pinyin. A tap on the flag opens "Report a mistake" and nothing else. A tap on the rest of the button still works.
+
+1. Side bar on a computer: all 6 names.
+2. Bottom bar on a phone: the 6 icons open their pages. There are no words, so no flags.
+3. Tab rows: Mei (Talk, Type, Say it), History, Community, a profile, the Admin room.
+4. Talk: the microphone page, a message of Mei, "Hear Mei again, slowly".
+5. Type: "nǐ hǎo", Send, and the help buttons.
+6. Say it: the three buttons at the bottom, a word with its meaning, "Saved by itself".
+7. Review: the slow button, and the buttons after an answer.
+8. History: a line, a date, the buttons in an old talk.
+9. Word game: the word, "Play again", the Back button. Also in airplane mode: the popup opens and says you are offline.
+10. Community: Discussion, Teachers, Learners, Inbox, Learning groups.
+11. A group page: Share group, Leave group, the owner line, a quiz.
+12. Me: every card. Settings: every page, the switches and the choices.
+13. Notifications: a line, "Mark all as read".
+14. First page, in a private window: "Get started", "Tone guide", the links at the bottom. Send a report: it says to sign in first.
+15. Sign in page, in a private window: the title, the button, "Forgot password".
+16. Send one real report, then look in Admin room, Mistake reports.
+
+## Fix 19: follow emails (one round ago)
 
 Date: 2 January 2027. Follow emails, group covers and Share group, the real word game, teacher quizzes with a calm narrow page, and the flag on the pinyin. **This round needs a database push** (see the top of this file). Until then the new parts are quietly off. Only the word game, the narrow page, Share group, the owner line and the flags work without it.
 
@@ -162,7 +260,7 @@ Date: 2 January 2027. Follow emails, group covers and Share group, the real word
 | What a teacher can do in a group | Text posts and 15 second voice notes, like everybody. | Also a quiz, a picture post and one pinned post. A quiz can also show in the public community. **Half:** a quiz cannot be changed after it is posted, only deleted. |
 | Word game | About 65 words, 3 answers, no levels. | 500 words in 5 levels, 4 answers, levels that open, a list of the wrong words at the end. **Still missing:** a native speaker's check, and no flag in the game. |
 | Width on a computer | Up to 68rem wide, and the community had two columns. | One column of 40rem in the middle for everything under Community. The phone is the same as before. Other pages (Mei, Learn, Me) are not changed. |
-| The flag | On about 200 places. About 460 places outside buttons had none. | On about 580 places. About 90 places outside buttons have none, each with a reason below. |
+| The flag | On about 200 places. | On about 580 places, but switched off in buttons, tabs and menus. That was a mistake. Fix 20 put it right. |
 
 ### Follow emails: how it works
 
@@ -231,32 +329,7 @@ I read the code and the styles. I did not see it on a screen.
 
 ### Which pinyin has the flag
 
-**Why it was missing:** most places passed `reportable={false}`, and the shared `Help` line always did. Now `Help` and the titles of popups have it by default.
-
-Counted in the code: 1,029 places before, 1,067 now (the new parts came on top). One place can show many times in the app.
-
-**With the flag (about 580):** headings, help lines, empty lists, forms, settings, notices, popups, quiz words of the app, tone examples, lessons and drills, the Admin room.
-
-**Without it, on purpose:**
-
-| Where | How many places | Why |
-|---|---|---|
-| Buttons, tabs, and links that look like buttons | about 300 | A flag inside a button takes the tap |
-| Sign in, sign up, password pages, the first page, email off | about 55 | People who are not signed in cannot report. Same as before. |
-| Times and dates | 17 | Made by the app, very small |
-| Words people wrote: posts, replies, chats, phrases, group names | 15 | Not words of the app. Posts have "Report a mistake in the words" in the three dots. |
-| Small badges and marks: topic, Pinned, Quiz, Right answer, plan, level | about 18 | The flag would be as big as the badge |
-| The page for locked accounts | 10 | These people cannot send reports |
-| Small links in a line, like "See it in History" | about 18 | The tap belongs to the link |
-| The report popup itself | 4 | A report about the report form would go in a circle |
-| Names: Mei, and "By Evans" | 4 | Names |
-| Small counters: "3 left", "Sending 40%" | 3 | They change all the time |
-| Admin: Labels (3) and Check the sounds (2) | 5 | You correct the words right there |
-| Short messages that go away, one notification line, one quote, sounds in the tone result | 5 | They go away, or hold words of people |
-| Word game and offline page | all | Plain pages without the app. They must work without internet. |
-| Legal pages | all | English only, as the rule says. Their titles in pinyin keep the flag they had. |
-
-Mei's live answers keep their own flag and correction button.
+The list that stood here was wrong and is gone. The rule now is in "Fix 20: the flag on every pinyin".
 
 ### Limits, honest
 
@@ -282,7 +355,7 @@ Mei's live answers keep their own flag and correction button.
 9. Word game: play level 1. With 8 right the first time, level 2 opens. Then play in airplane mode.
 10. Tap a flag, choose "The sound is wrong", send. It is in Admin room, Mistake reports. Send the same again: it is refused.
 
-## Fix 18: old files removed (one round ago)
+## Fix 18: old files removed (two rounds ago)
 
 Date: 1 January 2027. Numbers 25 and 26 of [FINAL-CHECK.md](FINAL-CHECK.md). Evans said yes. Nothing new was made, and nothing looks different. The database, `prisma/schema.prisma`, `public` and the packages were not touched. Each name was searched in the whole project before and after deleting.
 
@@ -323,7 +396,7 @@ Date: 1 January 2027. Numbers 25 and 26 of [FINAL-CHECK.md](FINAL-CHECK.md). Eva
 3. Open sign in and sign up in a private window.
 4. Open Admin room, Labels. The list opens.
 
-## Fix 17: four jobs from the final check (two rounds ago)
+## Fix 17: four jobs from the final check (three rounds ago)
 
 Date: 1 January 2027. Numbers 3, 7, 5 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md). No database push, no new setting, no new package.
 
@@ -377,7 +450,7 @@ Date: 1 January 2027. Numbers 3, 7, 5 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md).
 8. With a teacher who is not the admin, make 5 groups in one day. The 6th is refused and your words stay in the form.
 9. The phrase limit is hard to test by hand. On your computer, write 3 for `maxPhrasesPerPerson` in `lib/config.ts`, try with a normal account, and put 2000 back.
 
-## The final check (three rounds ago)
+## The final check (four rounds ago)
 
 43 problems found, 13 fixed, 30 left (2 High, 13 Medium, 15 Low). Everything is in [FINAL-CHECK.md](FINAL-CHECK.md).
 
@@ -410,7 +483,7 @@ None. Nothing was redesigned.
 4. Sign out and open Sign up. The title is "Chuàngjiàn zhànghào".
 5. Set the phone to dark and open the app in a private window. Switches and amber lines are easy to see.
 
-## Changes in the round of the English after the pinyin (four rounds ago)
+## Changes in the round of the English after the pinyin (five rounds ago)
 
 One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quiet moment of 0.4 seconds, then the English. No database push, no new setting in Vercel, no new package.
 
@@ -491,7 +564,7 @@ One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quie
 8. Settings, Voice, switch "English after Chinese" off. Do 2 and 6 again: only Chinese. Switch it on again.
 9. Tap Hear Mei and lock the phone. It is silent, also after you unlock it.
 
-## Changes in the round of live updates (five rounds ago)
+## Changes in the round of live updates (six rounds ago)
 
 Open pages now show changes by themselves. No database change, no new setting, no new package.
 
@@ -577,7 +650,7 @@ Two accounts need two browsers, or one normal and one private window. Two tabs o
 5. Type half a message in the chat and stop. Send one from the other window. It appears, and your half message is still there.
 6. Leave the user window hidden for a minute and change something as the admin. Come back: it is right in a few seconds.
 
-## Scripts for the welcome videos (six rounds ago, only text)
+## Scripts for the welcome videos (seven rounds ago, only text)
 
 New file: `WELCOME-VIDEO-SCRIPTS.md`. It has Chinese characters, because HeyGen needs them. No file of the app uses it, and no file of the app was changed. `WELCOME-VIDEOS.md` is the same as before.
 
@@ -602,7 +675,7 @@ All eight reached 50 to 65 seconds. None had to stay shorter. The lengths are co
 4. The longer version of video 8 stays below two minutes, because the app takes no longer video.
 5. I compared the pinyin with the pinyin package of the app. It differs only where the package is wrong, for example jiāo (teach), zhǐ (only), qízi and méi guānxi.
 
-## Changes in the round of the small post box (seven rounds ago)
+## Changes in the round of the small post box (eight rounds ago)
 
 Three parts, all written. No database change, no new setting, no new package.
 
@@ -659,7 +732,7 @@ Files: `components/AskQuestion.tsx`, `components/VoiceNoteInput.tsx`, "New post 
 4. Open an old post. It shows no topic.
 5. Tap Me. The Admin room row is under Settings. Sign in with another account: no row, and `/admin` says not found.
 
-## Changes in the round of videos, Say it and plans (eight rounds ago)
+## Changes in the round of videos, Say it and plans (nine rounds ago)
 
 Nine parts: the Welcome videos page and its places (First, A, B, C), the legal lines (D), Check with Mei removed and a clip limit (E), Say it words (F, G), the words that follow the voice (H), and plans and payments behind a switch (I). All are written. Small things that were left out are named in their part.
 
@@ -822,7 +895,7 @@ One small card for all of them: `WatchCard` in `components/WelcomeVideo.tsx`. It
 3. **The box:** tap "That is not what I said" and write a long sentence.
 4. **Plans:** open Admin room, Plans preview. Then sign in with another account: `/plans` says not found, and Settings has no line about plans.
 
-## Changes in the eleven-job round (nine rounds ago)
+## Changes in the eleven-job round (ten rounds ago)
 
 Eleven jobs, Part A to Part K. All are written. Nothing was skipped as a whole. Small things that were left out are named in their part.
 
@@ -1069,7 +1142,7 @@ How many pages Google really shows today I cannot see. Search `site:pinyintalk.c
 8. **Word game:** see Part J.
 9. **Welcome video:** upload one, switch it on, sign out, open the first page.
 
-## Changes in the six-job round (ten rounds ago)
+## Changes in the six-job round (eleven rounds ago)
 
 Six jobs, Part A to Part F. All six are written. Evans may be away, so I made the small choices. They are under "Choices I made".
 

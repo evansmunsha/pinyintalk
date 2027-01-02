@@ -103,10 +103,10 @@ export function ReviewGame({ due, all, seed }: { due: ReviewPhrase[]; all: Meani
               className="button primary"
               onClick={() => location.reload()}
             >
-              <Bi label={T.practiseAgain} reportable={false} />
+              <Bi label={T.practiseAgain} />
             </button>
             <Link href="/dashboard" className="button">
-              <Bi label={T.done} reportable={false} />
+              <Bi label={T.done} />
             </Link>
           </div>
         </div>
@@ -154,7 +154,7 @@ export function ReviewGame({ due, all, seed }: { due: ReviewPhrase[]; all: Meani
       <h1 id="review-title" className="sr-only">Review</h1>
 
       <div className="pt-review-progress">
-        <Bi label={progress(index + 1, queue.length, streak)} reportable={false} />
+        <Bi label={progress(index + 1, queue.length, streak)} />
         <progress
           value={index + 1}
           max={queue.length}
@@ -176,7 +176,7 @@ export function ReviewGame({ due, all, seed }: { due: ReviewPhrase[]; all: Meani
         <Bi label={T.listenPick} />
         <button type="button" className="button" aria-pressed={slow} onClick={() => setSlow(!slow)}>
           <Snail size={16} aria-hidden="true" />
-          <Bi label={slow ? T.slow : T.normal} reportable={false} />
+          <Bi label={slow ? T.slow : T.normal} />
         </button>
       </div>
       <VoiceProblem voice={voice} />

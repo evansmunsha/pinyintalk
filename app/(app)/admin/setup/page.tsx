@@ -20,7 +20,7 @@ function Row({ item }: { item: SetupItem }) {
   return (
     <li className="card form-stack">
       <strong className="break-all">{item.name}</strong>
-      <span className="flex items-start gap-2" style={{ color: state.color }}><state.icon size={20} aria-hidden="true" className="shrink-0" /><Bi label={state.label} reportable={false} /></span>
+      <span className="flex items-start gap-2" style={{ color: state.color }}><state.icon size={20} aria-hidden="true" className="shrink-0" /><Bi label={state.label} /></span>
       <Help label={item.about} />
     </li>
   );

@@ -82,7 +82,7 @@ export function TabRow({ label, tabs, active, onChoose, panelId, children }: {
   const links = tabs.every((tab) => tab.href);
   const inside = (tab: Tab) => (
     <>
-      <Bi label={tab.label} reportable={false} />
+      <Bi label={tab.label} />
       {tab.count ? <span className="tab-count">{tab.count}</span> : null}
     </>
   );

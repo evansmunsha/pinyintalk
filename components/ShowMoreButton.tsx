@@ -13,7 +13,7 @@ export function ShowMoreButton({ href }: { href: string }) {
   return (
     <button type="button" className="button" disabled={pending} onClick={() => start(() => router.replace(href, { scroll: false }))}>
       <ChevronDown size={16} aria-hidden="true" />
-      <Bi label={pending ? { py: "Zhèngzài jiāzài", en: "Loading…" } : { py: "Kàn gèng duō", en: "Show more" }} reportable={false} />
+      <Bi label={pending ? { py: "Zhèngzài jiāzài", en: "Loading…" } : { py: "Kàn gèng duō", en: "Show more" }} />
     </button>
   );
 }

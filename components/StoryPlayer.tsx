@@ -54,7 +54,7 @@ export function StoryPlayer({ lines }: { lines: StoryLine[] }) {
         {lines.map((line, index) => (
           <li key={index}>
             <button type="button" className="story-line" aria-current={current === index ? "true" : undefined} onClick={() => read(index, index + 1)}>
-              <FollowWords id={`story:${index}`}><Pair py={line.pinyin} en={line.english} reportable={false} words /></FollowWords>
+              <FollowWords id={`story:${index}`}><Pair py={line.pinyin} en={line.english} words /></FollowWords>
             </button>
           </li>
         ))}
@@ -63,10 +63,10 @@ export function StoryPlayer({ lines }: { lines: StoryLine[] }) {
       <VoiceProblem voice={voice} />
       <div className="form-actions">
         {playing
-          ? <button type="button" className="button primary" onClick={pause} aria-busy={voice.loading}>{voice.loading ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}<Bi label={{ py: "Zàntíng", en: "Pause" }} reportable={false} /></button>
-          : <button type="button" className="button primary" onClick={() => read(current ?? 0, lines.length)}><Play size={16} aria-hidden="true" /><Bi label={T.play} reportable={false} /></button>}
+          ? <button type="button" className="button primary" onClick={pause} aria-busy={voice.loading}>{voice.loading ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}<Bi label={{ py: "Zàntíng", en: "Pause" }} /></button>
+          : <button type="button" className="button primary" onClick={() => read(current ?? 0, lines.length)}><Play size={16} aria-hidden="true" /><Bi label={T.play} /></button>}
         <button type="button" className="app-icon-button app-icon-button--boxed" aria-label="Play from the start" onClick={() => read(0, lines.length)}><RotateCcw size={18} aria-hidden="true" /></button>
-        <button type="button" className="button" aria-pressed={slow} onClick={() => { pause(); setSlow(!slow); }}><Snail size={16} aria-hidden="true" /><Bi label={slow ? T.normal : T.slow} reportable={false} /></button>
+        <button type="button" className="button" aria-pressed={slow} onClick={() => { pause(); setSlow(!slow); }}><Snail size={16} aria-hidden="true" /><Bi label={slow ? T.normal : T.slow} /></button>
       </div>
     </div>
   );

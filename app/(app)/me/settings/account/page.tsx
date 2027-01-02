@@ -28,7 +28,7 @@ export default async function AccountSettingsPage() {
             {warnings.map((warning) => (
               <li key={warning.id} className="warning-line">
                 <p className="break-words">{warning.message}</p>
-                <time dateTime={warning.createdAt.toISOString()}><Bi label={fullDateLabel(warning.createdAt)} reportable={false} /></time>
+                <time dateTime={warning.createdAt.toISOString()}><Bi label={fullDateLabel(warning.createdAt)} /></time>
               </li>
             ))}
           </ul>

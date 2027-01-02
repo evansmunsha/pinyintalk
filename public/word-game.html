@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
   <!-- "Match the word", a small game that also works without internet. The service worker (sw.js) keeps this page,
-       word-game.js and word-game-words.js on the phone. The colours and sizes are the same as in app/globals.css.
-       After a change in one of the three files, also change CACHE_NAME in sw.js. -->
+       word-game.js, word-game-words.js and report-flag.js on the phone. The colours and sizes are the same as in app/globals.css.
+       After a change in one of the files, also change CACHE_NAME in sw.js. -->
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -54,6 +54,7 @@
       [hidden] { display: none !important; }
       .t1 { color: var(--t1); } .t2 { color: var(--t2); } .t3 { color: var(--t3); } .t4 { color: var(--t4); } .t0 { color: var(--t0); }
     </style>
+    <script src="/report-flag.js" defer></script>
     <script src="/word-game-words.js" defer></script>
     <script src="/word-game.js" defer></script>
   </head>

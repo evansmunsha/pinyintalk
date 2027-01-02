@@ -35,7 +35,7 @@ export default async function DrillsPage() {
                 className="pt-lesson-card pt-drill-card"
               >
                 <span className="pt-lesson-level">
-                  <Bi label={level} reportable={false} />
+                  <Bi label={level} />
                 </span>
                 <span className="pt-lesson-title">
                   <Bi
@@ -44,7 +44,7 @@ export default async function DrillsPage() {
                   />
                 </span>
                 <span className="pt-lesson-action">
-                  <Bi label={{ py: "Kàn liànxí", en: "View drill" }} reportable={false} />
+                  <Bi label={{ py: "Kàn liànxí", en: "View drill" }} />
                   <ArrowRight size={18} aria-hidden="true" />
                 </span>
               </Link>

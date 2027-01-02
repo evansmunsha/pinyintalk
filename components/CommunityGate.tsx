@@ -49,7 +49,7 @@ export function EmailBanner({ blocked, from }: { blocked: boolean; from: { py: s
       <div className="email-banner-row" data-long={from ? "" : undefined}>
         <Mail size={20} aria-hidden="true" />
         <span role="status"><Bi label={again.sent ? SENT : words} /></span>
-        {!again.sent && <button type="button" className="button" disabled={again.pending} onClick={again.send}><Bi label={again.pending ? WAIT : { py: "Zài fā yí cì", en: "Send again" }} align="center" reportable={false} /></button>}
+        {!again.sent && <button type="button" className="button" disabled={again.pending} onClick={again.send}><Bi label={again.pending ? WAIT : { py: "Zài fā yí cì", en: "Send again" }} align="center" /></button>}
       </div>
       <ErrorBox message={again.error} />
     </section>
@@ -63,8 +63,8 @@ function EmailPopup({ onClose }: { onClose: () => void }) {
       <p role="status"><Bi label={again.sent ? SENT : GATE.email} /></p>
       <ErrorBox message={again.error} />
       <div className="app-dialog-actions">
-        <button type="button" className="button" disabled={again.pending} onClick={onClose}><Bi label={{ py: "Guānbì", en: "Close" }} align="center" reportable={false} /></button>
-        {!again.sent && <button type="button" className="button primary" disabled={again.pending} onClick={again.send}><Bi label={again.pending ? WAIT : { py: "Zài fā yí cì", en: "Send it again" }} align="center" reportable={false} /></button>}
+        <button type="button" className="button" disabled={again.pending} onClick={onClose}><Bi label={{ py: "Guānbì", en: "Close" }} align="center" /></button>
+        {!again.sent && <button type="button" className="button primary" disabled={again.pending} onClick={again.send}><Bi label={again.pending ? WAIT : { py: "Zài fā yí cì", en: "Send it again" }} align="center" /></button>}
       </div>
     </Dialog>
   );
@@ -103,7 +103,7 @@ function AdultPopup({ onClose, onYes }: { onClose: () => void; onYes: () => void
       <Dialog title={{ py: "Xièxie nǐ de chéngshí", en: "Thank you for being honest" }} onClose={leave} busy={pending} mustAnswer>
         <Bi label={{ py: "Pinyin Talk zhǐ gěi shíbā suì yǐshàng de rén yòng. Huānyíng nǐ yǐhòu zài lái", en: `Pinyin Talk is only for people 18 and older. When you tap OK you are signed out. You are welcome when you are 18.` }} />
         <div className="app-dialog-actions">
-          <button type="button" className="button primary" data-focus="" disabled={pending} onClick={leave}>{pending && <LoaderCircle size={18} className="spin" aria-hidden="true" />}<Bi label={{ py: "Hǎo de, zàijiàn", en: "OK, goodbye" }} align="center" reportable={false} /></button>
+          <button type="button" className="button primary" data-focus="" disabled={pending} onClick={leave}>{pending && <LoaderCircle size={18} className="spin" aria-hidden="true" />}<Bi label={{ py: "Hǎo de, zàijiàn", en: "OK, goodbye" }} align="center" /></button>
         </div>
       </Dialog>
     );
@@ -115,8 +115,8 @@ function AdultPopup({ onClose, onYes }: { onClose: () => void; onYes: () => void
       <CheckField checked={ticked} onChange={setTicked}><Bi label={{ py: "Wǒ yǐjīng mǎn shíbā suì", en: "I am 18 or older" }} /></CheckField>
       <ErrorBox message={error} />
       <div className="app-dialog-actions">
-        <button type="button" className="button" disabled={pending} onClick={() => answer(false)}><Bi label={{ py: "Méiyǒu", en: "No" }} align="center" reportable={false} /></button>
-        <button type="button" className="button primary" disabled={pending || !ticked} onClick={() => answer(true)}><Bi label={pending ? WAIT : { py: "Shì de, wǒ mǎn shíbā suì", en: "Yes, I am 18 or older" }} align="center" reportable={false} /></button>
+        <button type="button" className="button" disabled={pending} onClick={() => answer(false)}><Bi label={{ py: "Méiyǒu", en: "No" }} align="center" /></button>
+        <button type="button" className="button primary" disabled={pending || !ticked} onClick={() => answer(true)}><Bi label={pending ? WAIT : { py: "Shì de, wǒ mǎn shíbā suì", en: "Yes, I am 18 or older" }} align="center" /></button>
       </div>
     </Dialog>
   );

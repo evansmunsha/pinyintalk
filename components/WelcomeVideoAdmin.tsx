@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type Dispatch, type SetStateAction } from "react";
 import { Captions, ChevronDown, CircleCheck, CircleDashed, CircleMinus, Clock, Play, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { addWelcomeVideoAction, deleteWelcomeVideoAction, showWelcomeVideoAction } from "@/app/actions/welcome-videos";
+import { ReportMistake } from "@/components/ReportMistake";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ToneField } from "@/components/FormParts";
@@ -100,7 +101,7 @@ export function WelcomeVideoRoom({ adminId, videos }: { adminId: string; videos:
       <div ref={form} className="welcome-anchor">
         {formOpen
           ? <WelcomeVideoForm adminId={adminId} draft={draft} setDraft={setDraft} onPlace={choosePlace} now={draft.place ? videoOf(draft.place) : undefined} onClose={() => setFormOpen(false)} onSaved={() => { setDraft(EMPTY); setFormOpen(false); }} />
-          : <button type="button" className="button primary" aria-expanded={false} onClick={() => setFormOpen(true)}><Plus size={18} aria-hidden="true" /><Bi label={{ py: "Jiā yí gè shìpín", en: "Add a video" }} reportable={false} /></button>}
+          : <button type="button" className="button primary" aria-expanded={false} onClick={() => setFormOpen(true)}><Plus size={18} aria-hidden="true" /><Bi label={{ py: "Jiā yí gè shìpín", en: "Add a video" }} /></button>}
       </div>
 
       <section className="form-stack" aria-labelledby="your-videos">
@@ -157,10 +158,10 @@ function PlaceLine({ place, video, onOpen }: { place: WelcomePlace; video?: Room
       <button type="button" className="place-line" onClick={onOpen}>
         <Icon size={20} aria-hidden="true" className="place-icon" data-status={status} />
         <span className="place-words">
-          <Bi label={WELCOME_PLACES[place].name} reportable={false} />
-          {video && <small className="place-title">{video.item.title.py} · {video.item.title.en}</small>}
+          <Bi label={WELCOME_PLACES[place].name} />
+          {video && <small className="place-title">{video.item.title.py} · {video.item.title.en} <ReportMistake exactText={`${video.item.title.py}\n${video.item.title.en}`} /></small>}
         </span>
-        <span className="say-small place-status"><Bi label={STATUS[status].label} align="end" reportable={false} /></span>
+        <span className="say-small place-status"><Bi label={STATUS[status].label} align="end" /></span>
       </button>
     </li>
   );
@@ -260,19 +261,19 @@ function WelcomeVideoForm({ adminId, draft, setDraft, onPlace, now, onClose, onS
       {place && draft.video && titlesDone(draft) && (
         <>
           <details className="welcome-fold">
-            <summary><Captions size={18} aria-hidden="true" /><Bi label={draft.captions ? { py: "Zìmù xuǎn hǎo le", en: `Captions: ${draft.captions.name}` } : { py: "Zìmù (kě xuǎn)", en: "Captions (optional)" }} reportable={false} /><ChevronDown size={18} aria-hidden="true" className="welcome-fold-arrow" /></summary>
+            <summary><Captions size={18} aria-hidden="true" /><Bi label={draft.captions ? { py: "Zìmù xuǎn hǎo le", en: `Captions: ${draft.captions.name}` } : { py: "Zìmù (kě xuǎn)", en: "Captions (optional)" }} /><ChevronDown size={18} aria-hidden="true" className="welcome-fold-arrow" /></summary>
             <div className="form-field">
               <Help label={{ py: "Yí gè WebVTT wénjiàn: shàngmiàn pīnyīn, xiàmiàn Yīngyǔ", en: "A WebVTT file (.vtt). Each caption has two lines: pinyin, then English." }} />
               <div className="form-actions">
-                <button type="button" className="button" onClick={() => file.current?.click()}><Captions size={18} aria-hidden="true" /><Bi label={{ py: "Xuǎn wénjiàn", en: "Choose a file" }} reportable={false} /></button>
-                {draft.captions && <button type="button" className="button" onClick={() => change({ captions: null })}><X size={18} aria-hidden="true" /><Bi label={{ py: "Bú yào zìmù", en: "No captions" }} reportable={false} /></button>}
+                <button type="button" className="button" onClick={() => file.current?.click()}><Captions size={18} aria-hidden="true" /><Bi label={{ py: "Xuǎn wénjiàn", en: "Choose a file" }} /></button>
+                {draft.captions && <button type="button" className="button" onClick={() => change({ captions: null })}><X size={18} aria-hidden="true" /><Bi label={{ py: "Bú yào zìmù", en: "No captions" }} /></button>}
               </div>
               <input ref={file} type="file" hidden accept=".vtt,text/vtt" aria-label="Choose a caption file" onChange={(event) => { const chosen = event.target.files?.[0]; event.target.value = ""; void chooseCaptions(chosen); }} />
             </div>
           </details>
           {problem("captions")}
           {problem("save")}
-          <button type="submit" className="button primary" disabled={pending || busy}><Bi label={pending ? { py: "Zhèngzài bǎocún", en: "Saving…" } : T.save} reportable={false} /></button>
+          <button type="submit" className="button primary" disabled={pending || busy}><Bi label={pending ? { py: "Zhèngzài bǎocún", en: "Saving…" } : T.save} /></button>
         </>
       )}
     </form>
@@ -308,12 +309,12 @@ function VideoLine({ video, open, onToggle, onReplace }: { video: RoomVideo; ope
         <button type="button" className="video-line-words" aria-expanded={open} onClick={onToggle}>
           <ChevronDown size={18} aria-hidden="true" className="welcome-fold-arrow" data-open={open || undefined} />
           <span>
-            <Bi label={item.title} reportable={false} />
-            <small className="place-title">{place.name.py} · {place.name.en}</small>
+            <Bi label={item.title} />
+            <small className="place-title">{place.name.py} · {place.name.en} <ReportMistake exactText={`${place.name.py}\n${place.name.en}`} /></small>
           </span>
         </button>
         <button type="button" role="switch" aria-checked={on} aria-label={`Show: ${item.title.en}`} disabled={pending} className="video-line-switch" onClick={() => { setWanted(!on); run(() => showWelcomeVideoAction(item.id, !on)); }}>
-          <span className="say-small"><Bi label={{ py: "Xiǎnshì", en: on ? "Show: on" : "Show: off" }} reportable={false} /></span>
+          <span className="say-small"><Bi label={{ py: "Xiǎnshì", en: on ? "Show: on" : "Show: off" }} /></span>
           <span className="pt-switch-track" data-state={on ? "on" : "off"} aria-hidden="true"><span className="pt-switch-thumb" /></span>
         </button>
       </div>
@@ -326,9 +327,9 @@ function VideoLine({ video, open, onToggle, onReplace }: { video: RoomVideo; ope
           <p className={video.bytes > BIG_FILE ? "welcome-size welcome-size--big" : "welcome-size"}>{(video.bytes / 1024 / 1024).toFixed(1)} MB · {item.length} · {item.captions ? "with captions" : "no captions"}{video.bytes > BIG_FILE ? ". This is a big file for a phone." : ""}</p>
           <Help label={place.where} />
           <div className="form-actions">
-            <button type="button" className="button" onClick={() => setPlaying(true)}><Play size={18} aria-hidden="true" /><Bi label={{ py: "Kàn shìpín", en: "Watch" }} reportable={false} /></button>
-            <button type="button" className="button" onClick={onReplace}><RefreshCw size={18} aria-hidden="true" /><Bi label={{ py: "Huàn shìpín", en: "Replace" }} reportable={false} /></button>
-            <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={18} aria-hidden="true" /><Bi label={DELETE} reportable={false} /></button>
+            <button type="button" className="button" onClick={() => setPlaying(true)}><Play size={18} aria-hidden="true" /><Bi label={{ py: "Kàn shìpín", en: "Watch" }} /></button>
+            <button type="button" className="button" onClick={onReplace}><RefreshCw size={18} aria-hidden="true" /><Bi label={{ py: "Huàn shìpín", en: "Replace" }} /></button>
+            <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={18} aria-hidden="true" /><Bi label={DELETE} /></button>
           </div>
         </>
       )}

@@ -24,7 +24,7 @@ export function ShareButton({ path, title, label = SHARE_LINK, className = "butt
   return (
     <button type="button" className={className} onClick={share}>
       <Share2 size={16} aria-hidden="true" />
-      <Bi label={label} reportable={false} />
+      <Bi label={label} />
     </button>
   );
 }

@@ -1,11 +1,11 @@
 // Keeps a small copy of the app for times without internet.
 // Only public pages are kept, never a page of a signed in person, because other people may use the same phone.
 // Change the version name when an icon, the offline page or the list changes. Phones then throw away the old copies.
-const CACHE_NAME = "pinyin-talk-shell-v25";
+const CACHE_NAME = "pinyin-talk-shell-v26";
 const ICON = "/icons/icon-b-pin.svg";
-// The game "Match the word" works without internet, so its page and its two files are kept too.
+// The game "Match the word" works without internet, so its page and its files are kept too. report-flag.js is the small flag on both plain pages.
 const GAME = "/word-game.html";
-const APP_SHELL = ["/offline.html", "/manifest.webmanifest", ICON, GAME, "/word-game.js", "/word-game-words.js"];
+const APP_SHELL = ["/offline.html", "/manifest.webmanifest", ICON, GAME, "/word-game.js", "/word-game-words.js", "/report-flag.js"];
 const PUBLIC_PAGES = ["/", "/about", "/tone-guide"];
 
 // True only for pages everybody may read without signing in.

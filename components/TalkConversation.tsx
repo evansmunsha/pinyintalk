@@ -256,7 +256,7 @@ export function TalkConversation({
         {busy && <MeiThinking />}
         {/* Only for an answer of this visit: the page does not know the hidden text of an older one. */}
         {turns.at(-1)?.voiceComing !== undefined && !busy && !doubt && (
-          <button type="button" onClick={slowReplay} className="button self-start"><Snail size={16} aria-hidden="true" /><Bi label={{ py: "Màn màn de zài tīng", en: "Hear Mei again, slowly" }} reportable={false} /></button>
+          <button type="button" onClick={slowReplay} className="button self-start"><Snail size={16} aria-hidden="true" /><Bi label={{ py: "Màn màn de zài tīng", en: "Hear Mei again, slowly" }} /></button>
         )}
         {tellSaved && <SavedInHistory />}
         {unsaved && <div className="app-quote" role="status"><Bi label={T.saveFailed} align="start" /></div>}
@@ -272,8 +272,8 @@ export function TalkConversation({
           <div className="form-stack">
             <AudioClip src={previewUrl} label={T.previewTitle} />
             <div className="button-row">
-              <button type="button" onClick={clearPreview} className="button"><Bi label={T.reRecord} reportable={false} /></button>
-              <button type="button" onClick={() => void send()} className="button primary"><Bi label={T.send} reportable={false} /></button>
+              <button type="button" onClick={clearPreview} className="button"><Bi label={T.reRecord} /></button>
+              <button type="button" onClick={() => void send()} className="button primary"><Bi label={T.send} /></button>
             </div>
           </div>
         ) : (

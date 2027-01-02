@@ -75,7 +75,7 @@ export function ReplyButton({ questionId = "", videoId, to }: { questionId?: str
     <>
       <button type="button" className="button" onClick={() => setOpen(true)}>
         <Reply size={16} aria-hidden="true" />
-        <Bi label={title} reportable={false} />
+        <Bi label={title} />
       </button>
       {open && (
         <Dialog title={title} onClose={() => setOpen(false)} busy={pending}>

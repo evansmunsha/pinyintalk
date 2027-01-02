@@ -7,10 +7,11 @@ const WORD = /([A-Za-züÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+)/gi
 const TONE_MARK = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i;
 const TONE_VARIABLES = ["--tone-first", "--tone-second", "--tone-third", "--tone-fourth"];
 
+// Words that may hold some pinyin: what people typed, and the English line under a pinyin line that has the flag already.
 export function PinyinText({
   text,
   className = "",
-  reportable = false,
+  reportable = false /* no flag: words of a person */,
   reportText,
 }: {
   text: string;

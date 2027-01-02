@@ -46,7 +46,7 @@ function MessageDialog({ title, help, required, doneText, quick, onSend, onClose
     <Dialog title={title} onClose={onClose} busy={pending}>
       <form onSubmit={(event) => { event.preventDefault(); run(() => onSend(message), onClose, doneText); }}>
         <Help label={help} />
-        {quick && <button type="button" className="button self-start" onClick={() => setMessage(quick.en)}><Bi label={quick} reportable={false} /></button>}
+        {quick && <button type="button" className="button self-start" onClick={() => setMessage(quick.en)}><Bi label={quick} /></button>}
         <ToneField label={{ py: "Xiāoxi", en: "Message" }} value={message} onChange={setMessage} min={required ? 3 : undefined} max={500} rows={4} required={required} />
         <ErrorBox message={error} />
         <DialogButtons pending={pending} label={T.send} onCancel={onClose} />
@@ -66,7 +66,7 @@ export function TeacherDecisionButtons({ applicationId, name, hasVideo }: { appl
   return (
     <div className="teacher-actions">
       {(["approved", "more_information", "rejected"] as const).map((decision) => (
-        <button key={decision} type="button" className={`button${decision === "approved" ? " primary" : ""}`} onClick={() => setOpen(decision)}><Bi label={text[decision].title} reportable={false} /></button>
+        <button key={decision} type="button" className={`button${decision === "approved" ? " primary" : ""}`} onClick={() => setOpen(decision)}><Bi label={text[decision].title} /></button>
       ))}
       {open && <MessageDialog {...text[open]} required={open !== "approved"} doneText={hasVideo && open !== "more_information" ? `Done. To save space, you can delete the video now under ${open === "approved" ? "Approved" : "Declined"}.` : undefined} onClose={() => setOpen(null)} onSend={(message) => decideTeacherAction({ applicationId, decision: open, message })} />}
     </div>
@@ -81,7 +81,7 @@ export function DeleteVideoButton({ applicationId }: { applicationId: string }) 
     <div className="teacher-actions">
       <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}>
         <Trash2 size={16} aria-hidden="true" />
-        <Bi label={{ py: "Shānchú shìpín", en: "Delete video" }} reportable={false} />
+        <Bi label={{ py: "Shānchú shìpín", en: "Delete video" }} />
       </button>
       <ErrorBox message={error} />
       {asking && (
@@ -97,8 +97,8 @@ export function TeacherChangeButtons({ userId }: { userId: string }) {
   const { error, pending, run } = useAdminAction();
   return (
     <div className="teacher-actions">
-      <button type="button" className="button primary" disabled={pending} onClick={() => run(() => decideTeacherChangeAction({ userId, approve: true, message: "" }))}><Bi label={{ py: "Pīzhǔn", en: "Approve" }} reportable={false} /></button>
-      <button type="button" className="button" disabled={pending} onClick={() => setDeclining(true)}><Bi label={{ py: "Jùjué", en: "Decline" }} reportable={false} /></button>
+      <button type="button" className="button primary" disabled={pending} onClick={() => run(() => decideTeacherChangeAction({ userId, approve: true, message: "" }))}><Bi label={{ py: "Pīzhǔn", en: "Approve" }} /></button>
+      <button type="button" className="button" disabled={pending} onClick={() => setDeclining(true)}><Bi label={{ py: "Jùjué", en: "Decline" }} /></button>
       <ErrorBox message={error} />
       {declining && <MessageDialog title={{ py: "Jùjué", en: "Decline" }} help={{ py: "Xiě yuányīn. Lǎo de xìnxī bú biàn", en: "Write the reason. The old details stay on the profile." }} required onClose={() => setDeclining(false)} onSend={(message) => decideTeacherChangeAction({ userId, approve: false, message })} />}
     </div>
@@ -111,8 +111,8 @@ export function NativeDecisionButtons({ userId, name }: { userId: string; name: 
   const { error, pending, run } = useAdminAction();
   return (
     <div className="teacher-actions">
-      <button type="button" className="button primary" disabled={pending} onClick={() => run(() => decideNativeAction({ userId, approve: true, message: "" }))}><Bi label={{ py: "Pīzhǔn", en: "Approve" }} reportable={false} /></button>
-      <button type="button" className="button" disabled={pending} onClick={() => setDeclining(true)}><Bi label={{ py: "Jùjué", en: "Decline" }} reportable={false} /></button>
+      <button type="button" className="button primary" disabled={pending} onClick={() => run(() => decideNativeAction({ userId, approve: true, message: "" }))}><Bi label={{ py: "Pīzhǔn", en: "Approve" }} /></button>
+      <button type="button" className="button" disabled={pending} onClick={() => setDeclining(true)}><Bi label={{ py: "Jùjué", en: "Decline" }} /></button>
       <ErrorBox message={error} />
       {declining && <MessageDialog title={{ py: "Jùjué", en: "Decline" }} help={{ py: "Xiě yuányīn. Shísì tiān hòu kěyǐ zài shēnqǐng", en: `Write the reason. ${name} will read it, and can ask again after 14 days.` }} required onClose={() => setDeclining(false)} onSend={(message) => decideNativeAction({ userId, approve: false, message })} />}
     </div>
@@ -125,7 +125,7 @@ export function RemoveNativeButton({ userId, name }: { userId: string; name: str
   const title = { py: "Qùdiào biāozhì", en: "Remove the badge" };
   return (
     <div className="teacher-actions">
-      <button type="button" className="button danger" onClick={() => setOpen(true)}><Bi label={title} reportable={false} /></button>
+      <button type="button" className="button danger" onClick={() => setOpen(true)}><Bi label={title} /></button>
       {open && <MessageDialog title={title} help={{ py: "Xiě yuányīn, duìfāng huì kàndào", en: `${name} goes back to the last level. Write the reason. The person will read it.` }} required onClose={() => setOpen(false)} onSend={(message) => removeNativeBadgeAction({ userId, message })} />}
     </div>
   );
@@ -139,11 +139,11 @@ export function FeedbackButtons({ id, status, mayShow }: { id: string; status: s
   const send = (action: "read" | "hidden" | "shown" | "delete") => run(() => feedbackAction({ id, action }));
   return (
     <div className="teacher-actions">
-      {mayShow && status !== "shown" && <button type="button" className="button primary" disabled={pending} onClick={() => send("shown")}><Bi label={{ py: "Fàng zài shǒuyè", en: "Show on the first page" }} reportable={false} /></button>}
-      {status === "shown" && <button type="button" className="button primary" disabled={pending} onClick={() => send("read")}><Bi label={{ py: "Bú yào xiǎnshì", en: "Do not show it" }} reportable={false} /></button>}
-      {status === "new" && <button type="button" className="button" disabled={pending} onClick={() => send("read")}><Bi label={{ py: "Biāojì yǐ dú", en: "Mark as read" }} reportable={false} /></button>}
-      {status !== "hidden" && status !== "shown" && <button type="button" className="button" disabled={pending} onClick={() => send("hidden")}><Bi label={{ py: "Yǐncáng", en: "Hide" }} reportable={false} /></button>}
-      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Bi label={REMOVE} reportable={false} /></button>
+      {mayShow && status !== "shown" && <button type="button" className="button primary" disabled={pending} onClick={() => send("shown")}><Bi label={{ py: "Fàng zài shǒuyè", en: "Show on the first page" }} /></button>}
+      {status === "shown" && <button type="button" className="button primary" disabled={pending} onClick={() => send("read")}><Bi label={{ py: "Bú yào xiǎnshì", en: "Do not show it" }} /></button>}
+      {status === "new" && <button type="button" className="button" disabled={pending} onClick={() => send("read")}><Bi label={{ py: "Biāojì yǐ dú", en: "Mark as read" }} /></button>}
+      {status !== "hidden" && status !== "shown" && <button type="button" className="button" disabled={pending} onClick={() => send("hidden")}><Bi label={{ py: "Yǐncáng", en: "Hide" }} /></button>}
+      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Bi label={REMOVE} /></button>
       <ErrorBox message={error} />
       {asking && <ConfirmDialog title={REMOVE} message={{ py: "Yào shānchú zhè tiáo xiāoxi ma?", en: "This message will be removed for good. It cannot be brought back." }} confirmLabel={REMOVE} danger onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); send("delete"); }} />}
     </div>
@@ -162,7 +162,7 @@ export function LooseVideo({ path, draft = false }: { path: string; /** True for
         ? <ErrorBox message="The video could not be played. Please reload the page." />
         : <video className="form-video" src={`/api/admin/video?path=${encodeURIComponent(path)}`} controls preload="none" playsInline controlsList="nodownload" onError={() => setFailed(true)} />}
       <div className="teacher-actions">
-        <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={title} reportable={false} /></button>
+        <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={title} /></button>
         <ErrorBox message={error} />
       </div>
       {asking && <ConfirmDialog title={title} message={draft ? { py: "Zhège rén kěnéng hái zài tiánxiě. Shānchú yǐhòu bù néng huīfù", en: "This person may still be working on the form. The video cannot be brought back." } : { py: "Shìpín huì yǒngyuǎn shānchú, bù néng huīfù", en: "The video will be removed for good. It cannot be brought back." }} confirmLabel={{ py: "Shānchú", en: "Delete" }} danger onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); run(() => deleteLooseVideoAction({ path, draft })); }} />}
@@ -176,9 +176,9 @@ export function PostModerationButtons({ reportId, owner }: { reportId: string; o
   const { error, pending, run } = useAdminAction();
   return (
     <div className="teacher-actions">
-      <button type="button" className="button danger" disabled={pending} onClick={() => setOpen("remove")}><Bi label={{ py: "Shānchú tiězi", en: "Remove post" }} reportable={false} /></button>
-      {owner && <button type="button" className="button" disabled={pending} onClick={() => setOpen("warn")}><Bi label={{ py: "Jǐnggào", en: "Warn owner" }} reportable={false} /></button>}
-      <button type="button" className="button" disabled={pending} onClick={() => setOpen("dismiss")}><Bi label={{ py: "Hūlüè", en: "Dismiss" }} reportable={false} /></button>
+      <button type="button" className="button danger" disabled={pending} onClick={() => setOpen("remove")}><Bi label={{ py: "Shānchú tiězi", en: "Remove post" }} /></button>
+      {owner && <button type="button" className="button" disabled={pending} onClick={() => setOpen("warn")}><Bi label={{ py: "Jǐnggào", en: "Warn owner" }} /></button>}
+      <button type="button" className="button" disabled={pending} onClick={() => setOpen("dismiss")}><Bi label={{ py: "Hūlüè", en: "Dismiss" }} /></button>
       {owner && <SuspendButton userId={owner.id} name={owner.name} suspended={false} />}
       <ErrorBox message={error} />
       {open === "dismiss" && (
@@ -204,14 +204,14 @@ export function SuspendButton({ userId, name, suspended }: { userId: string; nam
   if (suspended) {
     return (
       <>
-        <button type="button" className="button" disabled={pending} onClick={() => run(() => suspendUserAction({ userId, suspend: false, reason: "" }))}><Bi label={{ py: "Jiěchú tíngyòng", en: "Let back in" }} reportable={false} /></button>
+        <button type="button" className="button" disabled={pending} onClick={() => run(() => suspendUserAction({ userId, suspend: false, reason: "" }))}><Bi label={{ py: "Jiěchú tíngyòng", en: "Let back in" }} /></button>
         <ErrorBox message={error} />
       </>
     );
   }
   return (
     <>
-      <button type="button" className="button danger" onClick={() => setOpen(true)}><Bi label={{ py: "Tíngyòng zhànghào", en: "Suspend person" }} reportable={false} /></button>
+      <button type="button" className="button danger" onClick={() => setOpen(true)}><Bi label={{ py: "Tíngyòng zhànghào", en: "Suspend person" }} /></button>
       {open && <MessageDialog title={{ py: "Tíngyòng zhànghào", en: "Suspend person" }} help={{ py: "Zhège rén bù néng zài dēnglù. Xiě yuányīn", en: `${name} is signed out and cannot sign in again until you let them back in. Write the reason for your own records.` }} required quick={{ py: "Bù mǎn shíbā suì", en: "Under 18" }} onClose={() => setOpen(false)} onSend={(reason) => suspendUserAction({ userId, suspend: true, reason })} />}
     </>
   );
@@ -235,7 +235,7 @@ export function RoleForm({ userId, role }: { userId: string; role: string }) {
           <option value="advanced">Jìnjí — Advanced</option>
           <option value="teacher">Lǎoshī — Teacher</option>
         </select>
-        <button className="button" disabled={pending || next === role}><Bi label={T.save} reportable={false} /></button>
+        <button className="button" disabled={pending || next === role}><Bi label={T.save} /></button>
       </div>
       <ErrorBox message={error} />
     </form>
@@ -276,10 +276,10 @@ export function TeacherVideoButtons({ videoId, hidden, reports, community }: { v
   const title = { py: "Shānchú shìpín", en: "Delete video" };
   return (
     <div className="teacher-actions">
-      <button type="button" className="button" disabled={pending} onClick={() => run(() => hideVideoAction(videoId, !hidden))}><Bi label={hidden ? { py: "Zài xiǎnshì", en: "Show again" } : { py: "Yǐncáng", en: "Hide" }} reportable={false} /></button>
-      {community?.inCommunity && <button type="button" className="button" disabled={pending} onClick={() => run(() => hideFromCommunityAction(videoId, !community.hiddenFromCommunity))}><Bi label={community.hiddenFromCommunity ? { py: "Fàng huí shèqū", en: "Show in Community again" } : { py: "Cóng shèqū yǐncáng", en: "Hide from Community" }} reportable={false} /></button>}
-      {reports > 0 && <button type="button" className="button" disabled={pending} onClick={() => run(() => closeVideoReportsAction(videoId))}><Bi label={{ py: "Méiyǒu wèntí", en: "It is fine, close the reports" }} reportable={false} /></button>}
-      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={title} reportable={false} /></button>
+      <button type="button" className="button" disabled={pending} onClick={() => run(() => hideVideoAction(videoId, !hidden))}><Bi label={hidden ? { py: "Zài xiǎnshì", en: "Show again" } : { py: "Yǐncáng", en: "Hide" }} /></button>
+      {community?.inCommunity && <button type="button" className="button" disabled={pending} onClick={() => run(() => hideFromCommunityAction(videoId, !community.hiddenFromCommunity))}><Bi label={community.hiddenFromCommunity ? { py: "Fàng huí shèqū", en: "Show in Community again" } : { py: "Cóng shèqū yǐncáng", en: "Hide from Community" }} /></button>}
+      {reports > 0 && <button type="button" className="button" disabled={pending} onClick={() => run(() => closeVideoReportsAction(videoId))}><Bi label={{ py: "Méiyǒu wèntí", en: "It is fine, close the reports" }} /></button>}
+      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={title} /></button>
       <ErrorBox message={error} />
       {asking && <ConfirmDialog title={title} message={{ py: "Shìpín huì yǒngyuǎn shānchú, bù néng huīfù", en: "The video will be removed for good. The teacher is told." }} confirmLabel={T.delete} danger onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); run(() => deleteTeachingVideoAction(videoId)); }} />}
     </div>
@@ -293,8 +293,8 @@ export function CommentReportButtons({ commentId }: { commentId: string }) {
   const title = { py: "Shānchú pínglùn", en: "Delete comment" };
   return (
     <div className="teacher-actions">
-      <button type="button" className="button" disabled={pending} onClick={() => run(() => closeCommentReportsAction(commentId))}><Bi label={{ py: "Méiyǒu wèntí", en: "It is fine, close the reports" }} reportable={false} /></button>
-      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={title} reportable={false} /></button>
+      <button type="button" className="button" disabled={pending} onClick={() => run(() => closeCommentReportsAction(commentId))}><Bi label={{ py: "Méiyǒu wèntí", en: "It is fine, close the reports" }} /></button>
+      <button type="button" className="button danger" disabled={pending} onClick={() => setAsking(true)}><Trash2 size={16} aria-hidden="true" /><Bi label={title} /></button>
       <ErrorBox message={error} />
       {asking && <ConfirmDialog title={title} message={{ py: "Pínglùn hé tā de huífù dōu huì shānchú", en: "The comment and its replies will be removed for good." }} confirmLabel={T.delete} danger onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); run(() => deleteVideoCommentAction(commentId)); }} />}
     </div>
@@ -310,7 +310,7 @@ export function LabelForm({ labelKey, py, en }: { labelKey: string; py: string; 
       <ToneField label={{ py: "Pīnyīn", en: "Pinyin" }} value={form.py} onChange={(value) => setForm({ ...form, py: value })} max={500} rows={form.py.length > 60 ? 3 : undefined} required />
       <ToneField label={{ py: "Yīngyǔ", en: "English" }} value={form.en} onChange={(value) => setForm({ ...form, en: value })} max={1000} rows={form.en.length > 60 ? 3 : undefined} required />
       <ErrorBox message={error} />
-      <button className="button primary" disabled={pending}><Bi label={T.save} reportable={false} /></button>
+      <button className="button primary" disabled={pending}><Bi label={T.save} /></button>
     </form>
   );
 }
@@ -320,7 +320,7 @@ export function UndoLabelButton({ changeId }: { changeId: string }) {
   const { error, pending, run } = useAdminAction();
   return (
     <>
-      <button type="button" className="button" disabled={pending} onClick={() => run(() => undoLabelAction(changeId))}><Bi label={{ py: "Chèxiāo", en: "Undo" }} reportable={false} /></button>
+      <button type="button" className="button" disabled={pending} onClick={() => run(() => undoLabelAction(changeId))}><Bi label={{ py: "Chèxiāo", en: "Undo" }} /></button>
       <ErrorBox message={error} />
     </>
   );
@@ -357,8 +357,8 @@ export function AnnouncementForm({ active }: { active: boolean }) {
       <ToneField label={{ py: "Yīngyǔ", en: "English" }} value={form.en} onChange={(value) => setForm({ ...form, en: value })} max={300} required />
       <ErrorBox message={error} />
       <div className="teacher-actions">
-        <button className="button primary" disabled={pending}><Bi label={{ py: "Xiǎnshì", en: "Show it" }} reportable={false} /></button>
-        {active && <button type="button" className="button" disabled={pending} onClick={() => run(stopAnnouncementAction)}><Bi label={{ py: "Tíngzhǐ xiǎnshì", en: "Stop showing" }} reportable={false} /></button>}
+        <button className="button primary" disabled={pending}><Bi label={{ py: "Xiǎnshì", en: "Show it" }} /></button>
+        {active && <button type="button" className="button" disabled={pending} onClick={() => run(stopAnnouncementAction)}><Bi label={{ py: "Tíngzhǐ xiǎnshì", en: "Stop showing" }} /></button>}
       </div>
     </form>
   );
@@ -394,7 +394,7 @@ export function LessonForm({ initial }: { initial: LessonValues }) {
       ))}
       <CheckField checked={form.isActive} onChange={(value) => set("isActive", value)}><Bi label={{ py: "Xuéshēng kěyǐ kànjiàn", en: "Learners can see this lesson" }} /></CheckField>
       <ErrorBox message={error} />
-      <button className="button primary" disabled={pending}><Bi label={T.save} reportable={false} /></button>
+      <button className="button primary" disabled={pending}><Bi label={T.save} /></button>
     </form>
   );
 }

@@ -252,7 +252,7 @@ export default async function PublicProfileRebuiltPage({
       {owner && !previewOnly && (
         <div className="app-banner">
           <Bi label={{ py: "Bié rén kàn dào de zīliào", en: SEEN_BY[visibility] }} />
-          <Link href="/me/settings" className="button"><Bi label={{ py: "Shèzhì", en: "Settings" }} reportable={false} /></Link>
+          <Link href="/me/settings" className="button"><Bi label={{ py: "Shèzhì", en: "Settings" }} /></Link>
         </div>
       )}
 
@@ -263,7 +263,7 @@ export default async function PublicProfileRebuiltPage({
               <ProfilePicture name={profile.name} imageUrl={profile.profileImageUrl} size={90} />
             </div>
             <h1 className="profile-rebuild__name">
-              <Bi label={{ py: profile.pinyinName?.trim() ?? "", en: profile.name || teacher?.displayName || "" }} align="center" reportable={false} />
+              <Bi label={{ py: profile.pinyinName?.trim() ?? "", en: profile.name || teacher?.displayName || "" }} align="center" reportable={false /* no flag: words of a person */} />
             </h1>
             <div className="profile-rebuild__badges">
               <CommunityRoleBadge role={shownRole} nativeSpeaker={profile.nativeSpeaker} />
@@ -272,7 +272,7 @@ export default async function PublicProfileRebuiltPage({
             <div className="profile-rebuild__stats" aria-label={`${PROFILE.profile.py} — ${PROFILE.profile.en}`}>
               <a href="#profile-rebuilt-tab-posts" className="profile-rebuild__stat">
                 <strong>{publicPostCount}</strong>
-                <Bi label={PROFILE.posts} reportable={false} />
+                <Bi label={PROFILE.posts} />
               </a>
               <ConnectionStat
                 label={PROFILE.followers}
@@ -289,7 +289,7 @@ export default async function PublicProfileRebuiltPage({
               <div className="profile-rebuild__actions">
                 <Link href="/me/settings/profile" className="profile-rebuild__button profile-rebuild__button--primary">
                   <UserPen size={16} aria-hidden="true" />
-                  <Bi label={EDIT_PROFILE} reportable={false} />
+                  <Bi label={EDIT_PROFILE} />
                 </Link>
                 <ShareProfileButton userId={profile.id} name={profile.name} />
               </div>
@@ -323,7 +323,7 @@ export default async function PublicProfileRebuiltPage({
                   </li>
                 ))}
               </ul>
-              <Link href="/me/settings/profile" className="profile-rebuild__button"><Bi label={{ py: "Tiánxiě", en: "Fill it in" }} reportable={false} /></Link>
+              <Link href="/me/settings/profile" className="profile-rebuild__button"><Bi label={{ py: "Tiánxiě", en: "Fill it in" }} /></Link>
             </section>
           )}
 
@@ -345,7 +345,7 @@ export default async function PublicProfileRebuiltPage({
             {profile.role !== "teacher" && !profile.nativeSpeaker && profile.proficiencyLevelSetAt && (
               <div className="profile-rebuild__about-row">
                 <Bi label={{ py: "Shuǐpíng gēngxīn", en: "Level updated" }} align="start" />
-                <Bi label={fullDateLabel(profile.proficiencyLevelSetAt)} align="end" reportable={false} />
+                <Bi label={fullDateLabel(profile.proficiencyLevelSetAt)} align="end" />
               </div>
             )}
             {!teacher && profile.bio?.trim() && (
@@ -482,7 +482,7 @@ function ConnectionStat({
     <details className="profile-rebuild__stat profile-rebuild__connections">
       <summary>
         <strong>{count}</strong>
-        <Bi label={label} reportable={false} />
+        <Bi label={label} />
       </summary>
       <div className="profile-rebuild__connection-list">
         {people.map((person) => (

@@ -23,13 +23,13 @@ export function GroupTeacherTools({ groupId, quizzes, pictures }: { groupId: str
       {quizzes && (
         <button type="button" className="button" aria-haspopup="dialog" onClick={() => setOpen("quiz")}>
           <ListChecks size={18} aria-hidden="true" />
-          <Bi label={QUIZ.make} reportable={false} />
+          <Bi label={QUIZ.make} />
         </button>
       )}
       {pictures && (
         <button type="button" className="button" aria-haspopup="dialog" onClick={() => setOpen("picture")}>
           <ImagePlus size={18} aria-hidden="true" />
-          <Bi label={PICTURE.post} reportable={false} />
+          <Bi label={PICTURE.post} />
         </button>
       )}
       {open === "quiz" && <QuizForm groupId={groupId} onClose={close} />}

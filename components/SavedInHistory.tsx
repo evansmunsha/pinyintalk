@@ -18,7 +18,7 @@ export function firstSaveOfVisit(): boolean {
 export function SavedInHistory() {
   return (
     <Link href="/history" className="say-small say-saved">
-      <Bi label={{ py: "Duìhuà yǐ bǎocún zài Lìshǐ. Nǐ yǐhòu kěyǐ jìxù", en: "Your conversation is saved in History. You can continue it later." }} reportable={false} />
+      <Bi label={{ py: "Duìhuà yǐ bǎocún zài Lìshǐ. Nǐ yǐhòu kěyǐ jìxù", en: "Your conversation is saved in History. You can continue it later." }} />
     </Link>
   );
 }

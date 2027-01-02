@@ -32,8 +32,8 @@ export function AgeLockButtons({ userId, name, waiting }: { userId: string; name
   return (
     <>
       <div className="form-actions">
-        <button type="button" className="button primary" disabled={pending} onClick={() => setAsking("clear")}><Bi label={CLEAR} reportable={false} /></button>
-        {waiting && <button type="button" className="button" disabled={pending} onClick={() => setAsking("keep")}><Bi label={KEEP} reportable={false} /></button>}
+        <button type="button" className="button primary" disabled={pending} onClick={() => setAsking("clear")}><Bi label={CLEAR} /></button>
+        {waiting && <button type="button" className="button" disabled={pending} onClick={() => setAsking("keep")}><Bi label={KEEP} /></button>}
       </div>
       <ErrorBox message={error} />
       {asking === "clear" && <ConfirmDialog title={CLEAR} message={{ py: "Zhège rén kěyǐ mǎshàng zài yòng", en: `Do you believe that ${name} is 18 or older? The account works again at once.` }} confirmLabel={CLEAR} onCancel={() => setAsking(null)} onConfirm={() => answer(true)} />}

@@ -27,13 +27,13 @@ export default async function ProfileSettingsPage() {
   return (
     <section className="stack-page">
       <SettingsHeader title={EDIT_PROFILE} help={HELP.settingsProfile} />
-      <Link href={`/people/${encodeURIComponent(userId)}`} className="button"><Bi label={{ py: "Kàn wǒ de zīliào", en: "View my profile" }} reportable={false} /></Link>
+      <Link href={`/people/${encodeURIComponent(userId)}`} className="button"><Bi label={{ py: "Kàn wǒ de zīliào", en: "View my profile" }} /></Link>
       <ProfileDetailsForm imageUrl={user.profileImageUrl} initial={{ name, pinyinName: user.pinyinName ?? "", bio: user.bio ?? "", languages: user.spokenLanguages.join(", ") }} />
 
       {/* Teachers and native speakers show their role, never a level. */}
       <section className="card form-stack" id="badge">
         <h2><Bi label={{ py: "Shuǐpíng hé biāozhì", en: "Level and badge" }} /></h2>
-        <CommunityRoleBadge role={user.role} nativeSpeaker={user.nativeSpeaker} reportable={false} />
+        <CommunityRoleBadge role={user.role} nativeSpeaker={user.nativeSpeaker} />
         {user.role !== "teacher" && !user.nativeSpeaker && <LevelForm key={user.role} role={user.role} lockedUntil={locked} />}
         <NativeSpeakerRequest key={native.step} {...native} />
       </section>

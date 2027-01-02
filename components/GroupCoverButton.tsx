@@ -53,7 +53,7 @@ export function GroupCoverButton({ groupId, cover }: { groupId: string; cover: C
     <>
       <button type="button" className="button" aria-haspopup="dialog" onClick={() => open("edit")}>
         <ImageIcon size={16} aria-hidden="true" />
-        <Bi label={cover ? GROUP.changeCover : GROUP.addCover} reportable={false} />
+        <Bi label={cover ? GROUP.changeCover : GROUP.addCover} />
       </button>
       {view === "edit" && (
         <Dialog title={GROUP.cover} onClose={() => setView("closed")} busy={pending}>
@@ -62,7 +62,7 @@ export function GroupCoverButton({ groupId, cover }: { groupId: string; cover: C
             {file && <ToneField label={GROUP.coverAlt} value={alt} onChange={setAlt} max={120} help={GROUP.coverAltHelp} />}
             <ErrorBox message={error} />
             {cover && !file && (
-              <button type="button" className="button danger" disabled={pending} onClick={() => setView("remove")}><Bi label={GROUP.removeCover} reportable={false} /></button>
+              <button type="button" className="button danger" disabled={pending} onClick={() => setView("remove")}><Bi label={GROUP.removeCover} /></button>
             )}
             <DialogButtons pending={pending} disabled={!file} label={T.save} onCancel={() => setView("closed")} />
           </form>

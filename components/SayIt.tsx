@@ -205,7 +205,7 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
         <div className="say-choose">
           <div className="say-languages" role="group" aria-label="The language you speak">
             {(["zh", "en"] as const).map((key) => (
-              <button key={key} type="button" className="button" aria-pressed={language === key} onClick={() => choose(key)}><Bi label={SAY_LANGUAGES[key]} reportable={false} /></button>
+              <button key={key} type="button" className="button" aria-pressed={language === key} onClick={() => choose(key)}><Bi label={SAY_LANGUAGES[key]} /></button>
             ))}
           </div>
           <Bi className="say-small" label={T.sayChooseLanguage} />
@@ -250,8 +250,8 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
             {meant && <ToneFeedback key={meant.round} feedback={compareSaid(heardPinyin, meant.said)} startOpen />}
             {!listening && !paused && !empty && !busy && language === "zh" && <div className="turn-actions"><WrongWordsButton onClick={() => setAsking("typing")} /></div>}
             {language === "zh" && !empty && <Bi className="say-small" label={{ py: "Zhè shì shǒujī cāi de", en: "It is the phone’s guess, so tones can differ." }} />}
-            {!listening && !paused && finished?.saved === "yes" && <Link href="/history?tab=sayit" className="say-small say-saved"><Bi label={{ py: "Zìdòng bǎocún le. Zài Lìshǐ lǐ kàn", en: "Saved by itself. See it in History" }} reportable={false} /></Link>}
-            {!listening && !paused && finished?.saved === "full" && <Link href="/history?tab=sayit" className="say-small say-saved"><Bi label={{ py: "Lìshǐ mǎn le, zhè jù méi bǎocún", en: "History is full, so this one is not saved." }} reportable={false} /></Link>}
+            {!listening && !paused && finished?.saved === "yes" && <Link href="/history?tab=sayit" className="say-small say-saved"><Bi label={{ py: "Zìdòng bǎocún le. Zài Lìshǐ lǐ kàn", en: "Saved by itself. See it in History" }} /></Link>}
+            {!listening && !paused && finished?.saved === "full" && <Link href="/history?tab=sayit" className="say-small say-saved"><Bi label={{ py: "Lìshǐ mǎn le, zhè jù méi bǎocún", en: "History is full, so this one is not saved." }} /></Link>}
           </div>
         )}
         {!live.works && (
@@ -264,8 +264,8 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
           <div className="app-quote form-stack" role="alert">
             <Bi label={{ py: "Shǒujī de tīnglì fúwù lián bú shàng. Zhè bú shì nǐ de wǎngluò wèntí. Zài shì yí cì, huòzhě gēn Mei shuōhuà", en: "The phone’s listening service could not be reached. This is not your internet. Try again, or use Talk with Mei." }} />
             <div className="form-actions">
-              <button type="button" className="button primary" onClick={microphone}><RotateCcw size={18} aria-hidden="true" /><Bi label={{ py: "Zài shì yí cì", en: "Try again" }} reportable={false} /></button>
-              <Link href="/mei" className="button"><Mic size={18} aria-hidden="true" /><Bi label={{ py: "Gēn Mei shuōhuà", en: "Talk with Mei" }} reportable={false} /></Link>
+              <button type="button" className="button primary" onClick={microphone}><RotateCcw size={18} aria-hidden="true" /><Bi label={{ py: "Zài shì yí cì", en: "Try again" }} /></button>
+              <Link href="/mei" className="button"><Mic size={18} aria-hidden="true" /><Bi label={{ py: "Gēn Mei shuōhuà", en: "Talk with Mei" }} /></Link>
             </div>
           </div>
         )}
@@ -279,7 +279,7 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
         <Dialog centered title={{ py: "Méi zhǎodào yìsi", en: "Meaning not found" }} onClose={() => setAsking(null)}>
           <Bi label={{ py: "Qǐng zài shuō yí cì, màn yìdiǎn", en: "Meaning not found. Say the sentence again, a little slower." }} />
           <div className="app-dialog-actions">
-            <button type="button" className="button" onClick={() => setAsking(null)}><Bi label={{ py: "Guānbì", en: "Close" }} align="center" reportable={false} /></button>
+            <button type="button" className="button" onClick={() => setAsking(null)}><Bi label={{ py: "Guānbì", en: "Close" }} align="center" /></button>
           </div>
         </Dialog>
       )}
@@ -288,7 +288,7 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
       <div className="chat-bar">
         {worked < HINT_TIMES && !finished && live.works && <div className="say-hint"><Headphones size={18} aria-hidden="true" /><Bi className="say-small" label={{ py: "Dài ěrjī, zhǎo ānjìng de dìfang, zhǐ tīng nǐ de shēngyīn", en: "Use headphones and a quiet room, so only your voice is heard." }} /></div>}
         <div className="say-bar">
-          <button type="button" className="button say-side" disabled={empty && !listening && !problem && !error} onClick={clear}><Eraser size={20} aria-hidden="true" /><Bi label={{ py: "Qīngkōng", en: "Clear" }} align="center" reportable={false} /></button>
+          <button type="button" className="button say-side" disabled={empty && !listening && !problem && !error} onClick={clear}><Eraser size={20} aria-hidden="true" /><Bi label={{ py: "Qīngkōng", en: "Clear" }} align="center" /></button>
           <div className="say-main">
             <button type="button" className="chat-mic" disabled={!live.works || (language === "zh" && !toWords) || live.phase === "closing"} data-recording={live.phase === "on" ? "" : undefined} aria-label={main.en} onClick={microphone}>
               {listening ? (live.phase === "on" ? <Square size={28} aria-hidden="true" /> : <LoaderCircle size={28} className="spin" aria-hidden="true" />) : <Mic size={34} aria-hidden="true" />}
@@ -296,9 +296,9 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
             <Bi className="say-small" label={main} align="center" />
           </div>
           {listening ? (
-            <button type="button" className="button say-side" disabled={live.phase !== "on"} onClick={live.pause}><Pause size={20} aria-hidden="true" /><Bi label={{ py: "Zàntíng", en: "Pause" }} align="center" reportable={false} /></button>
+            <button type="button" className="button say-side" disabled={live.phase !== "on"} onClick={live.pause}><Pause size={20} aria-hidden="true" /><Bi label={{ py: "Zàntíng", en: "Pause" }} align="center" /></button>
           ) : paused && !finished && !busy ? (
-            <button type="button" className="button say-side" disabled={empty} onClick={() => { live.settle(); void finish(live.text); }}><Check size={20} aria-hidden="true" /><Bi label={{ py: "Wánchéng", en: "Done" }} align="center" reportable={false} /></button>
+            <button type="button" className="button say-side" disabled={empty} onClick={() => { live.settle(); void finish(live.text); }}><Check size={20} aria-hidden="true" /><Bi label={{ py: "Wánchéng", en: "Done" }} align="center" /></button>
           ) : (
             // While the English is still coming, Mei reads the Chinese alone.
             <HearMeiButton voice={voice} parts={empty ? [] : sayVoiceParts({ language, words: shown, english }, englishAfter, "say-it")} className="say-side" size={20} align="center" />

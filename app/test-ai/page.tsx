@@ -37,7 +37,7 @@ export default function TestAiPage() {
         disabled={loading}
         className="min-h-12 rounded-lg bg-teal-600 px-4 text-section text-white disabled:opacity-60"
       >
-        <Bi label={loading ? T.thinking : T.testSayHello} reportable={false} />
+        <Bi label={loading ? T.thinking : T.testSayHello} />
       </button>
       {reply && (
         <p className="whitespace-pre-line rounded-lg bg-teal-50 p-4 text-section text-teal-900">
@@ -54,9 +54,9 @@ export default function TestAiPage() {
         </div>
         <div className="flex gap-2">
           <button onClick={() => voice.play([{ text: "nǐ hǎo ma", lang: "zh", speechText: "你好吗" }])}
-            className="min-h-12 flex-1 rounded-lg bg-teal-600 text-white">▶ <Bi label={T.normal} className="inline-flex" reportable={false} /></button>
+            className="min-h-12 flex-1 rounded-lg bg-teal-600 text-white">▶ <Bi label={T.normal} className="inline-flex" /></button>
           <button onClick={() => voice.play([{ text: "nǐ hǎo ma", lang: "zh", speechText: "你好吗" }], true)}
-            className="min-h-12 flex-1 rounded-lg border-2 border-teal-600 text-teal-700">🐢 <Bi label={T.slow} className="inline-flex" reportable={false} /></button>
+            className="min-h-12 flex-1 rounded-lg border-2 border-teal-600 text-teal-700">🐢 <Bi label={T.slow} className="inline-flex" /></button>
         </div>
         <VoiceProblem voice={voice} />
       </section>

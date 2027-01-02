@@ -27,7 +27,7 @@ export function Toaster() {
   return (
     <div role={toast.type === "error" ? "alert" : "status"} className={`app-toast app-toast--${toast.type}`}>
       {toast.type === "success" && <Check size={18} aria-hidden="true" />}
-      <Pair py={toast.py} en={toast.en} reportable={false} />
+      <Pair py={toast.py} en={toast.en} />
     </div>
   );
 }

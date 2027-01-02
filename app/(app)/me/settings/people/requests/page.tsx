@@ -30,7 +30,7 @@ export default async function FollowRequestsPage() {
         <article key={id} className="card form-stack">
           <div className="post-card-author">
             <UserProfileLink userId={requester.id} name={requester.name} imageUrl={hidePicture(privacy, requester).profileImageUrl} size={44} />
-            <CommunityRoleBadge role={requester.role} nativeSpeaker={requester.nativeSpeaker} single reportable={false} />
+            <CommunityRoleBadge role={requester.role} nativeSpeaker={requester.nativeSpeaker} single />
           </div>
           <FollowRequestButtons requesterId={requester.id} />
         </article>

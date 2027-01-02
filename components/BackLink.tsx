@@ -23,7 +23,7 @@ export function BackLink({ href, label = T.back }: { href: string; label?: Label
   return (
     <Link href={href} className="back-link" onClick={goBack}>
       <ArrowLeft size={18} aria-hidden="true" />
-      <Bi label={label} reportable={false} />
+      <Bi label={label} />
     </Link>
   );
 }

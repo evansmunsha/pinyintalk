@@ -53,7 +53,7 @@ export function SendEmailCheckButton() {
   return (
     <>
       <button type="button" className="button" disabled={pending} onClick={() => run(sendEmailCheckAction, () => setSent(true))}>
-        <Bi label={pending ? { py: "Qǐng shāo děng…", en: "Please wait…" } : { py: "Quèrèn wǒ de yóuxiāng", en: "Confirm my email" }} reportable={false} />
+        <Bi label={pending ? { py: "Qǐng shāo děng…", en: "Please wait…" } : { py: "Quèrèn wǒ de yóuxiāng", en: "Confirm my email" }} />
       </button>
       <ErrorBox message={error} />
     </>
@@ -93,7 +93,7 @@ export function PasswordCard() {
         <PasswordField label={{ py: "Xiànzài de mìmǎ", en: "Current password" }} value={current} onChange={setCurrent} />
         <PasswordField label={{ py: "Xīn mìmǎ", en: "New password (8+ characters)" }} value={next} onChange={setNext} isNew />
         <ErrorBox message={error} />
-        <button className="button" disabled={pending}><Bi label={{ py: "Gēnggǎi mìmǎ", en: "Change password" }} reportable={false} /></button>
+        <button className="button" disabled={pending}><Bi label={{ py: "Gēnggǎi mìmǎ", en: "Change password" }} /></button>
       </form>
     </Card>
   );
@@ -108,12 +108,12 @@ export function DataCard() {
     <>
       <Card title={{ py: "Wǒ de shùjù", en: "My data" }}>
         <Help label={{ py: "Kàn, dǎyìn huò bǎocún nǐ de shùjù", en: "Read, print or save everything you wrote." }} />
-        <Link href="/me/settings/account/my-data" prefetch={false} className="button"><FileText size={16} aria-hidden="true" /><Bi label={{ py: "Kàn wǒ de shùjù", en: "See and save my data" }} reportable={false} /></Link>
-        <a href="/api/account/export" download="pinyin-talk-my-data.json" className="form-link form-help"><Bi label={{ py: "Yuánshǐ wénjiàn, gěi kāifāzhě", en: "The raw file, for developers" }} reportable={false} /></a>
+        <Link href="/me/settings/account/my-data" prefetch={false} className="button"><FileText size={16} aria-hidden="true" /><Bi label={{ py: "Kàn wǒ de shùjù", en: "See and save my data" }} /></Link>
+        <a href="/api/account/export" download="pinyin-talk-my-data.json" className="form-link form-help"><Bi label={{ py: "Yuánshǐ wénjiàn, gěi kāifāzhě", en: "The raw file, for developers" }} /></a>
       </Card>
       <Card title={{ py: "Shānchú zhànghào", en: "Delete account" }}>
         <Help label={{ py: "Nǐ de zhànghào hé suǒyǒu nèiróng huì yǒngyuǎn shānchú", en: "Removes your account and everything in it for good." }} />
-        <button type="button" className="button danger" onClick={() => setOpen(true)}><Bi label={{ py: "Shānchú wǒ de zhànghào", en: "Delete my account" }} reportable={false} /></button>
+        <button type="button" className="button danger" onClick={() => setOpen(true)}><Bi label={{ py: "Shānchú wǒ de zhànghào", en: "Delete my account" }} /></button>
       </Card>
       {open && (
         <Dialog title={{ py: "Shānchú zhànghào", en: "Delete your account?" }} onClose={() => setOpen(false)} busy={pending}>

@@ -36,8 +36,8 @@ export function VideoCommentMenu({ commentId, mine, canDelete }: { commentId: st
       {view === "menu" && (
         <Dialog title={{ py: "Pínglùn", en: "Comment" }} onClose={close}>
           <div className="app-dialog-stack">
-            {!mine && <button type="button" className="button" onClick={() => setView("report")}><Bi label={{ py: "Jǔbào pínglùn", en: "Report this comment" }} reportable={false} /></button>}
-            {canDelete && <button type="button" className="button danger" onClick={() => setView("delete")}><Bi label={DELETE} reportable={false} /></button>}
+            {!mine && <button type="button" className="button" onClick={() => setView("report")}><Bi label={{ py: "Jǔbào pínglùn", en: "Report this comment" }} /></button>}
+            {canDelete && <button type="button" className="button danger" onClick={() => setView("delete")}><Bi label={DELETE} /></button>}
           </div>
         </Dialog>
       )}

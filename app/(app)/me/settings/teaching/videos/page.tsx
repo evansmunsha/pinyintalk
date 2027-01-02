@@ -42,7 +42,7 @@ export default async function MyVideosPage() {
           <Help label={place(video)} />
           {extras && <CommunitySwitch videoId={video.id} initial={(extras.get(video.id) ?? NO_EXTRA).inCommunity} />}
           <div className="form-actions">
-            <Link href={`/community/videos/${video.id}?as=visitor`} className="button"><Eye size={16} aria-hidden="true" /><Bi label={{ py: "Xiàng biérén yíyàng kàn", en: "View as a visitor" }} reportable={false} /></Link>
+            <Link href={`/community/videos/${video.id}?as=visitor`} className="button"><Eye size={16} aria-hidden="true" /><Bi label={{ py: "Xiàng biérén yíyàng kàn", en: "View as a visitor" }} /></Link>
             {extras && <ChangeThumbnailButton videoId={video.id} seconds={video.seconds} />}
             <DeleteVideoButton videoId={video.id} />
           </div>

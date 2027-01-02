@@ -54,7 +54,7 @@ export default async function PeoplePage() {
             {blockedIds.has(p.id) ? <BlockedButton label={T.follow} notice={blockers.has(p.id) ? FOLLOW_BLOCKED_NOTICE : undefined} /> : (
               <>
                 <FollowButton userId={p.id} initial={follows.get(p.id) ?? "none"} />
-                {chatIds.has(p.id) && <Link href={`/community/messages/${p.id}`} className="button"><Bi label={T.message} reportable={false} /></Link>}
+                {chatIds.has(p.id) && <Link href={`/community/messages/${p.id}`} className="button"><Bi label={T.message} /></Link>}
               </>
             )}
           </div>

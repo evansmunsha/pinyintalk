@@ -36,12 +36,12 @@ export function JoinGroupButton({ groupId, isMember, isOwner, joinLabel = GROUP.
           <p className="text-help text-teal-800"><Bi label={GROUP.joined} align="start" /></p>
           <button type="button" disabled={pending} className="button" onClick={() => setAsking(true)}>
             <LogOut size={16} aria-hidden="true" />
-            <Bi label={pending ? GROUP.leaving : GROUP.leave} reportable={false} />
+            <Bi label={pending ? GROUP.leaving : GROUP.leave} />
           </button>
         </div>
       ) : (
         <button type="button" disabled={pending} onClick={() => change(joinCommunityGroupAction)} className="button primary">
-          <Bi label={pending ? GROUP.joining : joinLabel} reportable={false} />
+          <Bi label={pending ? GROUP.joining : joinLabel} />
         </button>
       )}
       <ErrorBox message={error} />

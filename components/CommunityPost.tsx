@@ -109,12 +109,12 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
         <div className="post-card-head">
           <div className="post-card-author">
             <UserProfileLink userId={question.userId} name={question.user.name} imageUrl={question.user.profileImageUrl} />
-            <CommunityRoleBadge role={question.user.role} nativeSpeaker={question.user.nativeSpeaker} single reportable={false} />
+            <CommunityRoleBadge role={question.user.role} nativeSpeaker={question.user.nativeSpeaker} single />
             {plan && <PlanBadge plan={plan} />}
             {/* A tap on the time opens the page of this post. */}
             <Link href={postPage(question.id)} prefetch={false} aria-label={`Open this post, ${timeAgoLabel(question.createdAt).en}`}>
               <time className="post-card-time" dateTime={question.createdAt.toISOString()}>
-                <Bi label={timeAgoLabel(question.createdAt)} reportable={false} />
+                <Bi label={timeAgoLabel(question.createdAt)} />
               </time>
             </Link>
           </div>
@@ -124,9 +124,9 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
         {/* Topics are switched off for now. The switch and the rule are in lib/post-topic.ts. */}
         {(topic || question.group || question.pinned) && (
           <div className="post-chips">
-            {topic && <span className="topic-line"><Bi label={topic} reportable={false} /></span>}
-            {question.pinned && !question.groupCard && <span className="post-topic"><Pin size={14} aria-hidden="true" /><Bi label={GROUP.pinned} reportable={false} /></span>}
-            {question.quiz && <span className="post-topic"><ListChecks size={14} aria-hidden="true" /><Bi label={QUIZ.name} reportable={false} /></span>}
+            {topic && <span className="topic-line"><Bi label={topic} /></span>}
+            {question.pinned && !question.groupCard && <span className="post-topic"><Pin size={14} aria-hidden="true" /><Bi label={GROUP.pinned} /></span>}
+            {question.quiz && <span className="post-topic"><ListChecks size={14} aria-hidden="true" /><Bi label={QUIZ.name} /></span>}
             {question.groupCard
               ? <Link href={`/community/groups/${question.groupCard.id}`} prefetch={false} className="post-group"><GroupCover name={question.groupCard.name} cover={question.groupCard.cover} shape="piece" /><span>{question.groupCard.name}</span></Link>
               : question.group && <span className="post-topic"><Users size={14} aria-label="Group" />{question.group.name}</span>}
@@ -171,12 +171,12 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
                 {response.teacherId
                   ? <UserProfileLink userId={response.teacherId} name={response.teacher?.name ?? response.teacherName} imageUrl={response.teacher?.profileImageUrl ?? null} size={28} />
                   : <span className="font-medium">{response.teacherName}</span>}
-                <CommunityRoleBadge role={response.teacher?.role ?? "teacher"} nativeSpeaker={response.teacher?.nativeSpeaker ?? false} single reportable={false} />
+                <CommunityRoleBadge role={response.teacher?.role ?? "teacher"} nativeSpeaker={response.teacher?.nativeSpeaker ?? false} single />
                 {response.teacherId === question.userId && (
-                  <span className="post-topic"><Bi label={{ py: "Fātiě rén", en: "Post owner" }} reportable={false} /></span>
+                  <span className="post-topic"><Bi label={{ py: "Fātiě rén", en: "Post owner" }} /></span>
                 )}
                 <time className="post-card-time" dateTime={response.createdAt.toISOString()}>
-                  <Bi label={timeAgoLabel(response.createdAt)} reportable={false} />
+                  <Bi label={timeAgoLabel(response.createdAt)} />
                 </time>
               </div>
               <PostMenu contentType="response" contentId={response.id} questionId={question.id}
@@ -224,6 +224,6 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
 // With a voice note the words are followed while it plays, when they are pinyin.
 function MainWords({ text, links, follow }: { text: string; links: boolean; follow?: string }) {
   if (links && splitLinks(text).some((part) => part.href)) return <LinkedText text={text} links />;
-  if (follow) return <FollowWords id={follow}><Pinyin text={text} reportable={false} words /></FollowWords>;
-  return <Pinyin text={text} reportable={false} />;
+  if (follow) return <FollowWords id={follow}><Pinyin text={text} reportable={false /* no flag: words of a person */} words /></FollowWords>;
+  return <Pinyin text={text} reportable={false /* no flag: words of a person */} />;
 }

@@ -11,6 +11,6 @@ import { usePlansOpen } from "@/lib/live";
 export function SeePlans({ preview = false }: { preview?: boolean }) {
   const open = usePlansOpen();
   if (!preview && open === false) return null;
-  const inside = <><Sparkles size={16} aria-hidden="true" /><Pair py="Kàn jìhuà" en="See plans" reportable={false} /></>;
+  const inside = <><Sparkles size={16} aria-hidden="true" /><Pair py="Kàn jìhuà" en="See plans" /></>;
   return preview ? <span className="see-plans">{inside}</span> : <Link href="/plans" className="see-plans" prefetch={false}>{inside}</Link>;
 }

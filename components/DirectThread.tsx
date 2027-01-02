@@ -138,7 +138,7 @@ export function DirectThread({ recipientId, messages, canSend, children }: { rec
                 className: "field-input",
               }}
             />
-            <button disabled={pending || !text.trim()} className="button primary"><Bi label={T.send} reportable={false} /></button>
+            <button disabled={pending || !text.trim()} className="button primary"><Bi label={T.send} /></button>
           </form>
           </VoiceMessageBox>
         </div>

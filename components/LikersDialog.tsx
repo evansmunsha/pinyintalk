@@ -43,7 +43,7 @@ export function LikersDialog({ kind, id, onClose }: { kind: LikeKind; id: string
       )}
       {busy && <span role="status"><LoaderCircle size={20} className="spin" aria-label="Loading" /></span>}
       {!busy && (more || error) && (
-        <button type="button" className="button" onClick={() => void load(people.length)}><ChevronDown size={16} aria-hidden="true" /><Bi label={error ? { py: "Zài shì yí cì", en: "Try again" } : { py: "Kàn gèng duō", en: "Show more" }} reportable={false} /></button>
+        <button type="button" className="button" onClick={() => void load(people.length)}><ChevronDown size={16} aria-hidden="true" /><Bi label={error ? { py: "Zài shì yí cì", en: "Try again" } : { py: "Kàn gèng duō", en: "Show more" }} /></button>
       )}
     </Dialog>
   );

@@ -29,7 +29,7 @@ export default async function AgeLocksPage() {
         return (
           <article key={person.id} className="card form-stack">
             <h2>{person.name}</h2>
-            <Bi label={{ py: `Suǒ shàng: ${fullDateLabel(person.since).py}`, en: `Locked: ${fullDateLabel(person.since).en}` }} reportable={false} />
+            <Bi label={{ py: `Suǒ shàng: ${fullDateLabel(person.since).py}`, en: `Locked: ${fullDateLabel(person.since).en}` }} />
             <Bi label={waiting ? { py: "Děng nǐ huídá, bú huì shānchú", en: "Kept until you answer." } : { py: `Hái yǒu ${left} tiān`, en: left === 1 ? "1 day left" : `${left} days left` }} />
             <Bi label={WHY_FOR_ADMIN[person.reason]} />
             {person.appeal && (

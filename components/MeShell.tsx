@@ -25,18 +25,18 @@ export function MeShell({ userId, name, imageUrl, role, nativeSpeaker, waitingRe
         </div>
         <div className="me-words">
           <strong className="me-name">{name}</strong>
-          <CommunityRoleBadge role={role} nativeSpeaker={nativeSpeaker} reportable={false} />
+          <CommunityRoleBadge role={role} nativeSpeaker={nativeSpeaker} />
         </div>
       </div>
 
       <div className="me-buttons">
         <Link href={`/people/${encodeURIComponent(userId)}`} className="button primary">
           <UserRound size={20} aria-hidden="true" />
-          <Bi label={{ py: "Kàn wǒ de zīliào", en: "View my profile" }} reportable={false} />
+          <Bi label={{ py: "Kàn wǒ de zīliào", en: "View my profile" }} />
         </Link>
         <Link href="/me/settings" className="button">
           <Settings size={20} aria-hidden="true" />
-          <Bi label={T.settings} reportable={false} />
+          <Bi label={T.settings} />
         </Link>
       </div>
 

@@ -90,7 +90,7 @@ export function TeacherProfileForm({ userId, name, imageUrl, initial, mode, vide
         <div className="form-field">
           <Bi label={{ py: "Nǐ de míngzi", en: "Your name" }} />
           <strong>{name}</strong>
-          <Link href="/me/settings/profile" className="form-link"><Bi label={HELP.oneName} reportable={false} /></Link>
+          <Link href="/me/settings/profile" className="form-link"><Bi label={HELP.oneName} /></Link>
         </div>
         <div className="form-field">
           <label htmlFor={countryId}><Bi label={{ py: "Nǐ láizì nǎge guójiā", en: "The country you come from" }} /></label>
@@ -130,7 +130,7 @@ export function TeacherProfileForm({ userId, name, imageUrl, initial, mode, vide
           <Help label={HELP.teacherLanguages} />
           {form.languages.length < 8 && (
             <button type="button" className="button" onClick={() => set("languages", [...form.languages, { name: "", level: "good" }])}>
-              <Plus size={16} aria-hidden="true" /><Bi label={{ py: "Jiā yì zhǒng yǔyán", en: "Add a language" }} reportable={false} />
+              <Plus size={16} aria-hidden="true" /><Bi label={{ py: "Jiā yì zhǒng yǔyán", en: "Add a language" }} />
             </button>
           )}
         </fieldset>
@@ -184,7 +184,7 @@ export function TeacherProfileForm({ userId, name, imageUrl, initial, mode, vide
 
       <ErrorBox message={error} />
       <button type="submit" className="button primary" disabled={pending || videoBusy}>
-        <Bi label={pending ? { py: "Zhèngzài fāsòng…", en: "Sending…" } : applying ? { py: "Fāsòng wǒ de shēnqǐng", en: "Send my application" } : { py: "Bǎocún", en: "Save" }} reportable={false} />
+        <Bi label={pending ? { py: "Zhèngzài fāsòng…", en: "Sending…" } : applying ? { py: "Fāsòng wǒ de shēnqǐng", en: "Send my application" } : { py: "Bǎocún", en: "Save" }} />
       </button>
     </form>
   );

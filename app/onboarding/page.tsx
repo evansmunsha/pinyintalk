@@ -32,7 +32,7 @@ export default async function OnboardingPage() {
       </div>
       <PhraseForm existing={phrases.map((p) => p.pinyin)} showStarters />
       <Link href="/dashboard" className="button w-full">
-        <Bi label={phrases.length ? T.continue : T.skip} reportable={false} />
+        <Bi label={phrases.length ? T.continue : T.skip} />
       </Link>
     </main>
   );

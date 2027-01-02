@@ -22,10 +22,10 @@ export function ConfirmDialog({ title, message, confirmLabel, danger = false, on
       <Bi label={message} />
       <div className="app-dialog-actions">
         <button type="button" onClick={onCancel} className="button">
-          <Bi label={T.cancel} reportable={false} />
+          <Bi label={T.cancel} />
         </button>
         <button type="button" onClick={onConfirm} className={`button ${danger ? "danger" : "primary"}`}>
-          <Bi label={confirmLabel} reportable={false} />
+          <Bi label={confirmLabel} />
         </button>
       </div>
     </Dialog>

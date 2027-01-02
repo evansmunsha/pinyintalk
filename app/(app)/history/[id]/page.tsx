@@ -81,7 +81,7 @@ export default async function HistoryDetailPage({
       <HistoryConversation id={conversation.id} turns={conversation.turns.map(toTurnDTO)} englishAfter={englishAfter}>
         <BackLink href="/history" />
         {/* The title is short: Mei, and the day of the talk. */}
-        <h1 id="history-detail-title" className="chat-head-person"><Bi label={{ py: "Mei", en: fullDateLabel(conversation.createdAt).en }} align="start" reportable={false} /></h1>
+        <h1 id="history-detail-title" className="chat-head-person"><Bi label={{ py: "Mei", en: fullDateLabel(conversation.createdAt).en }} align="start" /></h1>
       </HistoryConversation>
     </section>
   );

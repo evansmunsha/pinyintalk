@@ -79,7 +79,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ userId:
       <div className="chat-head">
         <BackLink href="/community/messages" />
         <UserProfileLink userId={other.id} name={other.name} imageUrl={other.profileImageUrl} size={36} className="chat-head-person" nameClassName="chat-head-name" />
-        <span className="chat-new-words"><CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} single reportable={false} /></span>
+        <span className="chat-new-words"><CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} single /></span>
         <ChatMenu>
           {!blocked && <FollowButton userId={other.id} initial={followState} />}
           <ProfileBlockButton userId={other.id} initialBlocked={blockedByMe} />

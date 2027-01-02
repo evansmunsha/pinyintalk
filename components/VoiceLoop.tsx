@@ -123,9 +123,9 @@ export function VoiceLoop() {
           <p className="break-words text-page font-semibold text-teal-950"><Pinyin text={said.pinyin} /></p>
           <p className="text-help text-stone-700"><PinyinText text={said.english} /></p>
           <div className="flex flex-wrap gap-2 pt-1">
-            <button onClick={() => voice.play([partsOf(said)[0]])} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.replay} className="inline-flex" reportable={false} /></button>
-            <button onClick={() => voice.play([partsOf(said)[0]], true)} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" reportable={false} /></button>
-            <button onClick={() => voice.play([partsOf(said)[1]])} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.replayEnglish} className="inline-flex" reportable={false} /></button>
+            <button onClick={() => voice.play([partsOf(said)[0]])} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.replay} className="inline-flex" /></button>
+            <button onClick={() => voice.play([partsOf(said)[0]], true)} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Snail size={16} aria-hidden="true" /> <Bi label={T.slow} className="inline-flex" /></button>
+            <button onClick={() => voice.play([partsOf(said)[1]])} className="flex min-h-11 items-center justify-center gap-2 border border-teal-300 bg-white px-4" style={{ borderRadius: "8px" }}><Play size={16} aria-hidden="true" /> <Bi label={T.replayEnglish} className="inline-flex" /></button>
           </div>
         </div>
       )}

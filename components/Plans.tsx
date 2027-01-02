@@ -58,7 +58,7 @@ export function PlanCards({ current, showPlus, preview = false }: { current: Pla
     <div className="form-stack">
       <div className="plan-periods" role="radiogroup" aria-label="Pay monthly or yearly">
         {PERIODS.map((key) => (
-          <button key={key} type="button" role="radio" aria-checked={period === key} className="plan-period" onClick={() => setPeriod(key)}><Bi label={PERIOD_NAMES[key]} align="center" reportable={false} /></button>
+          <button key={key} type="button" role="radio" aria-checked={period === key} className="plan-period" onClick={() => setPeriod(key)}><Bi label={PERIOD_NAMES[key]} align="center" /></button>
         ))}
       </div>
       <div className="plan-cards">
@@ -70,10 +70,10 @@ export function PlanCards({ current, showPlus, preview = false }: { current: Pla
             <section key={key} className="card plan-card" aria-label={plan.name.en} data-start={key === "supporter" || undefined}>
               <div className="plan-head">
                 <h2><Bi label={plan.name} /></h2>
-                {key === "supporter" && <span className="plan-mark"><Bi label={{ py: "Cóng zhèlǐ kāishǐ", en: "Start here" }} reportable={false} /></span>}
-                {later && <span className="plan-mark plan-mark--quiet"><Bi label={{ py: "Yǐhòu", en: "Later" }} reportable={false} /></span>}
+                {key === "supporter" && <span className="plan-mark"><Bi label={{ py: "Cóng zhèlǐ kāishǐ", en: "Start here" }} /></span>}
+                {later && <span className="plan-mark plan-mark--quiet"><Bi label={{ py: "Yǐhòu", en: "Later" }} /></span>}
               </div>
-              <p className="plan-price"><strong>${plan.price[period]}</strong>{key !== "free" && <Bi label={period === "monthly" ? { py: "yí gè yuè", en: "a month" } : { py: "yì nián", en: "a year" }} reportable={false} />}</p>
+              <p className="plan-price"><strong>${plan.price[period]}</strong>{key !== "free" && <Bi label={period === "monthly" ? { py: "yí gè yuè", en: "a month" } : { py: "yì nián", en: "a year" }} />}</p>
               {/* The line keeps its place, so the cards do not jump when the person changes the period. */}
               <div className="plan-saving" data-off={period === "monthly" || saving <= 0 || undefined}><Bi label={{ py: `Yì nián shěng ${saving} měiyuán`, en: `You save $${saving} a year` }} /></div>
               <Help label={plan.about} />
@@ -81,7 +81,7 @@ export function PlanCards({ current, showPlus, preview = false }: { current: Pla
               <div className="plan-action">
                 {key === current ? <span className="plan-now"><CircleCheck size={18} aria-hidden="true" /><Bi label={{ py: "Nǐ xiànzài de jìhuà", en: "Your plan now" }} /></span>
                   : key !== "free" && !later && current === "free" && (
-                    <button type="button" className="button primary" disabled={busy !== null} onClick={() => void choose(key)}><Heart size={18} aria-hidden="true" /><Bi label={busy === key ? { py: "Qǐng děng yíxià", en: "One moment…" } : { py: `Xuǎn ${plan.name.py}`, en: `Choose ${plan.name.en}` }} reportable={false} /></button>
+                    <button type="button" className="button primary" disabled={busy !== null} onClick={() => void choose(key)}><Heart size={18} aria-hidden="true" /><Bi label={busy === key ? { py: "Qǐng děng yíxià", en: "One moment…" } : { py: `Xuǎn ${plan.name.py}`, en: `Choose ${plan.name.en}` }} /></button>
                   )}
               </div>
               {problem?.plan === key && <ErrorBox message={problem.message} />}
@@ -97,7 +97,7 @@ export function PlanCards({ current, showPlus, preview = false }: { current: Pla
 // The small mark beside the name of a person who pays. It has a grey line and a heart, never a tone colour or the colour of a teacher.
 export function PlanBadge({ plan }: { plan: PaidPlan }) {
   const badge = PLANS[plan].badge;
-  return badge && <span className="plan-badge"><HeartHandshake size={16} aria-hidden="true" /><Bi label={badge} reportable={false} /></span>;
+  return badge && <span className="plan-badge"><HeartHandshake size={16} aria-hidden="true" /><Bi label={badge} /></span>;
 }
 
 const STATUS: Record<MyPlanInfo["status"], (day: Label) => Label> = {
@@ -121,7 +121,7 @@ export function MyPlan({ info, preview = false }: { info: MyPlanInfo; preview?: 
     <section className="card form-stack" aria-label="My plan">
       <div className="plan-head"><h2><Bi label={{ py: "Wǒ de jìhuà", en: "My plan" }} /></h2><PlanBadge plan={info.plan} /></div>
       <span suppressHydrationWarning><Bi label={STATUS[info.status](fullDateLabel(new Date(info.until)))} /></span>
-      <button type="button" className="button self-start" disabled={busy} onClick={() => void manage()}><CreditCard size={18} aria-hidden="true" /><Bi label={{ py: "Guǎnlǐ huò qǔxiāo", en: "Manage or cancel" }} reportable={false} /></button>
+      <button type="button" className="button self-start" disabled={busy} onClick={() => void manage()}><CreditCard size={18} aria-hidden="true" /><Bi label={{ py: "Guǎnlǐ huò qǔxiāo", en: "Manage or cancel" }} /></button>
       <Help label={{ py: "Qǔxiāo yǐhòu, nǐ de dōngxi dōu hái zài", en: "If you cancel, everything you saved stays." }} />
       <ErrorBox message={error} />
     </section>
@@ -143,8 +143,8 @@ export function PlanReminder({ preview = false }: { preview?: boolean }) {
 }
 
 const HomeLink = ({ preview, href, label }: { preview: boolean; href: string; label: Label }) => preview
-  ? <span className="button primary self-start"><Bi label={label} reportable={false} /></span>
-  : <Link href={href} className="button primary self-start"><Bi label={label} reportable={false} /></Link>;
+  ? <span className="button primary self-start"><Bi label={label} /></span>
+  : <Link href={href} className="button primary self-start"><Bi label={label} /></Link>;
 
 export function ThanksCard({ preview = false }: { preview?: boolean }) {
   return (

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isMistakeReportAdmin } from "@/lib/admin";
+import { auth } from "@/lib/auth";
 import { hasBlockBetweenUsers } from "@/lib/community-access";
 import { textProblem } from "@/lib/link-permission";
 import { notify } from "@/lib/notify";
@@ -31,7 +32,11 @@ const todayStart = () => {
 
 // Saves a report about wrong words. It goes to the admin, or to the person who wrote the post.
 export async function submitMistakeReport(input: unknown): Promise<MistakeReportResult> {
-  const userId = await requireUserId();
+  // The flag is also on pages for visitors, like the first page and sign in. Their words stay in the popup.
+  const session = await auth();
+  if (session?.lockedId) return { ok: false, error: { py: "Nǐ de zhànghào suǒ shàng le", en: "Your account is locked, so this report cannot be sent." } };
+  const userId = session?.user?.id;
+  if (!userId) return { ok: false, error: { py: "Qǐng xiān dēnglù", en: "Please sign in first. Then you can send a report." } };
   const parsed = reportSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: { py: "Qǐng jiǎnchá nǐ de bàogào.", en: "Please check your report and try again." } };

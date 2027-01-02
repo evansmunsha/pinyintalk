@@ -52,7 +52,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
       <form className="form-field">
         {group && <input type="hidden" name="group" value={group} />}
         <input name="q" defaultValue={query} maxLength={100} aria-label="Search people" placeholder="Míngzi, yóuxiāng — Name or email" />
-        <button className="button"><Bi label={{ py: "Sōusuǒ", en: "Search" }} reportable={false} /></button>
+        <button className="button"><Bi label={{ py: "Sōusuǒ", en: "Search" }} /></button>
       </form>
       <TabRow label="Which people" active={group ?? ""} tabs={[{ key: "", label: { py: "Quánbù", en: "Everybody" }, href: link({ group: null }) }, ...Object.entries(PEOPLE_GROUPS).filter(([key]) => key !== "all" || group === "all").map(([key, label]) => ({ key, label, href: link({ group: key }) }))]} />
       {people.length === 0 && <div className="card"><Help label={{ py: "Méi zhǎodào zhège rén", en: "Nobody matches this search." }} /></div>}
@@ -67,7 +67,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
           {person.id !== adminId && <SuspendButton userId={person.id} name={person.name} suspended={suspended.has(person.id)} />}
         </article>
       ))}
-      {found.length > show && show < MOST && <Link href={link({ show: show + STEP })} scroll={false} className="button"><Bi label={{ py: "Kàn gèng duō", en: "Show more" }} reportable={false} /></Link>}
+      {found.length > show && show < MOST && <Link href={link({ show: show + STEP })} scroll={false} className="button"><Bi label={{ py: "Kàn gèng duō", en: "Show more" }} /></Link>}
     </section>
   );
 }

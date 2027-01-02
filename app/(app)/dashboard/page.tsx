@@ -63,7 +63,7 @@ export default async function DashboardPage() {
         <div className="card pt-dashboard-summary pt-dashboard-empty">
           <Bi label={{ py: "Hái méiyǒu duǎnyǔ", en: "You have no phrases yet. Add one to start practising." }} />
           <Link href="/onboarding" className="button primary">
-            <Bi label={{ py: "Tiānjiā duǎnyǔ", en: "Add a phrase" }} reportable={false} />
+            <Bi label={{ py: "Tiānjiā duǎnyǔ", en: "Add a phrase" }} />
           </Link>
         </div>
       ) : (
@@ -77,12 +77,12 @@ export default async function DashboardPage() {
           <div className="pt-dashboard-actions">
             <div className="pt-dashboard-action">
               <Link href="/review" className="button primary">
-                <Bi label={T.startReview} reportable={false} />
+                <Bi label={T.startReview} />
               </Link>
             </div>
             <div className="pt-dashboard-action">
               <Link href="/phrases" className="button">
-                <Bi label={T.myPhrases} reportable={false} />
+                <Bi label={T.myPhrases} />
               </Link>
             </div>
           </div>
