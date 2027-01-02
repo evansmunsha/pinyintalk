@@ -18,11 +18,11 @@ export default async function OnboardingPage() {
   return (
     <main className="mx-auto w-full max-w-md space-y-6 px-4 py-8">
       <section className="card">
-        <h1><Bi label={{ py: "Huānyíng lái dào Pinyin Talk", en: "Welcome to Pinyin Talk" }} reportable={false} /></h1>
+        <h1><Bi label={{ py: "Huānyíng lái dào Pinyin Talk", en: "Welcome to Pinyin Talk" }} /></h1>
         <ul className="mt-3 space-y-3">
-          <li><Bi label={{ py: "Bǎocún nǐ huì de duǎnyǔ", en: "Save the phrases you know" }} reportable={false} /></li>
-          <li><Bi label={{ py: "Tīng yī tīng, fùxí tāmen", en: "Hear them and review them" }} reportable={false} /></li>
-          <li><Bi label={{ py: "Gēn Mei liànxí shuōhuà", en: "Practise speaking with Mei" }} reportable={false} /></li>
+          <li><Bi label={{ py: "Bǎocún nǐ huì de duǎnyǔ", en: "Save the phrases you know" }} /></li>
+          <li><Bi label={{ py: "Tīng yī tīng, fùxí tāmen", en: "Hear them and review them" }} /></li>
+          <li><Bi label={{ py: "Gēn Mei liànxí shuōhuà", en: "Practise speaking with Mei" }} /></li>
         </ul>
       </section>
       {video && <WatchCard video={video} />}
@@ -32,7 +32,7 @@ export default async function OnboardingPage() {
       </div>
       <PhraseForm existing={phrases.map((p) => p.pinyin)} showStarters />
       <Link href="/dashboard" className="button w-full">
-        <Bi label={phrases.length ? T.continue : T.skip} />
+        <Bi label={phrases.length ? T.continue : T.skip} reportable={false} />
       </Link>
     </main>
   );

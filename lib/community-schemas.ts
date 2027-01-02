@@ -22,3 +22,10 @@ export const teacherResponseSchema = z.object({
   text: z.string().trim().min(3, "Write a reply").max(1000).refine(noHanzi, "Please use English or pinyin, not Chinese characters"),
   examplePinyin: z.string().trim().max(240).refine(noHanzi, "Please use pinyin, not Chinese characters"),
 });
+
+// A post with a picture in a group. "alt" says what is on the picture, for people who cannot see it.
+export const picturePostSchema = z.object({
+  text: communityQuestionSchema.shape.text,
+  meaning: z.string().trim().max(300).refine(noHanzi, "Please write the meaning in English"),
+  alt: z.string().trim().max(120).refine(noHanzi, "Please use English or pinyin, not Chinese characters"),
+});

@@ -60,7 +60,7 @@ export function VideoComments({ videoId, comments, viewerId, teacherId, adminId,
 
   return (
     <section className="form-stack" id="comments">
-      <h2><Bi label={{ py: "Pínglùn", en: total ? `Comments (${total})` : "Comments" }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Pínglùn", en: total ? `Comments (${total})` : "Comments" }} /></h2>
       {!comments && <Help label={{ py: "Pínglùn hái méi kāifàng", en: "Comments are not switched on yet." }} />}
       {comments && (canWrite
         ? blocked ? <BlockedButton label={{ py: "Xiě pínglùn", en: "Write a comment" }} /> : <div><ReplyButton videoId={videoId} /></div>

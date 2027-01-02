@@ -38,6 +38,17 @@
       .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
       .numbers strong { display: block; font-size: var(--number); line-height: 1.2; }
+      .bar { height: 6px; overflow: hidden; border-radius: 3px; background: var(--raised); }
+      .bar span { display: block; height: 100%; background: var(--accent); }
+      .level-list { display: grid; margin-top: 8px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+      .level { min-height: 48px; gap: 4px; padding: 6px; }
+      .level[aria-current] { border: 2px solid var(--accent); }
+      .level:disabled { color: var(--muted); }
+      .missed ul { display: flex; margin: 8px 0 0; padding: 0; flex-direction: column; gap: 8px; list-style: none; }
+      .missed li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+      .missed li > * { min-width: 0; overflow-wrap: anywhere; }
+      .missed .word { padding: 0; font-size: var(--section); text-align: left; }
+      .missed li > span { text-align: right; }
       .back { display: inline-flex; width: auto; min-height: 44px; align-self: flex-start; }
       .offline { border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 4px; background: var(--raised); }
       [hidden] { display: none !important; }

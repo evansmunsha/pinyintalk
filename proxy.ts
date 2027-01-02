@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { returnPath } from "@/lib/return-path";
 import { applySecurityHeaders } from "@/lib/security-headers";
 
 // Pages anyone may open without signing in. People must be able to read the rules before they join,
 // and other sites must be able to fetch the share image. The two .html files are the page for times without internet and the word game:
 // the service worker (public/sw.js) must be able to save them before anybody signs in. They hold nothing private.
-const PUBLIC_PAGES = new Set(["/", "/about", "/tone-guide", "/opengraph-image", "/verify-email", "/offline.html", "/word-game.html"]);
+const PUBLIC_PAGES = new Set(["/", "/about", "/tone-guide", "/opengraph-image", "/verify-email", "/email-off", "/offline.html", "/word-game.html"]);
 
 // Runs before every page: sends visitors to sign in when needed and adds security headers.
 export function proxy(request: NextRequest) {
@@ -27,9 +28,13 @@ export function proxy(request: NextRequest) {
   let response: NextResponse;
 
   if (isAuthPage && isLoggedIn) {
-    response = NextResponse.redirect(new URL("/dashboard", request.url));
+    response = NextResponse.redirect(new URL(returnPath(request.nextUrl.searchParams.get("next")) ?? "/dashboard", request.url));
   } else if (!pathname.startsWith("/api/") && !isLoggedIn && !isPublicPage && !isAuthPage && !isPasswordPage) {
-    response = NextResponse.redirect(new URL("/signin", request.url));
+    // A shared group, post or profile opens right after the sign in.
+    const signIn = new URL("/signin", request.url);
+    const wanted = returnPath(pathname);
+    if (wanted) signIn.searchParams.set("next", wanted);
+    response = NextResponse.redirect(signIn);
   } else if (publicProfileMatch) {
     const destination = request.nextUrl.clone();
     destination.pathname = `/people-rebuilt/${publicProfileMatch[1]}`;

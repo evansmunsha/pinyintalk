@@ -42,6 +42,9 @@ export function likeWords(names: string[], count: number, kind: LikeKind): strin
   return `${who} liked your ${kind}.`;
 }
 
+/** The switch "Email me when someone follows me". It is not a kind of line in the bell, so it is not in NOTICE_KINDS. */
+export const FOLLOW_EMAIL_KIND = "follow_email";
+
 // A quiet group is saved as "group:<group id>" in the same table.
 export const groupMuteKind = (groupId: string) => `group:${groupId}`;
 

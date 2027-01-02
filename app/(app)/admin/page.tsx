@@ -156,7 +156,7 @@ export default async function AdminHomePage() {
       />
 
       {/* How many people use the app. Each number opens the People list with only these people. */}
-      <h2 className="admin-heading"><Bi label={{ py: "Yònghù", en: "People" }} align="start" reportable={false} /></h2>
+      <h2 className="admin-heading"><Bi label={{ py: "Yònghù", en: "People" }} align="start" /></h2>
       {counts ? (
         <ul className="card admin-stats">
           {(Object.keys(PEOPLE_GROUPS) as PeopleGroup[]).map((group) => (
@@ -170,7 +170,7 @@ export default async function AdminHomePage() {
       <Help label={{ py: "Bù bāokuò nǐ hé bèi tíngyòng de rén. Fǎngwèn cìshù zài Vercel, Analytics", en: "Without you and suspended people. For visits and pages, open Vercel, Analytics." }} />
 
       {/* Count cards */}
-      <h2 className="admin-heading"><Bi label={{ py: "Yào nǐ kàn de", en: "Needs you" }} align="start" reportable={false} /></h2>
+      <h2 className="admin-heading"><Bi label={{ py: "Yào nǐ kàn de", en: "Needs you" }} align="start" /></h2>
       <div className="admin-home-grid">
         {cards.map((card) => (
           <Link
@@ -181,10 +181,10 @@ export default async function AdminHomePage() {
             <div className="admin-home-card-icon">{card.icon}</div>
             <div className="admin-home-card-body">
               <span className="admin-home-count">{card.count}</span>
-              <Bi label={card.countLabel} align="start" />
+              <Bi label={card.countLabel} align="start" reportable={false} />
             </div>
             <div className="admin-home-card-label">
-              <Bi label={card.label} align="start" />
+              <Bi label={card.label} align="start" reportable={false} />
             </div>
           </Link>
         ))}
@@ -194,9 +194,9 @@ export default async function AdminHomePage() {
         {tools.map((tool) => <RowCard key={tool.href} href={tool.href} icon={tool.icon} title={tool.label} help={tool.help} />)}
       </RowCards>
 
-      <h2 className="admin-heading"><Bi label={{ py: "Shǐyòng qíngkuàng", en: "Use of the app" }} align="start" reportable={false} /></h2>
+      <h2 className="admin-heading"><Bi label={{ py: "Shǐyòng qíngkuàng", en: "Use of the app" }} align="start" /></h2>
       <ul className="card admin-stats">
-        {stats.map(([label, value]) => <li key={label.en}><span className="admin-stat"><strong>{value}</strong><Bi label={label} align="start" reportable={false} /></span></li>)}
+        {stats.map(([label, value]) => <li key={label.en}><span className="admin-stat"><strong>{value}</strong><Bi label={label} align="start" /></span></li>)}
       </ul>
     </section>
   );

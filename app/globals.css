@@ -78,6 +78,11 @@
   --button-height: 44px;
   --button-space: 7px 11px;
   --corner: 8px;
+  /* The one column of the community, the groups and the feed on a computer. */
+  --reading-width: 40rem;
+  /* The cover of a group without a picture. Calm, and never a tone colour. */
+  --group-cover: #dde5e8;
+  --group-cover-text: #46565e;
   /* Post and message bubble backgrounds — adjust these two values to restyle all content boxes at once */
   --post-bg: #edeef1;
   --post-border: #c9cdd5;
@@ -121,6 +126,8 @@
   --card: #1d2731;
   --raised: #25323b;
   --follow-box: #42525e;
+  --group-cover: #2c3a44;
+  --group-cover-text: #b7c3c7;
   --line: #3b4b56;
   --text: #f2f5f5;
   --muted: #b7c3c7;
@@ -440,27 +447,10 @@ button[aria-disabled="true"],
   transform: translateX(1.5rem);
 }
 
+/* The small flag beside pinyin: "there is a mistake in these words". It looks the same everywhere.
+   You see 20px, and the part that feels a tap is 44px: the ::after part is bigger than the flag and has no colour. */
 .pt-report-control[role="button"] {
-  min-width: 2.75rem;
-  width: 2.75rem;
-  height: 2.75rem;
-  min-height: 2.75rem;
-  padding: 0;
-  border: 1px solid transparent !important;
-  border-radius: 8px;
-  background: transparent !important;
-  color: var(--pt-muted) !important;
-  opacity: 0.8;
-}
-
-.pt-report-control[role="button"]:hover {
-  border-color: var(--pt-line) !important;
-  background: var(--pt-panel) !important;
-  color: var(--pt-text) !important;
-  opacity: 1;
-}
-
-.pt-report-control.pt-report-control-compact[role="button"] {
+  position: relative;
   width: 1.25rem;
   min-width: 1.25rem;
   height: 1.25rem;
@@ -468,17 +458,40 @@ button[aria-disabled="true"],
   padding: 0;
   border: 1px solid var(--pt-line) !important;
   border-radius: 0.35rem;
+  background: transparent !important;
+  color: var(--pt-muted) !important;
+  opacity: 0.85;
 }
 
-.pt-report-control.pt-report-control-compact[role="button"]:hover {
+.pt-report-control[role="button"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.pt-report-control[role="button"]:hover {
   border-color: var(--pt-accent-border) !important;
   background: var(--pt-button-hover) !important;
+  color: var(--pt-text) !important;
+  opacity: 1;
 }
 
 .pt-report-control svg {
   width: 0.75rem;
   height: 0.75rem;
 }
+
+/* Buttons and text boxes lie above the 44px of a flag beside them, so a tap on a button always reaches the button. */
+@layer base {
+  .button, .play-button, .app-icon-button, button, input, textarea, select, [role="switch"] { position: relative; z-index: 1; }
+}
+
+.report-choices { display: flex; min-width: 0; margin: 0; padding: 0; flex-direction: column; border: 0; }
+.report-choices legend { margin-bottom: 4px; padding: 0; }
 
 .bg-stone-50,
 .bg-stone-100 {
@@ -628,6 +641,8 @@ select {
     --card: #1d2731;
     --raised: #25323b;
     --follow-box: #42525e;
+  --group-cover: #2c3a44;
+  --group-cover-text: #b7c3c7;
     --line: #3b4b56;
     --text: #f2f5f5;
     --muted: #b7c3c7;
@@ -1476,6 +1491,8 @@ select {
   --card: #1d2731;
   --raised: #25323b;
   --follow-box: #42525e;
+  --group-cover: #2c3a44;
+  --group-cover-text: #b7c3c7;
   --line: #3b4b56;
   --text: #f2f5f5;
   --muted: #b7c3c7;
@@ -2742,6 +2759,7 @@ button.app-icon-button.app-icon-button--boxed {
 /* The help menu at the top. */
 .help-menu {
   position: absolute;
+  z-index: 30;
   top: 48px;
   right: 0;
   display: flex;
@@ -3525,3 +3543,111 @@ button.app-icon-button.app-icon-button--boxed {
 .topic-line { --pinyin-size: var(--size-small); color: var(--muted); }
 .topic-line .pinyin { font-weight: 500; }
 .topic-line .pinyin-tone { color: inherit !important; text-shadow: none !important; }
+
+/* ---------- The narrow column of the community ---------- */
+
+.narrow-page {
+  width: 100%;
+  max-width: var(--reading-width);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+/* ---------- Groups ---------- */
+
+/* The cover always fills its box and is never stretched. The box has its size before the picture comes, so nothing jumps. */
+.group-cover {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--group-cover);
+  color: var(--group-cover-text);
+  font-weight: 700;
+}
+
+.group-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.group-cover--banner { width: 100%; aspect-ratio: 3 / 1; max-height: 160px; font-size: var(--size-number); }
+.group-cover--piece { width: 56px; height: 56px; font-size: var(--size-section-heading); }
+
+.group-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.group-card--invite { padding: 12px; }
+
+.group-card-link { display: flex; min-width: 0; min-height: 56px; align-items: center; gap: 12px; }
+.group-card-link h3 { min-width: 0; margin: 0; font-size: var(--size-section-heading); font-weight: 600; line-height: 1.35; }
+
+/* A long description is cut after three lines on a card. The page of the group shows all of it. */
+.group-card-about { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+
+.group-card-facts { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+
+/* The picture and the name of the teacher are one link with enough room for a thumb. */
+.group-owner {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* The group a shared quiz comes from, above the question. */
+.post-group { display: inline-flex; min-width: 0; min-height: 44px; align-items: center; gap: 8px; font-weight: 600; overflow-wrap: anywhere; }
+.post-group .group-cover { width: 32px; height: 32px; font-size: var(--size-body); }
+
+/* ---------- Picture posts ---------- */
+
+.post-picture { display: block; width: auto; max-width: 100%; height: auto; max-height: 480px; border-radius: 8px; object-fit: contain; }
+.picture-preview { display: block; }
+.picture-preview img { display: block; width: auto; max-width: 100%; height: auto; max-height: 240px; border-radius: 8px; }
+
+/* ---------- Quizzes ---------- */
+
+.quiz-box { display: flex; min-width: 0; flex-direction: column; gap: 10px; }
+.quiz-box p { margin: 0; }
+
+.quiz-answer,
+.quiz-result {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--pt-button-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.quiz-answer { cursor: pointer; }
+.quiz-answer:hover:not(:disabled) { border-color: var(--pt-accent-border); background: var(--pt-button-hover); }
+.quiz-answer:disabled { cursor: wait; opacity: 0.6; }
+
+.quiz-results { display: flex; margin: 0; padding: 0; flex-direction: column; gap: 8px; list-style: none; }
+.quiz-result { display: flex; flex-direction: column; gap: 8px; border-color: var(--line); }
+/* The right answer has a border and words, so nobody has to see the colour. */
+.quiz-result[data-right] { border: 2px solid var(--pt-accent); }
+.quiz-mark { display: inline-flex; align-items: center; gap: 6px; }
+.quiz-mark svg { flex: none; color: var(--pt-accent); }
+.quiz-count { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: var(--size-help); font-variant-numeric: tabular-nums; }
+.quiz-bar { height: 8px; flex: 1; overflow: hidden; border-radius: 4px; background: var(--raised); }
+.quiz-bar > span { display: block; height: 100%; background: var(--pt-accent); }
+.quiz-why { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--raised); overflow-wrap: anywhere; }
+
+.quiz-form-answer { display: flex; min-width: 0; margin: 0; padding: 12px; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.quiz-form-answer .form-choice input { width: 20px; }

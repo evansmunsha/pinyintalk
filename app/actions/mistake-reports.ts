@@ -90,7 +90,10 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
       const count = await tx.mistakeReport.count({
         where: { userId, createdAt: { gte: todayStart() } },
       });
-      if (count >= 10) return false;
+      if (count >= 10) return "limit" as const;
+      // The same words only once a day for each person.
+      const again = await tx.mistakeReport.findFirst({ where: { userId, createdAt: { gte: todayStart() }, exactText: parsed.data.exactText }, select: { id: true } });
+      if (again) return "again" as const;
 
       await tx.mistakeReport.create({
         data: {
@@ -103,10 +106,13 @@ export async function submitMistakeReport(input: unknown): Promise<MistakeReport
           targetOwnerId,
         },
       });
-      return true;
+      return "saved" as const;
     }, { isolationLevel: "Serializable" });
 
-    if (!created) {
+    if (created === "again") {
+      return { ok: false, error: { py: "Nǐ jīntiān yǐjīng bàogào guo zhè jù huà", en: "You reported these words today already. Thank you! We will look at them." } };
+    }
+    if (created === "limit") {
       return { ok: false, error: { py: "Nǐ jīntiān yǐjīng fā le shí tiáo bàogào.", en: "You’ve reached today’s limit of 10 reports." } };
     }
 

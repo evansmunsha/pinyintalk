@@ -5,17 +5,10 @@ import { adminUserId } from "@/lib/admin";
 import { logAdmin } from "@/lib/admin-log";
 import { FOUNDER_PHOTO_TAG } from "@/lib/founder-photo";
 import { deleteOldPictures, pictureFolder, pictureToken } from "@/lib/profile-picture";
-import sharp from "sharp";
+import { readPicture } from "@/lib/picture-upload";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { rateLimitTake } from "@/lib/db-rate-limit";
-
-const MAX_FILE_SIZE = 2 * 1024 * 1024;
-const MIME_FORMATS: Record<string, string> = {
-  "image/jpeg": "jpeg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
 
 export const runtime = "nodejs";
 
@@ -32,37 +25,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "Too many image uploads. Please wait a moment." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
   }
 
-  const contentLength = Number(request.headers.get("content-length"));
-  if (Number.isFinite(contentLength) && contentLength > MAX_FILE_SIZE + 65_536) {
-    console.warn("[profile-image] request rejected: upload exceeds 2 MB");
-    return Response.json({ error: "This image is too large. Choose a JPG, PNG, or WebP under 2 MB." }, { status: 413 });
-  }
-
-  let formData: FormData;
-  try {
-    formData = await request.formData();
-  } catch (error) {
-    console.error("[profile-image] request body could not be read:", error);
-    return Response.json({ error: "The image upload could not be read. Choose the file again and retry." }, { status: 400 });
-  }
-
-  const file = formData.get("file");
-  if (!(file instanceof File)) {
-    console.warn("[profile-image] request rejected: no image file received");
-    return Response.json({ error: "No image file was received. Choose a file and retry." }, { status: 400 });
-  }
-  if (file.size === 0) {
-    return Response.json({ error: "The selected image is empty. Choose another file." }, { status: 400 });
-  }
-  if (file.size > MAX_FILE_SIZE) {
-    console.warn(`[profile-image] request rejected: file too large (${file.size} bytes)`);
-    return Response.json({ error: "This image is too large. Choose a JPG, PNG, or WebP under 2 MB." }, { status: 413 });
-  }
-  if (!MIME_FORMATS[file.type]) {
-    console.warn(`[profile-image] request rejected: unsupported file type (${file.type || "unknown"})`);
-    return Response.json({ error: "This file type is not supported. Choose a JPG, PNG, or WebP image." }, { status: 400 });
-  }
-
   let person: { name: string } | null;
   try {
     person = await prisma.user.findUnique({
@@ -75,24 +37,9 @@ export async function POST(request: Request) {
   }
   if (!person) return Response.json({ error: "Your account could not be found." }, { status: 404 });
 
-  let processed: Buffer;
-  try {
-    const input = Buffer.from(await file.arrayBuffer());
-    const image = sharp(input, { failOn: "error", limitInputPixels: 25_000_000 });
-    const metadata = await image.metadata();
-    if (metadata.format !== MIME_FORMATS[file.type]) {
-      console.warn("[profile-image] request rejected: file contents do not match declared type");
-      return Response.json({ error: "The image contents do not match the selected file type." }, { status: 400 });
-    }
-    processed = await image
-      .rotate()
-      .resize(512, 512, { fit: "cover", position: "centre" })
-      .webp({ quality: 82 })
-      .toBuffer();
-  } catch (error) {
-    console.error("[profile-image] image processing failed:", error);
-    return Response.json({ error: "This image could not be processed. Choose another JPG, PNG, or WebP and retry." }, { status: 400 });
-  }
+  const read = await readPicture(request, { tag: "profile-image", resize: (image) => image.resize(512, 512, { fit: "cover", position: "centre" }) });
+  if (read instanceof Response) return read;
+  const processed = read.picture;
 
   const profileToken = pictureToken();
   if (!profileToken) {

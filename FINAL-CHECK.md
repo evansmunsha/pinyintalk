@@ -2,7 +2,7 @@
 
 Date: 1 January 2027. I read the code. I did not open the app in a browser or on a phone.
 
-**43 problems found. 19 fixed. 24 not fixed** (2 High, 9 Medium, 13 Low). Numbers 3, 5, 7 and 8 were fixed later the same day, in the round "Fix 17". Numbers 25 and 26 were fixed in the round "Fix 18". No database push is needed.
+**47 problems found. 19 fixed. 28 not fixed** (2 High, 10 Medium, 16 Low). Numbers 44 to 47 are new, from the round "Fix 19" (2 January 2027). Numbers 3, 5, 7 and 8 were fixed later the same day, in the round "Fix 17". Numbers 25 and 26 were fixed in the round "Fix 18". No database push is needed.
 
 ## Fixed in the round "Fix 17" (1 January 2027)
 
@@ -36,10 +36,11 @@ Date: 1 January 2027. I read the code. I did not open the app in a browser or on
 | 9 | The privacy page says nothing about phone alerts (the address of the phone is saved), and does not name Vercel and Neon. | `app/legal/privacy/page.tsx` | Add the lines, with advice. |
 | 10 | The terms do not say which country's law counts. | `app/legal/terms/page.tsx` | Choose, with advice. |
 | 11 | The free Vercel plan is only for use that makes no money. | Vercel | Change to Pro before you switch on payments. |
-| 12 | The free Resend plan sends 100 emails a day. After that, new people get no confirm email, and a forgotten password gets no email. | Resend | Look at it on the first days. Pay when it gets close. |
+| 12 | The free Resend plan sends 100 emails a day. After that, new people get no confirm email, and a forgotten password gets no email. Follow emails may use at most 40 of the 100. | Resend | Look at it on the first days. Pay when it gets close. |
 | 13 | Some packages have known problems (pnpm, ws, cross-spawn, semver). None is an open door that I can see. | `package.json` | A separate round to update them. |
 | 14 | There is no full rule for which scripts may run. It would be a second wall. It is not a hole. | `lib/security-headers.ts` | Add it later, with tests. |
-| 15 | No native speaker has read the pinyin and the word meanings. | `lib/data/common-words.ts`, Admin room, Labels | Find a person. |
+| 15 | No native speaker has read the pinyin and the word meanings. | `lib/data/common-words.ts`, `lib/data/game-words.ts` (500 words), Admin room, Labels | Find a person. |
+| 47 | When the owner of a group deletes the account, the group goes away, but the posts of the other members stay. They then show in the public community, also the ones written only for the group. Quizzes are hidden. | `prisma/schema.prisma`, `CommunityQuestion.group` | Hide these posts (I would), or delete them with the group. |
 
 ## Not fixed: Low
 
@@ -57,7 +58,10 @@ Date: 1 January 2027. I read the code. I did not open the app in a browser or on
 | 27 | The same code stands in three routes that send sound. Two folders, `people` and `people-rebuilt`, are for one page. | `app/api/community/audio`, `app/api/community/messages`, `app/api/files` | A later clean-up round. |
 | 28 | Some files are much bigger than the others: `globals.css` (3,527 lines), the profile page (504), `AdminForms.tsx` (400), `WelcomeVideoAdmin.tsx` (339), `SayIt.tsx` (310). | `app`, `components` | Nothing now. |
 | 29 | Some code writes times and counts into the server log. There are no names or words in them. | `lib/voice.ts:79` and `:140`, `lib/speech-clips.ts:159`, `app/api/voice/listen/route.ts` | Leave it. It helps to see problems. |
-| 30 | `PROGRESS.md` is very long, and some headings say the wrong age ("one round ago" stands two times). | `PROGRESS.md` | Shorten it in a clean-up round. |
+| 44 | A normal follow of an open profile makes no bell line and no phone alert. Only follow requests do. So the new email is the only sign. | `app/actions/social.ts` | Add a bell line, or leave it. |
+| 45 | Somebody who makes a new account from a shared group link goes to Home after the first questions, not to the group. | `lib/return-path.ts`, `app/onboarding` | Keep the address through sign up, in a later small job. |
+| 46 | A teacher cannot close or delete a group. | `app/actions/community-groups.ts` | Decide what happens with the posts, then add it. |
+| 30 | `PROGRESS.md` is very long, and some old headings say the wrong age. | `PROGRESS.md` | Shorten it in a clean-up round. |
 
 ## Fixed in this round
 

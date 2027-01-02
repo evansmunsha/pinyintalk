@@ -67,7 +67,7 @@ export function FeedbackButton({ withWords = false }: { withWords?: boolean }) {
             {kind === "kind" && (
               <>
                 <CheckField checked={mayShow} onChange={setMayShow}>
-                  <Bi label={{ py: "Nǐ kěyǐ zài shǒuyè xiǎnshì wǒ de huà", en: "You may show my words on the first page, with a name" }} reportable={false} />
+                  <Bi label={{ py: "Nǐ kěyǐ zài shǒuyè xiǎnshì wǒ de huà", en: "You may show my words on the first page, with a name" }} />
                 </CheckField>
                 <Help label={{ py: "Nǐ suíshí kěyǐ ná xiàlái: zài Shèzhì, “Fǎnkuì hé bāngzhù”", en: "The admin reads them first. You can take them off at any time under Settings, Feedback and help, or by writing to us." }} />
                 {mayShow && (

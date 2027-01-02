@@ -1,11 +1,16 @@
-// The game "Match the word". It works without internet: this file, the page and the starter words are kept on the phone by sw.js.
+// The game "Match the word". It works without internet: this file, the page and the 500 words are kept on the phone by sw.js.
 // The words of the person are kept in this browser (at most 300) and are new again each time the game opens with internet.
-// The score and the days in a row stay on this phone. Nothing is sent to the server.
+// The open levels and the days in a row stay on this phone. Nothing is sent to the server.
 (function () {
   "use strict";
   var WORDS_KEY = "pinyin-talk-game-words";
   var STATS_KEY = "pinyin-talk-game-stats";
+  var LEVEL_KEY = "pinyin-talk-game-level";
   var ROUND = 10;
+  var OWN = 3;
+  var CHOICES = 4;
+  // So many right the first time open the next level.
+  var TO_OPEN = 8;
   var root = document.documentElement;
 
   function read(key) {
@@ -33,12 +38,19 @@
     box.append(make("span", "py", py), make("span", "en", en));
     return box;
   }
-  function icon(good) {
+  function drawing(path, size) {
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     var line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    [["width", 24], ["height", 24], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", 2.5], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["role", "img"], ["aria-label", good ? "Right" : "Wrong"]].forEach(function (item) { svg.setAttribute(item[0], item[1]); });
-    line.setAttribute("d", good ? "M20 6 9 17l-5-5" : "M18 6 6 18M6 6l12 12");
+    [["width", size], ["height", size], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", 2.5], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (item) { svg.setAttribute(item[0], item[1]); });
+    line.setAttribute("d", path);
     svg.append(line);
+    return svg;
+  }
+  function icon(good) {
+    var svg = drawing(good ? "M20 6 9 17l-5-5" : "M18 6 6 18M6 6l12 12", 24);
+    svg.removeAttribute("aria-hidden");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", good ? "Right" : "Wrong");
     return svg;
   }
   function mix(list) {
@@ -73,7 +85,8 @@
 
   // ---------- The words ----------
 
-  var starter = (window.STARTER_WORDS || []).map(function (item) { return { py: item[0], en: item[1] }; });
+  // Five levels of about 100 words (public/word-game-words.js).
+  var levels = (window.GAME_WORDS || []).map(function (words) { return words.map(function (item) { return { py: item[0], en: item[1] }; }); });
   function clean(list) {
     var seen = {};
     return (Array.isArray(list) ? list : []).filter(function (word) {
@@ -84,11 +97,31 @@
   }
   var mine = clean(read(WORDS_KEY));
 
-  // Up to seven words of the person, and the starter words for the rest.
+  // The levels that are open stay on this phone. Level 1 is always open.
+  var saved = read(LEVEL_KEY) || {};
+  function levelNumber(value, most) {
+    return typeof value === "number" && value >= 1 ? Math.min(Math.floor(value), most) : 1;
+  }
+  var open = levelNumber(saved.open, levels.length);
+  var level = levelNumber(saved.level, open);
+  function keepLevel() {
+    write(LEVEL_KEY, { open: open, level: level });
+  }
+
+  // "to answer" and "answer" are the same meaning here, and "no, not" holds two meanings.
+  function meaningsOf(text) {
+    return text.toLowerCase().replace(/\([^)]*\)/g, "").split(/[,;/]/).map(function (part) { return part.trim().replace(/^(to|a|an|the) /, "").replace(/[.!?]+$/, ""); }).filter(Boolean);
+  }
+  function sameWord(one, two) {
+    if (one.py.toLowerCase() === two.py.toLowerCase()) return true;
+    var others = meaningsOf(two.en);
+    return meaningsOf(one.en).some(function (part) { return others.indexOf(part) >= 0; });
+  }
+
+  // Three of the ten words are the person's own, when they have at least three. The rest are from the level.
   function newRound() {
-    var own = mix(mine).slice(0, 7);
-    var used = own.map(function (word) { return word.py.toLowerCase(); });
-    var rest = mix(starter.filter(function (word) { return used.indexOf(word.py.toLowerCase()) < 0; }));
+    var own = mine.length >= OWN ? mix(mine).slice(0, OWN) : [];
+    var rest = mix(levels[level - 1].filter(function (word) { return !own.some(function (item) { return sameWord(item, word); }); }));
     return mix(own.concat(rest.slice(0, ROUND - own.length)));
   }
 
@@ -99,34 +132,66 @@
   var asked = 0;
   var right = 0;
   var done = 0;
-  var missed = {};
+  var missed = [];
 
   function start() {
     queue = newRound();
     asked = queue.length;
     right = 0;
     done = 0;
-    missed = {};
+    missed = [];
     show(false);
   }
+  function play(number) {
+    level = number;
+    keepLevel();
+    start();
+    place.querySelector(".choice").focus();
+  }
 
+  // The wrong answers are from the same level. No two answers mean the same.
   function choicesFor(word) {
-    var used = [word.en.toLowerCase()];
-    var others = [];
-    mix(mine.concat(starter)).forEach(function (item) {
-      var key = item.en.toLowerCase();
-      if (others.length < 2 && used.indexOf(key) < 0 && item.py.toLowerCase() !== word.py.toLowerCase()) { used.push(key); others.push(item.en); }
+    var used = [word];
+    mix(levels[level - 1]).forEach(function (item) {
+      if (used.length < CHOICES && !used.some(function (other) { return sameWord(other, item); })) used.push(item);
     });
-    return mix([word.en].concat(others));
+    return mix(used.map(function (item) { return item.en; }));
+  }
+
+  // The five levels. A closed level shows a lock and cannot be tapped.
+  function levelList() {
+    var box = make("div", "levels");
+    box.append(pair("Xuǎn yí gè jíbié", "Choose a level"));
+    var list = make("div", "level-list");
+    levels.forEach(function (words, index) {
+      var number = index + 1;
+      var closed = number > open;
+      var button = make("button", "level");
+      button.type = "button";
+      button.disabled = closed;
+      button.setAttribute("aria-label", "Level " + number + (closed ? ", locked" : ""));
+      if (number === level) button.setAttribute("aria-current", "true");
+      button.append(make("span", "", String(number)));
+      if (closed) button.append(drawing("M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z", 16));
+      button.addEventListener("click", function () { play(number); });
+      list.append(button);
+    });
+    box.append(list);
+    return box;
   }
 
   function show(focus) {
     var word = queue[0];
     if (!word) return finish();
+    var again = missed.indexOf(word) >= 0;
     place.replaceChildren();
     var top = make("div", "row");
-    top.append(pair("Dì " + (done + 1) + " gè", (done + 1) + " of " + asked));
-    if (missed[word.py]) top.append(pair("Zài shì yí cì", "One more time"));
+    top.append(pair("Dì " + level + " jí", "Level " + level + " of " + levels.length), pair("Dì " + (done + 1) + " gè", (done + 1) + " of " + asked));
+    var bar = make("div", "bar");
+    bar.setAttribute("aria-hidden", "true");
+    var filled = make("span");
+    filled.style.width = (done / asked) * 100 + "%";
+    bar.append(filled);
     var list = make("div", "choices");
     choicesFor(word).forEach(function (meaning) {
       var button = make("button", "choice");
@@ -136,12 +201,18 @@
       button.addEventListener("click", function () { answer(word, button, list); });
       list.append(button);
     });
-    place.append(top, colour(word.py), list);
+    place.append(top, bar);
+    if (again) place.append(pair("Zài shì yí cì", "One more time"));
+    place.append(colour(word.py), list);
+    // Another level can be chosen before the first answer, and after the round.
+    if (done === 0 && !missed.length) place.append(levelList());
     if (focus) list.firstChild.focus();
   }
 
   function answer(word, chosen, list) {
     var good = chosen.dataset.meaning === word.en;
+    var chooser = place.querySelector(".levels");
+    if (chooser) chooser.remove();
     Array.prototype.forEach.call(list.children, function (button) {
       button.disabled = true;
       if (button.dataset.meaning === word.en) { button.dataset.mark = "good"; button.append(icon(true)); }
@@ -149,14 +220,14 @@
     queue.shift();
     if (good) {
       done += 1;
-      if (!missed[word.py]) right += 1;
+      if (missed.indexOf(word) < 0) right += 1;
       setTimeout(function () { show(true); }, 700);
       return;
     }
     // A wrong word comes back later in the round.
     chosen.dataset.mark = "bad";
     chosen.append(icon(false));
-    missed[word.py] = true;
+    if (missed.indexOf(word) < 0) missed.push(word);
     queue.push(word);
     var meaning = make("div", "offline");
     meaning.append(pair(word.py, "means: " + word.en));
@@ -184,19 +255,53 @@
 
   function finish() {
     var days = countDay();
+    var opened = right >= TO_OPEN && level === open && open < levels.length;
+    if (opened) open += 1;
+    keepLevel();
     place.replaceChildren();
+    place.append(pair(right === asked ? "Tài hǎo le!" : "Zuò de hǎo!", right === asked ? "Perfect!" : "Well done!"));
     var numbers = make("div", "numbers");
     [[right + " / " + asked, "Dì yī cì jiù duì", "Right the first time"], [String(days), "Liánxù jǐ tiān", days === 1 ? "Day in a row" : "Days in a row"]].forEach(function (item) {
       var box = make("div");
       box.append(make("strong", "", item[0]), pair(item[1], item[2]));
       numbers.append(box);
     });
+    place.append(numbers);
+
+    if (opened || (level === open && open < levels.length)) {
+      var news = make("div", "offline");
+      news.append(opened ? pair("Dì " + open + " jí dǎkāi le!", "Level " + open + " is open!") : pair("Dì yī cì jiù duì " + TO_OPEN + " gè, dǎkāi xià yì jí", "Get " + TO_OPEN + " right the first time to open level " + (open + 1) + "."));
+      place.append(news);
+    }
+    if (missed.length) {
+      var box = make("div", "missed");
+      box.append(pair("Zài kàn yí cì", "Look at these words again"));
+      var words = make("ul");
+      missed.forEach(function (word) {
+        var item = make("li");
+        item.append(colour(word.py), make("span", "", word.en));
+        words.append(item);
+      });
+      box.append(words);
+      place.append(box);
+    }
+
     var again = make("button", "main");
     again.type = "button";
     again.append(pair("Zài wán yí cì", "Play again"));
-    again.addEventListener("click", start);
-    place.append(pair(right === asked ? "Tài hǎo le!" : "Zuò de hǎo!", right === asked ? "Perfect!" : "Well done!"), numbers, again);
-    again.focus();
+    again.addEventListener("click", function () { play(level); });
+    place.append(again);
+    var first = again;
+    if (level < open) {
+      var next = make("button", "main");
+      next.type = "button";
+      next.append(pair("Xià yì jí", "Next level"));
+      next.addEventListener("click", function () { play(level + 1); });
+      place.append(next);
+      if (opened) first = next;
+    }
+    place.append(levelList());
+    first.focus();
   }
 
   // ---------- With and without internet ----------
@@ -209,7 +314,7 @@
   line();
 
   start();
-  // The newest words of the person, for the next round. A visitor who is not signed in gets none, and plays with the starter words.
+  // The newest words of the person, for the next round. A visitor who is not signed in gets none, and plays with the words of the level.
   if (navigator.onLine) {
     fetch("/api/word-game").then(function (response) { return response.ok ? response.json() : null; }).then(function (data) {
       if (!data) return;
@@ -217,7 +322,7 @@
       mine = clean(data.words);
       write(WORDS_KEY, mine);
       // The first time, the round starts again with the own words, but only when nothing was answered yet.
-      if (!before && mine.length && done === 0 && Object.keys(missed).length === 0) start();
+      if (before < OWN && mine.length >= OWN && done === 0 && !missed.length) start();
     }).catch(function () { /* no internet after all */ });
   }
 })();

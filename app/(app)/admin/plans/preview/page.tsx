@@ -11,7 +11,7 @@ import type { Label } from "@/lib/ui-text";
 const INFO: MyPlanInfo = { plan: "supporter", period: "monthly", status: "paid", until: "2027-02-15T10:00:00.000Z" };
 
 function Part({ title, children }: { title: Label; children: ReactNode }) {
-  return <section className="form-stack plan-preview-part"><h2><Bi label={title} reportable={false} /></h2>{children}</section>;
+  return <section className="form-stack plan-preview-part"><h2><Bi label={title} /></h2>{children}</section>;
 }
 
 export default async function PlansPreviewPage() {
@@ -24,7 +24,7 @@ export default async function PlansPreviewPage() {
       <Part title={{ py: "Míngzi pángbiān de biāozhì", en: "The badge beside a name" }}><div className="card plan-head"><strong>Lina</strong><PlanBadge plan="supporter" /></div></Part>
       <Part title={{ py: "Zài Shèzhì lǐ", en: "My plan, in Settings" }}><MyPlan info={INFO} preview /><MyPlan info={{ ...INFO, status: "cancelled" }} preview /><MyPlan info={{ ...INFO, status: "past_due" }} preview /></Part>
       <Part title={{ py: "Jīntiān yòng wán le", en: "When a daily limit is reached" }}>
-        <div className="card form-stack"><Bi label={{ py: "Míngtiān zài lái", en: "No messages left today. Come back tomorrow." }} reportable={false} /><SeePlans preview /></div>
+        <div className="card form-stack"><Bi label={{ py: "Míngtiān zài lái", en: "No messages left today. Come back tomorrow." }} /><SeePlans preview /></div>
         <ErrorBox message="You heard many new sounds today. Saved sounds still play. New ones come back tomorrow." />
       </Part>
       <Part title={{ py: "Zhǔyè de xiǎo kǎpiàn", en: "The small card on the home page" }}><PlanReminder preview /></Part>

@@ -131,8 +131,8 @@ export function SoundList({ rows: saved, ready }: { rows: SoundRow[]; ready: boo
   return (
     <div className="form-stack">
       <div className="card form-stack" role="status">
-        <Bi label={{ py: `Jiǎnchá le ${checked} gè, yígòng ${rows.length} gè`, en: `${checked} of ${rows.length} checked` }} align="start" reportable={false} />
-        <Bi label={{ py: `${wrong} gè bú duì`, en: `${wrong} marked as wrong` }} align="start" reportable={false} />
+        <Bi label={{ py: `Jiǎnchá le ${checked} gè, yígòng ${rows.length} gè`, en: `${checked} of ${rows.length} checked` }} align="start" />
+        <Bi label={{ py: `${wrong} gè bú duì`, en: `${wrong} marked as wrong` }} align="start" />
       </div>
       <TabRow label="Which sounds" active={show} onChoose={(key) => setShow(key as Show)} panelId="sound-list" tabs={[
         { key: "all", label: { py: "Quánbù", en: "All" } },
@@ -142,7 +142,7 @@ export function SoundList({ rows: saved, ready }: { rows: SoundRow[]; ready: boo
       <ErrorBox message={error} />
       {progress ? (
         <div className="card form-stack" role="status">
-          <Bi label={{ py: `Zhèngzài zuò dì ${progress.done + 1} gè, yígòng ${progress.of} gè`, en: `Making sound ${progress.done + 1} of ${progress.of}. Please keep this page open.` }} align="start" reportable={false} />
+          <Bi label={{ py: `Zhèngzài zuò dì ${progress.done + 1} gè, yígòng ${progress.of} gè`, en: `Making sound ${progress.done + 1} of ${progress.of}. Please keep this page open.` }} align="start" />
           <div className="button-row"><button type="button" className="button danger" onClick={() => { stopped.current = true; }}><Square size={16} aria-hidden="true" /><Bi label={{ py: "Tíngzhǐ", en: "Stop" }} reportable={false} /></button></div>
         </div>
       ) : ready && queue.length > 0 && (
@@ -152,7 +152,7 @@ export function SoundList({ rows: saved, ready }: { rows: SoundRow[]; ready: boo
       )}
 
       <div id="sound-list" role="tabpanel" aria-labelledby={`sound-list-${show}`} className="form-stack">
-        {visible.length === 0 && <div className="card"><Bi label={{ py: "Zhèlǐ méiyǒu shēngyīn", en: "No sounds here" }} reportable={false} /></div>}
+        {visible.length === 0 && <div className="card"><Bi label={{ py: "Zhèlǐ méiyǒu shēngyīn", en: "No sounds here" }} /></div>}
         {visible.map((row) => (
           <article key={row.speech} className="card form-stack" aria-busy={working === row.speech}>
             <div className="sound-row">

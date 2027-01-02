@@ -35,13 +35,13 @@ export function PageError({ reset }: { reset: () => void }) {
           onClick={reset}
           className="button primary flex-1"
         >
-          <Bi label={T.tryAgain} />
+          <Bi label={T.tryAgain} reportable={false} />
         </button>
         <Link
           href="/dashboard"
           className="button flex-1"
         >
-          <Bi label={{ py: "Huí zhǔyè", en: "Go to Home" }} />
+          <Bi label={{ py: "Huí zhǔyè", en: "Go to Home" }} reportable={false} />
         </Link>
       </div>
     </section>

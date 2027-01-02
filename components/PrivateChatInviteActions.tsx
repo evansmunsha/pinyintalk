@@ -24,10 +24,10 @@ export function PrivateChatInviteActions({ invitationId }: { invitationId: strin
     <div className="space-y-2">
       <div className="flex gap-2">
         <button type="button" disabled={pending} onClick={() => respond(true)} className="button primary">
-          <Bi label={{ py: "Jiēshòu", en: "Accept" }} />
+          <Bi label={{ py: "Jiēshòu", en: "Accept" }} reportable={false} />
         </button>
         <button type="button" disabled={pending} onClick={() => respond(false)} className="button">
-          <Bi label={{ py: "Jùjué", en: "Decline" }} />
+          <Bi label={{ py: "Jùjué", en: "Decline" }} reportable={false} />
         </button>
       </div>
       <ErrorBox message={error} />

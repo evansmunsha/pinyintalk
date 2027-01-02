@@ -246,12 +246,12 @@ export default async function PublicProfileRebuiltPage({
       <BackLink href={wantsPreview ? "/me/settings/teaching" : "/community"} />
       {previewOnly && (
         <div className="app-banner" role="status">
-          <Bi label={{ py: "Zhè shì yùlǎn, hái méi gōngkāi", en: "This is a preview. Your teaching profile is not public yet. Only you can see it." }} reportable={false} />
+          <Bi label={{ py: "Zhè shì yùlǎn, hái méi gōngkāi", en: "This is a preview. Your teaching profile is not public yet. Only you can see it." }} />
         </div>
       )}
       {owner && !previewOnly && (
         <div className="app-banner">
-          <Bi label={{ py: "Bié rén kàn dào de zīliào", en: SEEN_BY[visibility] }} reportable={false} />
+          <Bi label={{ py: "Bié rén kàn dào de zīliào", en: SEEN_BY[visibility] }} />
           <Link href="/me/settings" className="button"><Bi label={{ py: "Shèzhì", en: "Settings" }} reportable={false} /></Link>
         </div>
       )}
@@ -272,7 +272,7 @@ export default async function PublicProfileRebuiltPage({
             <div className="profile-rebuild__stats" aria-label={`${PROFILE.profile.py} — ${PROFILE.profile.en}`}>
               <a href="#profile-rebuilt-tab-posts" className="profile-rebuild__stat">
                 <strong>{publicPostCount}</strong>
-                <Bi label={PROFILE.posts} />
+                <Bi label={PROFILE.posts} reportable={false} />
               </a>
               <ConnectionStat
                 label={PROFILE.followers}
@@ -305,7 +305,7 @@ export default async function PublicProfileRebuiltPage({
                   <div className="profile-rebuild__actions">
                     <BlockedButton label={T.follow} notice={blockNotice} />
                     <BlockedButton label={T.message} />
-                    <Bi label={blockNotice} reportable={false} />
+                    <Bi label={blockNotice} />
                   </div>
                 )}
               </>
@@ -314,12 +314,12 @@ export default async function PublicProfileRebuiltPage({
 
           {owner && checklist.some((item) => !item.done) && (
             <section className="profile-rebuild__card form-stack">
-              <h2><Bi label={{ py: "Wánshàn zīliào", en: "Complete your profile" }} reportable={false} /></h2>
+              <h2><Bi label={{ py: "Wánshàn zīliào", en: "Complete your profile" }} /></h2>
               <ul className="profile-rebuild__checklist">
                 {checklist.map((item) => (
                   <li key={item.label.en}>
                     {item.done ? <Check size={16} aria-label="Done" /> : <Circle size={16} aria-label="Not done yet" />}
-                    <Bi label={item.label} reportable={false} />
+                    <Bi label={item.label} />
                   </li>
                 ))}
               </ul>
@@ -350,7 +350,7 @@ export default async function PublicProfileRebuiltPage({
             )}
             {!teacher && profile.bio?.trim() && (
               <div className="profile-rebuild__about-copy">
-                <Bi label={{ py: "Gèrén jièshào", en: "About me" }} align="start" reportable={false} />
+                <Bi label={{ py: "Gèrén jièshào", en: "About me" }} align="start" />
                 <p><LinkedText text={profile.bio} links={links} /></p>
               </div>
             )}
@@ -446,9 +446,9 @@ async function PrivateProfile({ viewerId, id }: { viewerId: string; id: string }
         <div className="profile-rebuild__avatar kind-ring"><ProfilePicture name={person.name} imageUrl={person.profileImageUrl} size={94} /></div>
         <h1 className="profile-rebuild__name">{person.name}</h1>
         <div className="profile-rebuild__badges"><CommunityRoleBadge role={person.role} nativeSpeaker={person.nativeSpeaker} /></div>
-        <Bi label={PRIVATE_PROFILE} align="center" reportable={false} />
+        <Bi label={PRIVATE_PROFILE} align="center" />
         <div className="profile-rebuild__actions">
-          {blocks.length > 0 ? <><BlockedButton label={T.follow} notice={blockNotice} /><Bi label={blockNotice} reportable={false} /></> : <FollowButton userId={person.id} initial={followState} />}
+          {blocks.length > 0 ? <><BlockedButton label={T.follow} notice={blockNotice} /><Bi label={blockNotice} /></> : <FollowButton userId={person.id} initial={followState} />}
         </div>
         {blocks.length === 0 && step && <Help label={step} />}
       </section>
@@ -482,7 +482,7 @@ function ConnectionStat({
     <details className="profile-rebuild__stat profile-rebuild__connections">
       <summary>
         <strong>{count}</strong>
-        <Bi label={label} />
+        <Bi label={label} reportable={false} />
       </summary>
       <div className="profile-rebuild__connection-list">
         {people.map((person) => (
@@ -496,7 +496,7 @@ function ConnectionStat({
           />
         ))}
         {count > people.length && (
-          <Bi label={PROFILE.recentConnections(people.length)} align="start" reportable={false} />
+          <Bi label={PROFILE.recentConnections(people.length)} align="start" />
         )}
       </div>
     </details>

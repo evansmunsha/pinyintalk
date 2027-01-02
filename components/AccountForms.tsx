@@ -35,7 +35,7 @@ function PasswordField({ label, value, onChange, isNew = false }: { label: Label
   const id = useId();
   return (
     <div className="form-field">
-      <label htmlFor={id}><Bi label={label} reportable={false} /></label>
+      <label htmlFor={id}><Bi label={label} /></label>
       <PasswordInput id={id} required minLength={isNew ? 8 : 1} maxLength={200} autoComplete={isNew ? "new-password" : "current-password"} value={value} onChange={(event) => onChange(event.target.value)} />
     </div>
   );
@@ -49,7 +49,7 @@ function Card({ title, children }: { title: Label; children: ReactNode }) {
 export function SendEmailCheckButton() {
   const { error, pending, run } = useAction();
   const [sent, setSent] = useState(false);
-  if (sent) return <div role="status"><Bi label={{ py: "Yǐ fāsòng. Qǐng kàn nǐ de yóuxiāng", en: "We sent a link. Please check your email, also the spam folder." }} reportable={false} /></div>;
+  if (sent) return <div role="status"><Bi label={{ py: "Yǐ fāsòng. Qǐng kàn nǐ de yóuxiāng", en: "We sent a link. Please check your email, also the spam folder." }} /></div>;
   return (
     <>
       <button type="button" className="button" disabled={pending} onClick={() => run(sendEmailCheckAction, () => setSent(true))}>
@@ -69,7 +69,7 @@ export function EmailCard({ email, confirmed, canSend }: { email: string; confir
         <p className="[overflow-wrap:anywhere]"><strong>{email}</strong></p>
         <Help label={{ py: "Bù néng gǎi", en: "It cannot be changed." }} />
       </div>
-      <Bi label={confirmed ? { py: "Yǐ quèrèn", en: "Confirmed" } : { py: "Hái méi quèrèn", en: "Not confirmed yet" }} reportable={false} />
+      <Bi label={confirmed ? { py: "Yǐ quèrèn", en: "Confirmed" } : { py: "Hái méi quèrèn", en: "Not confirmed yet" }} />
       {!confirmed && (canSend
         ? (
           <>
@@ -77,7 +77,7 @@ export function EmailCard({ email, confirmed, canSend }: { email: string; confir
             <SendEmailCheckButton />
           </>
         )
-        : <Bi label={{ py: "Yóujiàn hái méi kāifàng, qǐng shāohòu zài shì", en: "Emails are not switched on yet. Please try later." }} reportable={false} />)}
+        : <Bi label={{ py: "Yóujiàn hái méi kāifàng, qǐng shāohòu zài shì", en: "Emails are not switched on yet. Please try later." }} />)}
     </Card>
   );
 }
@@ -118,7 +118,7 @@ export function DataCard() {
       {open && (
         <Dialog title={{ py: "Shānchú zhànghào", en: "Delete your account?" }} onClose={() => setOpen(false)} busy={pending}>
           <form onSubmit={(event) => { event.preventDefault(); run(() => deleteAccountAction(password), () => { void clearOfflineCopies(); window.location.assign("/"); }); }}>
-            <Bi label={{ py: "Nǐ de zīliào, liáotiān, tiězi, lùyīn hé xiǎozǔ dōu huì shānchú, bù néng huīfù", en: "Your profile, chats, posts, recordings and the groups you run are deleted. Nobody can bring them back." }} reportable={false} />
+            <Bi label={{ py: "Nǐ de zīliào, liáotiān, tiězi, lùyīn hé xiǎozǔ dōu huì shānchú, bù néng huīfù", en: "Your profile, chats, posts, recordings and the groups you run are deleted. Nobody can bring them back." }} />
             <PasswordField label={{ py: "Mìmǎ", en: "Type your password to confirm" }} value={password} onChange={setPassword} />
             <ErrorBox message={error} />
             <DialogButtons pending={pending} label={{ py: "Yǒngjiǔ shānchú", en: "Delete for good" }} onCancel={() => setOpen(false)} />

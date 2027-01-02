@@ -55,7 +55,7 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
       <PageHeader id="teachers-title" back="/admin" title={{ py: "Lǎoshī shēnqǐng", en: "Teacher applications" }} help={{ py: "Kàn shìpín hé huídá, zài juédìng", en: "Look at the video and the answers, then decide." }} />
       <TabRow label="Filter applications" active={filter} tabs={Object.entries(FILTERS).map(([key, label]) => ({ key, label, href: `/admin/teachers?filter=${key}` }))} />
       {(filter === "changes" ? profiles : applications).length === 0 && (
-        <div className="card teacher-empty"><Bi label={{ py: "Zhèlǐ méiyǒu shēnqǐng", en: "Nothing here right now." }} reportable={false} /></div>
+        <div className="card teacher-empty"><Bi label={{ py: "Zhèlǐ méiyǒu shēnqǐng", en: "Nothing here right now." }} /></div>
       )}
 
       {filter === "changes" && profiles.map((profile) => (
@@ -63,7 +63,7 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
           <UserProfileLink userId={profile.userId} name={profile.user.name} imageUrl={profile.user.profileImageUrl} size={48} />
           {profile.pendingCountry && (
             <div className="form-field">
-              <Bi label={{ py: "Xīn guójiā", en: "New country" }} reportable={false} />
+              <Bi label={{ py: "Xīn guójiā", en: "New country" }} />
               <p>Xiànzài / Now: <TeacherCountry country={profile.country} livingIn={null} /></p>
               <p>Xīn de / New: <TeacherCountry country={profile.pendingCountry} livingIn={null} /></p>
             </div>
@@ -84,19 +84,19 @@ export default async function TeacherApplicationsPage({ searchParams }: { search
             <Bi label={fullDateLabel(application.createdAt)} reportable={false} />
             {hasVideo && <TeacherVideo userId={application.userId} />}
             {isNewest && !hasVideo && profile && (
-              <Bi label={profile.videoDeletedAt ? { py: "Shìpín yǐ shānchú", en: `Video deleted on ${fullDateLabel(profile.videoDeletedAt).en}` } : { py: "Méiyǒu shìpín", en: "No video was sent" }} reportable={false} />
+              <Bi label={profile.videoDeletedAt ? { py: "Shìpín yǐ shānchú", en: `Video deleted on ${fullDateLabel(profile.videoDeletedAt).en}` } : { py: "Méiyǒu shìpín", en: "No video was sent" }} />
             )}
             {profile ? <TeacherDetails profile={profile} showLessons={false} links={false} /> : <p className="app-quote">{application.note}</p>}
             {profile?.lessonUrl && isSafeLink(profile.lessonUrl) && (
               <div className="form-field">
-                <Bi label={{ py: "Kèchéng liànjiē", en: "Lesson link" }} reportable={false} />
+                <Bi label={{ py: "Kèchéng liànjiē", en: "Lesson link" }} />
                 <a href={profile.lessonUrl} target="_blank" rel="noopener noreferrer nofollow" className="form-link">{profile.lessonUrl}</a>
               </div>
             )}
-            {application.reviewMessage && <div className="app-quote"><Bi label={{ py: "Nǐ de xiāoxi", en: "Your message" }} reportable={false} /><p>{application.reviewMessage}</p></div>}
+            {application.reviewMessage && <div className="app-quote"><Bi label={{ py: "Nǐ de xiāoxi", en: "Your message" }} /><p>{application.reviewMessage}</p></div>}
             {filter === "pending" && profile?.nativeMandarin && <Help label={{ py: "Zhège rén shuō Zhōngwén shì mǔyǔ", en: "Mandarin is their first language. If you approve, they also get the Native speaker badge." }} />}
             {filter === "pending" && <TeacherDecisionButtons applicationId={application.id} name={application.user.name} hasVideo={hasVideo} />}
-            {hasVideo && decided && <Bi label={{ py: "Kěyǐ shānchú shìpín le", en: "You can delete the video now to save space." }} reportable={false} />}
+            {hasVideo && decided && <Bi label={{ py: "Kěyǐ shānchú shìpín le", en: "You can delete the video now to save space." }} />}
             {hasVideo && <DeleteVideoButton applicationId={application.id} />}
           </article>
         );

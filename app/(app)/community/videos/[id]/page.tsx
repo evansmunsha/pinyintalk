@@ -56,7 +56,7 @@ export default async function TeachingVideoPage({ params, searchParams }: { para
     <div className="video-page">
       <div className="video-page-main">
         <BackLink href="/community/teachers?view=videos" />
-        {asVisitor && <div className="app-banner" role="status"><Bi label={video.hidden ? { py: "Guǎnlǐyuán yǐncáng le zhège shìpín", en: "The admin hid this video. Visitors cannot open it." } : { py: "Biérén kàndào de yèmiàn", en: "This is what a visitor sees." }} reportable={false} /></div>}
+        {asVisitor && <div className="app-banner" role="status"><Bi label={video.hidden ? { py: "Guǎnlǐyuán yǐncáng le zhège shìpín", en: "The admin hid this video. Visitors cannot open it." } : { py: "Biérén kàndào de yèmiàn", en: "This is what a visitor sees." }} /></div>}
         <TeachingVideoPlayer videoId={video.id} thumb={card.thumb} />
         <h1><PinyinText text={video.title} /></h1>
 
@@ -80,7 +80,7 @@ export default async function TeachingVideoPage({ params, searchParams }: { para
 
         {/* One grey box: when it was posted, and the words of the teacher when there are some. */}
         <div className="app-quote video-about">
-          <Bi label={{ py: `${ago.py} fābù`, en: `Posted ${ago.en === "Just now" ? "just now" : ago.en.endsWith("ago") ? `${ago.en}, ${postedOn}` : postedOn}` }} align="start" reportable={false} />
+          <Bi label={{ py: `${ago.py} fābù`, en: `Posted ${ago.en === "Just now" ? "just now" : ago.en.endsWith("ago") ? `${ago.en}, ${postedOn}` : postedOn}` }} align="start" />
           {video.description && <ShowMoreText long={video.description.length > 140 || video.description.split("\n").length > 3}><p className="teacher-bio"><LinkedText text={video.description} links /></p></ShowMoreText>}
         </div>
 
@@ -89,7 +89,7 @@ export default async function TeachingVideoPage({ params, searchParams }: { para
 
       {more.length > 0 && (
         <aside className="video-page-more form-stack">
-          <h2><Bi label={{ py: "Zhè wèi lǎoshī de gèng duō shìpín", en: "More videos of this teacher" }} reportable={false} /></h2>
+          <h2><Bi label={{ py: "Zhè wèi lǎoshī de gèng duō shìpín", en: "More videos of this teacher" }} /></h2>
           <div className="video-grid">{more.map((item) => <VideoCard key={item.id} video={item} />)}</div>
         </aside>
       )}

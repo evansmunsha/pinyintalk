@@ -26,7 +26,7 @@ export function ReportStatusButtons({ reportId }: { reportId: string }) {
           onClick={() => update("fixed")}
           className="button primary"
         >
-          <Bi label={{ py: "Yǐ xiūfù", en: "Mark fixed" }} />
+          <Bi label={{ py: "Yǐ xiūfù", en: "Mark fixed" }} reportable={false} />
         </button>
         <button
           type="button"
@@ -34,7 +34,7 @@ export function ReportStatusButtons({ reportId }: { reportId: string }) {
           onClick={() => update("rejected")}
           className="button"
         >
-          <Bi label={{ py: "Bù cǎinà", en: "Reject" }} />
+          <Bi label={{ py: "Bù cǎinà", en: "Reject" }} reportable={false} />
         </button>
       </div>
       {error && (

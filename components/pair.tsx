@@ -41,7 +41,6 @@ export function Pair({
             exactText={en ? `${py}\n${en}` : py}
             target={reportTarget}
             labelKey={label.key}
-            compact
           />
         )}
       </span>

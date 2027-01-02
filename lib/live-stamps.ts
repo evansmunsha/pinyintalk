@@ -44,6 +44,9 @@ const communityStamp = () => shared("community", async () => (await Promise.all(
   stamp(Prisma.sql`SELECT concat(count(*), '|', max("createdAt"), '|', count(*) FILTER (WHERE "hidden")) AS "stamp" FROM "TeachingVideo"`),
   stamp(Prisma.sql`SELECT concat(count(*) FILTER (WHERE NOT "inCommunity"), '|', count(*) FILTER (WHERE "hiddenFromCommunity")) AS "stamp" FROM "TeachingVideoExtra"`),
   stamp(Prisma.sql`SELECT concat(count(*), '|', max("createdAt")) AS "stamp" FROM "TeachingVideoComment"`),
+  // A quiz that is shown on the public page or taken away from it, and a pinned post.
+  stamp(Prisma.sql`SELECT md5(coalesce(string_agg("questionId", ',' ORDER BY "questionId"), '')) AS "stamp" FROM "Quiz" WHERE "shared"`),
+  stamp(Prisma.sql`SELECT concat(count("pinnedAt"), '|', max("pinnedAt")) AS "stamp" FROM "PostExtra"`),
   stamp(Prisma.sql`SELECT count("suspendedAt")::text AS "stamp" FROM "AccountState"`),
   // What people with a locked account wrote is not shown.
   lockedIds().then((ids) => String(ids.length)),

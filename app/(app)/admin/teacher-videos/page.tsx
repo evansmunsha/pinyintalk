@@ -42,9 +42,9 @@ export default async function TeacherVideosPage() {
   return (
     <section className="teacher-applications">
       <PageHeader back="/admin" title={{ py: "Lǎoshī de shìpín", en: "Teacher videos" }} help={{ py: "Yǐncáng huò shānchú bù hǎo de shìpín", en: "Hide or delete a bad video. Reported ones are first." }} />
-      {!ready && <div className="card"><Bi label={{ py: "Jiāoxué shìpín hái méi kāifàng", en: "Teaching videos are not set up yet. Open Setup check to see what is missing." }} reportable={false} /></div>}
-      {ready && videos.length === 0 && <div className="card"><Bi label={{ py: "Hái méiyǒu shìpín", en: "No videos yet. Allow a teacher under People: Can post videos." }} reportable={false} /></div>}
-      {comments.length > 0 && <h2><Bi label={{ py: "Bèi jǔbào de pínglùn", en: "Reported comments" }} reportable={false} /></h2>}
+      {!ready && <div className="card"><Bi label={{ py: "Jiāoxué shìpín hái méi kāifàng", en: "Teaching videos are not set up yet. Open Setup check to see what is missing." }} /></div>}
+      {ready && videos.length === 0 && <div className="card"><Bi label={{ py: "Hái méiyǒu shìpín", en: "No videos yet. Allow a teacher under People: Can post videos." }} /></div>}
+      {comments.length > 0 && <h2><Bi label={{ py: "Bèi jǔbào de pínglùn", en: "Reported comments" }} /></h2>}
       {comments.map((comment) => (
         <article key={comment.id} className="card form-stack">
           <UserProfileLink userId={comment.author.id} name={comment.author.name} imageUrl={comment.author.profileImageUrl} size={40} />
@@ -54,7 +54,7 @@ export default async function TeacherVideosPage() {
           <CommentReportButtons commentId={comment.id} />
         </article>
       ))}
-      {videos.length > 0 && <h2><Bi label={{ py: "Shìpín", en: "Videos" }} reportable={false} /></h2>}
+      {videos.length > 0 && <h2><Bi label={{ py: "Shìpín", en: "Videos" }} /></h2>}
       {videos.map((video, index) => (
         <article key={video.id} className="card form-stack">
           <UserProfileLink userId={video.teacher.id} name={video.teacher.name} imageUrl={video.teacher.profileImageUrl} size={40} />

@@ -48,7 +48,7 @@ export function EmailBanner({ blocked, from }: { blocked: boolean; from: { py: s
     <section className="email-banner" aria-label="Confirm your email">
       <div className="email-banner-row" data-long={from ? "" : undefined}>
         <Mail size={20} aria-hidden="true" />
-        <span role="status"><Bi label={again.sent ? SENT : words} reportable={false} /></span>
+        <span role="status"><Bi label={again.sent ? SENT : words} /></span>
         {!again.sent && <button type="button" className="button" disabled={again.pending} onClick={again.send}><Bi label={again.pending ? WAIT : { py: "Zài fā yí cì", en: "Send again" }} align="center" reportable={false} /></button>}
       </div>
       <ErrorBox message={again.error} />
@@ -60,7 +60,7 @@ function EmailPopup({ onClose }: { onClose: () => void }) {
   const again = useSendAgain();
   return (
     <Dialog title={{ py: "Quèrèn yóuxiāng", en: "Confirm your email" }} onClose={onClose} busy={again.pending}>
-      <p role="status"><Bi label={again.sent ? SENT : GATE.email} reportable={false} /></p>
+      <p role="status"><Bi label={again.sent ? SENT : GATE.email} /></p>
       <ErrorBox message={again.error} />
       <div className="app-dialog-actions">
         <button type="button" className="button" disabled={again.pending} onClick={onClose}><Bi label={{ py: "Guānbì", en: "Close" }} align="center" reportable={false} /></button>
@@ -101,7 +101,7 @@ function AdultPopup({ onClose, onYes }: { onClose: () => void; onYes: () => void
   if (saidNo) {
     return (
       <Dialog title={{ py: "Xièxie nǐ de chéngshí", en: "Thank you for being honest" }} onClose={leave} busy={pending} mustAnswer>
-        <Bi label={{ py: "Pinyin Talk zhǐ gěi shíbā suì yǐshàng de rén yòng. Huānyíng nǐ yǐhòu zài lái", en: `Pinyin Talk is only for people 18 and older. When you tap OK you are signed out. You are welcome when you are 18.` }} reportable={false} />
+        <Bi label={{ py: "Pinyin Talk zhǐ gěi shíbā suì yǐshàng de rén yòng. Huānyíng nǐ yǐhòu zài lái", en: `Pinyin Talk is only for people 18 and older. When you tap OK you are signed out. You are welcome when you are 18.` }} />
         <div className="app-dialog-actions">
           <button type="button" className="button primary" data-focus="" disabled={pending} onClick={leave}>{pending && <LoaderCircle size={18} className="spin" aria-hidden="true" />}<Bi label={{ py: "Hǎo de, zàijiàn", en: "OK, goodbye" }} align="center" reportable={false} /></button>
         </div>
@@ -110,9 +110,9 @@ function AdultPopup({ onClose, onYes }: { onClose: () => void; onYes: () => void
   }
   return (
     <Dialog title={{ py: "Nǐ mǎn shíbā suì le ma?", en: "Are you 18 or older?" }} onClose={onClose} busy={pending}>
-      <Bi label={{ py: "Pinyin Talk shì gěi shíbā suì yǐshàng de rén yòng de", en: "Pinyin Talk is for people 18 and older." }} reportable={false} />
+      <Bi label={{ py: "Pinyin Talk shì gěi shíbā suì yǐshàng de rén yòng de", en: "Pinyin Talk is for people 18 and older." }} />
       <Help label={{ py: "Rúguǒ méiyǒu, zhànghào huì suǒ shàng, sānshí tiān hòu shānchú", en: `If you say No, your account is locked. After ${UNDER_AGE_DAYS} days the account is removed.` }} />
-      <CheckField checked={ticked} onChange={setTicked}><Bi label={{ py: "Wǒ yǐjīng mǎn shíbā suì", en: "I am 18 or older" }} reportable={false} /></CheckField>
+      <CheckField checked={ticked} onChange={setTicked}><Bi label={{ py: "Wǒ yǐjīng mǎn shíbā suì", en: "I am 18 or older" }} /></CheckField>
       <ErrorBox message={error} />
       <div className="app-dialog-actions">
         <button type="button" className="button" disabled={pending} onClick={() => answer(false)}><Bi label={{ py: "Méiyǒu", en: "No" }} align="center" reportable={false} /></button>

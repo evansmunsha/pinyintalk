@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           <li>Learning data: phrases, review records, lesson progress, and saved conversation history.</li>
           <li>Voice data: voice recordings, generated audio clips, and transcripts used for speech recognition or playback.</li>
           <li>Say it: we save only the words and their meaning in your History, never the recording, and you can delete them there. Your browser listens for us, so its maker (for example Google or Apple) may receive the sound.</li>
-          <li>Community data: posts, replies, reports, likes, follows and follow requests, teacher applications with country, notifications, group data, and moderation actions. Only the person who wrote or posted something can see who liked it. Other people see only the number.</li>
+          <li>Community data: posts, replies, reports, likes, follows and follow requests, answers to quiz posts, teacher applications with country, notifications, group data and group pictures, and moderation actions. Only the person who wrote or posted something can see who liked it. Other people see only the number.</li>
           <li>Teacher application videos: a private video from people who apply to teach. Only the admin can watch it, to check the application. It is never shown to other users, and the admin can delete it after the decision.</li>
           <li>Native speaker proof: one short voice note from people who ask for the Native speaker badge. Only the admin can hear it.</li>
           <li>Feedback: the messages you send with the Send feedback button. A kind word is shown on our first page and About page with the name you choose (or your first name) only when you tick the box and the admin chooses it.</li>
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
 
       <section className="mt-6 space-y-4 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Dì-sān fāng fúwù", en: "Third-party services" }} /></h2>
-        <p>Google Gemini is used for chat, stories, speech recognition, and text-to-speech features. Resend is used to send account emails. The database and storage provider process account, learning, community, and media data. Hosting may also log technical details needed to keep the service running.</p>
+        <p>Google Gemini is used for chat, stories, speech recognition, and text-to-speech features. Resend is used to send account emails and an email when someone follows you. You can turn the follow emails off in Settings or with the link in the email. The database and storage provider process account, learning, community, and media data. Hosting may also log technical details needed to keep the service running.</p>
         <div><Bi label={{ py: "Yìngyòng zhǐ jìlù fǎngwèn cìshù, bú yòng Cookie, yě bú jì míngzi", en: "The app counts visits without cookies and without names." }} /></div>
       </section>
 

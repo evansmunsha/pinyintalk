@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { after } from "next/server";
+import { markActive } from "@/lib/active-mark";
 import { auth } from "@/lib/auth";
 import { liveAnswer } from "@/lib/live-stamps";
 
@@ -12,6 +14,7 @@ export async function GET(request: Request) {
   if (!userId) return Response.json({ error: "Please sign in." }, { status: 401, headers: NO_STORE });
   const path = pathSchema.safeParse(new URL(request.url).searchParams.get("path"));
   if (!path.success) return Response.json({ error: "Invalid page." }, { status: 400, headers: NO_STORE });
+  after(() => markActive(userId));
   try {
     return Response.json(await liveAnswer(userId, path.data), { headers: NO_STORE });
   } catch (error) {

@@ -90,7 +90,7 @@ export default async function CommunityInboxPage() {
               href={`/community/posts/${encodeURIComponent(postOfReply.get(report.targetId ?? "") ?? report.targetId ?? "")}`}
               className="button"
             >
-              <Bi label={{ py: "Chákàn tiězi", en: "View post" }} />
+              <Bi label={{ py: "Chákàn tiězi", en: "View post" }} reportable={false} />
             </Link>
           </article>
         ))}
@@ -140,7 +140,7 @@ export default async function CommunityInboxPage() {
                 </div>
                 <CommunityRoleBadge role={other.role} nativeSpeaker={other.nativeSpeaker} />
                 {blockedIds.has(other.id) ? <BlockedButton label={PROFILE.openChat} /> : <Link href={`/community/messages/${other.id}`} className="button primary">
-                  <Bi label={PROFILE.openChat} />
+                  <Bi label={PROFILE.openChat} reportable={false} />
                 </Link>}
               </article>
             );

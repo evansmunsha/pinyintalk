@@ -63,13 +63,13 @@ export function NativeSpeakerRequest({ step, message, until }: { step: "ask" | "
       {step === "badge" && <button type="button" className="button" disabled={pending} onClick={() => setAsking(true)}><Bi label={REMOVE} reportable={false} /></button>}
       {step === "waiting" && (
         <div role="status">
-          <Bi label={{ py: "Děngdài guǎnlǐyuán", en: "Waiting for the admin" }} reportable={false} />
+          <Bi label={{ py: "Děngdài guǎnlǐyuán", en: "Waiting for the admin" }} />
           <Help label={{ py: "Nǐ xiān yòng nǐ de shuǐpíng biāozhì", en: "You keep your level badge until then." }} />
         </div>
       )}
       {message && (
         <div className="form-stack">
-          <Bi label={{ py: "Shàng cì méiyǒu tōngguò", en: "Your last request was not approved" }} reportable={false} />
+          <Bi label={{ py: "Shàng cì méiyǒu tōngguò", en: "Your last request was not approved" }} />
           <p className="app-quote">{message}</p>
         </div>
       )}
@@ -77,7 +77,7 @@ export function NativeSpeakerRequest({ step, message, until }: { step: "ask" | "
       {step === "ask" && (
         <>
           <CheckField checked={ticked} onChange={(on) => { setTicked(on); setVoiceNote(null); setError(""); }}>
-            <Bi label={{ py: "Wǒ shì Hànyǔ mǔyǔ zhě", en: "I am a native Mandarin speaker" }} reportable={false} />
+            <Bi label={{ py: "Wǒ shì Hànyǔ mǔyǔ zhě", en: "I am a native Mandarin speaker" }} />
           </CheckField>
           {ticked && (
             <>

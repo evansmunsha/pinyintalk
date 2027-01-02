@@ -109,7 +109,7 @@ export function PublicProfileTabsRebuilt({
                   <Bi label={group.role === "owner" ? PROFILE.ownedGroup : PROFILE.memberGroup} align="start" />
                 </div>
                 <div className="form-actions">
-                  <Link href={`/community/groups/${encodeURIComponent(group.id)}`} className="button"><Bi label={PROFILE.viewGroup} /></Link>
+                  <Link href={`/community/groups/${encodeURIComponent(group.id)}`} className="button"><Bi label={PROFILE.viewGroup} reportable={false} /></Link>
                   {!blocked && <JoinGroupButton groupId={group.id} isMember={group.joined} isOwner={group.mine} />}
                 </div>
               </article>
@@ -178,7 +178,7 @@ function PostCard({ post, owner, kind, blocked }: { post: PublicProfilePost; own
           reportable
         />
       )}
-      {post.help && <p className="post-help"><HeartHandshake size={18} aria-hidden="true" /><Bi label={post.help} reportable={false} /></p>}
+      {post.help && <p className="post-help"><HeartHandshake size={18} aria-hidden="true" /><Bi label={post.help} /></p>}
       <div className="profile-rebuild__post-footer">
         <Link href={`/community/posts/${post.questionId}`} prefetch={false} className="form-link"><Bi label={{ py: "Dǎkāi tiězi", en: "Open post" }} reportable={false} /></Link>
         {post.replyCount !== null && <Bi label={PROFILE.replies(post.replyCount)} align="start" />}

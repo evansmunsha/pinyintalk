@@ -48,7 +48,7 @@ export function TeachingVideoForm({ userId }: { userId: string }) {
 
   return (
     <form onSubmit={submit} className="card form-stack">
-      <h2><Bi label={{ py: "Fābiǎo xīn shìpín", en: "Post a new video" }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Fābiǎo xīn shìpín", en: "Post a new video" }} /></h2>
       <VideoInput
         key={round}
         title={{ py: "Nǐ de shìpín", en: "Your video" }}

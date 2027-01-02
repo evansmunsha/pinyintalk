@@ -66,7 +66,7 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
         </div>
         <ErrorBox message={error} />
         <button disabled={pending} className="button primary w-full">
-          <Bi label={T.add} />
+          <Bi label={T.add} reportable={false} />
         </button>
       </form>
 
@@ -80,7 +80,7 @@ export function PhraseForm({ existing, showStarters }: { existing: string[]; sho
                 <button key={p.pinyin} type="button" disabled={done || pending} onClick={() => addStarter(p)}
                   className={`min-h-11 border px-4 text-left ${done ? "border-teal-200 bg-teal-50 text-teal-700" : "border-stone-300 bg-white"}`}
                   style={{ borderRadius: "8px" }}>
-                  <Bi label={{ py: `${done ? "✓" : "+"} ${p.pinyin}`, en: p.meaning }} align="start" />
+                  <Bi label={{ py: `${done ? "✓" : "+"} ${p.pinyin}`, en: p.meaning }} align="start" reportable={false} />
                 </button>
               );
             })}

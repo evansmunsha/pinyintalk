@@ -36,7 +36,7 @@ const Points = ({ plan }: { plan: PlanKey }) => {
     { py: `Měi tiān ${newClips} gè xīn shēngyīn`, en: `${newClips} new sounds a day` },
     ...(badge ? [{ py: "Míngzi pángbiān yǒu yí gè xiǎo biāozhì", en: "A small badge beside your name" }] : [{ py: "Fùxí, shèqū hé yóuxì", en: "Review, Community and games" }]),
   ];
-  return <ul className="plan-points">{points.map((point) => <li key={point.en}><Check size={18} aria-hidden="true" /><Bi label={point} reportable={false} /></li>)}</ul>;
+  return <ul className="plan-points">{points.map((point) => <li key={point.en}><Check size={18} aria-hidden="true" /><Bi label={point} /></li>)}</ul>;
 };
 
 // The three cards: side by side on a computer, under each other on a phone.
@@ -69,17 +69,17 @@ export function PlanCards({ current, showPlus, preview = false }: { current: Pla
           return (
             <section key={key} className="card plan-card" aria-label={plan.name.en} data-start={key === "supporter" || undefined}>
               <div className="plan-head">
-                <h2><Bi label={plan.name} reportable={false} /></h2>
+                <h2><Bi label={plan.name} /></h2>
                 {key === "supporter" && <span className="plan-mark"><Bi label={{ py: "Cóng zhèlǐ kāishǐ", en: "Start here" }} reportable={false} /></span>}
                 {later && <span className="plan-mark plan-mark--quiet"><Bi label={{ py: "Yǐhòu", en: "Later" }} reportable={false} /></span>}
               </div>
               <p className="plan-price"><strong>${plan.price[period]}</strong>{key !== "free" && <Bi label={period === "monthly" ? { py: "yí gè yuè", en: "a month" } : { py: "yì nián", en: "a year" }} reportable={false} />}</p>
               {/* The line keeps its place, so the cards do not jump when the person changes the period. */}
-              <div className="plan-saving" data-off={period === "monthly" || saving <= 0 || undefined}><Bi label={{ py: `Yì nián shěng ${saving} měiyuán`, en: `You save $${saving} a year` }} reportable={false} /></div>
+              <div className="plan-saving" data-off={period === "monthly" || saving <= 0 || undefined}><Bi label={{ py: `Yì nián shěng ${saving} měiyuán`, en: `You save $${saving} a year` }} /></div>
               <Help label={plan.about} />
               <Points plan={key} />
               <div className="plan-action">
-                {key === current ? <span className="plan-now"><CircleCheck size={18} aria-hidden="true" /><Bi label={{ py: "Nǐ xiànzài de jìhuà", en: "Your plan now" }} reportable={false} /></span>
+                {key === current ? <span className="plan-now"><CircleCheck size={18} aria-hidden="true" /><Bi label={{ py: "Nǐ xiànzài de jìhuà", en: "Your plan now" }} /></span>
                   : key !== "free" && !later && current === "free" && (
                     <button type="button" className="button primary" disabled={busy !== null} onClick={() => void choose(key)}><Heart size={18} aria-hidden="true" /><Bi label={busy === key ? { py: "Qǐng děng yíxià", en: "One moment…" } : { py: `Xuǎn ${plan.name.py}`, en: `Choose ${plan.name.en}` }} reportable={false} /></button>
                   )}
@@ -119,8 +119,8 @@ export function MyPlan({ info, preview = false }: { info: MyPlanInfo; preview?: 
   }
   return (
     <section className="card form-stack" aria-label="My plan">
-      <div className="plan-head"><h2><Bi label={{ py: "Wǒ de jìhuà", en: "My plan" }} reportable={false} /></h2><PlanBadge plan={info.plan} /></div>
-      <span suppressHydrationWarning><Bi label={STATUS[info.status](fullDateLabel(new Date(info.until)))} reportable={false} /></span>
+      <div className="plan-head"><h2><Bi label={{ py: "Wǒ de jìhuà", en: "My plan" }} /></h2><PlanBadge plan={info.plan} /></div>
+      <span suppressHydrationWarning><Bi label={STATUS[info.status](fullDateLabel(new Date(info.until)))} /></span>
       <button type="button" className="button self-start" disabled={busy} onClick={() => void manage()}><CreditCard size={18} aria-hidden="true" /><Bi label={{ py: "Guǎnlǐ huò qǔxiāo", en: "Manage or cancel" }} reportable={false} /></button>
       <Help label={{ py: "Qǔxiāo yǐhòu, nǐ de dōngxi dōu hái zài", en: "If you cancel, everything you saved stays." }} />
       <ErrorBox message={error} />
@@ -135,7 +135,7 @@ export function PlanReminder({ preview = false }: { preview?: boolean }) {
   return (
     <section className="card watch-card" aria-label="Support Pinyin Talk">
       <div className="watch-card-play plan-reminder">
-        <span className="watch-card-words"><Bi label={{ py: "Nǐ xǐhuan Pinyin Talk ma?", en: "Do you like Pinyin Talk? You can help to keep it running." }} reportable={false} /><SeePlans preview={preview} /></span>
+        <span className="watch-card-words"><Bi label={{ py: "Nǐ xǐhuan Pinyin Talk ma?", en: "Do you like Pinyin Talk? You can help to keep it running." }} /><SeePlans preview={preview} /></span>
       </div>
       <button type="button" className="app-icon-button" aria-label="Hide this card for good" title="Hide" onClick={() => { if (!preview) close(); }}><EyeOff size={18} aria-hidden="true" /></button>
     </section>
@@ -150,7 +150,7 @@ export function ThanksCard({ preview = false }: { preview?: boolean }) {
   return (
     <section className="card form-stack">
       <CircleCheck size={36} aria-hidden="true" className="plan-big-icon" />
-      <Bi label={{ py: "Xièxie nǐ de zhīchí!", en: "Thank you for your support!" }} reportable={false} />
+      <Bi label={{ py: "Xièxie nǐ de zhīchí!", en: "Thank you for your support!" }} />
       <Help label={{ py: "Nǐ de jìhuà jǐ fēnzhōng hòu xiǎnshì zài Shèzhì lǐ", en: "Your plan shows in Settings in a few minutes. The payment company sends you the bill by email." }} />
       <HomeLink preview={preview} href="/dashboard" label={{ py: "Huí zhǔyè", en: "Back to the home page" }} />
     </section>
@@ -161,7 +161,7 @@ export function NotFinishedCard({ preview = false }: { preview?: boolean }) {
   return (
     <section className="card form-stack">
       <CircleSlash size={36} aria-hidden="true" className="plan-big-icon plan-big-icon--quiet" />
-      <Bi label={{ py: "Nǐ méiyǒu fù qián", en: "The payment was not finished. You paid nothing." }} reportable={false} />
+      <Bi label={{ py: "Nǐ méiyǒu fù qián", en: "The payment was not finished. You paid nothing." }} />
       <Help label={{ py: "Miǎnfèi de liànxí dōu hái zài", en: "All free practice is still here. You can try again any time." }} />
       <HomeLink preview={preview} href="/plans" label={{ py: "Kàn jìhuà", en: "See plans" }} />
     </section>

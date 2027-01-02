@@ -15,8 +15,8 @@ export default async function AnnouncementPage() {
     <section className="stack-page">
       <PageHeader back="/admin" title={{ py: "Gōnggào", en: "Announcement" }} help={{ py: "Suǒyǒu rén dōu huì kàndào", en: "A message at the top of the app, for everybody." }} />
       <div className="card form-stack">
-        <Bi label={{ py: "Xiànzài de gōnggào", en: "Shown now" }} reportable={false} />
-        {active ? <div className="app-quote"><Bi label={active} reportable={false} /></div> : <Help label={{ py: "Xiànzài méiyǒu gōnggào", en: "Nothing is shown right now." }} />}
+        <Bi label={{ py: "Xiànzài de gōnggào", en: "Shown now" }} />
+        {active ? <div className="app-quote"><Bi label={active} /></div> : <Help label={{ py: "Xiànzài méiyǒu gōnggào", en: "Nothing is shown right now." }} />}
       </div>
       <AnnouncementForm active={Boolean(active)} />
     </section>

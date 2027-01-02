@@ -126,13 +126,13 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                       onClick={() => save(p.id)}
                       className="button primary"
                     >
-                      <Bi label={T.save} />
+                      <Bi label={T.save} reportable={false} />
                     </button>
                     <button
                       onClick={() => setEditing(null)}
                       className="button"
                     >
-                      <Bi label={T.cancel} />
+                      <Bi label={T.cancel} reportable={false} />
                     </button>
                   </div>
                 </div>
@@ -169,14 +169,14 @@ export function PhraseList({ phrases }: { phrases: PhraseDTO[] }) {
                         className="button"
                         aria-label={`Edit ${p.pinyin}`}
                       >
-                        <Bi label={T.edit} />
+                        <Bi label={T.edit} reportable={false} />
                       </button>
                       <button
                         onClick={() => setConfirmDeleteId(p.id)}
                         className="button"
                         aria-label={`Delete ${p.pinyin}`}
                       >
-                        <Bi label={T.delete} />
+                        <Bi label={T.delete} reportable={false} />
                       </button>
                     </div>
                   </div>

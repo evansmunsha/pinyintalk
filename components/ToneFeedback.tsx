@@ -48,11 +48,11 @@ export function ToneFeedback({ feedback, startOpen = false }: { feedback: ToneFe
       </button>
       {open && (
         <Dialog centered title={misheard ? { py: "Kěnéng tīngcuò le", en: "May be misheard" } : compared ? COMPARED : { py: "Shēngdiào fǎnkuì", en: "Tone feedback, AI estimate" }} onClose={() => setOpen(false)}>
-          {misheard ? <Bi label={{ py: "Zhèxiē cí bú tài quèdìng, suǒyǐ méiyǒu shēngdiào fēnshù", en: "These words are not sure, so there is no tone score. Say it again, a little slower and close to the phone." }} align="start" reportable={false} />
-            : nothing ? <Bi label={{ py: "Zhè cì tīng bu qīng shēngdiào", en: "The tones could not be heard clearly this time." }} align="start" reportable={false} /> : (
+          {misheard ? <Bi label={{ py: "Zhèxiē cí bú tài quèdìng, suǒyǐ méiyǒu shēngdiào fēnshù", en: "These words are not sure, so there is no tone score. Say it again, a little slower and close to the phone." }} align="start" />
+            : nothing ? <Bi label={{ py: "Zhè cì tīng bu qīng shēngdiào", en: "The tones could not be heard clearly this time." }} align="start" /> : (
             <>
               <div className="tone-sum">
-                <Bi label={compared ? { py: `${clear} gè yíyàng, ${practice} gè bù yíyàng`, en: `${clear} the same, ${practice} different` } : { py: `${clear} gè qīngchu, ${practice} gè yào zài liànxí`, en: `${clear} clear, ${practice} need work` }} align="start" reportable={false} />
+                <Bi label={compared ? { py: `${clear} gè yíyàng, ${practice} gè bù yíyàng`, en: `${clear} the same, ${practice} different` } : { py: `${clear} gè qīngchu, ${practice} gè yào zài liànxí`, en: `${clear} clear, ${practice} need work` }} align="start" />
                 {feedback.summary && <p>{feedback.summary}</p>}
               </div>
               <ul className="tone-rows thin-scroll" tabIndex={0} aria-label="Every syllable">
@@ -66,7 +66,7 @@ export function ToneFeedback({ feedback, startOpen = false }: { feedback: ToneFe
               </ul>
             </>
           )}
-          {!misheard && !compared && <div className="tone-warning"><Bi label={{ py: "Shuō de kuài, jiéguǒ kěnéng bù zhǔn", en: "Fast speech can make this estimate less exact." }} align="start" reportable={false} /></div>}
+          {!misheard && !compared && <div className="tone-warning"><Bi label={{ py: "Shuō de kuài, jiéguǒ kěnéng bù zhǔn", en: "Fast speech can make this estimate less exact." }} align="start" /></div>}
         </Dialog>
       )}
     </>

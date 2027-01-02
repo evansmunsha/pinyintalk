@@ -82,11 +82,11 @@ export function ReplyButton({ questionId = "", videoId, to }: { questionId?: str
           <form onSubmit={submit}>
             {to && <ReplyQuote quote={to} still />}
             <div className="app-dialog-field">
-              <label htmlFor={`${fieldId}-text`}><Bi label={title === COMMENT ? { py: "Nǐ de pínglùn", en: "Your comment" } : { py: "Nǐ de huífù", en: "Your reply" }} reportable={false} /></label>
+              <label htmlFor={`${fieldId}-text`}><Bi label={title === COMMENT ? { py: "Nǐ de pínglùn", en: "Your comment" } : { py: "Nǐ de huífù", en: "Your reply" }} /></label>
               <ToneTextInput as="textarea" value={text} onChange={setText} inputProps={{ id: `${fieldId}-text`, rows: 3, minLength: videoId ? 2 : 3, maxLength: videoId ? COMMENT_MAX : 1000, required: true }} />
             </div>
             {!videoId && <div className="app-dialog-field">
-              <label htmlFor={`${fieldId}-example`}><Bi label={{ py: "Pīnyīn lìzi (kě xuǎn)", en: "Pinyin example (optional)" }} reportable={false} /></label>
+              <label htmlFor={`${fieldId}-example`}><Bi label={{ py: "Pīnyīn lìzi (kě xuǎn)", en: "Pinyin example (optional)" }} /></label>
               <ToneTextInput value={examplePinyin} onChange={setExamplePinyin} inputProps={{ id: `${fieldId}-example`, maxLength: 240 }} />
             </div>}
             {draft.restored && <Help label={HELP.draftBack} />}

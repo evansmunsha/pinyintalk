@@ -20,7 +20,7 @@ import { HELP, T, TEACHING_PROFILE, EDIT_PROFILE, type Label } from "@/lib/ui-te
 function Group({ title, help, children }: { title: Label; help?: Label; children: ReactNode }) {
   return (
     <section className="form-stack">
-      <h2><Bi label={title} reportable={false} /></h2>
+      <h2><Bi label={title} /></h2>
       {help && <Help label={help} />}
       <RowCards label={title.en}>{children}</RowCards>
     </section>

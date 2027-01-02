@@ -16,7 +16,7 @@ export function ProfilePicture({ name, imageUrl, size }: { name: string; imageUr
         <UserAvatar name={name} imageUrl={imageUrl} size={size} />
       </button>
       {open && (
-        <Dialog title={{ py: "Zhàopiàn", en: name }} onClose={() => setOpen(false)}>
+        <Dialog title={{ py: "Zhàopiàn", en: name }} onClose={() => setOpen(false)} reportable={false}>
           <Image src={imageUrl} alt={name} width={512} height={512} unoptimized className="profile-picture-large" />
         </Dialog>
       )}

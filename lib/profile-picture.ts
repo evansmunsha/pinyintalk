@@ -15,7 +15,17 @@ export async function deleteOldPictures(userId: string, keepUrl: string): Promis
   if (old.length) await del(old, { token });
 }
 
+// The covers of the groups of a teacher, and the pictures in their posts. They are in the same store.
+export const coverFolder = (ownerId: string, groupId: string) => `group-images/${ownerId}/${groupId}/`;
+export const postPictureFolder = (userId: string) => `post-images/${userId}/`;
+
 // Removes every picture of a person. Used only when the whole account is deleted.
 export async function deleteAllPictures(userId: string): Promise<void> {
   await deleteOldPictures(userId, "");
+  const token = pictureToken();
+  if (!token) return;
+  for (const prefix of [`group-images/${userId}/`, postPictureFolder(userId)]) {
+    const { blobs } = await list({ prefix, token });
+    if (blobs.length) await del(blobs.map((blob) => blob.url), { token });
+  }
 }

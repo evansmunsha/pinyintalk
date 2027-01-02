@@ -58,7 +58,7 @@ export function NoticeList({ items, unread, onOpen }: { items: NoticeItem[]; /**
     router.refresh();
   }
 
-  if (lines.length === 0) return <div className="notice-empty"><Bi label={{ py: "Xiànzài méiyǒu tōngzhī", en: "No notifications now." }} reportable={false} /></div>;
+  if (lines.length === 0) return <div className="notice-empty"><Bi label={{ py: "Xiànzài méiyǒu tōngzhī", en: "No notifications now." }} /></div>;
 
   return (
     <div className="notice-box">

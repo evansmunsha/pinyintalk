@@ -82,18 +82,18 @@ export function TeacherProfileForm({ userId, name, imageUrl, initial, mode, vide
 
       <Part title={{ py: "Nǐ shì shéi", en: "Who you are" }}>
         <div className="form-field">
-          <Bi label={{ py: "Nǐ de zhàopiàn", en: "Your photo" }} reportable={false} />
+          <Bi label={{ py: "Nǐ de zhàopiàn", en: "Your photo" }} />
           <ProfilePictureInput name={name || "?"} imageUrl={imageUrl} />
           <Help label={HELP.teacherPhoto} />
         </div>
         {/* A person has one name in the whole app. It is changed in one place only. */}
         <div className="form-field">
-          <Bi label={{ py: "Nǐ de míngzi", en: "Your name" }} reportable={false} />
+          <Bi label={{ py: "Nǐ de míngzi", en: "Your name" }} />
           <strong>{name}</strong>
           <Link href="/me/settings/profile" className="form-link"><Bi label={HELP.oneName} reportable={false} /></Link>
         </div>
         <div className="form-field">
-          <label htmlFor={countryId}><Bi label={{ py: "Nǐ láizì nǎge guójiā", en: "The country you come from" }} reportable={false} /></label>
+          <label htmlFor={countryId}><Bi label={{ py: "Nǐ láizì nǎge guójiā", en: "The country you come from" }} /></label>
           <select id={countryId} required value={form.country} onChange={(event) => set("country", event.target.value)}>
             <option value="">Xuǎn — Choose</option>
             {COUNTRIES.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
@@ -101,7 +101,7 @@ export function TeacherProfileForm({ userId, name, imageUrl, initial, mode, vide
           <Help label={HELP.placeOnly} />
         </div>
         <div className="form-field">
-          <label htmlFor={livingId}><Bi label={{ py: "Nǐ xiànzài zhù zài nǎge guójiā (kě xuǎn)", en: "The country you live in now (optional)" }} reportable={false} /></label>
+          <label htmlFor={livingId}><Bi label={{ py: "Nǐ xiànzài zhù zài nǎge guójiā (kě xuǎn)", en: "The country you live in now (optional)" }} /></label>
           <select id={livingId} value={form.livingIn} onChange={(event) => set("livingIn", event.target.value)}>
             <option value="">Bù xiǎnshì — Do not show</option>
             {COUNTRIES.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
@@ -135,13 +135,13 @@ export function TeacherProfileForm({ userId, name, imageUrl, initial, mode, vide
           )}
         </fieldset>
         <CheckField checked={form.nativeMandarin} onChange={(value) => set("nativeMandarin", value)}>
-          <Bi label={{ py: "Wǒ de mǔyǔ shì Pǔtōnghuà", en: "Mandarin is my first language" }} reportable={false} />
+          <Bi label={{ py: "Wǒ de mǔyǔ shì Pǔtōnghuà", en: "Mandarin is my first language" }} />
         </CheckField>
       </Part>
 
       <Part title={{ py: "Nǐ de jīngyàn", en: "Your experience" }}>
         <div className="form-field">
-          <label htmlFor={yearsId}><Bi label={{ py: "Jiāoxué niánshù", en: "Years of teaching" }} reportable={false} /></label>
+          <label htmlFor={yearsId}><Bi label={{ py: "Jiāoxué niánshù", en: "Years of teaching" }} /></label>
           <input id={yearsId} type="number" inputMode="numeric" min={0} max={70} required value={years} onChange={(event) => setYears(event.target.value.slice(0, 5))} />
           <Help label={HELP.teacherYears} />
         </div>
@@ -177,7 +177,7 @@ export function TeacherProfileForm({ userId, name, imageUrl, initial, mode, vide
 
       <Part title={{ py: "Guīzé", en: "The rules" }}>
         <CheckField checked={form.agreed} onChange={(value) => set("agreed", value)}>
-          <Bi label={{ py: "Wǒ tóngyì guīzé, wǒ xiě de dōu shì zhēn de", en: "I agree to the rules, and my answers are true" }} reportable={false} />
+          <Bi label={{ py: "Wǒ tóngyì guīzé, wǒ xiě de dōu shì zhēn de", en: "I agree to the rules, and my answers are true" }} />
         </CheckField>
         <Help label={{ py: "Guīzé zài shǒuyè de zuì xiàmian", en: "You can read the Community rules at the bottom of the first page, pinyintalk.com." }} />
       </Part>
@@ -195,7 +195,7 @@ function Part({ title, help, children }: { title: Label; help?: Label; children:
   return (
     <section className="form-stack resume-part">
       <div className="resume-part-head">
-        <h2><Bi label={title} reportable={false} /></h2>
+        <h2><Bi label={title} /></h2>
         {help && <Help label={help} />}
       </div>
       {children}

@@ -25,7 +25,7 @@ export function LeavingLink({ url, children }: { url: string; children: ReactNod
   return (
     <>
       <button type="button" className="text-link" onClick={() => setOpen(true)}>{children}</button>
-      {open && <LeavingDialog url={url} onClose={() => setOpen(false)}><Bi label={{ py: "Zhège yèmiàn bú shì wǒmen de", en: "This page is outside Pinyin Talk. We do not check it." }} reportable={false} /></LeavingDialog>}
+      {open && <LeavingDialog url={url} onClose={() => setOpen(false)}><Bi label={{ py: "Zhège yèmiàn bú shì wǒmen de", en: "This page is outside Pinyin Talk. We do not check it." }} /></LeavingDialog>}
     </>
   );
 }

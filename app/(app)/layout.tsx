@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import Navigation from "@/components/Navigation";
 import { LiveUpdates } from "@/components/LiveUpdates";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -8,6 +9,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { requireUserId } from "@/lib/session";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import { CommunityGate, EmailBanner } from "@/components/CommunityGate";
+import { markActive } from "@/lib/active-mark";
 import { lockedIds } from "@/lib/age-lock";
 import { isMistakeReportAdmin } from "@/lib/admin";
 import { adultState } from "@/lib/adult";
@@ -29,6 +31,7 @@ export const metadata: Metadata = {
 // The frame around every signed in page: menu, small top bar and banners.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const userId = await requireUserId();
+  after(() => markActive(userId));
   const [pendingInvitationCount, unread, email, adult, announcement] = await Promise.all([
     prisma.directMessageInvitation.count({ where: { recipientId: userId, status: "pending", senderId: { notIn: await lockedIds() } } }),
     unreadCount(userId),

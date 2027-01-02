@@ -21,7 +21,7 @@ export function RowCard({ href, icon: Icon, title, help, count, danger = false, 
       <span className="row-card-icon"><Icon size={22} aria-hidden="true" /></span>
       <span className="row-card-words">
         <Bi label={title} reportable={false} />
-        {help && <Help label={help} />}
+        {help && <Help label={help} reportable={false} />}
       </span>
       {count ? <span className="row-card-count" aria-label={`${count} new`}>{count > 99 ? "99+" : count}</span> : null}
       <span className="row-card-arrow"><ChevronRight size={18} aria-hidden="true" /></span>

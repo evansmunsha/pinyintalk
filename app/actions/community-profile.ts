@@ -5,6 +5,8 @@ import { z } from "zod";
 import { BLOCK_ERROR, hasBlockBetweenUsers } from "@/lib/community-access";
 import { communityProblem } from "@/lib/community-gate";
 import { textProblem } from "@/lib/link-permission";
+import { removePictures } from "@/lib/picture-upload";
+import { pictureOfPost } from "@/lib/post-extra";
 import prisma from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
 import { deleteAudio } from "@/lib/storage";
@@ -98,7 +100,9 @@ export async function deletePublicProfileContentAction(input: unknown): Promise<
     if (!post) return { ok: false, error: "This post is no longer available to delete." };
     groupId = post.groupId;
     audioPaths = [post.voiceNoteUrl, ...post.responses.map((response) => response.voiceNoteUrl)];
+    const picture = await pictureOfPost(post.id);
     await prisma.communityQuestion.delete({ where: { id: post.id } });
+    await removePictures([picture]);
   } else {
     const response = await prisma.teacherResponse.findFirst({
       where: { id: parsed.data.contentId, teacherId: userId },

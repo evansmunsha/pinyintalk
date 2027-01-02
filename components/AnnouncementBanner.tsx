@@ -21,7 +21,7 @@ export function AnnouncementBanner({ announcement }: { announcement: { id: strin
   if (hiddenId === announcement.id) return null;
   return (
     <div className="app-banner" role="status">
-      <Bi label={announcement} reportable={false} />
+      <Bi label={announcement} />
       <button
         type="button"
         className="app-icon-button"

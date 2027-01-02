@@ -3,9 +3,12 @@
 import { Share2 } from "lucide-react";
 import { Bi } from "@/components/Bi";
 import { showToast } from "@/lib/toast";
+import type { Label } from "@/lib/ui-text";
+
+const SHARE_LINK: Label = { py: "Fēnxiǎng liànjiē", en: "Share link" };
 
 // Shares the link of a page of the app, or copies it when the browser cannot share.
-export function ShareButton({ path, title, className = "button" }: { path: string; title: string; className?: string }) {
+export function ShareButton({ path, title, label = SHARE_LINK, className = "button" }: { path: string; title: string; label?: Label; className?: string }) {
   async function share() {
     const url = `${window.location.origin}${path}`;
     try {
@@ -21,7 +24,7 @@ export function ShareButton({ path, title, className = "button" }: { path: strin
   return (
     <button type="button" className={className} onClick={share}>
       <Share2 size={16} aria-hidden="true" />
-      <Bi label={{ py: "Fēnxiǎng liànjiē", en: "Share link" }} reportable={false} />
+      <Bi label={label} reportable={false} />
     </button>
   );
 }

@@ -74,7 +74,7 @@ export default async function TeachingSettingsPage() {
       {welcome && <TeacherWelcome canPublish={false} />}
 
       <div className="card form-stack" role="status">
-        <Bi label={status} reportable={false} />
+        <Bi label={status} />
         {!teaching && application?.reviewMessage && application.status !== "pending" && <p className="app-quote">{application.reviewMessage}</p>}
       </div>
 

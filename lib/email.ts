@@ -1,7 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { EMAILS, emailHtml, emailText, type EmailKind } from "@/lib/email-layout";
+import { EMAILS, emailHtml, emailText, type EmailWords } from "@/lib/email-layout";
 import { getSiteUrl } from "@/lib/site";
 
 // Sends the app's emails through Resend.
@@ -17,7 +17,7 @@ export function emailsReady(): boolean {
 type SendResult = { ok: true } | { ok: false; error: string };
 
 // Sends one email with a heading, a few lines, and one button. The design and the words are in lib/email-layout.ts.
-async function sendLinkEmail(to: string, kind: EmailKind, url: string): Promise<SendResult> {
+async function sendLinkEmail(to: string, words: EmailWords, url: string): Promise<SendResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim();
   if (!apiKey || !from) {
@@ -35,9 +35,11 @@ async function sendLinkEmail(to: string, kind: EmailKind, url: string): Promise<
     const result = await new Resend(apiKey).emails.send({
       from,
       to,
-      subject: EMAILS[kind].subject,
-      text: emailText(EMAILS[kind], place),
-      html: emailHtml(EMAILS[kind], place),
+      subject: words.subject,
+      text: emailText(words, place),
+      html: emailHtml(words, place),
+      // Mail apps show their own "unsubscribe" with this address.
+      ...(words.off ? { headers: { "List-Unsubscribe": `<${words.off}>` } } : {}),
     });
     if (result.error) {
       console.error("[email] Resend rejected the email:", result.error.name, result.error.message);
@@ -51,10 +53,13 @@ async function sendLinkEmail(to: string, kind: EmailKind, url: string): Promise<
 }
 
 // The link for "forgot password".
-export const sendPasswordResetEmail = (to: string, url: string) => sendLinkEmail(to, "reset", url);
+export const sendPasswordResetEmail = (to: string, url: string) => sendLinkEmail(to, EMAILS.reset, url);
 
 // The link that proves a new account's email is real.
-export const sendEmailCheckLink = (to: string, url: string) => sendLinkEmail(to, "verify", url);
+export const sendEmailCheckLink = (to: string, url: string) => sendLinkEmail(to, EMAILS.verify, url);
 
 // The link sent to a new address when someone changes their email.
-export const sendEmailChangeLink = (to: string, url: string) => sendLinkEmail(to, "change", url);
+export const sendEmailChangeLink = (to: string, url: string) => sendLinkEmail(to, EMAILS.change, url);
+
+// "Somebody followed you", see lib/follow-email.ts.
+export const sendFollowEmail = (to: string, words: EmailWords, url: string) => sendLinkEmail(to, words, url);

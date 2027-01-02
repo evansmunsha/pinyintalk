@@ -7,11 +7,11 @@ export function MicProblem({ state }: { state: RecorderState }) {
   if (state !== "blocked" && state !== "error") return null;
   return (
     <div className="app-quote form-stack" role="alert">
-      <Bi label={state === "blocked" ? T.micBlocked : T.micFailed} align="start" reportable={false} />
+      <Bi label={state === "blocked" ? T.micBlocked : T.micFailed} align="start" />
       {state === "blocked" && (
         <ul className="form-tips">
-          <li><Bi label={{ py: "Android: diǎn wǎngzhǐ pángbiān de túbiāo, zài diǎn “Quánxiàn”, yǔnxǔ màikèfēng", en: "Android: tap the icon by the address, then Permissions, then allow Microphone" }} reportable={false} /></li>
-          <li><Bi label={{ py: "iPhone: shèzhì, Safari, màikèfēng, xuǎn “Yǔnxǔ”", en: "iPhone: Settings, Safari, Microphone, choose Allow" }} reportable={false} /></li>
+          <li><Bi label={{ py: "Android: diǎn wǎngzhǐ pángbiān de túbiāo, zài diǎn “Quánxiàn”, yǔnxǔ màikèfēng", en: "Android: tap the icon by the address, then Permissions, then allow Microphone" }} /></li>
+          <li><Bi label={{ py: "iPhone: shèzhì, Safari, màikèfēng, xuǎn “Yǔnxǔ”", en: "iPhone: Settings, Safari, Microphone, choose Allow" }} /></li>
         </ul>
       )}
     </div>

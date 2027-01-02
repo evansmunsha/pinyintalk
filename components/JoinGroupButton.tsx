@@ -8,10 +8,10 @@ import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { orNetworkError } from "@/lib/safe-action";
 import { showToast } from "@/lib/toast";
-import { GROUP } from "@/lib/ui-text";
+import { GROUP, type Label } from "@/lib/ui-text";
 
 // The one place to join or leave a group. The person who made the group sees a line, because a group needs its teacher.
-export function JoinGroupButton({ groupId, isMember, isOwner }: { groupId: string; isMember: boolean; isOwner: boolean }) {
+export function JoinGroupButton({ groupId, isMember, isOwner, joinLabel = GROUP.join }: { groupId: string; isMember: boolean; isOwner: boolean; joinLabel?: Label }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
@@ -41,7 +41,7 @@ export function JoinGroupButton({ groupId, isMember, isOwner }: { groupId: strin
         </div>
       ) : (
         <button type="button" disabled={pending} onClick={() => change(joinCommunityGroupAction)} className="button primary">
-          <Bi label={pending ? GROUP.joining : GROUP.join} />
+          <Bi label={pending ? GROUP.joining : joinLabel} reportable={false} />
         </button>
       )}
       <ErrorBox message={error} />

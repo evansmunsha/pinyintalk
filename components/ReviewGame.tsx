@@ -83,8 +83,8 @@ export function ReviewGame({ due, all, seed }: { due: ReviewPhrase[]; all: Meani
     <div className="pt-review-wait" role="status">
       <CloudOff size={20} aria-hidden="true" />
       <div>
-        <Bi label={REVIEW_WAIT[answers.waiting]} align="start" reportable={false} />
-        {index >= queue.length - 2 && <Bi label={current ? REVIEW_WAIT.leave : REVIEW_WAIT.end} align="start" reportable={false} />}
+        <Bi label={REVIEW_WAIT[answers.waiting]} align="start" />
+        {index >= queue.length - 2 && <Bi label={current ? REVIEW_WAIT.leave : REVIEW_WAIT.end} align="start" />}
       </div>
     </div>
   );
@@ -103,10 +103,10 @@ export function ReviewGame({ due, all, seed }: { due: ReviewPhrase[]; all: Meani
               className="button primary"
               onClick={() => location.reload()}
             >
-              <Bi label={T.practiseAgain} />
+              <Bi label={T.practiseAgain} reportable={false} />
             </button>
             <Link href="/dashboard" className="button">
-              <Bi label={T.done} />
+              <Bi label={T.done} reportable={false} />
             </Link>
           </div>
         </div>

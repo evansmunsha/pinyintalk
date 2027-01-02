@@ -60,14 +60,14 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
     <section className="chat-page feedback-page" aria-labelledby="feedback-title">
       <div className="chat-head">
         <BackLink href="/admin" />
-        <h1 id="feedback-title"><Bi label={{ py: "Fǎnkuì", en: "Feedback" }} reportable={false} /></h1>
+        <h1 id="feedback-title"><Bi label={{ py: "Fǎnkuì", en: "Feedback" }} /></h1>
       </div>
       <TabRow label="Kind of message" active={kind} tabs={Object.entries({ "": ALL, ...FEEDBACK_KINDS }).map(([key, label]) => ({ key, label, href: link({ kind: key }) }))} />
       <TabRow label="New or read" active={state} tabs={Object.entries({ "": ALL, ...STATES }).map(([key, label]) => ({ key, label, href: link({ state: key }) }))} />
 
       <div className="feedback-list thin-scroll">
         {rows === null && <p className="card">{NOT_READY}</p>}
-        {rows?.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Zhèlǐ méiyǒu xiāoxi", en: "No messages here." }} reportable={false} /></div>}
+        {rows?.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Zhèlǐ méiyǒu xiāoxi", en: "No messages here." }} /></div>}
         {rows?.slice(0, show).map((row) => {
           const Icon = ICONS[row.kind as FeedbackKind] ?? CircleAlert;
           return (
@@ -81,7 +81,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
               <div className="feedback-kind">
                 <span><Icon size={18} aria-hidden="true" /><Bi label={FEEDBACK_KINDS[row.kind as FeedbackKind] ?? ALL} reportable={false} /></span>
                 {row.status === "shown"
-                  ? <span className="feedback-on"><CircleCheck size={18} aria-hidden="true" /><Bi label={{ py: "Xiànzài zài shǒuyè", en: "On the first page now" }} reportable={false} /></span>
+                  ? <span className="feedback-on"><CircleCheck size={18} aria-hidden="true" /><Bi label={{ py: "Xiànzài zài shǒuyè", en: "On the first page now" }} /></span>
                   : <span><Bi label={STATES[row.status] ?? STATES.new} reportable={false} /></span>}
               </div>
               <p className="app-quote whitespace-pre-wrap"><PinyinText text={row.text} /></p>

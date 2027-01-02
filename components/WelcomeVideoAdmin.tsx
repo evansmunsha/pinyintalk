@@ -91,7 +91,7 @@ export function WelcomeVideoRoom({ adminId, videos }: { adminId: string; videos:
     <>
       <Steps done={done} />
       <section className="card form-stack" aria-labelledby="all-places">
-        <h2 id="all-places"><Bi label={{ py: "Suǒyǒu de dìfang", en: "All places" }} reportable={false} /></h2>
+        <h2 id="all-places"><Bi label={{ py: "Suǒyǒu de dìfang", en: "All places" }} /></h2>
         <ul className="place-list">
           {WELCOME_PLACE_KEYS.map((key) => <PlaceLine key={key} place={key} video={videoOf(key)} onOpen={() => openPlace(key)} />)}
         </ul>
@@ -104,8 +104,8 @@ export function WelcomeVideoRoom({ adminId, videos }: { adminId: string; videos:
       </div>
 
       <section className="form-stack" aria-labelledby="your-videos">
-        <h2 id="your-videos"><Bi label={{ py: "Nǐ de shìpín", en: "Your videos" }} reportable={false} /></h2>
-        {videos.length === 0 && <p className="card"><Bi label={{ py: "Hái méiyǒu shìpín. Diǎn “Jiā yí gè shìpín”", en: "No videos yet. Tap “Add a video” to start." }} reportable={false} /></p>}
+        <h2 id="your-videos"><Bi label={{ py: "Nǐ de shìpín", en: "Your videos" }} /></h2>
+        {videos.length === 0 && <p className="card"><Bi label={{ py: "Hái méiyǒu shìpín. Diǎn “Jiā yí gè shìpín”", en: "No videos yet. Tap “Add a video” to start." }} /></p>}
         {videos.map((video) => <VideoLine key={video.item.id} video={video} open={open.has(video.item.id)} onToggle={() => toggle(video.item.id)} onReplace={() => startForm(placeOf(video.place))} />)}
       </section>
 
@@ -134,7 +134,7 @@ function Steps({ done }: { done: boolean[] }) {
       {STEPS.map((step, index) => (
         <li key={step.en} data-done={done[index] || undefined}>
           {done[index] ? <CircleCheck size={22} aria-label="Done" /> : <span className="welcome-step-number" aria-hidden="true">{index + 1}</span>}
-          <Bi label={step} reportable={false} />
+          <Bi label={step} />
         </li>
       ))}
     </ol>
@@ -215,12 +215,12 @@ function WelcomeVideoForm({ adminId, draft, setDraft, onPlace, now, onClose, onS
   return (
     <form className="card form-stack" onSubmit={save}>
       <div className="welcome-form-head">
-        <h2><Bi label={{ py: "Jiā yí gè shìpín", en: "Add a video" }} reportable={false} /></h2>
+        <h2><Bi label={{ py: "Jiā yí gè shìpín", en: "Add a video" }} /></h2>
         <button type="button" className="app-icon-button" aria-label="Close the form" title="Close" disabled={busy || pending} onClick={onClose}><X size={20} aria-hidden="true" /></button>
       </div>
 
       <div className="form-field">
-        <label htmlFor="welcome-place"><Bi label={{ py: "Zhège shìpín fàng zài nǎlǐ?", en: "Where does this video go?" }} reportable={false} /></label>
+        <label htmlFor="welcome-place"><Bi label={{ py: "Zhège shìpín fàng zài nǎlǐ?", en: "Where does this video go?" }} /></label>
         <select id="welcome-place" required value={draft.place} disabled={busy || pending} onChange={(event) => { setError(null); onPlace(event.target.value as WelcomePlace | ""); }}>
           <option value="">Xuǎn yí gè · Choose one</option>
           {WELCOME_PLACE_KEYS.map((key, index) => <option key={key} value={key}>{index + 1}. {WELCOME_PLACES[key].name.py} · {WELCOME_PLACES[key].name.en} ({WELCOME_PLACES[key].built ? "ready" : "coming soon"})</option>)}

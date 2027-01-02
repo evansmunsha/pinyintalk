@@ -38,14 +38,14 @@ async function SaidList({ userId, show }: { userId: string; show: number }) {
   if (rows.length === 0) {
     return (
       <div className="card pt-history-list">
-        <Bi label={{ py: "Hái méiyǒu bǎocún de huà", en: "Nothing saved yet" }} reportable={false} />
+        <Bi label={{ py: "Hái méiyǒu bǎocún de huà", en: "Nothing saved yet" }} />
         <Link href="/mei?tab=sayit" className="button primary"><Bi label={SAY_IT} reportable={false} /></Link>
       </div>
     );
   }
   return (
     <>
-      {count >= LIMITS.sayItEntries && <div className="app-quote"><Bi label={{ py: "Lìshǐ mǎn le. Shānchú yìxiē, jiù kěyǐ zài bǎocún", en: `History is full: ${LIMITS.sayItEntries} sentences. Delete some to save new ones.` }} reportable={false} /></div>}
+      {count >= LIMITS.sayItEntries && <div className="app-quote"><Bi label={{ py: "Lìshǐ mǎn le. Shānchú yìxiē, jiù kěyǐ zài bǎocún", en: `History is full: ${LIMITS.sayItEntries} sentences. Delete some to save new ones.` }} /></div>}
       <SayItHistory englishAfter={englishAfter} entries={rows.map((row) => ({ id: row.id, language: row.language === "en" ? "en" : "zh", words: readWords(row.words), english: row.english, time: timeAgoLabel(row.createdAt) }))} />
       {count > rows.length && <ShowMoreButton href={`/history?tab=sayit&show=${show + LIMITS.sayItPerPage}`} />}
     </>
@@ -81,7 +81,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
         <div className="card pt-history-list">
           <Bi label={T.noConversations} align="start" />
           <Link href="/mei" className="button primary" style={{ marginTop: "0.75rem" }}>
-            <Bi label={T.startTalking} />
+            <Bi label={T.startTalking} reportable={false} />
           </Link>
         </div>
       ) : (
@@ -98,7 +98,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
                   <Bi label={fullDateLabel(c.updatedAt)} reportable={false} />
                 </time>
                 <span>
-                  <Bi label={turnCount(c._count.turns)} />
+                  <Bi label={turnCount(c._count.turns)} reportable={false} />
                 </span>
               </span>
               {/* First message preview */}

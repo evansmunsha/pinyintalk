@@ -62,7 +62,7 @@ export function BadgeKey() {
       {PERSON_KINDS.map((kind) => (
         <li key={kind}>
           <KindBadge kind={kind} />
-          <Bi label={MEANINGS[kind]} reportable={false} />
+          <Bi label={MEANINGS[kind]} />
         </li>
       ))}
     </ul>

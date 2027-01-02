@@ -28,7 +28,7 @@ export function LevelForm({ role, lockedUntil }: { role: string; /** The day a c
   return (
     <form onSubmit={save} className="form-stack">
       <div className="form-field">
-        <label htmlFor={id}><Bi label={{ py: "Nǐ de shuǐpíng", en: "Your level" }} reportable={false} /></label>
+        <label htmlFor={id}><Bi label={{ py: "Nǐ de shuǐpíng", en: "Your level" }} /></label>
         <select id={id} value={level} onChange={(event) => setLevel(event.target.value)} disabled={pending || lockedUntil !== null}>
           <option value="beginner">Chūjí — Beginner</option>
           <option value="learner">Xuéxí zhě — Learner</option>

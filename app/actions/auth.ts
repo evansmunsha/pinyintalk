@@ -16,6 +16,7 @@ import { lockAccount } from "@/lib/age-lock";
 import { saysUnder18 } from "@/lib/age-text";
 import { sendEmailLink } from "@/lib/email-check";
 import { isMissingTable } from "@/lib/new-tables";
+import { returnPath } from "@/lib/return-path";
 import { containsContact } from "@/lib/contact-details";
 import { containsLink } from "@/lib/links";
 import { getSiteUrl } from "@/lib/site";
@@ -210,7 +211,8 @@ export async function signInAction(
     await signIn("credentials", {
       email,
       password,
-      redirectTo: "/dashboard",
+      // Back to the page the person wanted to open, when it is a safe one.
+      redirectTo: returnPath(formData.get("next")) ?? "/dashboard",
     });
 
     return { success: true };

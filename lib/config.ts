@@ -10,6 +10,10 @@ export const EMAIL_GRACE_DAYS = 14;
 // Never sooner, and never while an appeal waits for the admin.
 export const UNDER_AGE_DAYS = 30;
 
+// The free email plan sends 100 emails a day. Emails about new followers may use at most this many of them,
+// so there is always room for the emails people wait for: a new password and the link that confirms an email.
+export const FOLLOW_EMAIL_DAILY_LIMIT = 40;
+
 // One place for per-user limits. Free vs paid plans can plug in here later.
 export const LIMITS = {
   meiDailyMessages: 30,

@@ -157,7 +157,7 @@ export function VideoInput({ title, folder, uploadUrl, maxSeconds, maxMegabytes,
   const fresh = preview !== null && !preview.used;
   return (
     <div className="form-field">
-      <Bi label={title} reportable={false} />
+      <Bi label={title} />
       {children}
       {recording && (
         <>
@@ -176,7 +176,7 @@ export function VideoInput({ title, folder, uploadUrl, maxSeconds, maxMegabytes,
       {!recording && !busy && (
         <>
           <div role="status">
-            {fresh ? <Help label={HELP.videoWatchFirst} /> : value ? <Bi label={{ py: "Shìpín yǐjīng shàngchuán", en: "Your video is uploaded" }} reportable={false} /> : null}
+            {fresh ? <Help label={HELP.videoWatchFirst} /> : value ? <Bi label={{ py: "Shìpín yǐjīng shàngchuán", en: "Your video is uploaded" }} /> : null}
           </div>
           <div className="form-actions">
             {fresh && <button type="button" className="button primary" onClick={() => void send()}><Check size={16} aria-hidden="true" /><Bi label={{ py: "Yòng zhège shìpín", en: "Use this video" }} reportable={false} /></button>}

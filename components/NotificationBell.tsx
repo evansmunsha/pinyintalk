@@ -69,11 +69,11 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
       {place && (
         <Dialog title={{ py: "Tōngzhī", en: "Notifications" }} onClose={close} under={place}>
           <ErrorBox message={error} />
-          {!items && !error && <Bi label={{ py: "Zhèngzài dǎkāi", en: "Opening…" }} reportable={false} />}
+          {!items && !error && <Bi label={{ py: "Zhèngzài dǎkāi", en: "Opening…" }} />}
           {items && <NoticeList items={items} unread={unread} onOpen={close} />}
           {offerAlerts && !offerClosed && (
             <div className="app-banner">
-              <Bi label={{ py: "Xiǎng zài shǒujī shàng shōudào tíxǐng ma?", en: "Do you want alerts on your phone?" }} reportable={false} />
+              <Bi label={{ py: "Xiǎng zài shǒujī shàng shōudào tíxǐng ma?", en: "Do you want alerts on your phone?" }} />
               <div className="form-actions">
                 <Link href="/me/settings/notifications#phone-alerts" className="button primary" onClick={() => { closeOffer(); close(); }}><Bi label={{ py: "Kàn yíxià", en: "Show me" }} reportable={false} /></Link>
                 <button type="button" className="button" onClick={closeOffer}><Bi label={{ py: "Bú yào", en: "No, thanks" }} reportable={false} /></button>

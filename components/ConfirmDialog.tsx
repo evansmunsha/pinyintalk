@@ -19,7 +19,7 @@ export type ConfirmDialogProps = {
 export function ConfirmDialog({ title, message, confirmLabel, danger = false, onConfirm, onCancel }: ConfirmDialogProps) {
   return (
     <Dialog title={title} onClose={onCancel}>
-      <Bi label={message} reportable={false} />
+      <Bi label={message} />
       <div className="app-dialog-actions">
         <button type="button" onClick={onCancel} className="button">
           <Bi label={T.cancel} reportable={false} />

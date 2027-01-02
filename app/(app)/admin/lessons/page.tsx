@@ -37,7 +37,7 @@ export default async function AdminLessonsPage({ searchParams }: { searchParams:
       {!lesson && lessons.length === 0 && <div className="card form-stack"><Help label={{ py: "Hái méiyǒu kèchéng, xiān dǎkāi kèchéng yèmiàn", en: "No lessons yet. Open the Lessons page once and they are made." }} /><Link href="/learn/lessons" className="button primary"><Bi label={{ py: "Dǎkāi kèchéng", en: "Open Lessons" }} reportable={false} /></Link></div>}
       {lessons.map((item) => (
         <div key={item.id} className="card admin-row">
-          <div><Bi label={{ py: item.title, en: item.titleEnglish ?? "" }} reportable={false} />{!item.isActive && <Help label={{ py: "Xuéshēng kàn bu dào", en: "Hidden from learners" }} />}</div>
+          <div><Bi label={{ py: item.title, en: item.titleEnglish ?? "" }} />{!item.isActive && <Help label={{ py: "Xuéshēng kàn bu dào", en: "Hidden from learners" }} />}</div>
           <Link href={`/admin/lessons?id=${encodeURIComponent(item.id)}`} className="button"><Bi label={{ py: "Gǎi", en: "Change" }} reportable={false} /></Link>
         </div>
       ))}

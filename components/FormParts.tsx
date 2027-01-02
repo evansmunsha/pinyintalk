@@ -29,7 +29,7 @@ export function ToneField({ label, value, onChange, max, min, rows, required, co
   const belowInput = counter ? <small className="form-count">{value.trim().length} / {max}{min ? ` (at least ${min})` : ""}</small> : undefined;
   return (
     <div className="form-field">
-      <label htmlFor={id}><Bi label={label} reportable={false} /></label>
+      <label htmlFor={id}><Bi label={label} /></label>
       {rows
         ? <ToneTextInput as="textarea" value={value} onChange={onChange} inputProps={{ ...shared, rows }} belowInput={belowInput} />
         : <ToneTextInput value={value} onChange={onChange} inputProps={shared} belowInput={belowInput} />}
@@ -42,12 +42,12 @@ export function ToneField({ label, value, onChange, max, min, rows, required, co
 export function ChoiceField({ label, options, value, onChange, help }: { label: Label; help?: Label; options: Record<string, Label>; value: string[]; onChange: (value: string[]) => void }) {
   return (
     <fieldset className="form-field">
-      <legend><Bi label={label} reportable={false} /></legend>
+      <legend><Bi label={label} /></legend>
       <div className="form-choices">
         {Object.entries(options).map(([key, option]) => (
           <label key={key} className="form-choice">
             <input type="checkbox" checked={value.includes(key)} onChange={(event) => onChange(event.target.checked ? [...value, key] : value.filter((item) => item !== key))} />
-            <Bi label={option} reportable={false} />
+            <Bi label={option} />
           </label>
         ))}
       </div>

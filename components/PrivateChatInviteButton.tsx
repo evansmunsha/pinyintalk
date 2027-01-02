@@ -50,13 +50,13 @@ export function PrivateChatInviteButton({ userId, state }: { userId: string; sta
     return <Link href="/community/inbox" className="button primary"><Bi label={{ py: "Huídá yāoqǐng", en: "Answer invitation" }} reportable={false} /></Link>;
   }
   if (state.kind === "wait") {
-    return <Bi label={{ py: "Xiànzài bù néng yāoqǐng", en: `You can invite again after ${state.until}` }} reportable={false} />;
+    return <Bi label={{ py: "Xiànzài bù néng yāoqǐng", en: `You can invite again after ${state.until}` }} />;
   }
   if (state.kind === "off") {
-    return <Bi label={{ py: "Xiànzài bù jiēshòu yāoqǐng", en: "Not accepting chat invitations" }} reportable={false} />;
+    return <Bi label={{ py: "Xiànzài bù jiēshòu yāoqǐng", en: "Not accepting chat invitations" }} />;
   }
   if (state.kind === "follow") {
-    return <Bi label={{ py: "Xiān guānzhù, zài liáotiān", en: "Follow first to chat privately" }} reportable={false} />;
+    return <Bi label={{ py: "Xiān guānzhù, zài liáotiān", en: "Follow first to chat privately" }} />;
   }
 
   return (
@@ -82,7 +82,7 @@ export function PrivateChatInviteButton({ userId, state }: { userId: string; sta
             run(() => inviteToPrivateChatAction({ recipientId: userId, message }), { py: "Yǐ fāchū yāoqǐng", en: "Invitation sent" });
           }}>
             <div className="app-dialog-field">
-              <label htmlFor={messageId}><Bi label={{ py: "Yāoqǐng xiāoxi", en: "Invitation message" }} reportable={false} /></label>
+              <label htmlFor={messageId}><Bi label={{ py: "Yāoqǐng xiāoxi", en: "Invitation message" }} /></label>
               <ToneTextInput as="textarea" value={message} onChange={setMessage} inputProps={{ id: messageId, required: true, maxLength: 500, rows: 3 }} />
             </div>
             <ErrorBox message={error} />

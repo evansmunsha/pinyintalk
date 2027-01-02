@@ -9,7 +9,7 @@ import { showToast } from "@/lib/toast";
 import type { Label } from "@/lib/ui-text";
 
 // Switches for notifications. Used under Settings, Notifications, and on the page of a group.
-export function NoticeSwitches({ rows }: { rows: { kind: string; label: Label; on: boolean }[] }) {
+export function NoticeSwitches({ rows }: { rows: { kind: string; label: Label; on: boolean; /** Shown, but it cannot be changed now. */ locked?: boolean }[] }) {
   const [off, setOff] = useState(() => rows.filter((row) => !row.on).map((row) => row.kind));
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -30,7 +30,7 @@ export function NoticeSwitches({ rows }: { rows: { kind: string; label: Label; o
 
   return (
     <>
-      {rows.map((row) => <SwitchRow key={row.kind} label={row.label} on={!off.includes(row.kind)} disabled={pending} onChange={(on) => change(row.kind, on)} />)}
+      {rows.map((row) => <SwitchRow key={row.kind} label={row.label} on={!off.includes(row.kind)} disabled={pending || Boolean(row.locked)} onChange={(on) => change(row.kind, on)} />)}
       <ErrorBox message={error} />
     </>
   );

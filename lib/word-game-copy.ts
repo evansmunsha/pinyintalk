@@ -1,7 +1,8 @@
 // The words for the game "Match the word" are kept in this browser, so it works without internet.
-// The game itself is in public/word-game.js and uses the same two names.
+// The game itself is in public/word-game.js and uses the same three names.
 const WORDS_KEY = "pinyin-talk-game-words";
 const STATS_KEY = "pinyin-talk-game-stats";
+const LEVEL_KEY = "pinyin-talk-game-level";
 
 // Keeps the newest words. Called when Review opens. A problem here is never shown.
 export async function keepGameWords(): Promise<void> {
@@ -20,6 +21,7 @@ export function forgetGameWords(): void {
   try {
     localStorage.removeItem(WORDS_KEY);
     localStorage.removeItem(STATS_KEY);
+    localStorage.removeItem(LEVEL_KEY);
   } catch {
     // Nothing was kept.
   }

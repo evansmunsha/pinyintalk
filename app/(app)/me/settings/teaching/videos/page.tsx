@@ -32,9 +32,9 @@ export default async function MyVideosPage() {
     <section className="stack-page">
       <PageHeader back="/me/settings/teaching" title={{ py: "Wǒ de shìpín", en: "My videos" }} help={{ py: "Suǒyǒu dēnglù de rén dōu kěyǐ kàn", en: "Short lessons that everybody in the app can watch." }} />
       {problem
-        ? <div className="card" role="status"><Bi label={{ py: "Xiànzài bù néng fā xīn shìpín", en: problem }} reportable={false} /></div>
+        ? <div className="card" role="status"><Bi label={{ py: "Xiànzài bù néng fā xīn shìpín", en: problem }} /></div>
         : <TeachingVideoForm userId={userId} />}
-      <h2><Bi label={{ py: "Yǐ fābiǎo de shìpín", en: "Posted videos" }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Yǐ fābiǎo de shìpín", en: "Posted videos" }} /></h2>
       {videos.length === 0 && <div className="card"><Help label={{ py: "Nǐ hái méiyǒu shìpín", en: "You have no videos yet. Post your first one above." }} /></div>}
       {videos.map((video, index) => (
         <article key={video.id} className="card form-stack">

@@ -66,6 +66,11 @@ export function useBrowserDraft<T>(name: string, value: T, restore: (old: T) => 
   };
 }
 
+// Forgets one draft, for example when the form closes right after it was sent.
+export function removeBrowserDraft(name: string): void {
+  write(PREFIX + name, null);
+}
+
 // Removes every draft on this phone. Used when a person signs out, because the next person may use the same phone.
 export function clearBrowserDrafts(): void {
   try {

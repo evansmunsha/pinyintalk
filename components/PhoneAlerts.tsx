@@ -60,7 +60,7 @@ export function PhoneAlerts({ publicKey }: { publicKey: string }) {
   const steps = state === "iphone" || state === "denied" ? STEPS[state] : null;
   return (
     <section className="card form-stack" id="phone-alerts" aria-labelledby="phone-alerts-title">
-      <h2 id="phone-alerts-title"><Bi label={{ py: "Shǒujī tíxǐng", en: "Phone alerts" }} reportable={false} /></h2>
+      <h2 id="phone-alerts-title"><Bi label={{ py: "Shǒujī tíxǐng", en: "Phone alerts" }} /></h2>
       <Help label={{ py: "Méi dǎkāi Pinyin Talk yě huì shōudào", en: "You get them also when the app is closed." }} />
       {(state === "off" || state === "on") && <SwitchRow label={{ py: "Zài zhè ge shǒujī shàng tíxǐng wǒ", en: "Alerts on this phone" }} on={state === "on"} disabled={pending} onChange={change} />}
       {state === "off" && <Help label={{ py: "Dǎkāi yǐhòu, wǒmen mǎshàng fā yí gè cèshì", en: "When you switch it on, we send you a test alert." }} />}
@@ -69,10 +69,10 @@ export function PhoneAlerts({ publicKey }: { publicKey: string }) {
           <Send size={16} aria-hidden="true" /><Bi label={{ py: "Fāsòng cèshì", en: "Send test" }} reportable={false} />
         </button>
       )}
-      {state === "none" && <Bi label={{ py: "Zhège liúlǎnqì bù zhīchí shǒujī tíxǐng", en: "This browser cannot show phone alerts." }} reportable={false} />}
-      {state === "denied" && <Bi label={{ py: "Nǐ de shǒujī bù yǔnxǔ tíxǐng", en: "Alerts are blocked on this phone. To allow them:" }} reportable={false} />}
-      {state === "iphone" && <Bi label={{ py: "Zài iPhone shàng, xiān bǎ Pinyin Talk jiā dào zhǔ píngmù", en: "On an iPhone, first add Pinyin Talk to the Home Screen:" }} reportable={false} />}
-      {steps && <ol className="form-tips form-tips--numbers">{steps.map((step) => <li key={step.en}><Bi label={step} reportable={false} /></li>)}</ol>}
+      {state === "none" && <Bi label={{ py: "Zhège liúlǎnqì bù zhīchí shǒujī tíxǐng", en: "This browser cannot show phone alerts." }} />}
+      {state === "denied" && <Bi label={{ py: "Nǐ de shǒujī bù yǔnxǔ tíxǐng", en: "Alerts are blocked on this phone. To allow them:" }} />}
+      {state === "iphone" && <Bi label={{ py: "Zài iPhone shàng, xiān bǎ Pinyin Talk jiā dào zhǔ píngmù", en: "On an iPhone, first add Pinyin Talk to the Home Screen:" }} />}
+      {steps && <ol className="form-tips form-tips--numbers">{steps.map((step) => <li key={step.en}><Bi label={step} /></li>)}</ol>}
       <ErrorBox message={error} />
     </section>
   );

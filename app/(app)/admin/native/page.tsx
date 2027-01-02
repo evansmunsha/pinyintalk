@@ -29,9 +29,9 @@ export default async function NativeSpeakersPage() {
     <section className="teacher-applications" aria-labelledby="native-title">
       <PageHeader id="native-title" back="/admin" title={{ py: "Mǔyǔ zhě", en: "Native speakers" }} help={{ py: "Tīng lùyīn, zài juédìng", en: "Listen to the voice, then decide about the badge." }} />
 
-      <h2><Bi label={{ py: "Děngdài", en: `Waiting for you: ${waiting.length}` }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Děngdài", en: `Waiting for you: ${waiting.length}` }} /></h2>
       {!ready && <p className="card">{NOT_READY}</p>}
-      {ready && waiting.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Zhèlǐ méiyǒu shēnqǐng", en: "Nothing here right now." }} reportable={false} /></div>}
+      {ready && waiting.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Zhèlǐ méiyǒu shēnqǐng", en: "Nothing here right now." }} /></div>}
       {waiting.map((request) => (
         <article key={request.userId} className="card form-stack">
           <UserProfileLink userId={request.userId} name={request.user.name} imageUrl={request.user.profileImageUrl} size={48} />
@@ -42,7 +42,7 @@ export default async function NativeSpeakersPage() {
         </article>
       ))}
 
-      <h2><Bi label={{ py: "Yǒu biāozhì de rén", en: `People with the badge: ${people.length}` }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Yǒu biāozhì de rén", en: `People with the badge: ${people.length}` }} /></h2>
       {people.map((person) => (
         <article key={person.id} className="card form-stack">
           <UserProfileLink userId={person.id} name={person.name} imageUrl={person.profileImageUrl} size={40} />

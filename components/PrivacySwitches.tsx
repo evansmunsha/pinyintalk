@@ -71,8 +71,8 @@ export function PrivacySwitches({ initial, ready }: { initial: Privacy; /** Fals
       </ChoiceCard>
 
       <section className="card form-stack">
-        <h2><Bi label={{ py: "Shéi kěyǐ guānzhù wǒ", en: "Who can follow me" }} reportable={false} /></h2>
-        <Bi label={FOLLOW[now.visibility].now} reportable={false} />
+        <h2><Bi label={{ py: "Shéi kěyǐ guānzhù wǒ", en: "Who can follow me" }} /></h2>
+        <Bi label={FOLLOW[now.visibility].now} />
         <Help label={FOLLOW[now.visibility].help} />
       </section>
     </>

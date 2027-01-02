@@ -60,8 +60,8 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         <article key={person.id} className="card form-stack">
           <UserProfileLink userId={person.id} name={person.name} imageUrl={person.profileImageUrl} size={40} />
           <p className="admin-report-meta">{person.email}</p>
-          <Bi label={{ py: `${fullDateLabel(person.createdAt).py} jiārù`, en: `Joined ${fullDateLabel(person.createdAt).en}` }} reportable={false} />
-          {suspended.has(person.id) && <div className="form-error"><Bi label={{ py: "Yǐ tíngyòng", en: `Suspended. Reason: ${suspended.get(person.id)}` }} reportable={false} /></div>}
+          <Bi label={{ py: `${fullDateLabel(person.createdAt).py} jiārù`, en: `Joined ${fullDateLabel(person.createdAt).en}` }} />
+          {suspended.has(person.id) && <div className="form-error"><Bi label={{ py: "Yǐ tíngyòng", en: `Suspended. Reason: ${suspended.get(person.id)}` }} /></div>}
           <RoleForm key={person.role} userId={person.id} role={person.role} />
           {permissions && teachers.includes(person.id) && <VideoPermissionSwitch teacherId={person.id} initial={mayPost.has(person.id)} />}
           {person.id !== adminId && <SuspendButton userId={person.id} name={person.name} suspended={suspended.has(person.id)} />}

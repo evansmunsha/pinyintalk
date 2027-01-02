@@ -1,10 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Heart, HeartHandshake, Reply, Users } from "lucide-react";
+import { Heart, HeartHandshake, ListChecks, Pin, Reply, Users } from "lucide-react";
 import { AudioClip } from "@/components/AudioClip";
 import { Bi } from "@/components/Bi";
 import { BlockedButton } from "@/components/BlockedButton";
 import { CommunityRoleBadge } from "@/components/CommunityRoleBadge";
 import { CommunityVoiceFeedback } from "@/components/CommunityVoiceFeedback";
+import { GroupCard } from "@/components/GroupCard";
+import { GroupCover } from "@/components/GroupCover";
+import { QuizBox } from "@/components/QuizBox";
 import { FollowWords } from "@/components/FollowWords";
 import { LikeButton, LikeCount } from "@/components/LikeButton";
 import { LinkedText } from "@/components/LinkedText";
@@ -16,6 +20,10 @@ import { ReplyQuote } from "@/components/ReplyQuote";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { timeAgoLabel } from "@/lib/dates";
 import { countHelpers, helpLine } from "@/lib/help-line";
+import type { GroupCardData } from "@/lib/group-cards";
+import type { PostPicture } from "@/lib/post-extra";
+import type { QuizView } from "@/lib/quiz-rules";
+import { GROUP, QUIZ } from "@/lib/ui-text";
 import type { PaidPlan } from "@/lib/plans";
 import { personKind } from "@/lib/person-kind";
 import { canReplyToPost } from "@/lib/reply-permission";
@@ -36,6 +44,14 @@ type CommunityPostData = {
   createdAt: Date;
   user: Person;
   group: { name: string } | null;
+  quiz: QuizView | null;
+  picture: PostPicture | null;
+  /** True for the post that stays at the top of its group. */
+  pinned: boolean;
+  /** Only for a quiz outside of its group: the card of that group. */
+  groupCard: GroupCardData | null;
+  /** True when this person is not in the group of the quiz. They can answer it, and nothing else. */
+  outsider: boolean;
   responses: Array<{
     id: string;
     teacherName: string;
@@ -62,7 +78,7 @@ const postPage = (id: string) => `/community/posts/${id}`;
 
 // One community post: who, when, the words, the voice note, the replies and a short row of actions.
 // Anything personal (follow, invite, message) belongs on the person's profile page, never here.
-export function CommunityPost({ question, currentUserId, currentUserRole, learnersCanReply, adminId, blockedIds, plan }: {
+export function CommunityPost({ question, currentUserId, currentUserRole, learnersCanReply, adminId, blockedIds, plan, canPin = false }: {
   question: CommunityPostData;
   currentUserId: string;
   currentUserRole: string | undefined;
@@ -74,16 +90,18 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
   blockedIds: ReadonlySet<string>;
   /** The paid plan of the writer, for the small badge. Never given while plans are off. */
   plan?: PaidPlan;
+  /** True for the teacher of the group, on the page of the group. */
+  canPin?: boolean;
 }) {
   const isOwner = question.userId === currentUserId;
-  const canReply = canReplyToPost({ role: currentUserRole, isOwner, learnersCanReply });
+  const canReply = !question.outsider && canReplyToPost({ role: currentUserRole, isOwner, learnersCanReply });
   const topic = postTopic(question.level, question.createdAt, question.user, question.group?.name);
   // A block does not hide the post. It only switches off what the two people could do with each other.
   const blocked = blockedIds.has(question.userId);
   // Only the owner sees how many people helped.
   const help = isOwner ? helpLine(countHelpers(question.userId, question.responses), question.voiceFeedback.length) : null;
   const ownerLinks = mayShareLinks({ role: question.user.role, isAdmin: question.userId === adminId });
-  const waiting = question.user.role !== "teacher" && !question.responses.some((response) => (response.teacher?.role ?? "teacher") === "teacher");
+  const waiting = !question.quiz && !question.picture && question.user.role !== "teacher" && !question.responses.some((response) => (response.teacher?.role ?? "teacher") === "teacher");
 
   return (
     <article className="post-card kind-glow" data-kind={personKind(question.user.role, question.user.nativeSpeaker)} id={`post-${question.id}`}>
@@ -100,14 +118,18 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
               </time>
             </Link>
           </div>
-          <PostMenu contentType="question" contentId={question.id} questionId={question.id} text={question.text} meaning={question.meaning} owner={isOwner} blocked={blocked} />
+          <PostMenu contentType="question" contentId={question.id} questionId={question.id} text={question.text} meaning={question.meaning} owner={isOwner} blocked={blocked} pinned={canPin ? question.pinned : null} />
         </div>
 
         {/* Topics are switched off for now. The switch and the rule are in lib/post-topic.ts. */}
-        {(topic || question.group) && (
+        {(topic || question.group || question.pinned) && (
           <div className="post-chips">
             {topic && <span className="topic-line"><Bi label={topic} reportable={false} /></span>}
-            {question.group && <span className="post-topic"><Users size={14} aria-label="Group" />{question.group.name}</span>}
+            {question.pinned && !question.groupCard && <span className="post-topic"><Pin size={14} aria-hidden="true" /><Bi label={GROUP.pinned} reportable={false} /></span>}
+            {question.quiz && <span className="post-topic"><ListChecks size={14} aria-hidden="true" /><Bi label={QUIZ.name} reportable={false} /></span>}
+            {question.groupCard
+              ? <Link href={`/community/groups/${question.groupCard.id}`} prefetch={false} className="post-group"><GroupCover name={question.groupCard.name} cover={question.groupCard.cover} shape="piece" /><span>{question.groupCard.name}</span></Link>
+              : question.group && <span className="post-topic"><Users size={14} aria-label="Group" />{question.group.name}</span>}
           </div>
         )}
 
@@ -116,14 +138,27 @@ export function CommunityPost({ question, currentUserId, currentUserRole, learne
           {question.meaning && <p className="mt-1 text-help text-stone-600"><LinkedText text={question.meaning} links={ownerLinks} /></p>}
         </div>
 
+        {question.picture && <Image src={question.picture.url} alt={question.picture.alt || question.meaning || question.text} width={question.picture.width} height={question.picture.height} unoptimized className="post-picture" />}
+
+        {question.quiz && (
+          <QuizBox questionId={question.id} quiz={question.quiz}>
+            {question.groupCard && (
+              <>
+                <Bi label={GROUP.fromGroup} />
+                <GroupCard group={question.groupCard} invite />
+              </>
+            )}
+          </QuizBox>
+        )}
+
         {question.voiceNoteUrl && <AudioClip src={`/api/community/audio/question/${question.id}`} label={VOICE_NOTE} follow={`post:${question.id}`} />}
 
         {/* Shown until a teacher answers. A teacher's own post is not waiting for a teacher. */}
         {waiting && (
-          <Bi label={{ py: "Děngdài lǎoshī huífù", en: "Waiting for a teacher reply" }} reportable={false} />
+          <Bi label={{ py: "Děngdài lǎoshī huífù", en: "Waiting for a teacher reply" }} />
         )}
 
-        {help && <p className="post-help"><HeartHandshake size={18} aria-hidden="true" /><Bi label={help} reportable={false} /></p>}
+        {help && <p className="post-help"><HeartHandshake size={18} aria-hidden="true" /><Bi label={help} /></p>}
 
         {/* All replies are in one flat list, oldest first. A reply to another reply shows a small quote of it. */}
         {question.responses.length > 0 && <div className="reply-list">{question.responses.map((response) => {

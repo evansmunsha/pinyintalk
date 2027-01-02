@@ -16,6 +16,7 @@ import { getBlockedIds } from "@/lib/community-access";
 import { loadPosts } from "@/lib/community-posts";
 import { LIMITS } from "@/lib/config";
 import prisma from "@/lib/prisma";
+import { publicQuizIds } from "@/lib/quiz";
 import { openCards } from "@/lib/seen-cards";
 import { requireUserId } from "@/lib/session";
 import { communityVideos, videoCards } from "@/lib/teaching-videos";
@@ -34,13 +35,15 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const userId = await requireUserId();
   const asked = Number.parseInt(String((await searchParams).show ?? ""), 10) || STEP;
   const show = Math.min(MOST, Math.max(STEP, Math.ceil(asked / STEP) * STEP));
+  const { shared, homeless } = await publicQuizIds();
   const [user, found, pendingInvites, learnersCanReply, adminId, blocked, newVideos, tips, welcome] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { role: true, nativeSpeaker: true },
     }),
     // One extra post is read, only to know if there are more.
-    loadPosts(userId, { groupId: null }, show + 1),
+    // Posts outside of groups, and the quizzes teachers show here. A quiz whose group is gone is not shown.
+    loadPosts(userId, { OR: [{ groupId: null, ...(homeless.length ? { id: { notIn: homeless } } : {}) }, ...(shared.length ? [{ id: { in: shared } }] : [])] }, show + 1, { outsideGroup: true }),
     prisma.directMessageInvitation.count({
       where: { recipientId: userId, status: "pending", senderId: { notIn: await lockedIds() } },
     }),
@@ -146,7 +149,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
 
           {/* Said once here, so it is not repeated on every post. Rules: lib/reply-permission.ts */}
           <div className="pt-community-description">
-            <Bi label={learnersCanReply ? { py: "Dàjiā dōu kěyǐ huífù", en: "Everybody can reply here, learners and teachers." } : { py: "Lǎoshī huì huídá nǐ de wèntí", en: "Teachers answer here. You can also reply to your own posts." }} reportable={false} />
+            <Bi label={learnersCanReply ? { py: "Dàjiā dōu kěyǐ huífù", en: "Everybody can reply here, learners and teachers." } : { py: "Lǎoshī huì huídá nǐ de wèntí", en: "Teachers answer here. You can also reply to your own posts." }} />
           </div>
 
           {/* Post list */}

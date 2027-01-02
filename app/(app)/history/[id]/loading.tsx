@@ -4,7 +4,7 @@ export default function HistoryDetailLoading() {
   return (
     <div className="space-y-4" role="status" aria-live="polite">
       <p className="text-teal-700">
-        <Bi label={{ py: "Qǐng děng yíxià", en: "Opening this conversation…" }} reportable={false} />
+        <Bi label={{ py: "Qǐng děng yíxià", en: "Opening this conversation…" }} />
       </p>
       <div className="h-11 w-36 animate-pulse rounded-lg bg-stone-200" />
       <div className="space-y-4">

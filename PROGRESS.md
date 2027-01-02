@@ -4,19 +4,27 @@ Read this first in every new session. The code is the truth. This file says what
 
 ## Everything Evans must do after this round
 
-**In the newest round (Fix 18, old files removed):** no database push, no new setting, no new package. Push the code, look that Vercel is green, then use the tests under "Fix 18: old files removed".
+**In the newest round (Fix 19, follow emails, groups, word game, quizzes, flags):**
 
-**In the round before (Fix 17, four jobs from the final check):** no database push, no new setting, no new package. Push the code, then use the tests under "Fix 17: four jobs from the final check".
+1. In Neon make a snapshot of the database.
+2. In the project folder run `pnpm prisma db push`. It adds four empty tables (FollowEmail, Quiz, QuizAnswer, PostExtra) and two empty columns in CommunityGroup (`coverUrl`, `coverAlt`). Nothing old is changed. If it warns about losing data, stop and answer no. It also brings every older push that was not done yet.
+3. Push the code and look that Vercel is green. No new setting and no new package.
+4. Look that `CRON_SECRET` is in Vercel. Without it, followers who had to wait get into an email only with the next follow.
+5. Open Admin room, Setup check. Then use the tests under "Fix 19: follow emails".
 
-**Two rounds ago (the final check):** no database push, no new setting, no new package. Read [FINAL-CHECK.md](FINAL-CHECK.md), and decide the High ones first. Then go through "Before going live" at the end of this file.
+**In the round before (Fix 18, old files removed):** no database push, no new setting, no new package. Push the code, look that Vercel is green, then use the tests under "Fix 18: old files removed".
 
-**Three rounds ago (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
+**Two rounds ago (Fix 17, four jobs from the final check):** no database push, no new setting, no new package. Push the code, then use the tests under "Fix 17: four jobs from the final check".
 
-**Four rounds ago (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+**Three rounds ago (the final check):** no database push, no new setting, no new package. Read [FINAL-CHECK.md](FINAL-CHECK.md), and decide the High ones first. Then go through "Before going live" at the end of this file.
 
-**Five rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+**Four rounds ago (Mei reads the English too):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of the English after the pinyin".
 
-**Six rounds ago (small post box, no topics, Admin room on Me):**
+**Five rounds ago (live updates):** no database push, no new setting, no new package. Push the code, then use the tests under "Changes in the round of live updates".
+
+**Six rounds ago (scripts for the videos):** nothing to push to the database and no setting. Copy the texts from `WELCOME-VIDEO-SCRIPTS.md` into HeyGen, then upload the videos in Admin room, Welcome videos.
+
+**Seven rounds ago (small post box, no topics, Admin room on Me):**
 
 1. No database push and no new setting are needed for this round.
 2. Push the code. Then use the tests under "Changes in the round of the small post box".
@@ -29,7 +37,7 @@ Read this first in every new session. The code is the truth. This file says what
 4. Make three videos (see `WELCOME-VIDEOS.md`) and put them in with Admin room, Welcome videos.
 5. Use the tests under "Changes in the round of videos, Say it and plans".
 
-**Two rounds ago (eleven jobs, Part A to K):**
+**Nine rounds ago (eleven jobs, Part A to K):**
 
 1. In the project folder run `pnpm prisma db push`. It adds four empty tables (WordMeaning, AgeAppeal, WelcomeVideo, WelcomeVideoHide) and three empty columns (`underageAt` and `underageReason` in User, `checkedAt` in SayItEntry). Nothing old is changed. If it warns about losing data, stop and answer no.
 2. In Vercel, Settings, Environment Variables, look at these:
@@ -41,7 +49,7 @@ Read this first in every new session. The code is the truth. This file says what
 4. Open Admin room, Setup check. Then use the tests under "Changes in the eleven-job round".
 5. Go through "Before going live" at the end of this file.
 
-**Three rounds ago (six jobs):**
+**Ten rounds ago (six jobs):**
 
 1. In the project folder run `pnpm prisma db push`. It adds one empty column, `adultConfirmedAt`, to User. Without it the question about 18 is off and everything else works.
 2. In Vercel add `EMAIL_CHECK_FROM` with the day you put this online, for example 2026-12-31. Then older accounts get 14 days to confirm their email. Without it they are only asked.
@@ -112,9 +120,9 @@ New column in this round: `adultConfirmedAt` in User. Already in your database (
 
 ## Where I stopped
 
-The newest work is Fix 18: old files and old code that nobody used are deleted. Before it came Fix 17: numbers 3, 5, 7 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md) are done. Before it came the final check of the whole app, the English after the pinyin, live updates, the scripts for the videos and the small post box.
+The newest work is Fix 19: follow emails, group covers and Share group, a word game with 500 words, teacher quizzes, one narrow column, and the flag on the pinyin. Before it came Fix 18: old files and old code that nobody used are deleted. Before it came Fix 17: numbers 3, 5, 7 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md) are done. Before it came the final check of the whole app, the English after the pinyin, live updates, the scripts for the videos and the small post box.
 
-Next: Evans pushes the code, tests, and decides what to do with the open points in FINAL-CHECK.md, the two High ones first. If the database push of the plans round is not done yet, it is still needed for plans.
+Next: Evans makes a Neon snapshot, pushes the database, pushes the code, tests, and decides what to do with the open points in FINAL-CHECK.md, the two High ones first. If the database push of the plans round is not done yet, it is still needed for plans.
 
 ## How the app works (simple summary)
 
@@ -141,7 +149,140 @@ Next: Evans pushes the code, tests, and decides what to do with the open points 
 - **Labels can be corrected** in the admin room. The words in the code are used when there is no correction.
 - **Signed in checks**: every request also checks that the account is not suspended or deleted (`lib/account-state.ts`).
 
-## Fix 18: old files removed (newest round)
+## Fix 19: follow emails (newest round)
+
+Date: 2 January 2027. Follow emails, group covers and Share group, the real word game, teacher quizzes with a calm narrow page, and the flag on the pinyin. **This round needs a database push** (see the top of this file). Until then the new parts are quietly off. Only the word game, the narrow page, Share group, the owner line and the flags work without it.
+
+### Fix 19: before and after
+
+| Area | Before | Now |
+|---|---|---|
+| Follow alerts | A follow of an open profile told nobody: no bell line, no phone alert, no email. Only follow requests (private profiles) and accepted requests had a bell line. | One email, at most one in 24 hours, with a switch and an off link. **Still missing:** a bell line for a normal follow. The request said "keep the bell as it is", so I added none. |
+| Group pages and cards | Name, description, a link to the owner and two numbers. All groups looked the same. Nothing to share. | Cover or a calm letter block, the teacher's picture and "By Evans", the number of members, Share group. **Still missing:** a button to close a group. |
+| What a teacher can do in a group | Text posts and 15 second voice notes, like everybody. | Also a quiz, a picture post and one pinned post. A quiz can also show in the public community. **Half:** a quiz cannot be changed after it is posted, only deleted. |
+| Word game | About 65 words, 3 answers, no levels. | 500 words in 5 levels, 4 answers, levels that open, a list of the wrong words at the end. **Still missing:** a native speaker's check, and no flag in the game. |
+| Width on a computer | Up to 68rem wide, and the community had two columns. | One column of 40rem in the middle for everything under Community. The phone is the same as before. Other pages (Mei, Learn, Me) are not changed. |
+| The flag | On about 200 places. About 460 places outside buttons had none. | On about 580 places. About 90 places outside buttons have none, each with a reason below. |
+
+### Follow emails: how it works
+
+- Everything is in `lib/follow-email.ts`. The look is in `lib/email-layout.ts`, the sending in `lib/email.ts`.
+- An email goes only to a confirmed address, with the switch on, when nobody is blocked, locked or suspended, and when the person did not use the app in the last 60 minutes.
+- The first follower causes an email at once. More followers in the next 24 hours wait and come together ("Ama and 2 others followed you") with the next follow, or with the daily job. The daily job needs `CRON_SECRET`.
+- One email for each pair of people, ever. The new table `FollowEmail` remembers the pairs.
+- All follow emails together: 40 a day (`FOLLOW_EMAIL_DAILY_LIMIT` in `lib/config.ts`). After that they are left out quietly.
+- The switch is in Settings, Notifications, "Emails". It is kept in the table of the other switches (NotificationMute), so it needed no new column. It shows when emails are set up and the push is done.
+- "Turn these emails off" works without signing in. The link is signed for one person and can do only this. The page also has a button to turn them on again.
+- "Active in the last 60 minutes" is one row in the table for counters (`lib/active-mark.ts`). Nobody sees it.
+
+### Design choices
+
+**Emails**
+- One picture, one line, one button. The off link is small and plain, and also in the mail header, so mail programs can show their own button.
+- The name is in the subject only when the profile is open for everybody.
+
+**Groups**
+- The cover is 3 to 1, never higher than 160px. Name and buttons are under it, never on it.
+- No picture: a grey-blue block with the first letter. Not a tone colour.
+- In the list only a 56px piece, so many groups fit on a phone.
+- The teacher's picture and name are one link, 44px high, and never inside the link of the group.
+- After signing in, a shared group opens by itself (`lib/return-path.ts`).
+
+**Word game**
+- 4 answers in place of 3, so guessing helps less.
+- The levels are five small buttons with a number and a lock. They show before the first answer and after the round, so nobody leaves a round by mistake.
+- "8 right" means right the first time. The end says how many are needed, in kind words, and nothing is lost after a bad round.
+- Three of the ten words are the person's own, when they have at least three. The open level stays on the phone and is cleared at sign out, because others may use the phone.
+- The list is in `lib/data/game-words.ts`. `node scripts/game-words.mjs` checks it and writes the copy for the phone.
+
+**Quizzes**
+- After an answer the words are calm: no red, no cross. The right answer has a border and words, not only a colour.
+- Bars show only numbers, never names. The teacher sees them from the start and does not answer.
+- The switch for the public page is off, and can be changed under the quiz at any time.
+- Under a shared quiz, after the answer, comes the card of the group with "Join this group".
+
+**The flag**
+- One look: a small flag of 20px. The part that feels a tap is 44px, and buttons beside it always win the tap.
+- The form asks what is wrong: pinyin, meaning, sound, something else. Only "something else" needs words.
+- 10 reports a day stay. The same text by the same person on the same day is refused.
+
+### Compared with the YouTube community tab
+
+1. YouTube is one narrow column. Our community had two columns and very wide cards. Now it is one column of 40rem.
+2. YouTube shows the channel picture on every post. Our groups had no face. Now they have a cover and the teacher's picture.
+3. On YouTube a post can be text, a picture or a quiz. Our teachers had only text and voice. I added the picture and the quiz.
+4. YouTube shows how others answered only after you answer. I kept that, and made the words kinder.
+5. I left out polls, subscribe buttons and view counts. They do not help anybody to learn.
+
+### Look check of the groups
+
+I read the code and the styles. I did not see it on a screen.
+
+| Case | What happens |
+|---|---|
+| No cover | Letter block in the same shape |
+| Very wide, tall or square picture | The server cuts the middle to 1200 x 400. Nothing is stretched. Much of a tall picture is cut, and the form says so before. |
+| Very long group name or owner name | Goes to the next line, also inside a long word |
+| Long description | Three lines on the card, all of it on the group page |
+| Zero members | Shows "0 members" |
+| 360px | Everything is under each other. Buttons go to the next line. Nothing scrolls sideways. |
+| 768px and 1440px | One column of 40rem. The cover stops at 160px high. |
+| Dark mode | Own colours for the cover block. Everything else uses the colours of the app. |
+
+### Which pinyin has the flag
+
+**Why it was missing:** most places passed `reportable={false}`, and the shared `Help` line always did. Now `Help` and the titles of popups have it by default.
+
+Counted in the code: 1,029 places before, 1,067 now (the new parts came on top). One place can show many times in the app.
+
+**With the flag (about 580):** headings, help lines, empty lists, forms, settings, notices, popups, quiz words of the app, tone examples, lessons and drills, the Admin room.
+
+**Without it, on purpose:**
+
+| Where | How many places | Why |
+|---|---|---|
+| Buttons, tabs, and links that look like buttons | about 300 | A flag inside a button takes the tap |
+| Sign in, sign up, password pages, the first page, email off | about 55 | People who are not signed in cannot report. Same as before. |
+| Times and dates | 17 | Made by the app, very small |
+| Words people wrote: posts, replies, chats, phrases, group names | 15 | Not words of the app. Posts have "Report a mistake in the words" in the three dots. |
+| Small badges and marks: topic, Pinned, Quiz, Right answer, plan, level | about 18 | The flag would be as big as the badge |
+| The page for locked accounts | 10 | These people cannot send reports |
+| Small links in a line, like "See it in History" | about 18 | The tap belongs to the link |
+| The report popup itself | 4 | A report about the report form would go in a circle |
+| Names: Mei, and "By Evans" | 4 | Names |
+| Small counters: "3 left", "Sending 40%" | 3 | They change all the time |
+| Admin: Labels (3) and Check the sounds (2) | 5 | You correct the words right there |
+| Short messages that go away, one notification line, one quote, sounds in the tone result | 5 | They go away, or hold words of people |
+| Word game and offline page | all | Plain pages without the app. They must work without internet. |
+| Legal pages | all | English only, as the rule says. Their titles in pinyin keep the flag they had. |
+
+Mei's live answers keep their own flag and correction button.
+
+### Limits, honest
+
+- Nothing was opened in a browser or on a phone. I read the code, ran the type check once, and played 500 rounds of the game logic with a small script.
+- Somebody who makes a **new** account from a shared group link goes through the questions for new people and then to Home, not to the group.
+- A follower who waits longer than 4 days for an email is left out.
+- A quiz that was deleted still counts for the 5 a day.
+- The admin needs to be a member of a group to post a quiz or pin there.
+- Posts of a group stay when the group is deleted with its owner's account. Quizzes are then hidden, other posts are not. See number 47 in FINAL-CHECK.md.
+
+**Checked:** the type check, one time. No mistake in the code of the app. It names the deleted route `/api/voice/reply` two times in files that Next.js writes by itself in `.next`. They go away with the next build.
+
+### Tests for Evans
+
+1. Settings, Notifications: turn "Email me when someone follows me" off and on. Open the page again. It stays.
+2. Close the app on the first account and wait 60 minutes. Follow it from a second account. One email comes. Stop following and follow again: no second email.
+3. Tap "See their profile" in the email. Tap Follow there.
+4. Tap "Turn these emails off" in a private window. In Settings the switch is off.
+5. As a teacher: make a group, add a cover, change it, remove it.
+6. Tap Share group. Open the address in a private window, sign in. The group opens.
+7. In the group: make a quiz, a picture post, and pin a post. Answer the quiz with the second account.
+8. Turn on "Also show this quiz on the public community page". It is in Community. Turn it off. It is gone.
+9. Word game: play level 1. With 8 right the first time, level 2 opens. Then play in airplane mode.
+10. Tap a flag, choose "The sound is wrong", send. It is in Admin room, Mistake reports. Send the same again: it is refused.
+
+## Fix 18: old files removed (one round ago)
 
 Date: 1 January 2027. Numbers 25 and 26 of [FINAL-CHECK.md](FINAL-CHECK.md). Evans said yes. Nothing new was made, and nothing looks different. The database, `prisma/schema.prisma`, `public` and the packages were not touched. Each name was searched in the whole project before and after deleting.
 
@@ -182,7 +323,7 @@ Date: 1 January 2027. Numbers 25 and 26 of [FINAL-CHECK.md](FINAL-CHECK.md). Eva
 3. Open sign in and sign up in a private window.
 4. Open Admin room, Labels. The list opens.
 
-## Fix 17: four jobs from the final check (one round ago)
+## Fix 17: four jobs from the final check (two rounds ago)
 
 Date: 1 January 2027. Numbers 3, 7, 5 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md). No database push, no new setting, no new package.
 
@@ -236,7 +377,7 @@ Date: 1 January 2027. Numbers 3, 7, 5 and 8 of [FINAL-CHECK.md](FINAL-CHECK.md).
 8. With a teacher who is not the admin, make 5 groups in one day. The 6th is refused and your words stay in the form.
 9. The phrase limit is hard to test by hand. On your computer, write 3 for `maxPhrasesPerPerson` in `lib/config.ts`, try with a normal account, and put 2000 back.
 
-## The final check (two rounds ago)
+## The final check (three rounds ago)
 
 43 problems found, 13 fixed, 30 left (2 High, 13 Medium, 15 Low). Everything is in [FINAL-CHECK.md](FINAL-CHECK.md).
 
@@ -269,7 +410,7 @@ None. Nothing was redesigned.
 4. Sign out and open Sign up. The title is "Chuàngjiàn zhànghào".
 5. Set the phone to dark and open the app in a private window. Switches and amber lines are easy to see.
 
-## Changes in the round of the English after the pinyin (three rounds ago)
+## Changes in the round of the English after the pinyin (four rounds ago)
 
 One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quiet moment of 0.4 seconds, then the English. No database push, no new setting in Vercel, no new package.
 
@@ -350,7 +491,7 @@ One tap on Hear Mei, Play or Replay: first the Chinese with the grey box, a quie
 8. Settings, Voice, switch "English after Chinese" off. Do 2 and 6 again: only Chinese. Switch it on again.
 9. Tap Hear Mei and lock the phone. It is silent, also after you unlock it.
 
-## Changes in the round of live updates (four rounds ago)
+## Changes in the round of live updates (five rounds ago)
 
 Open pages now show changes by themselves. No database change, no new setting, no new package.
 
@@ -436,7 +577,7 @@ Two accounts need two browsers, or one normal and one private window. Two tabs o
 5. Type half a message in the chat and stop. Send one from the other window. It appears, and your half message is still there.
 6. Leave the user window hidden for a minute and change something as the admin. Come back: it is right in a few seconds.
 
-## Scripts for the welcome videos (five rounds ago, only text)
+## Scripts for the welcome videos (six rounds ago, only text)
 
 New file: `WELCOME-VIDEO-SCRIPTS.md`. It has Chinese characters, because HeyGen needs them. No file of the app uses it, and no file of the app was changed. `WELCOME-VIDEOS.md` is the same as before.
 
@@ -461,7 +602,7 @@ All eight reached 50 to 65 seconds. None had to stay shorter. The lengths are co
 4. The longer version of video 8 stays below two minutes, because the app takes no longer video.
 5. I compared the pinyin with the pinyin package of the app. It differs only where the package is wrong, for example jiāo (teach), zhǐ (only), qízi and méi guānxi.
 
-## Changes in the round of the small post box (six rounds ago)
+## Changes in the round of the small post box (seven rounds ago)
 
 Three parts, all written. No database change, no new setting, no new package.
 
@@ -518,7 +659,7 @@ Files: `components/AskQuestion.tsx`, `components/VoiceNoteInput.tsx`, "New post 
 4. Open an old post. It shows no topic.
 5. Tap Me. The Admin room row is under Settings. Sign in with another account: no row, and `/admin` says not found.
 
-## Changes in the round of videos, Say it and plans (one round ago)
+## Changes in the round of videos, Say it and plans (eight rounds ago)
 
 Nine parts: the Welcome videos page and its places (First, A, B, C), the legal lines (D), Check with Mei removed and a clip limit (E), Say it words (F, G), the words that follow the voice (H), and plans and payments behind a switch (I). All are written. Small things that were left out are named in their part.
 
@@ -681,7 +822,7 @@ One small card for all of them: `WatchCard` in `components/WelcomeVideo.tsx`. It
 3. **The box:** tap "That is not what I said" and write a long sentence.
 4. **Plans:** open Admin room, Plans preview. Then sign in with another account: `/plans` says not found, and Settings has no line about plans.
 
-## Changes in the eleven-job round (two rounds ago)
+## Changes in the eleven-job round (nine rounds ago)
 
 Eleven jobs, Part A to Part K. All are written. Nothing was skipped as a whole. Small things that were left out are named in their part.
 
@@ -928,7 +1069,7 @@ How many pages Google really shows today I cannot see. Search `site:pinyintalk.c
 8. **Word game:** see Part J.
 9. **Welcome video:** upload one, switch it on, sign out, open the first page.
 
-## Changes in the six-job round (three rounds ago)
+## Changes in the six-job round (ten rounds ago)
 
 Six jobs, Part A to Part F. All six are written. Evans may be away, so I made the small choices. They are under "Choices I made".
 
@@ -2508,7 +2649,8 @@ Things to create:
 - [ ] Analytics is enabled in Vercel. The code is done. Look in Vercel.
 - [ ] Search Console and site map. Not done. The site map itself is done.
 - [ ] A Neon snapshot, and a decision about the paid plan. Not done.
-- [ ] A native speaker reads the labels, the 65 game words, the common word list and the video scripts. Not done.
+- [ ] A native speaker reads the labels, the common word list and the video scripts. Not done.
+- [ ] A native speaker checks the pinyin and the meanings of the 500 game words (`lib/data/game-words.ts`). Not done.
 - [ ] A lawyer reads the legal pages. Not done. The pages do not say "draft" any more.
 - [ ] The free Vercel plan is right for you (only for use that makes no money). Look.
 

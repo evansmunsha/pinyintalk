@@ -66,7 +66,7 @@ export function ThumbnailPicker({ video, address, seconds, picture, onChange }: 
 
   return (
     <div className="form-field">
-      <Bi label={{ py: "Shìpín de fēngmiàn", en: "The picture of your video" }} reportable={false} />
+      <Bi label={{ py: "Shìpín de fēngmiàn", en: "The picture of your video" }} />
       <Help label={{ py: "Yídòng huátiáo, zhǎo yí gè hǎo de huàmiàn", en: "Move the slider to a good moment." }} />
       <video ref={player} className="form-video" muted playsInline preload="auto" crossOrigin={address ? "anonymous" : undefined}
         onLoadedData={(event) => { event.currentTarget.currentTime = place; }} onSeeked={arrived} onError={() => { if (player.current?.getAttribute("src")) setProblem(true); }} />
@@ -90,7 +90,7 @@ export function ThumbnailPicker({ video, address, seconds, picture, onChange }: 
         <div className="thumb-chosen" role="status">
           {/* eslint-disable-next-line @next/next/no-img-element -- made on this phone a moment ago */}
           <img src={picture} alt="The chosen picture" />
-          <Bi label={{ py: "Zhè shì nǐ de fēngmiàn", en: "This is your picture" }} reportable={false} />
+          <Bi label={{ py: "Zhè shì nǐ de fēngmiàn", en: "This is your picture" }} />
         </div>
       )}
       {problem && <Help label={{ py: "Shǒujī zuò bu liǎo túpiàn, qǐng xuǎn yì zhāng zhàopiàn", en: "Your phone could not make the picture. Upload your own, or go on without one." }} />}

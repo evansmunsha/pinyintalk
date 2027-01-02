@@ -29,20 +29,20 @@ export function TeacherDetails({ profile, showLessons = true, links }: { profile
       <TeacherCountry country={profile.country} livingIn={profile.livingIn} />
       <p className="app-quote teacher-bio"><LinkedText text={profile.bio} links={links} /></p>
       <div className="form-field">
-        <Bi label={{ py: "Yǔyán", en: "Languages" }} reportable={false} />
+        <Bi label={{ py: "Yǔyán", en: "Languages" }} />
         <span>{readLanguages(profile.languages).map((item) => `${item.name} (${LANGUAGE_LEVELS[item.level]?.en ?? item.level})`).join(", ")}</span>
       </div>
       <div className="form-field">
-        <Bi label={{ py: "Jiāo shénme", en: "Teaches" }} reportable={false} />
-        <Bi label={join(profile.topics, TEACHER_TOPICS)} reportable={false} />
+        <Bi label={{ py: "Jiāo shénme", en: "Teaches" }} />
+        <Bi label={join(profile.topics, TEACHER_TOPICS)} />
       </div>
       <div className="form-field">
-        <Bi label={{ py: "Xuéshēng shuǐpíng", en: "Student levels" }} reportable={false} />
-        <Bi label={join(profile.levelsTaught, TEACHER_LEVELS)} reportable={false} />
+        <Bi label={{ py: "Xuéshēng shuǐpíng", en: "Student levels" }} />
+        <Bi label={join(profile.levelsTaught, TEACHER_LEVELS)} />
       </div>
       {profile.yearsTeaching > 0 && (
         <div className="form-field">
-          <Bi label={{ py: "Jiāoxué jīngyàn", en: "Teaching experience" }} reportable={false} />
+          <Bi label={{ py: "Jiāoxué jīngyàn", en: "Teaching experience" }} />
           <span>{profile.yearsTeaching} {profile.yearsTeaching === 1 ? "year" : "years"}</span>
         </div>
       )}

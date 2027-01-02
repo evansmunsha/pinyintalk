@@ -65,7 +65,7 @@ export default function WelcomePage() {
           <AppLogo />
           <div className="actions">
             <Link className="nav-signin" href="/signin"><Pair py="Wǒ yǒu zhànghào le" en="I already have an account" /></Link>
-            <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" /></Link>
+            <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" reportable={false} /></Link>
           </div>
         </header>
         <main>
@@ -75,8 +75,8 @@ export default function WelcomePage() {
               <h1>Learn Mandarin<br />by voice</h1>
               <div className="intro"><Pair py="Yòng pīnyīn hé shēngdiào liànxí shuō Zhōngwén" en="Practise speaking Mandarin with pinyin and tones, with a patient partner." /></div>
               <div className="actions">
-                <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" /></Link>
-                <Link className="button" href="/signin"><Pair py="Wǒ yǒu zhànghào le" en="I already have an account" /></Link>
+                <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" reportable={false} /></Link>
+                <Link className="button" href="/signin"><Pair py="Wǒ yǒu zhànghào le" en="I already have an account" reportable={false} /></Link>
               </div>
               <LandingVideo />
               <Link className="tone-link" href="/tone-guide"><Pair py="Shēngdiào zhǐnán" en="Tone guide" /></Link>
@@ -88,8 +88,8 @@ export default function WelcomePage() {
                   <span className="muted"><Pair py="Lìzi" en="Example" /></span>
                 </div>
                 <div className="actions preview-modes">
-                  <span className="button primary"><Pair py="Shuōhuà" en="Talk" /></span>
-                  <span className="button"><Pair py="Dǎzì" en="Type" /></span>
+                  <span className="button primary"><Pair py="Shuōhuà" en="Talk" reportable={false} /></span>
+                  <span className="button"><Pair py="Dǎzì" en="Type" reportable={false} /></span>
                 </div>
                 <div className="stack">
                   <div className="bubble"><Pair py="nǐ hǎo" en="hello" /></div>
@@ -132,7 +132,7 @@ export default function WelcomePage() {
               <Pair py="Bǎ nǐ huì de Zhōngwén jìláo" en="Keep the Mandarin you know" />
               <Pair py="Tīng yī tīng, shuō yī shuō, hé Mei liáotiān" en="Hear it, say it, chat with Mei" />
             </div>
-            <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" /></Link>
+            <Link className="button primary" href="/signup"><Pair py="Kāishǐ ba" en="Get started" reportable={false} /></Link>
           </section>
         </main>
         <footer className="landing-footer">

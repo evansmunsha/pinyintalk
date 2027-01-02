@@ -19,7 +19,7 @@ export function HintCards({ pinyin }: { pinyin: string }) {
             <Lightbulb size={18} className="shrink-0" aria-hidden="true" />
             <Bi label={{ py: `${T.hint.py}: ${h.titlePinyin}`, en: `${T.hint.en}: ${h.title}` }} align="start" />
           </summary>
-          <div className="mt-1"><Bi label={{ py: h.bodyPinyin, en: h.body }} reportable={false} /></div>
+          <div className="mt-1"><Bi label={{ py: h.bodyPinyin, en: h.body }} /></div>
           <ul className="mt-2 space-y-2">
             {h.examples.map((e) => (
               <li key={e.pinyin}>

@@ -9,7 +9,7 @@ export async function KindWords({ sectionClass, cardClass }: { sectionClass: str
   if (words.length === 0) return null;
   return (
     <section className={sectionClass}>
-      <h2><Pair py="Xuéxí zhě shuō" en="Kind words from learners" reportable={false} /></h2>
+      <h2><Pair py="Xuéxí zhě shuō" en="Kind words from learners" /></h2>
       <div className="kind-words">
         {words.map((word) => (
           <figure key={word.id} className={cardClass}>

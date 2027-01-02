@@ -84,8 +84,8 @@ export function VoiceMessageBox({ recipientId, onSent, children }: { recipientId
         <>
           <AudioClip src={clip.url} seconds={Math.max(1, Math.round((clip.blob.size - 44) / 32_000))} label={{ py: "Tīng yíxià", en: "Listen first" }} />
           <div className="button-row">
-            <button type="button" onClick={remove} disabled={sending} className="button danger"><Trash2 size={16} aria-hidden="true" /><Bi label={{ py: "Shānchú", en: "Delete" }} /></button>
-            <button type="button" onClick={send} disabled={sending} aria-busy={sending} className="button primary"><Send size={16} aria-hidden="true" /><Bi label={sending ? { py: "Zhèngzài fāsòng", en: "Sending" } : T.send} /></button>
+            <button type="button" onClick={remove} disabled={sending} className="button danger"><Trash2 size={16} aria-hidden="true" /><Bi label={{ py: "Shānchú", en: "Delete" }} reportable={false} /></button>
+            <button type="button" onClick={send} disabled={sending} aria-busy={sending} className="button primary"><Send size={16} aria-hidden="true" /><Bi label={sending ? { py: "Zhèngzài fāsòng", en: "Sending" } : T.send} reportable={false} /></button>
           </div>
         </>
       ) : recording ? (

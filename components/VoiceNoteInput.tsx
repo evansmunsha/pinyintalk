@@ -75,14 +75,14 @@ export function VoiceNoteInput({ onChange, onClose, help }: { onChange: (audio: 
           className={`button${recorder.state === "recording" ? " danger" : ""}`}
         >
           {recorder.state === "recording" ? <Square size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
-          <Bi label={recorder.state === "recording" ? { py: "Tíngzhǐ", en: "Stop recording" } : { py: "Lùyīn", en: "Record voice note" }} />
+          <Bi label={recorder.state === "recording" ? { py: "Tíngzhǐ", en: "Stop recording" } : { py: "Lùyīn", en: "Record voice note" }} reportable={false} />
         </button>
         {recorder.state === "recording" && (
           <span role="status" className="form-timer">{recorder.seconds}/{MAX_RECORD_SECONDS}</span>
         )}
         {previewUrl && (
           <button type="button" onClick={() => { clear(); onClose?.(); }} className="button danger">
-            <Bi label={{ py: "Qīngchú", en: "Remove recording" }} />
+            <Bi label={{ py: "Qīngchú", en: "Remove recording" }} reportable={false} />
           </button>
         )}
       </div>

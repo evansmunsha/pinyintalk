@@ -9,13 +9,13 @@ export function TeacherVideo({ userId }: { userId: string }) {
   const [failed, setFailed] = useState(false);
   return (
     <div className="form-field">
-      <Bi label={{ py: "Shēnqǐng shìpín", en: "Application video, only you can see it" }} reportable={false} />
+      <Bi label={{ py: "Shēnqǐng shìpín", en: "Application video, only you can see it" }} />
       {failed
         ? <ErrorBox message="The video could not be played. Please reload the page." />
         : <video className="form-video" src={`/api/teacher/video/${encodeURIComponent(userId)}`} controls preload="none" playsInline controlsList="nodownload" onError={() => setFailed(true)} />}
       <ul className="form-tips">
-        <li><Bi label={{ py: "Zhōngwén bùfen", en: "Chinese part: about the first minute" }} reportable={false} /></li>
-        <li><Bi label={{ py: "Yīngwén bùfen", en: "English part: about the second minute, the same thing in English" }} reportable={false} /></li>
+        <li><Bi label={{ py: "Zhōngwén bùfen", en: "Chinese part: about the first minute" }} /></li>
+        <li><Bi label={{ py: "Yīngwén bùfen", en: "English part: about the second minute, the same thing in English" }} /></li>
       </ul>
     </div>
   );

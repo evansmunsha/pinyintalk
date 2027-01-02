@@ -41,7 +41,7 @@ export function PinyinText({
         })}
       </span>
       {reportable && text.trim() ? (
-        <ReportMistake exactText={reportText ?? text} compact />
+        <ReportMistake exactText={reportText ?? text} />
       ) : null}
     </>
   );

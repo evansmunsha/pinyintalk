@@ -100,7 +100,7 @@ export function WelcomeVideoCard({ video }: { video: WelcomeVideoItem }) {
     <article className="post-card" aria-label={`Video: ${video.title.en}`}>
       <div className="post-card-body">
         <div className="post-card-head">
-          <Bi label={video.title} reportable={false} />
+          <Bi label={video.title} />
           <HideButton onClick={() => void hide()} />
         </div>
         <button type="button" className="video-wide welcome-card-play" aria-label={`Play: ${video.title.en}`} onClick={() => setOpen(true)}>

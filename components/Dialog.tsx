@@ -16,6 +16,7 @@ export function Dialog({
   under,
   centered = false,
   mustAnswer = false,
+  reportable = true,
 }: {
   title: { py: string; en: string };
   onClose: () => void;
@@ -28,6 +29,8 @@ export function Dialog({
   centered?: boolean;
   /** No X, and a tap beside the popup does nothing: only the button inside goes on. Escape does the same as that button (onClose). */
   mustAnswer?: boolean;
+  /** The small flag beside the title. False when the title is a name, and in the popup of the flag itself. */
+  reportable?: boolean;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
@@ -85,7 +88,7 @@ export function Dialog({
     >
       <section ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="app-dialog">
         <div className="app-dialog-head">
-          <h2 id={titleId}><Pair py={title.py} en={title.en} reportable={false} /></h2>
+          <h2 id={titleId}><Pair py={title.py} en={title.en} reportable={reportable} /></h2>
           {!mustAnswer && (
             <button type="button" className="app-icon-button" aria-label="Close" onClick={close}>
               <X size={20} aria-hidden="true" />

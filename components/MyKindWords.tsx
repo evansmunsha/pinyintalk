@@ -34,7 +34,7 @@ export function MyKindWords({ words }: { words: Word[] }) {
 
   return (
     <section className="card form-stack" id="kind-words">
-      <h2><Bi label={{ py: "Wǒ gǔlì de huà", en: "My kind words" }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Wǒ gǔlì de huà", en: "My kind words" }} /></h2>
       <Help label={{ py: "Nǐ suíshí kěyǐ bǎ tāmen ná xiàlái", en: "You can take them off the first page at any time." }} />
       {words.map((word) => (
         <div key={word.id} className="form-stack">

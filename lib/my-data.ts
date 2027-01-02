@@ -3,6 +3,7 @@ import { ifReady } from "@/lib/new-tables";
 import prisma from "@/lib/prisma";
 import { ownVisibility } from "@/lib/profile-visibility";
 import { adultState } from "@/lib/adult";
+import { quizzesForMyData } from "@/lib/quiz";
 import { readWords } from "@/lib/say-it";
 import { plansForMyData } from "@/lib/subscriptions";
 import { voiceMessageSeconds } from "@/lib/voice-message";
@@ -55,6 +56,7 @@ export async function readMyData(userId: string) {
   const ageAppeals = await ifReady(() => prisma.$queryRaw<Array<{ about: string | null; text: string; createdAt: Date }>>`SELECT "about", "text", "createdAt" FROM "AgeAppeal" WHERE "userId" = ${userId} ORDER BY "createdAt" ASC`, []);
   // Only there when the person has or had a paid plan.
   const plans = await plansForMyData(userId);
+  const quizzes = await quizzesForMyData(userId);
   const saidEighteenOrOlder = (await adultState(userId)) === "yes";
 
   // "speech" is hidden text used only to make audio, so it is left out.
@@ -75,5 +77,5 @@ export async function readMyData(userId: string) {
     inCommunity: extraOf.get(id)?.inCommunity ?? true,
     thumbnail: extraOf.get(id)?.thumbPath ? `/api/teaching-video/${id}/thumb` : null,
   }));
-  return { account: { ...account, saidEighteenOrOlder, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, saidSentences, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, ageAppeals, ...(plans.length ? { plans } : {}), notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
+  return { account: { ...account, saidEighteenOrOlder, sentMessages }, privacy, teacherProfile, nativeSpeakerRequest, feedback, feedbackNames, stories, saidSentences, likes, replyLikes, followRequests, teacherDraft, teachingVideos: myVideos, videoComments, commentLikes, videoLikes, alertPhones, ageAppeals, quizzes, ...(plans.length ? { plans } : {}), notificationsSwitchedOff: mutes.map((mute) => mute.kind) };
 }

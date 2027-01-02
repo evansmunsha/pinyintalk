@@ -80,7 +80,7 @@ export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwn
       </button>
       {open && (
         <Dialog title={{ py: "Yǔyīn fǎnkuì", en: "Voice feedback" }} onClose={() => setOpen(false)} busy={pending}>
-          {blocked && mayRate && <Bi label={BLOCKED_NOTICE} reportable={false} />}
+          {blocked && mayRate && <Bi label={BLOCKED_NOTICE} />}
           {canRate && (
             <form onSubmit={submit}>
               <div className="app-dialog-stack" role="radiogroup" aria-label="Rating">
@@ -92,7 +92,7 @@ export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwn
                 ))}
               </div>
               <div className="app-dialog-field">
-                <label htmlFor={commentId}><Bi label={{ py: "Jiǎnduǎn shuōmíng (kě xuǎn)", en: "Short note (optional)" }} reportable={false} /></label>
+                <label htmlFor={commentId}><Bi label={{ py: "Jiǎnduǎn shuōmíng (kě xuǎn)", en: "Short note (optional)" }} /></label>
                 <ToneTextInput as="textarea" value={comment} onChange={setComment} inputProps={{ id: commentId, maxLength: 300, rows: 2 }} />
               </div>
               <ErrorBox message={error} />
@@ -109,7 +109,7 @@ export function CommunityVoiceFeedback({ questionId, votes, currentUserId, isOwn
                       <UserProfileLink userId={vote.user.id} name={vote.user.name} imageUrl={vote.user.profileImageUrl} size={28} />
                       <CommunityRoleBadge role={vote.user.role} nativeSpeaker={vote.user.nativeSpeaker} single reportable={false} />
                     </div>
-                    {given && <Bi label={given} reportable={false} className="mt-1" />}
+                    {given && <Bi label={given} className="mt-1" />}
                     {vote.comment && <p className="mt-1"><PinyinText text={vote.comment} /></p>}
                   </li>
                 );

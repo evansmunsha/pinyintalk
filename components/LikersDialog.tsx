@@ -35,7 +35,7 @@ export function LikersDialog({ kind, id, onClose }: { kind: LikeKind; id: string
   return (
     <Dialog centered title={{ py: "Shéi xǐhuan", en: "Who liked it" }} onClose={onClose}>
       <ErrorBox message={error} />
-      {!busy && !error && people.length === 0 && <Bi label={{ py: "Hái méiyǒu rén xǐhuan", en: "No likes now." }} reportable={false} />}
+      {!busy && !error && people.length === 0 && <Bi label={{ py: "Hái méiyǒu rén xǐhuan", en: "No likes now." }} />}
       {people.length > 0 && (
         <ul className="liker-list thin-scroll" tabIndex={0} aria-label="People who liked it">
           {people.map((person) => <li key={person.id}><UserProfileLink userId={person.id} name={person.name} imageUrl={person.profileImageUrl} size={36} className="liker-line" /></li>)}

@@ -208,23 +208,23 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
               <button key={key} type="button" className="button" aria-pressed={language === key} onClick={() => choose(key)}><Bi label={SAY_LANGUAGES[key]} reportable={false} /></button>
             ))}
           </div>
-          <Bi className="say-small" label={T.sayChooseLanguage} reportable={false} />
+          <Bi className="say-small" label={T.sayChooseLanguage} />
         </div>
-        <Bi className="say-small" label={{ py: "Miǎnfèi, bú yòng Mei de xiāoxi", en: "Free. It uses no messages with Mei." }} reportable={false} />
+        <Bi className="say-small" label={{ py: "Miǎnfèi, bú yòng Mei de xiāoxi", en: "Free. It uses no messages with Mei." }} />
       </div>
 
       <div ref={listRef} className="chat-list thin-scroll">
         {empty && !listening && !problem && live.works && (
           <div className="chat-empty">
             {live.ended === "self"
-              ? <Bi label={{ py: "Diǎn màikèfēng, zài tīng yí cì", en: "Tap the microphone to listen again." }} reportable={false} />
-              : <Bi label={{ py: "Diǎn màikèfēng, shuō yí jù huà", en: "Tap the microphone and say a sentence." }} reportable={false} />}
-            <Bi className="say-small" label={{ py: "Zhǐ bǎocún wénzì, bù bǎocún lùyīn", en: "Only the words are saved, never your voice." }} reportable={false} />
-            {!spoke && <Bi className="say-small" label={T.sayLeaveSaves} reportable={false} />}
+              ? <Bi label={{ py: "Diǎn màikèfēng, zài tīng yí cì", en: "Tap the microphone to listen again." }} />
+              : <Bi label={{ py: "Diǎn màikèfēng, shuō yí jù huà", en: "Tap the microphone and say a sentence." }} />}
+            <Bi className="say-small" label={{ py: "Zhǐ bǎocún wénzì, bù bǎocún lùyīn", en: "Only the words are saved, never your voice." }} />
+            {!spoke && <Bi className="say-small" label={T.sayLeaveSaves} />}
             {tip}
           </div>
         )}
-        {tellSaved && <div role="status"><Bi className="say-small" label={{ py: "Shàng yí jù yǐ bǎocún zài Lìshǐ", en: "The last sentence is saved in History." }} reportable={false} /></div>}
+        {tellSaved && <div role="status"><Bi className="say-small" label={{ py: "Shàng yí jù yǐ bǎocún zài Lìshǐ", en: "The last sentence is saved in History." }} /></div>}
         {(listening || !empty) && (
           <div className="card say-card">
             {!empty && (language === "zh"
@@ -236,33 +236,33 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
                 <Bi label={live.phase === "starting" ? { py: "Zhèngzài zhǔnbèi", en: "Getting ready…" }
                   : live.phase === "closing" ? { py: "Děng zuìhòu yí gè cí", en: "Waiting for the last word…" }
                   : live.quiet ? { py: "Hái méi tīngdào. Qǐng shuōhuà, huòzhě diǎn màikèfēng tíngzhǐ", en: "Nothing heard yet. Speak, or tap the microphone to stop." }
-                  : empty ? { py: "Xiànzài shuō", en: "Speak now" } : { py: "Wǒ zài tīng", en: "I am listening…" }} reportable={false} />
+                  : empty ? { py: "Xiànzài shuō", en: "Speak now" } : { py: "Wǒ zài tīng", en: "I am listening…" }} />
               </div>
             )}
             {!listening && language === "zh" && (busy || english) && (
               <div className="say-meaning" role="status">
-                {busy ? <><LoaderCircle size={18} className="spin" aria-hidden="true" /><Bi label={{ py: "Zhèngzài zhǎo yìsi", en: "Finding the meaning…" }} reportable={false} /></> : <p><FollowLine id="say-it">I said, {english}</FollowLine></p>}
+                {busy ? <><LoaderCircle size={18} className="spin" aria-hidden="true" /><Bi label={{ py: "Zhèngzài zhǎo yìsi", en: "Finding the meaning…" }} /></> : <p><FollowLine id="say-it">I said, {english}</FollowLine></p>}
               </div>
             )}
-            {!listening && !empty && full && <Bi label={{ py: "Tài cháng le. Diǎn “Qīngkōng”", en: "Too long. Tap Clear to start a new sentence." }} reportable={false} />}
-            {mayGoOn && !problem && <Bi className="say-small" label={{ py: "Diǎn màikèfēng, jìxù shuō", en: "Tap the microphone to continue." }} reportable={false} />}
+            {!listening && !empty && full && <Bi label={{ py: "Tài cháng le. Diǎn “Qīngkōng”", en: "Too long. Tap Clear to start a new sentence." }} />}
+            {mayGoOn && !problem && <Bi className="say-small" label={{ py: "Diǎn màikèfēng, jìxù shuō", en: "Tap the microphone to continue." }} />}
             {!listening && !empty && !sure && <ToneFeedback feedback={MISHEARD} />}
             {meant && <ToneFeedback key={meant.round} feedback={compareSaid(heardPinyin, meant.said)} startOpen />}
             {!listening && !paused && !empty && !busy && language === "zh" && <div className="turn-actions"><WrongWordsButton onClick={() => setAsking("typing")} /></div>}
-            {language === "zh" && !empty && <Bi className="say-small" label={{ py: "Zhè shì shǒujī cāi de", en: "It is the phone’s guess, so tones can differ." }} reportable={false} />}
+            {language === "zh" && !empty && <Bi className="say-small" label={{ py: "Zhè shì shǒujī cāi de", en: "It is the phone’s guess, so tones can differ." }} />}
             {!listening && !paused && finished?.saved === "yes" && <Link href="/history?tab=sayit" className="say-small say-saved"><Bi label={{ py: "Zìdòng bǎocún le. Zài Lìshǐ lǐ kàn", en: "Saved by itself. See it in History" }} reportable={false} /></Link>}
             {!listening && !paused && finished?.saved === "full" && <Link href="/history?tab=sayit" className="say-small say-saved"><Bi label={{ py: "Lìshǐ mǎn le, zhè jù méi bǎocún", en: "History is full, so this one is not saved." }} reportable={false} /></Link>}
           </div>
         )}
         {!live.works && (
-          <div className="app-quote" role="alert"><Bi label={{ py: "Zhège liúlǎnqì bù néng tīng nǐ shuōhuà. Qǐng yòng Chrome huò Safari", en: "This browser cannot listen to you. Please open the app in Chrome or Safari." }} reportable={false} /></div>
+          <div className="app-quote" role="alert"><Bi label={{ py: "Zhège liúlǎnqì bù néng tīng nǐ shuōhuà. Qǐng yòng Chrome huò Safari", en: "This browser cannot listen to you. Please open the app in Chrome or Safari." }} /></div>
         )}
         {(problem === "blocked" || problem === "noMicrophone") && <MicProblem state={problem === "blocked" ? "blocked" : "error"} />}
         {problem === "offline" && <ErrorBox message="Network problem. Please try again." />}
         {/* This error comes from the browser, not from our server. Talk with Mei uses another way, so it still works. */}
         {problem === "network" && (
           <div className="app-quote form-stack" role="alert">
-            <Bi label={{ py: "Shǒujī de tīnglì fúwù lián bú shàng. Zhè bú shì nǐ de wǎngluò wèntí. Zài shì yí cì, huòzhě gēn Mei shuōhuà", en: "The phone’s listening service could not be reached. This is not your internet. Try again, or use Talk with Mei." }} reportable={false} />
+            <Bi label={{ py: "Shǒujī de tīnglì fúwù lián bú shàng. Zhè bú shì nǐ de wǎngluò wèntí. Zài shì yí cì, huòzhě gēn Mei shuōhuà", en: "The phone’s listening service could not be reached. This is not your internet. Try again, or use Talk with Mei." }} />
             <div className="form-actions">
               <button type="button" className="button primary" onClick={microphone}><RotateCcw size={18} aria-hidden="true" /><Bi label={{ py: "Zài shì yí cì", en: "Try again" }} reportable={false} /></button>
               <Link href="/mei" className="button"><Mic size={18} aria-hidden="true" /><Bi label={{ py: "Gēn Mei shuōhuà", en: "Talk with Mei" }} reportable={false} /></Link>
@@ -277,7 +277,7 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
       {asking === "typing" && <WrongWordsDialog compare max={SAY_PINYIN_MAX} heard={heardPinyin} onClose={() => setAsking(null)} onSend={(said) => { setAsking(null); setMeant((old) => ({ said, round: (old?.round ?? 0) + 1 })); }} />}
       {asking === "unknown" && (
         <Dialog centered title={{ py: "Méi zhǎodào yìsi", en: "Meaning not found" }} onClose={() => setAsking(null)}>
-          <Bi label={{ py: "Qǐng zài shuō yí cì, màn yìdiǎn", en: "Meaning not found. Say the sentence again, a little slower." }} reportable={false} />
+          <Bi label={{ py: "Qǐng zài shuō yí cì, màn yìdiǎn", en: "Meaning not found. Say the sentence again, a little slower." }} />
           <div className="app-dialog-actions">
             <button type="button" className="button" onClick={() => setAsking(null)}><Bi label={{ py: "Guānbì", en: "Close" }} align="center" reportable={false} /></button>
           </div>
@@ -286,14 +286,14 @@ export function SayIt({ head, tip, englishAfter }: { head: ReactNode; /** A smal
 
       {/* Always three buttons in the same three places: Clear, the microphone, and Pause, Done or Hear Mei. */}
       <div className="chat-bar">
-        {worked < HINT_TIMES && !finished && live.works && <div className="say-hint"><Headphones size={18} aria-hidden="true" /><Bi className="say-small" label={{ py: "Dài ěrjī, zhǎo ānjìng de dìfang, zhǐ tīng nǐ de shēngyīn", en: "Use headphones and a quiet room, so only your voice is heard." }} reportable={false} /></div>}
+        {worked < HINT_TIMES && !finished && live.works && <div className="say-hint"><Headphones size={18} aria-hidden="true" /><Bi className="say-small" label={{ py: "Dài ěrjī, zhǎo ānjìng de dìfang, zhǐ tīng nǐ de shēngyīn", en: "Use headphones and a quiet room, so only your voice is heard." }} /></div>}
         <div className="say-bar">
           <button type="button" className="button say-side" disabled={empty && !listening && !problem && !error} onClick={clear}><Eraser size={20} aria-hidden="true" /><Bi label={{ py: "Qīngkōng", en: "Clear" }} align="center" reportable={false} /></button>
           <div className="say-main">
             <button type="button" className="chat-mic" disabled={!live.works || (language === "zh" && !toWords) || live.phase === "closing"} data-recording={live.phase === "on" ? "" : undefined} aria-label={main.en} onClick={microphone}>
               {listening ? (live.phase === "on" ? <Square size={28} aria-hidden="true" /> : <LoaderCircle size={28} className="spin" aria-hidden="true" />) : <Mic size={34} aria-hidden="true" />}
             </button>
-            <Bi className="say-small" label={main} align="center" reportable={false} />
+            <Bi className="say-small" label={main} align="center" />
           </div>
           {listening ? (
             <button type="button" className="button say-side" disabled={live.phase !== "on"} onClick={live.pause}><Pause size={20} aria-hidden="true" /><Bi label={{ py: "Zàntíng", en: "Pause" }} align="center" reportable={false} /></button>

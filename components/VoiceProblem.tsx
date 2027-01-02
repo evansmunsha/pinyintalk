@@ -13,7 +13,7 @@ export function VoiceProblem({ voice, talking = false }: { /** In a talk or in S
   if (!voice.error) return null;
   return (
     <div className="voice-problem" role="alert">
-      <Bi label={voice.fallbackUsed ? T.voiceFallback : errorLabel(withoutHint(voice.error))} align="start" reportable={false} />
+      <Bi label={voice.fallbackUsed ? T.voiceFallback : errorLabel(withoutHint(voice.error))} align="start" />
       {!talking && voice.error.endsWith(PLANS_HINT) && <SeePlans />}
       <button type="button" className="button" onClick={voice.again}><RotateCw size={16} aria-hidden="true" /><Bi label={T.tryAgain} reportable={false} /></button>
     </div>

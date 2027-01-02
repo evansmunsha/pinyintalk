@@ -16,16 +16,16 @@ export function ToneLegend() {
         <span aria-hidden>?</span>
       </summary>
       <div className="help-menu">
-        <Bi label={{ py: "Shēngdiào yánsè", en: "Pinyin tone colours" }} reportable={false} />
+        <Bi label={{ py: "Shēngdiào yánsè", en: "Pinyin tone colours" }} />
         <ul className="space-y-1.5">
           {TONE_EXAMPLES.map((example) => (
             <li key={example.tone} className="flex items-center justify-between gap-3 text-help">
               <Pinyin text={example.pinyin} />
-              <Bi label={{ py: example.namePinyin, en: example.name }} reportable={false} />
+              <Bi label={{ py: example.namePinyin, en: example.name }} />
             </li>
           ))}
         </ul>
-        <Bi label={{ py: "Biāozhì de yìsi", en: "What the badges mean" }} reportable={false} />
+        <Bi label={{ py: "Biāozhì de yìsi", en: "What the badges mean" }} />
         <BadgeKey />
       </div>
     </details>

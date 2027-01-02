@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { EllipsisVertical } from "lucide-react";
 import { reportCommunityQuestionAction } from "@/app/actions/community-feedback";
+import { pinPostAction } from "@/app/actions/group-posts";
 import { deletePublicProfileContentAction, updatePublicProfileContentAction } from "@/app/actions/community-profile";
 import { Bi, ErrorBox } from "@/components/Bi";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -12,12 +13,12 @@ import { DialogButtons } from "@/components/DialogButtons";
 import { MistakeReportDialog } from "@/components/ReportMistake";
 import { ToneTextInput } from "@/components/ToneTextInput";
 import { showToast } from "@/lib/toast";
-import { BLOCKED_NOTICE, PROFILE, T } from "@/lib/ui-text";
+import { BLOCKED_NOTICE, GROUP, PROFILE, T } from "@/lib/ui-text";
 
 // The three dots menu on every post and reply.
 // The author can edit or delete. Everyone else can report the post (goes to the admin)
 // or report a mistake in the words (goes to the author). These two are never mixed up.
-export function PostMenu({ contentType, contentId, questionId, text, meaning, owner, blocked = false }: {
+export function PostMenu({ contentType, contentId, questionId, text, meaning, owner, blocked = false, pinned = null }: {
   contentType: "question" | "response";
   contentId: string;
   questionId: string;
@@ -26,6 +27,8 @@ export function PostMenu({ contentType, contentId, questionId, text, meaning, ow
   owner: boolean;
   /** A block between the viewer and the author: corrections are not possible, a report to the admin still is. */
   blocked?: boolean;
+  /** Only for the teacher of the group: is this post pinned to the top? Null: this person cannot pin it. */
+  pinned?: boolean | null;
 }) {
   const router = useRouter();
   const [view, setView] = useState<"closed" | "menu" | "report" | "mistake" | "edit" | "delete">("closed");
@@ -68,6 +71,11 @@ export function PostMenu({ contentType, contentId, questionId, text, meaning, ow
       {view === "menu" && (
         <Dialog title={PROFILE.postMenu} onClose={() => show("closed")}>
           <div className="app-dialog-stack">
+            {pinned !== null && (
+              <button type="button" className="button" disabled={pending} onClick={() => run(() => pinPostAction(questionId, !pinned), pinned ? GROUP.unpinDone : GROUP.pinDone)}>
+                <Bi label={pinned ? GROUP.unpin : GROUP.pin} reportable={false} />
+              </button>
+            )}
             {owner ? (
               <>
                 <button type="button" className="button" onClick={() => { setEditedText(text); setEditedMeaning(meaning ?? ""); show("edit"); }}>
@@ -89,6 +97,7 @@ export function PostMenu({ contentType, contentId, questionId, text, meaning, ow
               </>
             )}
           </div>
+          <ErrorBox message={error} />
         </Dialog>
       )}
 
@@ -107,7 +116,7 @@ export function PostMenu({ contentType, contentId, questionId, text, meaning, ow
             run(() => reportCommunityQuestionAction({ ...(contentType === "response" ? { responseId: contentId } : { questionId }), note }), PROFILE.reportSent);
           }}>
             <div className="app-dialog-field">
-              <label htmlFor={`${fieldId}-note`}><Bi label={PROFILE.reportNote} reportable={false} /></label>
+              <label htmlFor={`${fieldId}-note`}><Bi label={PROFILE.reportNote} /></label>
               <ToneTextInput as="textarea" value={note} onChange={setNote} inputProps={{ id: `${fieldId}-note`, maxLength: 500, rows: 3 }} />
             </div>
             <ErrorBox message={error} />
@@ -123,13 +132,13 @@ export function PostMenu({ contentType, contentId, questionId, text, meaning, ow
             run(() => updatePublicProfileContentAction({ contentType, contentId, text: editedText, meaning: editedMeaning }), { py: "Yǐ bǎocún", en: "Saved" });
           }}>
             <div className="app-dialog-field">
-              <label htmlFor={`${fieldId}-text`}><Bi label={PROFILE.postText} reportable={false} /></label>
+              <label htmlFor={`${fieldId}-text`}><Bi label={PROFILE.postText} /></label>
               <ToneTextInput as="textarea" value={editedText} onChange={setEditedText}
                 inputProps={{ id: `${fieldId}-text`, required: true, minLength: 3, maxLength: contentType === "question" ? 500 : 1000, rows: 3 }} />
             </div>
             {(contentType === "question" || meaning !== null) && (
               <div className="app-dialog-field">
-                <label htmlFor={`${fieldId}-meaning`}><Bi label={PROFILE.postMeaning} reportable={false} /></label>
+                <label htmlFor={`${fieldId}-meaning`}><Bi label={PROFILE.postMeaning} /></label>
                 <ToneTextInput as="textarea" value={editedMeaning} onChange={setEditedMeaning}
                   inputProps={{ id: `${fieldId}-meaning`, required: contentType === "response", maxLength: contentType === "question" ? 300 : 1000, rows: 2 }} />
               </div>

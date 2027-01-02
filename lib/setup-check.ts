@@ -57,7 +57,7 @@ export function settingsCheck(plans: boolean, plus: boolean): SetupItem[] {
     item("NEXT_PUBLIC_VAPID_PUBLIC_KEY", filled(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY), false, "Shǒujī tíxǐng", "Phone alerts, the public key. Without it phone alerts are hidden."),
     item("VAPID_PRIVATE_KEY", filled(env.VAPID_PRIVATE_KEY), false, "Shǒujī tíxǐng", "Phone alerts, the private key. Without it phone alerts are hidden."),
     item("VAPID_SUBJECT", filled(env.VAPID_SUBJECT), false, "Shǒujī tíxǐng", "Phone alerts, your contact: mailto: and an email. Without it phone alerts are hidden."),
-    item("CRON_SECRET", filled(env.CRON_SECRET), false, "Měi tiān de zìdòng gōngzuò", `The secret of the daily job that removes accounts locked for ${UNDER_AGE_DAYS} days (under 18). Any long random text without spaces. Without it no account is removed.`),
+    item("CRON_SECRET", filled(env.CRON_SECRET), false, "Měi tiān de zìdòng gōngzuò", `The secret of the daily job. It removes accounts locked for ${UNDER_AGE_DAYS} days (under 18), and sends emails about new followers that had to wait. Any long random text without spaces. Without it no account is removed.`),
     item("NEXT_PUBLIC_CONTACT_EMAIL", filled(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ? "ok" : "empty", false, "Liánxì yóuxiāng", "The email people can write to. When it is empty, hello@pinyintalk.com is shown."),
     item("EMAIL_CHECK_REQUIRED", filled(env.EMAIL_CHECK_REQUIRED) ? "ok" : "empty", false, "Bìxū quèrèn yóuxiāng", emailNow(env.EMAIL_CHECK_REQUIRED)),
     item("EMAIL_CHECK_FROM", !filled(env.EMAIL_CHECK_FROM) ? "empty" : startOfDay(env.EMAIL_CHECK_FROM!.trim()) ? "ok" : "wrong", false, "Cóng nǎ tiān kāishǐ", `The day the email rule starts, like 2026-12-30. Accounts made before it get ${EMAIL_GRACE_DAYS} days to confirm their email. When it is empty, older accounts are only asked.`),
@@ -75,8 +75,9 @@ const TABLES = [
   "NativeSpeakerRequest", "Feedback", "NotificationMute", "PostLike", "FollowRequest",
   "TeacherDraft", "TeacherPermission", "TeachingVideo", "TeachingVideoLike", "TeachingVideoReport", "PushPhone", "SeenCard",
   "TeachingVideoExtra", "TeachingVideoComment", "TeachingVideoCommentLike", "TeachingVideoCommentReport", "ReplyLike", "SoundCheck", "ProfileVisibility", "TeachingVideoCommentAnswer", "SayItEntry", "WordMeaning", "AgeAppeal", "WelcomeVideo", "WelcomeVideoHide", "Subscription", "PaymentEvent",
+  "FollowEmail", "Quiz", "QuizAnswer", "PostExtra",
 ];
-const COLUMNS = ["User.privateProfile", "User.hidePicture", "Notification.groupKey", "Notification.groupCount", "Feedback.showName", "TeachingVideoComment.replyToId", "TeacherResponse.replyToId", "User.adultConfirmedAt", "User.underageAt", "User.underageReason"];
+const COLUMNS = ["User.privateProfile", "User.hidePicture", "Notification.groupKey", "Notification.groupCount", "Feedback.showName", "TeachingVideoComment.replyToId", "TeacherResponse.replyToId", "User.adultConfirmedAt", "User.underageAt", "User.underageReason", "CommunityGroup.coverUrl", "CommunityGroup.coverAlt"];
 const NOTICE_KINDS = ["post_like", "follow_request", "follow_accepted", "followed_post", "group_post", "followed_video", "video_like", "private_message", "chat_invitation", "video_comment"];
 
 // What is missing in the database. An empty list means ready. null means the database did not answer.

@@ -39,7 +39,6 @@ export function Pinyin({
         <ReportMistake
           exactText={reportText ?? text}
           target={reportTarget}
-          compact
         />
       ) : null}
     </span>

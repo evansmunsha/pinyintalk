@@ -91,7 +91,7 @@ export function Thread({ turns, englishAfter, busy = false, onDeleteTurn, onWron
           />
         )}
         {onDeleteTurn && (
-          <button type="button" onClick={() => onDeleteTurn(t.id)} className="button danger self-start"><Bi label={T.deleteMessage} align="start" /></button>
+          <button type="button" onClick={() => onDeleteTurn(t.id)} className="button danger self-start"><Bi label={T.deleteMessage} align="start" reportable={false} /></button>
         )}
       </div>
     </Fragment>

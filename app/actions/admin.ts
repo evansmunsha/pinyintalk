@@ -16,6 +16,8 @@ import labelList from "@/lib/data/label-list.json";
 import { ifReady, isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { notify } from "@/lib/notify";
 import { postPage } from "@/lib/post-notices";
+import { removePictures } from "@/lib/picture-upload";
+import { pictureOfPost } from "@/lib/post-extra";
 import prisma from "@/lib/prisma";
 import { warningKey } from "@/lib/warnings";
 import { requireUserId } from "@/lib/session";
@@ -100,7 +102,11 @@ export async function moderatePostAction(input: unknown): Promise<Result> {
     const ownerId = report.question?.userId ?? report.response?.teacherId;
     const shortText = post.text.slice(0, 80);
     if (action === "remove") {
-      if (report.questionId) await prisma.communityQuestion.delete({ where: { id: report.questionId }, select: { id: true } });
+      if (report.questionId) {
+        const picture = await pictureOfPost(report.questionId);
+        await prisma.communityQuestion.delete({ where: { id: report.questionId }, select: { id: true } });
+        await removePictures([picture]);
+      }
       else if (report.responseId) await prisma.teacherResponse.delete({ where: { id: report.responseId }, select: { id: true } });
       const audio = [post.voiceNoteUrl, ...(report.question?.responses.map((reply) => reply.voiceNoteUrl) ?? [])];
       const removed = await Promise.allSettled(audio.map(deleteAudio));

@@ -39,13 +39,13 @@ export default async function SetupPage() {
     <section className="stack-page">
       <PageHeader back="/admin" title={{ py: "Jiǎnchá shèzhì", en: "Setup check" }} help={{ py: "Kàn shénme yǐjīng zhǔnbèi hǎo le", en: "What is ready and what is missing. Values are never shown." }} />
 
-      <h2><Bi label={{ py: "Shùjùkù", en: "Database" }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Shùjùkù", en: "Database" }} /></h2>
       <div className="card form-stack">
-        {missing === null ? <Bi label={{ py: "Shùjùkù méiyǒu huídá", en: "The database did not answer. Please try again." }} reportable={false} />
-          : missing.length === 0 ? <Bi label={{ py: "Shùjùkù zhǔnbèi hǎo le", en: "The database has all new tables." }} reportable={false} />
+        {missing === null ? <Bi label={{ py: "Shùjùkù méiyǒu huídá", en: "The database did not answer. Please try again." }} />
+          : missing.length === 0 ? <Bi label={{ py: "Shùjùkù zhǔnbèi hǎo le", en: "The database has all new tables." }} />
           : (
             <>
-              <Bi label={{ py: "Xūyào gēngxīn shùjùkù", en: "Database push needed" }} reportable={false} />
+              <Bi label={{ py: "Xūyào gēngxīn shùjùkù", en: "Database push needed" }} />
               <Help label={{ py: "Zài diànnǎo shàng yùnxíng zhège mìnglìng", en: "Run this on your computer, in the project folder:" }} />
               <code className="app-quote">pnpm prisma db push</code>
               <Help label={{ py: "Hái quē zhèxiē", en: `Still missing: ${missing.join(", ")}` }} />
@@ -54,12 +54,12 @@ export default async function SetupPage() {
       </div>
 
       {/* Only a note. The app cannot see if this is switched on. */}
-      <h2><Bi label={{ py: "Fǎngwèn tǒngjì", en: "Visits" }} reportable={false} /></h2>
-      <div className="card"><Bi label={{ py: "Zài Vercel dǎkāi Analytics, diǎn Enable", en: "A note, not a setting: to count visits, open your project in Vercel, tap Analytics, then Enable. The free plan has a monthly limit." }} align="start" reportable={false} /></div>
+      <h2><Bi label={{ py: "Fǎngwèn tǒngjì", en: "Visits" }} /></h2>
+      <div className="card"><Bi label={{ py: "Zài Vercel dǎkāi Analytics, diǎn Enable", en: "A note, not a setting: to count visits, open your project in Vercel, tap Analytics, then Enable. The free plan has a monthly limit." }} align="start" /></div>
 
       {parts.map((part) => (
         <div key={part.key} className="form-stack">
-          <h2><Bi label={part.title} reportable={false} /></h2>
+          <h2><Bi label={part.title} /></h2>
           <ul className="form-stack">{part.items.map((item) => <Row key={item.name} item={item} />)}</ul>
         </div>
       ))}

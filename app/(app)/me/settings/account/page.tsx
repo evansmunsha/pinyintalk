@@ -23,7 +23,7 @@ export default async function AccountSettingsPage() {
       {/* Warnings stay here, also after the person cleared the bell. Most people have none, and then nothing shows. */}
       {warnings.length > 0 && (
         <div className="card form-stack">
-          <h2><Bi label={{ py: "Guǎnlǐyuán de jǐnggào", en: "Warnings from the admin" }} reportable={false} /></h2>
+          <h2><Bi label={{ py: "Guǎnlǐyuán de jǐnggào", en: "Warnings from the admin" }} /></h2>
           <ul className="warning-list">
             {warnings.map((warning) => (
               <li key={warning.id} className="warning-line">

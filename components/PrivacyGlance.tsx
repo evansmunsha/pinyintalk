@@ -26,11 +26,11 @@ export function PrivacyGlance({ visibility, hidePicture, invites, alwaysPublic }
   ];
   return (
     <section className="card form-stack" aria-labelledby="glance-title">
-      <h2 id="glance-title"><Bi label={{ py: "Yǐnsī: shéi kàndào shénme", en: "Privacy at a glance" }} reportable={false} /></h2>
+      <h2 id="glance-title"><Bi label={{ py: "Yǐnsī: shéi kàndào shénme", en: "Privacy at a glance" }} /></h2>
       <ul className="glance">
         {rows.map((row) => (
           <li key={row.what.en}>
-            <div className="glance-words"><strong><Bi label={row.what} reportable={false} /></strong><Bi label={row.now} reportable={false} /></div>
+            <div className="glance-words"><strong><Bi label={row.what} /></strong><Bi label={row.now} /></div>
             <Link href={row.href} className="glance-link" aria-label={`${(row.link ?? CHANGE).en}: ${row.what.en}`}><Bi label={row.link ?? CHANGE} align="center" reportable={false} /></Link>
           </li>
         ))}

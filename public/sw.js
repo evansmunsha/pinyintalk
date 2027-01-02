@@ -1,7 +1,7 @@
 // Keeps a small copy of the app for times without internet.
 // Only public pages are kept, never a page of a signed in person, because other people may use the same phone.
 // Change the version name when an icon, the offline page or the list changes. Phones then throw away the old copies.
-const CACHE_NAME = "pinyin-talk-shell-v24";
+const CACHE_NAME = "pinyin-talk-shell-v25";
 const ICON = "/icons/icon-b-pin.svg";
 // The game "Match the word" works without internet, so its page and its two files are kept too.
 const GAME = "/word-game.html";

@@ -28,7 +28,7 @@ export function WrongWordsDialog({ heard, max, compare = false, onSend, onClose 
     <Dialog title={NOT_WHAT_I_SAID} onClose={onClose}>
       <form className="form-stack" onSubmit={(event) => { event.preventDefault(); if (words && over <= 0) onSend(words); }}>
         {compare && <Help label={{ py: "Zhǐ zài zhège yèmiàn shàng. Zhǐ gàosu nǐ nǎxiē shēngdiào bù yíyàng", en: "This stays on this page. It only shows which tones are different." }} />}
-        <Bi label={{ py: "Xiě xià nǐ shuō de huà", en: "Write what you really said, in pinyin." }} reportable={false} />
+        <Bi label={{ py: "Xiě xià nǐ shuō de huà", en: "Write what you really said, in pinyin." }} />
         <ToneTextInput
           as="textarea"
           grow
@@ -37,7 +37,7 @@ export function WrongWordsDialog({ heard, max, compare = false, onSend, onClose 
           inputProps={{ rows: 3, "aria-label": "What you said, in pinyin", "aria-invalid": over > 0, className: "field-input", autoCapitalize: "none", autoComplete: "off", spellCheck: false }}
           belowInput={<small className="form-count">{words.length} / {max}</small>}
         />
-        {over > 0 && <div role="alert"><Bi label={{ py: `Tài cháng le. Qǐng shānchú ${over} gè zìmǔ`, en: `Too long. Remove ${over} ${over === 1 ? "character" : "characters"}, then the button works.` }} reportable={false} /></div>}
+        {over > 0 && <div role="alert"><Bi label={{ py: `Tài cháng le. Qǐng shānchú ${over} gè zìmǔ`, en: `Too long. Remove ${over} ${over === 1 ? "character" : "characters"}, then the button works.` }} /></div>}
         <div className="app-dialog-actions">
           <button type="button" className="button" onClick={() => setSaid("")} disabled={!said}><Bi label={{ py: "Qīngkōng", en: "Clear" }} reportable={false} /></button>
           <button type="submit" className="button primary" disabled={!words || over > 0}>

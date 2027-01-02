@@ -216,7 +216,6 @@ export const PROFILE = {
   ownedGroup: L("Jǔbàn", "Runs"),
   memberGroup: L("Cānjiā", "Member"),
   viewGroup: L("Kàn", "View group"),
-  groupTeacher: L("Xiǎozǔ lǎoshī", "Group teacher"),
   teacherReplies: L("Lǎoshī huífù", "Teacher replies"),
   groupsRun: L("Jǔbàn de xiǎozǔ", "Groups run"),
   groupStats: (members: number, posts: number): Label =>
@@ -291,6 +290,21 @@ export const progress = (i: number, n: number, streak: number): Label =>
   L(`${i} / ${n} · liánxù ${streak}`, `${i} of ${n} · streak ${streak}`);
 
 // Join and leave a learning group (components/JoinGroupButton.tsx).
+// Emails about new followers: the switch in Settings and the page behind "Turn these emails off".
+export const FOLLOW_EMAIL = {
+  title: L("Yóujiàn", "Emails"),
+  label: L("Yǒu rén guānzhù wǒ, fā yóujiàn gěi wǒ", "Email me when someone follows me"),
+  help: L("Yì tiān zuì duō yì fēng. Nǐ zhèngzài yòng yìngyòng de shíhou, wǒmen bù fā", "At most one email a day, and none while you are using the app."),
+  confirmFirst: L("Xiān quèrèn nǐ de yóuxiāng", "Confirm your email first. Then you can switch this on."),
+  page: L("Guānzhù yóujiàn", "Emails about followers"),
+  working: L("Qǐng shāo děng…", "One moment…"),
+  isOff: L("Guāndiào le. Nǐ bú huì zài shōudào zhèxiē yóujiàn", "These emails are off now. You will not get them any more."),
+  isOn: L("Yòu dǎkāi le", "These emails are on again."),
+  turnOff: L("Guāndiào yóujiàn", "Turn these emails off"),
+  turnOn: L("Zài dǎkāi", "Turn them on again"),
+  open: L("Dǎkāi Pinyin Talk", "Open Pinyin Talk"),
+};
+
 export const GROUP = {
   join: L("Jiārù xiǎozǔ", "Join group"),
   joining: L("Zhèngzài jiārù", "Joining…"),
@@ -301,7 +315,71 @@ export const GROUP = {
   leaveHelp: L("Nǐ de tiězi hé huífù hái zài. Zài jiārù cái néng kàn", "Your posts and replies stay in the group. To read the group again, join again."),
   leaveNow: L("Líkāi", "Leave"),
   left: L("Nǐ yǐ líkāi xiǎozǔ", "You left the group"),
+  by: (name: string): Label => L("Chuàngjiàn rén", `By ${name}`),
+  members: (count: number): Label => L(`${count} gè chéngyuán`, `${count} ${count === 1 ? "member" : "members"}`),
+  share: L("Fēnxiǎng xiǎozǔ", "Share group"),
+  joinThis: L("Jiārù zhège xiǎozǔ", "Join this group"),
+  openThis: L("Dǎkāi zhège xiǎozǔ", "Open this group"),
+  fromGroup: L("Zhège wèntí láizì yí gè xiǎozǔ", "This quiz is from a group"),
+  cover: L("Xiǎozǔ de fēngmiàn", "Cover picture"),
+  addCover: L("Jiā fēngmiàn", "Add a cover picture"),
+  changeCover: L("Huàn fēngmiàn", "Change the cover picture"),
+  coverHelp: L("Bǎ zhòngyào de bùfen fàng zài zhōngjiān. Xiǎo píngmù huì cái diào biānyuán", "Keep the important part in the middle. The edges may be cut on small screens."),
+  coverAlt: L("Zhàopiàn shàng yǒu shénme? (kě xuǎn)", "What is on the picture? (optional)"),
+  coverAltHelp: L("Gěi kàn bu jiàn zhàopiàn de rén. Kòngzhe jiù yòng xiǎozǔ de míngzi", "For people who cannot see the picture. Empty: the name of the group is used."),
+  coverSaved: L("Fēngmiàn bǎocún le", "The cover is saved"),
+  removeCover: L("Shānchú fēngmiàn", "Remove the cover picture"),
+  removeCoverAsk: L("Yào shānchú fēngmiàn ma?", "Remove the cover picture?"),
+  removeCoverHelp: L("Zhàopiàn huì shānchú. Xiǎozǔ hé tiězi dōu bú biàn", "The picture is deleted. The group and its posts stay as they are."),
+  coverFailed: L("Xiǎozǔ jiàn hǎo le, zhàopiàn méi bǎocún", "The group is made, but the picture was not saved. Try again on this page."),
+  pinned: L("Zhìdǐng", "Pinned"),
+  pin: L("Zhìdǐng zhège tiězi", "Pin this post"),
+  unpin: L("Qǔxiāo zhìdǐng", "Unpin this post"),
+  pinDone: L("Yǐ zhìdǐng", "This post stays at the top now"),
+  unpinDone: L("Yǐ qǔxiāo", "The post is back in its place"),
   owner: L("Zhè shì nǐ jiàn de xiǎozǔ. Xiǎng guānbì, qǐng wèn guǎnlǐyuán", "You made this group. Ask the admin to close it."),
+};
+
+// A picture a person chooses on their phone.
+export const PICTURE = {
+  choose: L("Xuǎn zhàopiàn", "Choose a picture"),
+  other: L("Xuǎn bié de zhàopiàn", "Choose another picture"),
+  limits: L("JPG, PNG huò WebP, zuì dà 2 MB", "JPG, PNG or WebP, up to 2 MB."),
+  post: L("Fā zhàopiàn", "Post a picture"),
+  postTitle: L("Zhàopiàn tiězi", "Picture post"),
+  text: L("Nǐ de huà", "Your words (pinyin or English)"),
+  meaning: L("Yīngwén yìsi (kě xuǎn)", "Meaning in English (optional)"),
+  alt: L("Zhàopiàn shàng yǒu shénme? (kě xuǎn)", "What is on the picture? (optional)"),
+  posted: L("Yǐ fābiǎo", "Your picture is posted"),
+};
+
+// Quizzes of teachers in groups.
+export const QUIZ = {
+  name: L("Xiǎo cèyàn", "Quiz"),
+  make: L("Chū yí gè xiǎo cèyàn", "Make a quiz"),
+  makeHelp: L("Měi yí jù dōu xiě pīnyīn hé Yīngwén. Yì tiān zuì duō wǔ gè", "Write every line in pinyin and in English. At most 5 quizzes a day."),
+  questionPy: L("Wèntí (pīnyīn)", "Question in pinyin"),
+  questionEn: L("Wèntí (Yīngwén)", "Question in English"),
+  answer: (n: number): Label => L(`Dá'àn ${n}`, `Answer ${n}`),
+  py: L("Pīnyīn", "Pinyin"),
+  en: L("Yīngwén", "English"),
+  isRight: L("Zhè shì duì de dá'àn", "This is the right answer"),
+  addAnswer: L("Zài jiā yí gè dá'àn", "Add one more answer"),
+  removeAnswer: L("Shānchú zuìhòu yí gè dá'àn", "Remove the last answer"),
+  whyPy: L("Wèishénme? (pīnyīn)", "Why is it right? In pinyin"),
+  whyEn: L("Wèishénme? (Yīngwén)", "Why is it right? In English"),
+  share: L("Yě fàng zài gōngkāi de shèqū yèmiàn", "Also show this quiz on the public community page"),
+  shareHelp: L("Guān: zhǐyǒu xiǎozǔ kàn de dào. Nǐ kěyǐ suíshí gǎi", "Off: only your group sees it. You can change this at any time."),
+  send: L("Fābiǎo", "Post the quiz"),
+  posted: L("Xiǎo cèyàn fābiǎo le", "Your quiz is posted"),
+  tapOne: L("Xuǎn yí gè dá'àn. Zhǐ néng xuǎn yí cì", "Tap one answer. You can answer one time."),
+  right: L("Hěn hǎo! Nǐ dá duì le", "Well done! That is right."),
+  notRight: L("Méi guānxi, xiànzài nǐ zhīdào le", "That is fine. Now you know it."),
+  rightAnswer: L("Duì de dá'àn", "Right answer"),
+  yourAnswer: L("Nǐ de dá'àn", "Your answer"),
+  why: L("Wèishénme?", "Why?"),
+  people: (n: number): Label => L(`${n} gè rén huídá le`, n === 1 ? "1 person answered" : `${n} people answered`),
+  onlyNumbers: L("Zhǐyǒu shùzì. Méiyǒu rén kàn de dào shéi xuǎn le shénme", "Only numbers. Nobody sees who chose what."),
 };
 
 // Answers of Review that could not be sent yet (lib/useKeptAnswers.ts).
@@ -314,6 +392,13 @@ export const REVIEW_WAIT = {
 
 // Known error messages (English from the server) get a pinyin headline. Anything else uses "Chū cuò le".
 const ERRORS: [RegExp, string][] = [
+  [/^Write the pinyin and the English/, "Měi yí jù dōu yào xiě pīnyīn hé Yīngwén"],
+  [/^Choose the right answer/, "Qǐng xuǎn duì de dá'àn"],
+  [/^Two answers of your quiz/, "Yǒu liǎng gè dá'àn shì yíyàng de"],
+  [/^You made \d+ quizzes today/, "Nǐ jīntiān chū le hěn duō cèyàn, míngtiān zài lái"],
+  [/^This quiz is no longer here/, "Zhège cèyàn yǐjīng méiyǒu le"],
+  [/^Only the teacher of this group/, "Zhǐyǒu zhège xiǎozǔ de lǎoshī kěyǐ"],
+  [/^This link is not complete/, "Liànjiē bù wánzhěng, qǐng zài dǎkāi yóujiàn lǐ de liànjiē"],
   [/^You have [\d,]+ phrases/, "Nǐ de duǎnyǔ tài duō le. Shānchú yìxiē, cái néng jiā xīn de"],
   [/^You have room for/, "Wèizhi bú gòu. Xiān shānchú yìxiē duǎnyǔ"],
   [/^You made many groups today/, "Nǐ jīntiān jiàn le hěn duō xiǎozǔ, míngtiān zài shì"],

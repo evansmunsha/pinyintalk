@@ -60,7 +60,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
       <Top tab="teachers" videosReady={videosReady} />
       {nobody && (
         <div className="card form-stack">
-          <Bi label={{ py: "Zhǎo lǎoshī: hái méiyǒu lǎoshī", en: "Find a teacher: no teachers yet. Teachers who are approved by the admin will show here." }} reportable={false} />
+          <Bi label={{ py: "Zhǎo lǎoshī: hái méiyǒu lǎoshī", en: "Find a teacher: no teachers yet. Teachers who are approved by the admin will show here." }} />
           <Link href="/me/settings/teaching" className="button primary"><Bi label={viewer?.role === "teacher" ? { py: "Tiánxiě wǒ de jiāoxué zīliào", en: "Fill in my Teaching profile" } : { py: "Shēnqǐng dāng lǎoshī", en: "Apply to teach" }} reportable={false} /></Link>
         </div>
       )}
@@ -71,7 +71,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
       />}
       {!nobody && teachers.length === 0 && (
         <div className="card form-stack">
-          <Bi label={filtered ? { py: "Méiyǒu héshì de lǎoshī", en: "No teacher matches your filters." } : { py: "Zhè yí yè méiyǒu lǎoshī", en: "No teachers on this page." }} reportable={false} />
+          <Bi label={filtered ? { py: "Méiyǒu héshì de lǎoshī", en: "No teacher matches your filters." } : { py: "Zhè yí yè méiyǒu lǎoshī", en: "No teachers on this page." }} />
           <Link href="/community/teachers" className="button primary"><Bi label={filtered ? { py: "Qīngchú shāixuǎn", en: "Clear filters" } : { py: "Kàn suǒyǒu lǎoshī", en: "See all teachers" }} reportable={false} /></Link>
         </div>
       )}

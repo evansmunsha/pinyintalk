@@ -66,7 +66,7 @@ export default async function MessagesPage() {
       {threads.length === 0 && (
         <Link href="/community/people" className="block rounded-lg bg-white p-6 text-center shadow-sm">
           <Bi label={T.noMessages} />
-          <span className="mt-2 block text-teal-700"><Bi label={T.people} /></span>
+          <span className="mt-2 block text-teal-700"><Bi label={T.people} reportable={false} /></span>
         </Link>
       )}
       {threads.map((t) => (
@@ -81,7 +81,7 @@ export default async function MessagesPage() {
             {t.last?.text ? <p className="mt-1 truncate text-stone-600"><Pinyin text={t.last.text} reportable={false} /></p> : <div className="mt-1"><Bi label={!t.last ? NO_MESSAGE_YET : t.last.voiceNoteUrl ? { py: "Yǔyīn xiāoxi", en: "Voice message" } : { py: "Xiāoxi yǐ shānchú", en: "Message deleted" }} reportable={false} /></div>}
           </div>
           <Link href={`/community/messages/${t.id}`} className="button">
-            <Bi label={T.message} />
+            <Bi label={T.message} reportable={false} />
           </Link>
         </article>
       ))}

@@ -31,21 +31,21 @@ export default async function AdminPlansPage() {
       </div>
       {PLAN_SWITCHES.map((key, index) => <SettingSwitch key={key} settingKey={key} label={SWITCHES[key].label} help={SWITCHES[key].help} initial={states[index]} />)}
       <section className="card form-stack">
-        <h2><Bi label={{ py: "Fùkuǎn shèzhì", en: "Payment settings" }} reportable={false} /></h2>
-        <Bi label={MODE[mode]} reportable={false} />
+        <h2><Bi label={{ py: "Fùkuǎn shèzhì", en: "Payment settings" }} /></h2>
+        <Bi label={MODE[mode]} />
         <ul className="plan-points">
           {paymentSettings().map(({ name, set }) => <li key={name}>{set ? <CircleCheck size={18} aria-hidden="true" /> : <CircleMinus size={18} aria-hidden="true" />}<span className="break-all">{name}: {set ? "set" : "not set"}</span></li>)}
         </ul>
         <Help label={{ py: "Mìyào cónglái bù xiǎnshì", en: "A key is never shown." }} />
       </section>
       <section className="card form-stack">
-        <h2><Bi label={{ py: "Duōshao rén", en: "People with a plan" }} reportable={false} /></h2>
+        <h2><Bi label={{ py: "Duōshao rén", en: "People with a plan" }} /></h2>
         {counts ? <ul className="plan-points">{PAID_PLANS.map((plan) => <li key={plan}><strong>{counts[plan]}</strong><Bi label={PLANS[plan].name} reportable={false} /></li>)}</ul>
-          : <Bi label={{ py: "Shùjùkù hái méi gēngxīn", en: "The database push was not done yet." }} reportable={false} />}
+          : <Bi label={{ py: "Shùjùkù hái méi gēngxīn", en: "The database push was not done yet." }} />}
       </section>
       <section className="card form-stack">
-        <h2><Bi label={{ py: "Zuìhòu de xiāoxi", en: "Last events" }} reportable={false} /></h2>
-        {events.length === 0 ? <Bi label={{ py: "Hái méiyǒu", en: "Nothing yet" }} reportable={false} />
+        <h2><Bi label={{ py: "Zuìhòu de xiāoxi", en: "Last events" }} /></h2>
+        {events.length === 0 ? <Bi label={{ py: "Hái méiyǒu", en: "Nothing yet" }} />
           : <ul className="plan-events">{events.map((event) => <li key={event.id}><span className="break-all">{event.type}</span><small>{zambiaTime(event.createdAt)}</small></li>)}</ul>}
         <Help label={{ py: "Zhèlǐ méiyǒu míngzi, yě méiyǒu kǎ", en: "Only the kind and the time. No names, emails or cards." }} />
       </section>

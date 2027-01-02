@@ -70,7 +70,7 @@ export function ProfileBlockButton({ userId, initialBlocked, showReport = true }
         <Dialog title={{ py: "Jǔbào zhège rén", en: "Report this person" }} onClose={() => setPopup("none")} busy={pending}>
           <form onSubmit={(event) => { event.preventDefault(); run(() => reportPrivateThreadAction({ targetUserId: userId, note }), { py: "Bàogào yǐ fāsòng", en: "Report sent" }); }}>
             <div className="app-dialog-field">
-              <label htmlFor={`report-${userId}`}><Bi label={{ py: "Yǒu shénme wèntí?", en: "What is the problem?" }} reportable={false} /></label>
+              <label htmlFor={`report-${userId}`}><Bi label={{ py: "Yǒu shénme wèntí?", en: "What is the problem?" }} /></label>
               <ToneTextInput as="textarea" value={note} onChange={setNote} inputProps={{ id: `report-${userId}`, required: true, minLength: 3, maxLength: 500, rows: 3 }} />
             </div>
             <ErrorBox message={error} />

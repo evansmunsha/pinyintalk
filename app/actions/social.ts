@@ -13,6 +13,7 @@ import { lockedIds } from "@/lib/age-lock";
 import { BLOCK_ERROR, getBlockers, hasBlockBetweenUsers, INVITES_PER_DAY, inviteWaitUntil } from "@/lib/community-access";
 import { rateLimitAllows, rateLimitHit } from "@/lib/db-rate-limit";
 import { acceptRequests, askToFollow, cancelRequest, declineRequest, type FollowState, removeFollowsBetween } from "@/lib/follow";
+import { tellAboutFollow } from "@/lib/follow-email";
 import { isMissingTable, NOT_READY } from "@/lib/new-tables";
 import { invitationKey } from "@/lib/notification-kinds";
 import { notify, removeNotice } from "@/lib/notify";
@@ -61,6 +62,8 @@ export async function setFollowAction(targetId: string, follow: boolean): Promis
       } else {
         await prisma.follow.upsert({ where: { followerId_followingId: pair }, create: pair, update: {}, select: { id: true } });
         state = "following";
+        // The follow is saved. An email goes out after the answer, when the rules in lib/follow-email.ts allow it.
+        tellAboutFollow(userId, target.id);
       }
     }
   } catch (error) {

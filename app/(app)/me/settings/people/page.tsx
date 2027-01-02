@@ -35,8 +35,8 @@ export default async function PeoplePrivacyPage() {
       {user.role === "teacher" || isAdmin
         ? (
           <section className="card form-stack">
-            <h2><Bi label={{ py: "Shéi kěyǐ kàn hé guānzhù wǒ", en: "Who can see and follow me" }} reportable={false} /></h2>
-            <Bi label={{ py: "Suǒyǒu rén", en: "Everyone" }} reportable={false} />
+            <h2><Bi label={{ py: "Shéi kěyǐ kàn hé guānzhù wǒ", en: "Who can see and follow me" }} /></h2>
+            <Bi label={{ py: "Suǒyǒu rén", en: "Everyone" }} />
             <Help label={{ py: "Jiāoxué zīliào yízhí shì gōngkāi de, shéi dōu kěyǐ guānzhù nǐ", en: "A Teaching profile is always public, and everyone can follow you." }} />
           </section>
         )

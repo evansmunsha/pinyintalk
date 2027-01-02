@@ -56,7 +56,7 @@ export default async function LooseVideosPage() {
     const person = byId.get(video.userId);
     return (
       <article key={video.path} className="card form-stack">
-        {person ? <strong>{person.name}</strong> : <Bi label={{ py: "Zhège zhànghào yǐ shānchú", en: "This account was deleted" }} reportable={false} />}
+        {person ? <strong>{person.name}</strong> : <Bi label={{ py: "Zhège zhànghào yǐ shānchú", en: "This account was deleted" }} />}
         <p className="admin-report-meta">{person ? `${person.email} · ` : ""}{video.megabytes} MB</p>
         <Bi label={fullDateLabel(video.sentAt)} reportable={false} />
         <Help label={line} />
@@ -70,14 +70,14 @@ export default async function LooseVideosPage() {
       <PageHeader id="videos-title" title={{ py: "Duōyú de shìpín", en: "Loose videos" }} help={{ py: "Kàn hé shānchú méiyǒu shēnqǐng yòng de shìpín", en: "Videos no application uses. Delete them to save space." }} back="/admin" />
       {typeof found === "string" ? <ErrorBox message={found} /> : (
         <>
-          <h2 className="part-title"><Bi label={{ py: "Méi xiěwán de biǎo lǐ de shìpín", en: "Videos in unfinished forms" }} reportable={false} /></h2>
+          <h2 className="part-title"><Bi label={{ py: "Méi xiěwán de biǎo lǐ de shìpín", en: "Videos in unfinished forms" }} /></h2>
           <Help label={{ py: "Zhèxiē rén kěnéng hái zài tiánxiě", en: "These people may still be working on the form." }} />
-          {drafts.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Méiyǒu shìpín", en: "No videos in unfinished forms." }} reportable={false} /></div>}
+          {drafts.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Méiyǒu shìpín", en: "No videos in unfinished forms." }} /></div>}
           {drafts.map((video) => card(video, { py: `Biǎo ${daysAgo(video.changedAt)} tiān méi gǎi`, en: `The form was last changed ${daysAgo(video.changedAt)} days ago` }, true))}
 
-          <h2 className="part-title"><Bi label={{ py: "Méiyǒu rén yòng de shìpín", en: "Videos nobody uses" }} reportable={false} /></h2>
+          <h2 className="part-title"><Bi label={{ py: "Méiyǒu rén yòng de shìpín", en: "Videos nobody uses" }} /></h2>
           <Help label={{ py: "Kěyǐ shānchú", en: "No form and no application uses them." }} />
-          {loose.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Méiyǒu duōyú de shìpín", en: "No loose videos." }} reportable={false} /></div>}
+          {loose.length === 0 && <div className="card teacher-empty"><Bi label={{ py: "Méiyǒu duōyú de shìpín", en: "No loose videos." }} /></div>}
           {loose.map((video) => card(video, { py: `${daysAgo(video.sentAt)} tiān qián fāsòng`, en: `Sent ${daysAgo(video.sentAt)} days ago` }, false))}
         </>
       )}

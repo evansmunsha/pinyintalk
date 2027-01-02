@@ -260,7 +260,7 @@ export function VideosPerDay({ initial }: { initial: number }) {
   const [count, setCount] = useState(initial);
   return (
     <div className="card form-stack">
-      <Bi label={{ py: "Lǎoshī měi tiān kěyǐ fā jǐ gè shìpín", en: "Videos a teacher can post in a day" }} reportable={false} />
+      <Bi label={{ py: "Lǎoshī měi tiān kěyǐ fā jǐ gè shìpín", en: "Videos a teacher can post in a day" }} />
       <div className="button-row" role="group" aria-label="Videos a day">
         {[1, 2, 3].map((number) => <button key={number} type="button" aria-pressed={count === number} disabled={pending} className={`button${count === number ? " primary" : ""}`} onClick={() => run(() => setVideosPerDayAction(number), () => setCount(number))}>{number}</button>)}
       </div>
@@ -377,14 +377,14 @@ export function LessonForm({ initial }: { initial: LessonValues }) {
       <ToneField label={{ py: "Yīngyǔ biāotí", en: "Title in English" }} value={form.titleEnglish} onChange={(value) => set("titleEnglish", value)} max={120} required />
       <ToneField label={{ py: "Jièshào", en: "Description in pinyin" }} value={form.descriptionPinyin} onChange={(value) => set("descriptionPinyin", value)} max={1500} rows={4} required />
       <ToneField label={{ py: "Yīngyǔ jièshào", en: "Description in English" }} value={form.description} onChange={(value) => set("description", value)} max={1500} rows={4} required />
-      <h2><Bi label={{ py: "Xuéxí mùbiāo", en: "What you will learn" }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Xuéxí mùbiāo", en: "What you will learn" }} /></h2>
       {form.objectives.map((item, index) => (
         <div key={index} className="app-quote form-stack">
           <ToneField label={{ py: "Pīnyīn", en: `Pinyin ${index + 1}` }} value={item.py} onChange={(py) => set("objectives", form.objectives.map((old, i) => (i === index ? { ...old, py } : old)))} max={300} required />
           <ToneField label={{ py: "Yīngyǔ", en: `English ${index + 1}` }} value={item.en} onChange={(en) => set("objectives", form.objectives.map((old, i) => (i === index ? { ...old, en } : old)))} max={300} required />
         </div>
       ))}
-      <h2><Bi label={{ py: "Duǎnyǔ", en: "Phrases" }} reportable={false} /></h2>
+      <h2><Bi label={{ py: "Duǎnyǔ", en: "Phrases" }} /></h2>
       <Help label={{ py: "Zhǐ gǎi pīnxiě hé yìsi, bú yào huàn duǎnyǔ", en: "Only correct spelling and meaning. The voice still says the old words." }} />
       {form.vocabulary.map((item, index) => (
         <div key={index} className="app-quote form-stack">
@@ -392,7 +392,7 @@ export function LessonForm({ initial }: { initial: LessonValues }) {
           <ToneField label={{ py: "Yìsi", en: `Meaning ${index + 1}` }} value={item.meaning} onChange={(meaning) => set("vocabulary", form.vocabulary.map((old, i) => (i === index ? { ...old, meaning } : old)))} max={200} required />
         </div>
       ))}
-      <CheckField checked={form.isActive} onChange={(value) => set("isActive", value)}><Bi label={{ py: "Xuéshēng kěyǐ kànjiàn", en: "Learners can see this lesson" }} reportable={false} /></CheckField>
+      <CheckField checked={form.isActive} onChange={(value) => set("isActive", value)}><Bi label={{ py: "Xuéshēng kěyǐ kànjiàn", en: "Learners can see this lesson" }} /></CheckField>
       <ErrorBox message={error} />
       <button className="button primary" disabled={pending}><Bi label={T.save} reportable={false} /></button>
     </form>

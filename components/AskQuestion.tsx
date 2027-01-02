@@ -79,7 +79,7 @@ export function AskQuestion({ groupId }: { groupId?: string } = {}) {
     <form onSubmit={submit} className="post-box">
       <div className="post-box-label">
         <label htmlFor={questionInputId}>
-          <Bi label={{ py: voiceNote ? "Nǐ shuō de huà" : "Nǐ de wèntí", en: voiceNote ? "What you tried to say (pinyin)" : "Your question (pinyin or English)" }} align="start" reportable={false} />
+          <Bi label={{ py: voiceNote ? "Nǐ shuō de huà" : "Nǐ de wèntí", en: voiceNote ? "What you tried to say (pinyin)" : "Your question (pinyin or English)" }} align="start" />
         </label>
         <button type="button" className="app-icon-button" aria-label={HOW_TO_ASK.en} title={HOW_TO_ASK.en} onClick={() => setHelpOpen(true)}>
           <CircleHelp size={20} aria-hidden="true" />

@@ -86,7 +86,7 @@ export function DirectThread({ recipientId, messages, canSend, children }: { rec
         {messages.length === 0 && <p className="py-6 text-center text-stone-500"><Bi label={T.noMessages} /></p>}
         {/* A deleted message has no words and no recording. */}
         {messages.map((m) => !m.text && !m.hasVoiceNote ? (
-          <div key={m.id} className={`message-gone${m.mine ? " ml-auto" : ""}`}><Ban size={14} aria-hidden="true" /><Bi label={{ py: "Xiāoxi yǐ shānchú", en: "Message deleted" }} reportable={false} /></div>
+          <div key={m.id} className={`message-gone${m.mine ? " ml-auto" : ""}`}><Ban size={14} aria-hidden="true" /><Bi label={{ py: "Xiāoxi yǐ shānchú", en: "Message deleted" }} /></div>
         ) : (
           <div
             key={m.id}
@@ -138,7 +138,7 @@ export function DirectThread({ recipientId, messages, canSend, children }: { rec
                 className: "field-input",
               }}
             />
-            <button disabled={pending || !text.trim()} className="button primary"><Bi label={T.send} /></button>
+            <button disabled={pending || !text.trim()} className="button primary"><Bi label={T.send} reportable={false} /></button>
           </form>
           </VoiceMessageBox>
         </div>

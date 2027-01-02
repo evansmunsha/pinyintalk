@@ -15,7 +15,7 @@ export function MeiThinking() {
       <MeiName />
       <span className="mei-thinking">
         <span className="mei-dots" aria-hidden="true"><span /><span /><span /></span>
-        <Bi label={T.thinking} align="start" reportable={false} />
+        <Bi label={T.thinking} align="start" />
       </span>
     </div>
   );

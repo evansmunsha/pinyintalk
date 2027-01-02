@@ -100,6 +100,9 @@ model User {
   replyLikes                  ReplyLike[]
   profileVisibility           ProfileVisibility?
   videoAnswersToMe            TeachingVideoCommentAnswer[]
+  followEmailsAbout           FollowEmail[]            @relation("FollowEmailFollower")
+  followEmailsTo              FollowEmail[]            @relation("FollowEmailFollowed")
+  quizAnswers                 QuizAnswer[]
 
   @@index([email])
 }
@@ -335,6 +338,8 @@ model CommunityQuestion {
   voiceFeedback  CommunityVoiceFeedback[]
   contentReports CommunityContentReport[]
   likes          PostLike[]
+  quiz           Quiz?
+  extra          PostExtra?
 
   @@index([level, status])
   @@index([createdAt])
@@ -436,6 +441,9 @@ model CommunityGroup {
   owner       User                   @relation("CommunityGroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   members     CommunityGroupMember[]
   posts       CommunityQuestion[]
+  // The wide picture at the top, and the words for people who cannot see it. Read and written only in lib/group-cover.ts.
+  coverUrl    String?
+  coverAlt    String?
 
   @@index([createdAt])
   @@index([ownerId])
@@ -1158,4 +1166,60 @@ model PaymentEvent {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// One row for each follower and followed person, so a pair causes only one email, ever. sentAt is empty while the follower waits
+// for the next email. Read and written only in lib/follow-email.ts, in plain SQL.
+model FollowEmail {
+  followerId String
+  followedId String
+  createdAt  DateTime  @default(now())
+  sentAt     DateTime?
+  follower   User      @relation("FollowEmailFollower", fields: [followerId], references: [id], onDelete: Cascade)
+  followed   User      @relation("FollowEmailFollowed", fields: [followedId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followedId])
+  @@index([followedId, sentAt])
+}
+
+// The quiz of a teacher. The question itself is a normal post (CommunityQuestion) in a group, so likes, replies, reports and
+// deleting work like for every post. Read and written only in lib/quiz.ts, in plain SQL.
+model Quiz {
+  questionId    String            @id
+  // 2 to 4 answers: [{ "py": "…", "en": "…" }]
+  options       Json
+  // The place of the right answer in options, from 0.
+  correct       Int
+  explanationPy String
+  explanationEn String
+  // True: it also shows on the public community page.
+  shared        Boolean           @default(false)
+  createdAt     DateTime          @default(now())
+  question      CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answers       QuizAnswer[]
+
+  @@index([shared])
+}
+
+// What one person chose. One row for each person and quiz, so nobody answers two times.
+model QuizAnswer {
+  questionId String
+  userId     String
+  choice     Int
+  createdAt  DateTime @default(now())
+  quiz       Quiz     @relation(fields: [questionId], references: [questionId], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, userId])
+  @@index([userId])
+}
+
+// The picture of a post in a group, and the time it was pinned to the top. Only the teacher of the group and the admin can add these.
+// Read and written only in lib/post-extra.ts, in plain SQL.
+model PostExtra {
+  questionId String            @id
+  pictureUrl String?
+  pictureAlt String?
+  pinnedAt   DateTime?
+  question   CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
 }

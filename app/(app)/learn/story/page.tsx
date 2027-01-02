@@ -31,15 +31,15 @@ export default async function StoryPage({ searchParams }: { searchParams: Promis
       <PageHeader back="/learn" title={{ py: "Wǒ de gùshi", en: "My Story" }} help={{ py: "Yòng nǐ de duǎnyǔ xiě de gùshi", en: "A little story made only from phrases you saved." }} />
 
       {stories === "not-ready" ? (
-        <div className="card"><Bi label={{ py: "Hěn kuài kāifàng", en: "Stories open soon. Please come back later." }} reportable={false} /></div>
+        <div className="card"><Bi label={{ py: "Hěn kuài kāifàng", en: "Stories open soon. Please come back later." }} /></div>
       ) : phraseCount < LIMITS.storyMinPhrases ? (
         <div className="card form-stack">
-          <Bi label={{ py: "Xiān bǎocún wǔ gè duǎnyǔ", en: `Save at least ${LIMITS.storyMinPhrases} phrases first. You have ${phraseCount}.` }} reportable={false} />
+          <Bi label={{ py: "Xiān bǎocún wǔ gè duǎnyǔ", en: `Save at least ${LIMITS.storyMinPhrases} phrases first. You have ${phraseCount}.` }} />
           <Link href="/phrases" className="button primary"><Bi label={T.myPhrases} reportable={false} /></Link>
         </div>
       ) : !story ? (
         <div className="card form-stack">
-          <Bi label={{ py: "Nǐ hái méiyǒu gùshi", en: "No story yet. Mei can make your first one now." }} reportable={false} />
+          <Bi label={{ py: "Nǐ hái méiyǒu gùshi", en: "No story yet. Mei can make your first one now." }} />
           <NewStoryButton first />
         </div>
       ) : (

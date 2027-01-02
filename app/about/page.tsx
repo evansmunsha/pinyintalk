@@ -35,7 +35,7 @@ export default function AboutPage() {
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 text-stone-700">
       <header className="space-y-2">
         <h1 className="text-page font-bold text-teal-700"><Bi label={{ py: "Guānyú Pinyin Talk", en: "About Pinyin Talk" }} /></h1>
-        <p className="text-help text-stone-500"><Bi label={{ py: `${EVANS_PINYIN} zuò de`, en: "Created by Evans Munsha" }} reportable={false} /></p>
+        <p className="text-help text-stone-500"><Bi label={{ py: `${EVANS_PINYIN} zuò de`, en: "Created by Evans Munsha" }} /></p>
       </header>
 
       <section className={card}>
@@ -44,12 +44,12 @@ export default function AboutPage() {
       </section>
 
       <section className={card}>
-        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Wǒmen de gùshi", en: "Our story" }} reportable={false} /></h2>
+        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Wǒmen de gùshi", en: "Our story" }} /></h2>
         {ABOUT_STORY.map((lines) => <StoryLines key={lines[0].en} lines={lines} />)}
       </section>
 
       <section className={card}>
-        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Zhège yìngyòng shì gěi shéi de", en: "Who it is for" }} reportable={false} /></h2>
+        <h2 className="text-section font-semibold text-stone-800"><Bi label={{ py: "Zhège yìngyòng shì gěi shéi de", en: "Who it is for" }} /></h2>
         {ABOUT_FOR_WHOM.map((lines) => <StoryLines key={lines[0].en} lines={lines} />)}
       </section>
 

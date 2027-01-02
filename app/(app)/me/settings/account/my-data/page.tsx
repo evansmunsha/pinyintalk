@@ -23,7 +23,7 @@ export default async function MyDataPage() {
     return (
       <section className="stack-page">
         <BackLink href="/me/settings/data" />
-        <div className="card"><Bi label={{ py: "Nǐ jīntiān kàn le hěn duō cì, míngtiān zài lái", en: "You opened this page many times today. Please come back tomorrow." }} reportable={false} /></div>
+        <div className="card"><Bi label={{ py: "Nǐ jīntiān kàn le hěn duō cì, míngtiān zài lái", en: "You opened this page many times today. Please come back tomorrow." }} /></div>
       </section>
     );
   }
@@ -32,7 +32,7 @@ export default async function MyDataPage() {
   return (
     <section className="stack-page my-data">
       <div className="no-print"><BackLink href="/me/settings/data" /></div>
-      <h1><Bi label={{ py: "Wǒ de shùjù", en: "My data" }} reportable={false} /></h1>
+      <h1><Bi label={{ py: "Wǒ de shùjù", en: "My data" }} /></h1>
       <p>Pinyin Talk, {day(new Date())}</p>
       <div className="no-print"><PrintButton /></div>
 
@@ -112,9 +112,9 @@ export default async function MyDataPage() {
 function Part({ title, count, help, children }: { title: Label; count?: number; help?: Label; children: ReactNode }) {
   return (
     <section className="card form-stack">
-      <h2><Bi label={count === undefined ? title : { py: title.py, en: `${title.en} (${count})` }} reportable={false} /></h2>
+      <h2><Bi label={count === undefined ? title : { py: title.py, en: `${title.en} (${count})` }} /></h2>
       {help && <Help label={help} />}
-      {count === 0 ? <Bi label={{ py: "Zhèlǐ hái méiyǒu", en: "Nothing here yet" }} reportable={false} /> : children}
+      {count === 0 ? <Bi label={{ py: "Zhèlǐ hái méiyǒu", en: "Nothing here yet" }} /> : children}
     </section>
   );
 }
